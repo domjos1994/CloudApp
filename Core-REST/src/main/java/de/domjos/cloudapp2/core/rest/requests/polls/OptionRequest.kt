@@ -1,0 +1,68 @@
+/*
+ * Copyright (c) 2026 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.polls
+
+import android.util.Log
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.model.polls.Option
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.rest.base.VersionedRequest
+import de.domjos.cloudapp2.core.rest.model.polls.OCSOptionsResponse
+import de.domjos.cloudapp2.core.rest.model.polls.OptionData
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flow
+
+class OptionRequest(authentication: Authentication?) :
+    VersionedRequest(
+        authentication,
+        mapOf(
+            "28" to "/index.php/apps/polls/api/v1.0/",
+            "29" to "/index.php/apps/polls/api/v1.0/",
+            "30" to "/ocs/v2.php/apps/polls/api/v1.0/",
+            "31" to "/ocs/v2.php/apps/polls/api/v1.0/",
+            "32" to "/ocs/v2.php/apps/polls/api/v1.0/",
+        )
+    ) {
+
+    fun getOptions(id: Long): Flow<List<Option>?> {
+
+        // build request
+        val request = buildRequest("poll/${id}/options?format=json", "get", null)
+
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    when {
+                        version.startsWith("28") || version.startsWith("29") -> {
+                            if(response.code == 200) {
+                                val result = json.decodeFromString<OptionData>(response.body.string())
+                                emit(result.options.toList())
+                            } else {
+                                error.postValue(response.message)
+                                emit(null)
+                            }
+                        }
+                        else -> {
+                            if(response.code == 200) {
+                                val result = json.decodeFromString<OCSOptionsResponse>(response.body.string())
+                                emit(result.ocs.data.options.toList())
+                            } else {
+                                error.postValue(response.message)
+                                emit(null)
+                            }
+                        }
+                    }
+                }
+            } else {
+                emit(null)
+            }
+        }.catch { ex ->
+            setError(ex)
+        }
+    }
+}

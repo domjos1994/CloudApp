@@ -1,0 +1,204 @@
+/*
+ * Copyright (c) 2024 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.features.export.base
+
+import android.content.Context
+import android.content.Intent
+import android.os.Environment
+import androidx.core.content.FileProvider
+import de.domjos.cloudapp2.core.ui.R
+import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
+import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
+import de.domjos.cloudapp2.core.db.dao.ContactDAO
+import de.domjos.cloudapp2.core.db.dao.ToDoItemDAO
+import de.domjos.cloudapp2.features.export.model.SerializedBookmark
+import de.domjos.cloudapp2.features.export.model.SerializedBookmarkItems
+import de.domjos.cloudapp2.features.export.model.SerializedShare
+import de.domjos.cloudapp2.core.rest.requests.NoteRequest
+import de.domjos.cloudapp2.core.rest.requests.NotificationRequest
+import de.domjos.cloudapp2.core.rest.requests.bookmarks.BookmarkRequest
+import de.domjos.cloudapp2.core.rest.requests.bookmarks.FolderRequest
+import de.domjos.cloudapp2.core.rest.requests.bookmarks.ShareRequest
+import de.domjos.cloudapp2.core.rest.requests.chat.AvatarRequest
+import de.domjos.cloudapp2.core.rest.requests.chat.ChatRequest
+import de.domjos.cloudapp2.core.rest.requests.chat.RoomRequest
+import de.domjos.cloudapp2.core.dav.WebDav
+import kotlinx.coroutines.runBlocking
+import java.io.File
+
+
+abstract class BaseExportBuilder(private val context: Context) : ExportBuilder {
+    protected val notifications = context.getString(R.string.notifications)
+    protected val data = context.getString(R.string.data)
+    protected val notes = context.getString(R.string.notes)
+    protected val calendars = context.getString(R.string.calendars)
+    protected val contacts = context.getString(R.string.contacts)
+    protected val todos = context.getString(R.string.todos)
+    protected val chats = context.getString(R.string.chats)
+    protected val bookmarks = context.getString(R.string.bookmarks)
+
+    protected var id: Long? = null
+    protected var name: String = ""
+
+    protected lateinit var path: String
+    protected lateinit var contactDAO: ContactDAO
+    protected lateinit var toDoItemDAO: ToDoItemDAO
+    protected lateinit var calendarEventDAO: CalendarEventDAO
+    protected lateinit var authenticationDAO: AuthenticationDAO
+    private lateinit var bookmarkRequest: BookmarkRequest
+    private lateinit var folderRequest: FolderRequest
+    private lateinit var shareRequest: ShareRequest
+    protected lateinit var noteRequest: NoteRequest
+    protected lateinit var notificationRequest: NotificationRequest
+    protected lateinit var roomRequest: RoomRequest
+    protected lateinit var chatRequest: ChatRequest
+    protected lateinit var avatarRequest: AvatarRequest
+    protected lateinit var webDav: WebDav
+    private var updateLabel: (String) -> Unit = {}
+
+    override fun setUpdateLabel(action: (String) -> Unit) {
+        this.updateLabel = action
+    }
+
+    protected fun update(label: String) {
+        this.updateLabel(label)
+    }
+
+    override suspend fun doExport(id: Long?, type: String, open: Boolean): String {
+        this.id = id
+
+        val path = when(type) {
+            this.notifications -> exportNotifications()
+            this.data -> exportData()
+            this.notes -> exportNotes()
+            this.calendars -> exportCalendars()
+            this.contacts -> exportContacts()
+            this.todos -> exportToDos()
+            this.chats -> exportChats()
+            this.bookmarks -> exportBookmarks()
+            else -> ""
+        }
+
+        if(open) {
+            val intent = Intent()
+            intent.action = Intent.ACTION_VIEW
+            val uri = FileProvider.getUriForFile(
+                context,
+                "de.domjos.cloudapp2.provider",
+                File(path)
+            )
+            val cR = context.contentResolver
+            val mime = cR.getType(uri)
+            intent.setDataAndType(uri, mime)
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            this.context.startActivity(intent)
+        }
+        return path
+    }
+
+    override fun generatePath(name: String, ext: String) {
+        this.name = name
+        val downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        this.path = "${downloadDir}/${this.name}.${ext}"
+    }
+
+    override fun initData(
+        contactDAO: ContactDAO,
+        calendarEventDAO: CalendarEventDAO,
+        toDoItemDAO: ToDoItemDAO,
+        authenticationDAO: AuthenticationDAO
+    ) {
+        val auth = this.authenticationDAO.getSelectedItem()
+
+        this.contactDAO = contactDAO
+        this.calendarEventDAO = calendarEventDAO
+        this.toDoItemDAO = toDoItemDAO
+        this.authenticationDAO = authenticationDAO
+        this.noteRequest = NoteRequest(auth)
+        this.notificationRequest = NotificationRequest(auth)
+        this.roomRequest = RoomRequest(auth)
+        this.chatRequest = ChatRequest(auth)
+        this.avatarRequest = AvatarRequest(auth)
+        this.webDav = WebDav(auth?.url!!, auth.userName, auth.password)
+        this.bookmarkRequest = BookmarkRequest(auth)
+        this.folderRequest = FolderRequest(auth)
+        this.shareRequest = ShareRequest(auth)
+    }
+
+    protected fun writeFile(content: String) {
+        val file = File(path)
+        if(!file.exists()) {
+            file.createNewFile()
+        }
+        file.bufferedWriter().use { out ->
+            out.write(content)
+        }
+    }
+
+    protected fun buildBookmarks(): SerializedBookmarkItems {
+        var serializedBookmarks: List<SerializedBookmark> = listOf()
+        var serializedShares: List<SerializedShare> = listOf()
+        runBlocking {
+            bookmarkRequest.getBookmarks().collect { bookmarks ->
+                serializedBookmarks = bookmarks.map {
+                    SerializedBookmark(
+                        name = it.title,
+                        url = it.url,
+                        category = it.tags.joinToString(", "),
+                        path = writePath("", if(it.folders.isEmpty()) -1 else it.folders[0])
+                    )
+                }
+            }
+
+            folderRequest.getHierarchy().collect { folders ->
+                folders.forEach { folder ->
+                    shareRequest.getSharesOfFolder(folder.id).collect { share ->
+                        serializedShares = share.map {
+                            SerializedShare(
+                                name = it.participant,
+                                type = if(it.type == 0) "User" else "Group",
+                                path = writePath("", folder.id)
+                            )
+                        }
+                    }
+
+                }
+            }
+
+
+        }
+        return SerializedBookmarkItems(
+            bookmarks = serializedBookmarks.toTypedArray(),
+            shares = serializedShares.toTypedArray()
+        )
+    }
+
+
+    private fun writePath(old: String, id: Int): String {
+        var path = old
+        runBlocking {
+            if(id == -1) {
+                path = "/$old"
+            } else {
+                folderRequest.getFolder(id).collect { folder ->
+                    path = "${folder.title}/$old"
+                    path = writePath(path, folder.parentFolder)
+                }
+            }
+        }
+        return path
+    }
+
+    protected abstract suspend fun exportNotifications(): String
+    protected abstract suspend fun exportData(): String
+    protected abstract suspend fun exportNotes(): String
+    protected abstract suspend fun exportCalendars(): String
+    protected abstract suspend fun exportContacts(): String
+    protected abstract suspend fun exportToDos(): String
+    protected abstract suspend fun exportChats(): String
+    protected abstract suspend fun exportBookmarks(): String
+}

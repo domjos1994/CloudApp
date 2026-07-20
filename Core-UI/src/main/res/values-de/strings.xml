@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications">News</string>
+    <string name="auth_title_edit">Bearbeite das ausgewählte Konto!</string>
+    <string name="auth_title_new">Füge ein neues Konto hinzu!</string>
+    <string name="auth_scan">Scanne QR-Code</string>
+    <string name="auth_title_descr">Gib hier einen Titel ein, der deine Cloud identifiziert.</string>
+    <string name="auth_url_descr">Gib hier den Link zu deiner Cloud ein. (Den Link, den du in deinen Browser eintippst, um zu deiner Cloud zu gelangen.)</string>
+    <string name="auth_user_descr">Gib hier deinen Benutzernamen von deinem Cloud-Konto ein.</string>
+    <string name="auth_pwd_descr">Gib hier dein Passwort von deinem Cloud-Konto ein.</string>
+    <string name="auth_descr_descr">Die Beschreibung ist optional.</string>
+    <string name="auth_delete_local_data">Lösche die Dateien, welche lokal gespeichert wurden!</string>
+    <string name="auth_wrong">Benutzername oder Passwort ist falsch! Falls Sie 2-Faktor-Authentifizierung aktiviert haben, benötigen Sie ein App-Passwort.</string>
+
+    <string name="settings">Einstellungen</string>
+    <string name="settings_features">Features</string>
+    <string name="settings_features_show">Zeige %s an</string>
+    <string name="settings_cloud_title">Cloud</string>
+    <string name="settings_theme_cloud_title">Cloud-Design</string>
+    <string name="settings_theme_cloud_header">Cloud-Design anzeigen</string>
+    <string name="settings_theme_cloud_mobile_title">Cloud-Design bei mobilen Daten</string>
+    <string name="settings_theme_cloud_mobile_header">Cloud-Design anzeigen, wenn mbile Daten aktiviert sind</string>
+    <string name="settings_regularity_header">Zeitspanne der Server-Synchronisation (in Minuten)!</string>
+    <string name="settings_calendar_attachment_title">Pfad zu den Anhängen</string>
+    <string name="settings_calendar_attachment_header">Pfad zum Ordner der Anhänge</string>
+    <string name="settings_data_show_internal_title">Dateien in interner Anzeige</string>
+    <string name="settings_data_show_internal_header">Zeige Dateien in interner Anzeige an</string>
+    <string name="settings_data_show_pdf_title">PDF-Dateien in interner Anzeige</string>
+    <string name="settings_data_show_pdf_header">Zeige PDF-Dateien in interner Anzeige an</string>
+    <string name="settings_data_show_img_title">Bild-Dateien in interner Anzeige</string>
+    <string name="settings_data_show_img_header">Zeige Bild-Dateien in interner Anzeige an</string>
+    <string name="settings_data_show_txt_title">Text-Dateien in interner Anzeige</string>
+    <string name="settings_data_show_txt_header">Zeige Text-Dateien in interner Anzeige an</string>
+    <string name="settings_data_show_md_title">Markdown-Dateien in interner Anzeige</string>
+    <string name="settings_data_show_md_header">Zeige Markdown-Dateien in interner Anzeige an</string>
+    <string name="settings_notifications">Benachrichtigungen</string>
+    <string name="settings_notifications_type_app_title">App-Benachrichtigungen</string>
+    <string name="settings_notifications_type_app_header">Zeige App-Benachrichtigungen!</string>
+    <string name="settings_notifications_type_server_title">Server-Benachrichtigungen</string>
+    <string name="settings_notifications_type_server_header">Zeige Server-Benachrichtigungen!</string>
+    <string name="settings_notifications_time_title">Ändere die Zeit, in den Benachrichtigungen angezeigt werden</string>
+    <string name="settings_notifications_time_header">Ändere die Zeit (in Tage) in den App-Benachrichtigungen für Kalender und Kontakt-Geburtstage angezeigt werden!</string>
+
+    <string name="notification_whole">Gesamt</string>
+    <string name="notification_chat">Zum Chat</string>
+
+    <string name="bookmarks">Lesezeichen</string>
+    <string name="bookmarks_tags">Tags</string>
+    <string name="bookmarks_tags_no">Keine Auswahl</string>
+    <string name="bookmarks_folder_edit">Ordner editieren</string>
+    <string name="bookmarks_folder_new">Neuer Ordner</string>
+    <string name="bookmarks_folder_title">Titel</string>
+    <string name="bookmarks_folder_title_description">Geben Sie den Titel des Ordners ein!</string>
+    <string name="bookmarks_folder_title_invalid">Der Ordner ist ein Pflichtfeld!</string>
+    <string name="bookmarks_folder_delete">Ordner löschen</string>
+    <string name="bookmarks_bookmark_edit">Lesezeichen editieren</string>
+    <string name="bookmarks_bookmark_new">Neues Lesezeichen</string>
+    <string name="bookmarks_bookmark_title">Titel *</string>
+    <string name="bookmarks_bookmark_title_description">Geben Sie den Titel ein!</string>
+    <string name="bookmarks_bookmark_title_invalid">Der Titel ist ein Pflichtfeld!</string>
+    <string name="bookmarks_bookmark_url">URL *</string>
+    <string name="bookmarks_bookmark_url_description">Geben Sie den Link ein (Start: http, https, www)!</string>
+    <string name="bookmarks_bookmark_url_invalid">Die URL ist ein Pflichtfeld und sollte mit folgendem starten (http:// or https:// or www)!</string>
+    <string name="bookmarks_bookmark_description">Beschreibung</string>
+    <string name="bookmarks_bookmark_description_description">Geben Sie die optionale Beschreibung ein!</string>
+    <string name="bookmarks_bookmark_description_invalid">Die Beschreibung ist zu lange!</string>
+    <string name="bookmarks_bookmark_tags">Tags</string>
+    <string name="bookmarks_bookmark_tags_description">Geben Sie die optionalen Tags separiert durch Komma ein!</string>
+    <string name="bookmarks_bookmark_tags_invalid">Nur Buchstaben sind erlabut und die Tags sollten durch Komma (,) separiert sein!</string>
+    <string name="bookmarks_bookmark_delete">Lesezeichen löschen</string>
+    <string name="bookmarks_share_edit">Share ändern</string>
+    <string name="bookmarks_share_new">Neuer Share</string>
+    <string name="bookmarks_share_type">Typ</string>
+    <string name="bookmarks_share_type_user">Benutzer</string>
+    <string name="bookmarks_share_type_group">Gruppe</string>
+    <string name="bookmarks_share_type_public_link">Öffentlicher Link</string>
+    <string name="bookmarks_share_type_public_link_not_set">Nicht erstellt</string>
+    <string name="bookmarks_share_canWrite">Kann schreiben</string>
+    <string name="bookmarks_share_canShare">Kann teilen</string>
+    <string name="bookmarks_share_exists">Share existiert bereits!</string>
+    <string name="bookmarks_open">Link öffnen</string>
+
+    <string name="calendars">Kalender</string>
+    <string name="calendar_title">Titel</string>
+    <string name="calendar_from">Ab</string>
+    <string name="calendar_to">Bis</string>
+    <string name="calendar_description">Beschreibung</string>
+    <string name="calendar_location">Ort</string>
+    <string name="calendar_confirmation">Bestätigung</string>
+    <string name="calendar_categories">Kategorie (separiert durch ,)</string>
+    <string name="calendar_open">Öffne Event in Kalender-App</string>
+    <string name="date_picker_date">Datum auswählen!</string>
+    <string name="date_picker_time">Zeit auswählen!</string>
+    <string name="calendar_whole_day">ganzer Tag</string>
+    <string name="calendar_menu_delete">Event löschen</string>
+    <string name="calendar_menu_edit">Event bearbeiten</string>
+    <string name="calendar_menu_attachments">Anhang</string>
+    <string name="calendar_day_time">Zeit</string>
+    <string name="calendar_day_overview">Übersicht</string>
+    <string name="calendar_day_calendars">Kalender</string>
+    <string name="calendar_day_categories">Kategorien</string>
+    <string name="calendar_day_locations">Orte</string>
+
+
+    <string name="sys_dt_format">Tag.Moant.Jahr Stunde:Minute</string>
+    <string name="sys_d_format">Tag.Moant.Jahr</string>
+    <string name="sys_help_link">https://dojodev.de/de/apps/cloudapp/dokumentation</string>
+    <string name="sys_sorting">Sortierung</string>
+    <string name="sys_sorting_none">S</string>
+    <string name="sys_sorting_title">T</string>
+    <string name="sys_sorting_description">B</string>
+    <string name="sys_search">Suche</string>
+    <string name="sys_sorting_title_asc">Titel aufsteigend</string>
+    <string name="sys_sorting_title_desc">Titel absteigend</string>
+    <string name="sys_sorting_description_asc">Beschreibung aufsteigend</string>
+    <string name="sys_sorting_description_desc">Beschreibung absteigend</string>
+    <string name="sys_select">Auswählen</string>
+    <string name="sys_groups">Gruppen-Administration</string>
+
+    <string name="contacts">Kontakte</string>
+    <string name="contacts_book">Addressbuch</string>
+    <string name="contacts_all">Alle Kontakte</string>
+    <string name="contact_family">Familien-Name</string>
+    <string name="contact_given">Vorname</string>
+    <string name="contact_additional">Zusätzlich</string>
+    <string name="contact_birthDate">Geburtsdatum</string>
+    <string name="contact_org">Organisation</string>
+    <string name="contact_additionals">Erweitert</string>
+    <string name="contact_phones">Telefon-Nummer</string>
+    <string name="contact_phone">Nummer</string>
+    <string name="contact_phone_pref">Bevorzugt</string>
+    <string name="contact_phone_work">Arbeit</string>
+    <string name="contact_phone_home">Privat</string>
+    <string name="contact_phone_voice">Anruf</string>
+    <string name="contact_phone_fax">Fax</string>
+    <string name="contact_phone_cell">Mobil</string>
+    <string name="contact_addresses">Adressen</string>
+    <string name="contact_addresses_type_work">Arbeit</string>
+    <string name="contact_addresses_type_home">Privat</string>
+    <string name="contact_addresses_type_parcel">Paket</string>
+    <string name="contact_addresses_type_postal">Postalisch</string>
+    <string name="contact_addresses_type_international">International</string>
+    <string name="contact_addresses_type_domestic">National</string>
+    <string name="contact_addresses_postOfficeAddress">Postfach</string>
+    <string name="contact_addresses_street">Straße</string>
+    <string name="contact_addresses_postal">Postleitzahl</string>
+    <string name="contact_addresses_locality">Ort</string>
+    <string name="contact_addresses_country">Land</string>
+    <string name="contact_addresses_extended">erweiterte Adresse</string>
+    <string name="contact_mails">Email-Adressen</string>
+    <string name="contact_mail">Email-Adresse</string>
+    <string name="contact_open">Öffne Element in Kontakte</string>
+    <string name="contact_open_phone">Kontakt anrufen</string>
+
+    <string name="import_loading">Alle Daten laden…</string>
+
+    <string name="export">Exportieren</string>
+    <string name="export_name">Datei-Name</string>
+    <string name="export_extensions">Erweiterungen</string>
+    <string name="export_types">Typen</string>
+    <string name="export_open">Datei nach dem Export öffnen</string>
+    <string name="export_do">Exportieren</string>
+    <string name="export_success">Daten wurden erfolgreich exportiert!</string>
+    <string name="export_fetch">Daten holen…</string>
+    <string name="export_write">Datei schreiben…</string>
+    <string name="export_extensions_not_set">Nicht gesetzt</string>
+    <string name="export_extensions_description">
+        Geben Sie den Namen der Datei an und wählen Sie eine Datei-Erweiterung aus.
+    </string>
+    <string name="export_types_description">
+        Wählen Sie den Typ an Daten aus, welchen Sie exportieren wollen.
+    </string>
+
+    <string name="data">Daten</string>
+    <string name="data_item_descr" formatted="true">Größe: %s, Zuletzt geändert: %s</string>
+    <string name="data_file_add">Datei hinzufügen</string>
+    <string name="data_folder_add">Ordner hinzufügen</string>
+    <string name="data_folder_rename">Ordner umbenennen</string>
+    <string name="data_folder_name">Name</string>
+    <string name="data_element_delete_error">Element kann nicht gelöscht werden, vielleicht ist es geteilt!</string>
+    <string name="data_element_cut_error">Element kann nicht ausgeschnitten werden, vielleicht ist es geteilt!</string>
+    <string name="data_element_add_error">Element kann nicht hinzugefügt werden!</string>
+    <string name="data_shared">Element wurde von anderem Benutzer geteilt!</string>
+    <string name="data_shared_type">Share-Typ</string>
+    <string name="data_shared_public">Öffentlicher Upload</string>
+    <string name="data_shared_password">Passwort</string>
+    <string name="data_shared_expiredDate">Ablaufdatum</string>
+    <string name="data_shared_note">Notiz</string>
+    <string name="data_shared_copied">Link wurde in die Zwischenablage kopiert!</string>
+    <string name="data_shared_dialog">Teile das Element nur lesend durch einen Link?</string>
+    <string name="data_share">Teile Element</string>
+    <string name="data_share_user">Benutzer</string>
+    <string name="data_share_group">Gruppe</string>
+    <string name="data_share_pub">Öffentlich</string>
+    <string name="data_share_public">Teile Element mit allen</string>
+    <string name="data_share_conv">Konversation</string>
+    <string name="data_copy_shar">Kopiere Link</string>
+    <string name="data_copy">Kopiere Element</string>
+    <string name="data_cut">Schneide Element aus</string>
+    <string name="data_paste">Füge Element ein</string>
+    <string name="data_delete">Lösche Element</string>
+    <string name="data_permission_read">Lesen</string>
+    <string name="data_permission_update">Aktualisieren</string>
+    <string name="data_permission_create">Erstellen</string>
+    <string name="data_permission_delete">Löschen</string>
+    <string name="data_permission_share">Teilen</string>
+    <string name="data_permission_all">Alles</string>
+    <string name="data_viewer_not_supported">Daten werden nicht unterstützt!</string>
+    <string name="data_download_folder">Download Ordner</string>
+    <string name="data_download_shared_from_me" formatted="true">Ordner wird geteilt an %s</string>
+    <string name="data_download_shared_with_me" formatted="true">Ordner wird bereitgestellt von %s</string>
+    <string name="data_filter_file">Datei</string>
+    <string name="data_filter_folder">Ordner</string>
+
+
+    <string name="chats">Chats</string>
+    <string name="chats_msg">Nachricht</string>
+    <string name="chats_send">Senden</string>
+    <string name="chats_room">Räume</string>
+    <string name="chats_rooms_name">Name</string>
+    <string name="chats_rooms_description">Beschreibung</string>
+    <string name="chats_rooms_created">Raum wurde erfolgreich erstellt!</string>
+    <string name="chats_rooms_users">Benutzer</string>
+    <string name="chats_rooms_groups">Gruppen</string>
+    <string name="chats_rooms_password">Passwort</string>
+    <string name="chats_msg_edit">Nachricht ändern</string>
+    <string name="chats_msg_edit_error">Nachricht kann nicht geändert werden!</string>
+    <string name="chats_rooms_filter_read">Gelesen</string>
+    <string name="chats_rooms_filter_unread">Ungelesen</string>
+
+    <string name="notes">Notizen</string>
+    <string name="notes_title">Titel</string>
+    <string name="notes_content">Inhalt</string>
+    <string name="notes_category">Kategorie</string>
+    <string name="notes_category_all">Alle Kategorien</string>
+    <string name="notes_favorite">Favorisiert</string>
+
+    <string name="todos">Todos</string>
+    <string name="todos_summary">Zusammenfassung</string>
+    <string name="todos_start">Start</string>
+    <string name="todos_end">Endef</string>
+    <string name="todos_status">Status</string>
+    <string name="todos_status_tentative">vorläufig</string>
+    <string name="todos_status_confirmed">bestätigt</string>
+    <string name="todos_status_cancelled">abgebrochen</string>
+    <string name="todos_status_needs_action">Handlungsbedarf</string>
+    <string name="todos_status_completed">beendet</string>
+    <string name="todos_status_in_process">in Bearbeitung</string>
+    <string name="todos_status_draft">Entwurf</string>
+    <string name="todos_status_final">abgeschlossen</string>
+    <string name="todos_completed">Erreicht (in %)</string>
+    <string name="todos_priority">Priorität (von 0–9)</string>
+    <string name="todos_location">Ort</string>
+    <string name="todos_url">Url</string>
+    <string name="todos_categories">Kategorien (separated by ,)</string>
+    <string name="todos_list">ToDo-Liste</string>
+    <string name="todos_list_color">Farbe</string>
+
+    <string name="login">Anmelden</string>
+    <string name="login.authentications">Authentifikation</string>
+    <string name="login.title">Titel</string>
+    <string name="login.url">URL</string>
+    <string name="login.user">Benutzername</string>
+    <string name="login.pwd">Passwort</string>
+    <string name="login.pwd.show">Passwort anzeigen</string>
+    <string name="login.pwd.hide">Passwort ausblenden</string>
+    <string name="login.description">Beschreibung</string>
+    <string name="login.add">Hinzufügen</string>
+    <string name="login.delete">Löschen</string>
+    <string name="login.check.url">Falsche URL!</string>
+    <string name="login.check.user">Falscher Benutzername oder Passwort</string>
+    <string name="login.check.success">Verbindung erfolgreich</string>
+
+    <string name="sys_format">dd.MM.yyyy HH:mm:ss</string>
+    <string name="sys_format_date">dd.MM.yyyy</string>
+
+    <string name="sys_no_entry">Kein Eintrag vorhanden</string>
+    <string name="sys_no_internet">Keine Internet-Verbindung vorhanden</string>
+    <string name="sys_no_connection">Keine Zugangsdaten existieren</string>
+    <string name="sys_no_connection_description">Bitte geh zu den Zugangsdaten und füge eine Verbindung hinzu.</string>
+    <string name="sys_no_connection_button">Zu den Accounts</string>
+    <string name="sys_loading">Einträge werden geladen!</string>
+    <string name="sys_delete_item">Sind Sie sicher, dass Sie den Eintrag/die Einträge löschen möchten?</string>
+    <string name="sys_clear_text">Text löschen</string>
+    <string name="sys_list_show">Zeige Eintrag</string>
+    <string name="sys_list_edit">Bearbeite Eintrag</string>
+    <string name="sys_list_delete">Lösche Eintrag/Einträge</string>
+    <string name="sys_dropdown_open">Dropdown öffnen</string>
+
+    <string name="permissions">Berechtigungen</string>
+    <string name="permissions_grant">Berechtigung gewähren</string>
+    <string name="permissions_back">Zurück</string>
+    <string name="permissions_write_files_title">Datei schreiben</string>
+    <string name="permissions_write_files_summary">Um Daten der Cloud zu synchronisieren, werden Datei-Schreibe-Berechtigungen benötigt.</string>
+    <string name="permissions_internet_title">Internet</string>
+    <string name="permissions_internet_summary">Um die Cloud zu erreichen, wird Zugang zum Internet benötigt</string>
+    <string name="permissions_notifications_title">Optional: Notifikationen</string>
+    <string name="permissions_notifications_summary">Um Notifikationen anzuzeigen, werdem entsprechende Berechtigungen benötigt</string>
+    <string name="permissions_phone_title">Optional: Anrufe</string>
+    <string name="permissions_phone_summary">Um Nummern direkt zu wählen, werden dazu Berechtigungen benötigt</string>
+
+    <string name="services">Hintergrund-Dienste</string>
+
+    <string name="validate_auth">Titel existiert bereits!</string>
+
+    <string name="documentations">Dokumentation</string>
+
+    <string name="msg.unauthorized">User ist nicht angemeldet!</string>
+    <string name="msg.requestNull">Anfrage ist leer!</string>
+    <string name="msg.requestProblem">Problem mit Anfrage!</string>
+    <string name="msg.rooms.passwordInvalid">Passwort ist nicht gültig!</string>
+    <string name="msg.rooms.nameIsEmpty">Name ist leer!</string>
+    <string name="msg.rooms.invalidType">Typ ist nicht gültig!</string>
+    <string name="msg.rooms.inviteNotExists">Eingeladenes Element existiert nicht!</string>
+    <string name="msg.rooms.emptyLongOneToOne">Name ist leer, zu lang oder Konversation ist ein Eins-zu-Eins-Chat!</string>
+    <string name="msg.rooms.longOneToOne">Beschreibung ist zu lang oder Konversation ist ein Eins-zu-Eins-Chat!</string>
+    <string name="msg.rooms.InvalidBreakOut">Passwort ist ungültig oder Konversation ist ein Breakout-Raum!</string>
+    <string name="msg.rooms.oneToOne">Konversation ist ein Eins-zu-Eins-Chat!</string>
+    <string name="msg.rooms.notModerator">Sie sind nicht der Moderator!</string>
+    <string name="msg.rooms.notModeratorNotPublic">Sie sind nicht der Moderator oder die Konversation ist nicht öffentlich!</string>
+    <string name="msg.rooms.notFound">Konversation wurde nicht gefunden!</string>
+
+    <string name="services_caldav_calendars_title">Synchronisiere App-Kalender mit Cloud</string>
+    <string name="services_caldav_todos_title">Synchronisiere App-Todos mit Cloud</string>
+    <string name="services_cardav_title">Synchronisiere App-Kontakte mit Cloud</string>
+    <string name="services_rest_notes_title">Synchronisiere App-Notizen mit der Cloud</string>
+    <string name="services_load" formatted="true">Lade Daten von %s…</string>
+    <string name="services_insert" formatted="true">Füge %s in %s ein…</string>
+    <string name="services_update" formatted="true">Aktualisiere %s in %s…</string>
+    <string name="services_delete" formatted="true">Lösche %s von %s…</string>
+    <string name="services_finish">Daten erfolgreich synchronisiert!</string>
+    <string name="services_chat_title">Chat-Nachrichten</string>
+    <string name="services_chat_notification_header" formatted="true">Neue Nachricht von %s</string>
+    <string name="services_chat_notification_open">Öffnen</string>
+    <string name="services_channel_title">CloudApp Hintergrund-Dienste</string>
+    <string name="services_channel_description">Dies ist der Kanal für die CloudApp Hintergrund-Dienste.</string>
+    <string name="services_reset_db">Datenbank zurücksetzen</string>
+    <string name="services_reset_successfully">Datenbank zurücksetzen erfolgreich!</string>
+
+    <string name="field_min_max" formatted="true">Aktuell: %d, Min %d, Max %d</string>
+    <string name="field_min" formatted="true">Aktuell: %d, Min %d</string>
+    <string name="field_max" formatted="true">%d / %d</string>
+
+    <string name="nav_all">Alle Elemente</string>
+</resources>

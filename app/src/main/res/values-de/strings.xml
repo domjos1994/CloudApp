@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_news">Top 3 Neuigkeiten</string>
+    <string name="widget_contacts">Kontakte</string>
+    <string name="widget_calendar">Events in den nächsten 2 Wochen</string>
+    <string name="files">Dateien</string>
+
+    <string name="share_activity">Datei teilen</string>
+    <string name="share_calendars">Kalender</string>
+    <string name="share_contact_list">Kontakt-Listen</string>
+    <string name="share_save">Speichern</string>
+    <string name="share_save_success">Daten erfolgreich gespeichert!</string>
+    <string name="share_not_sharable">Unbekanntes Format</string>
+
+    <string name="log">Sync-Log</string>
+    <string name="donate">Spenden</string>
+
+    <string name="shortcut_notes">Notizen anzeigen</string>
+    <string name="shortcut_notes_new">Neue Notiz</string>
+    <string name="shortcut_calendars">Kalender anzeigen</string>
+    <string name="shortcut_event_new">Neues Event</string>
+
+    <string name="group_title_insert_generic">Füge eine neue Gruppe hinzu</string>
+    <string name="group_title_update_generic">Aktualisiere oder lösche eine Gruppe</string>
+    <string name="group_title_insert_calendar">Füge einen neuen Kalender hinzu</string>
+    <string name="group_title_update_calendar">Aktualisiere oder lösche einen Kalender</string>
+    <string name="group_title_insert_todolist">Füge eine neue ToDo-Liste hinzu!</string>
+    <string name="group_title_update_todolist">Aktualisiere oder lösche eine ToDo-Liste</string>
+    <string name="group_title_insert_addressBook">Füge ein neues Adress-Buch hinzu</string>
+    <string name="group_title_update_addressBook">Aktualisiere oder lösche eine Adress-Buch</string>
+</resources>

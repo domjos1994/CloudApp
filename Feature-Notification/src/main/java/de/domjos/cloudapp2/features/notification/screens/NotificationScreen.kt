@@ -1,0 +1,346 @@
+/*
+ * Copyright (c) 2025 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.features.notification.screens
+
+import android.content.Context
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
+import coil.decode.SvgDecoder
+import coil.request.ImageRequest
+import coil.size.Scale
+import de.domjos.cloudapp2.core.ui.custom.NoAuthenticationItem
+import de.domjos.cloudapp2.core.db.model.notifications.Notification
+import de.domjos.cloudapp2.core.ui.R
+import de.domjos.cloudapp2.core.ui.custom.CAActionItem
+import de.domjos.cloudapp2.core.ui.custom.CAFilterElement
+import de.domjos.cloudapp2.core.ui.custom.CAListItem
+import de.domjos.cloudapp2.core.ui.custom.CAListView
+import de.domjos.cloudapp2.core.ui.custom.CAListViewConfig
+import de.domjos.cloudapp2.core.ui.extensions.frontend
+import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
+import de.domjos.cloudapp2.features.notification.model.NotificationItem
+import java.util.UUID
+
+@Composable
+fun NotificationScreen(
+    viewModel: NotificationViewModel = hiltViewModel(),
+    colorBackground: Color, colorForeground: Color,
+    toAuths: () -> Unit,
+    onChatScreen: (Int, String) -> Unit) {
+
+    val appNotifications by viewModel.appNotifications.collectAsStateWithLifecycle()
+    val serverNotifications by viewModel.serverNotifications.collectAsStateWithLifecycle()
+    val loading by viewModel.loading.collectAsStateWithLifecycle()
+
+    ConnectivityViewModel.Init(viewModel)
+
+    NotificationScreen(
+        appNotifications = appNotifications,
+        serverNotifications = serverNotifications,
+        isApp = viewModel.app(),
+        isServer = viewModel.server(),
+        loading = loading,
+        onUpdate = {server: Boolean, app: Boolean ->
+            viewModel.updateSettings(server, app)
+        },
+        onIconLoad = { element: Notification -> viewModel.getFullIconLink(element) },
+        hasAuthentications = viewModel.hasAuthentications(),
+        colorBackground = colorBackground,
+        colorForeground = colorForeground,
+        toAuths = toAuths,
+        onChatScreen = onChatScreen
+    )
+}
+
+@Composable
+fun NotificationScreen(
+    appNotifications: List<NotificationItem>,
+    serverNotifications: List<NotificationItem>,
+    isApp: Boolean,
+    isServer: Boolean,
+    loading: Boolean,
+    onUpdate: (Boolean, Boolean) -> Unit,
+    onIconLoad: (Notification) -> String,
+    hasAuthentications: Boolean,
+    colorBackground: Color,
+    colorForeground: Color,
+    toAuths: () -> Unit,
+    onChatScreen: (Int, String) -> Unit
+) {
+
+    Column(modifier = Modifier
+        .fillMaxSize()) {
+
+        var items by remember { mutableStateOf(listOf<CAListItem>()) }
+        val context = LocalContext.current
+        val eye = painterResource(R.drawable.ic_eye)
+        val chatIcon = painterResource(R.drawable.baseline_chat_24)
+        val uriHandler = LocalUriHandler.current
+
+        val resApp = stringResource(R.string.notification_app)
+        val resServer = stringResource(R.string.notification_server)
+        val filter = remember { mutableStateOf(if(isApp && isServer) "" else if(isApp) resApp else resServer) }
+        val appItems = appNotifications.map {
+            convertNotificationToListItem(
+                notification = it,
+                onIconLoad = onIconLoad,
+                context = context,
+                colorForeground = colorForeground,
+                uriHandler = uriHandler,
+                onChatScreen = onChatScreen,
+                eye = eye,
+                chatIcon = chatIcon
+            )
+        }.toMutableList()
+        val serverItems = serverNotifications.map {
+            convertNotificationToListItem(
+                notification = it,
+                onIconLoad = onIconLoad,
+                context = context,
+                colorForeground = colorForeground,
+                uriHandler = uriHandler,
+                onChatScreen = onChatScreen,
+                eye = eye,
+                chatIcon = chatIcon
+            )
+        }
+
+        LaunchedEffect(filter.value, appNotifications, serverNotifications) {
+            if(filter.value == resApp) {
+                items = appItems
+            }
+            if(filter.value == resServer) {
+                items = serverItems
+            }
+            if(filter.value == "") {
+                items = (appItems + serverItems).toMutableList()
+            }
+        }
+
+        Row {
+            Column {
+                if(hasAuthentications) {
+                    key(items) {
+                        CAListView(
+                            items = items,
+                            loading = loading,
+                            onLoadList = {},
+                            detailsPane = null,
+                            onLoadDetails = {
+                                if(appNotifications.find { i -> i.notification?.notificationId.toString() == it.id } != null) {
+                                    appNotifications.find { i -> i.notification?.notificationId.toString() == it.id }!!
+                                } else {
+                                    serverNotifications.find { i -> i.notification?.notificationId.toString() == it.id }!!
+                                }
+                            },
+                            colorBackground = colorBackground,
+                            colorForeground = colorForeground,
+                            filters = mapOf(
+                                "app" to { isFilterActive, onUpdateFilter ->
+                                    CAFilterElement(
+                                        selectedFilter = filter.value,
+                                        count = appNotifications.count(),
+                                        title = resApp,
+                                        colorForeground = colorForeground,
+                                        updateFilter = {
+                                            filter.value = it
+                                            onUpdateFilter(it)
+                                            onUpdate(false, true)
+                                        },
+                                        isFiltered = isFilterActive
+                                    )
+                                },
+                                "server" to { isFilterActive, onUpdateFilter ->
+                                    CAFilterElement(
+                                        selectedFilter = filter.value,
+                                        count = serverNotifications.count(),
+                                        title = resServer,
+                                        colorForeground = colorForeground,
+                                        updateFilter = {
+                                            filter.value = it
+                                            onUpdateFilter(it)
+                                            onUpdate(true, false)
+                                        },
+                                        isFiltered = isFilterActive
+                                    )
+                                }
+                            ),
+                            initialFilter = filter.value,
+                            config = CAListViewConfig(customFilter = true)
+                        )
+                    }
+                } else {
+                    NoAuthenticationItem(colorForeground, colorBackground, toAuths)
+                }
+            }
+        }
+
+    }
+}
+
+fun convertNotificationToListItem(
+    notification: NotificationItem,
+    onIconLoad: (Notification) -> String,
+    context: Context,
+    colorForeground: Color,
+    uriHandler: UriHandler,
+    onChatScreen: (Int, String) -> Unit,
+    eye: Painter,
+    chatIcon: Painter
+): CAListItem {
+    val show = context.getString(R.string.sys_list_show)
+    val chat = context.getString(R.string.notification_chat)
+
+    val element = CAListItem(
+        id = "${notification.notification?.id ?: UUID.randomUUID().toString()}",
+        title = notification.title.ifEmpty { notification.notification?.subject ?: "" },
+        description = notification.description.ifEmpty {
+            val dt = notification.date
+            dt.frontend(context, false)
+        },
+        icon = notification.icon,
+        image = notification.imageBitmap,
+        composeIcon = {
+            if(notification.notification != null) {
+                val icon = onIconLoad(notification.notification)
+                if(icon=="") {
+                    Image(
+                        Icons.Outlined.Notifications,
+                        notification.notification.subject,
+                        modifier = Modifier
+                            .padding(5.dp),
+                        contentScale = ContentScale.Crop,
+                        colorFilter = ColorFilter.tint(colorForeground)
+                    )
+                } else {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .decoderFactory(SvgDecoder.Factory())
+                            .data(icon)
+                            .scale(Scale.FIT)
+                            .build(),
+                        notification.notification.subject,
+                        modifier = Modifier
+                            .padding(5.dp),
+                        contentScale = ContentScale.Crop,
+                        colorFilter = ColorFilter.tint(colorForeground)
+                    )
+                }
+            } else {
+                notification.img(colorForeground)
+            }
+        }
+    )
+    element.searchableItems.add(notification.notification?.message ?: "")
+    if(notification.notification != null) {
+        element.id = "${notification.notification.notificationId}"
+        notification.notification.actions.forEach { action ->
+            element.actions.add(
+                CAActionItem(
+                name = action.label,
+                action = {
+                    uriHandler.openUri(action.link)
+                    true
+                }
+            ))
+        }
+        if(notification.notification.app == "spreed" && notification.notification.objectType == "chat") {
+            element.actions.add(
+                CAActionItem(
+                    name = chat,
+                    default = true,
+                    painter = chatIcon,
+                    action = {
+                        val id = notification.notification.objectId
+                        onChatScreen(1, if(id.contains("/")) id.split("/")[0] else id)
+                        true
+                    }
+                )
+            )
+        }
+        element.actions.add(
+            CAActionItem(
+                name = show,
+                default = true,
+                painter = eye,
+                action = {
+                    uriHandler.openUri(notification.notification.link)
+                    true
+                }
+            )
+        )
+    }
+    return element
+}
+
+@Preview(showBackground = true)
+@Composable
+fun NotificationScreenPreview() {
+    NotificationScreen(
+        listOf(fake(1), fake(2), fake(3)),
+        listOf(fake(1), fake(2), fake(3)),
+        isApp = true,
+        isServer = true,
+        loading = false,
+        onUpdate = { _, _->},
+        onIconLoad = { "" },
+        hasAuthentications = true,
+        colorBackground = Color.Blue,
+        colorForeground = Color.White,
+        toAuths = {},
+        onChatScreen = { _, _->},
+    )
+}
+
+private fun fake(id: Long): NotificationItem {
+    return NotificationItem(
+        type = NotificationItem.Type.Server,
+        notification = Notification(
+            id, id,
+        "contacts",
+        "domjos",
+        "2024-03-18T08:52+33:00",
+        "test $id",
+        "$id",
+        "Test $id",
+        "This is test $id!",
+        "https://microsoft.com",
+        "/apps/survey_client/img/app-dark.svg",
+        true,
+            0L
+        ),
+        icon = null,
+        imageBitmap = null
+    )
+}

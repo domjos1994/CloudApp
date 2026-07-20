@@ -1,0 +1,192 @@
+package de.domjos.cloudapp2.core.data.repository
+
+import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
+import de.domjos.cloudapp2.core.db.dao.ContactDAO
+import de.domjos.cloudapp2.core.db.dao.GroupDAO
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.db.model.Group
+import de.domjos.cloudapp2.core.db.model.contacts.Contact
+import de.domjos.cloudapp2.core.rest.model.room.RoomInput
+import de.domjos.cloudapp2.core.data.repository.Type as GroupType
+import de.domjos.cloudapp2.core.rest.model.room.Type
+import de.domjos.cloudapp2.core.rest.model.shares.Types
+import de.domjos.cloudapp2.core.rest.requests.AutocompleteRequest
+import de.domjos.cloudapp2.core.rest.requests.chat.RoomRequest
+import kotlinx.coroutines.flow.first
+import java.util.Date
+import javax.inject.Inject
+
+interface ContactRepository {
+    val contacts: List<Contact>
+
+    suspend fun changeAccount(authentication: Authentication)
+    suspend fun loadGroups(): List<Group>
+    suspend fun loadContacts(addressBook: Long = 0): List<Contact>
+    suspend fun getOrCreateChat(contact: Contact): String
+    fun insertOrUpdateContact(contact: Contact)
+    fun deleteContact(contact: Contact)
+    fun getAuthenticationId(): Long
+}
+
+class DefaultContactRepository @Inject constructor(
+    authenticationDAO: AuthenticationDAO,
+    private val groupDAO: GroupDAO,
+    private val contactDAO: ContactDAO
+) : ContactRepository {
+    private var addressBook: Int = 0
+    private var authentication: Authentication? = authenticationDAO.getSelectedItem()
+    override var contacts = if(authenticationDAO.getSelectedItem()!=null) {
+        contactDAO.getAll(authenticationDAO.getSelectedItem()!!.id)
+    } else {
+        listOf()
+    }
+
+    override suspend fun changeAccount(authentication: Authentication) {
+        this.authentication = authentication
+        groups = null
+        this.contacts = contactDAO.getAll(this.authentication!!.id)
+    }
+
+    companion object {
+        private var groups: List<Group>? = null
+
+        fun getGroups(authentication: Authentication?, groupDAO: GroupDAO): List<Group> {
+            val auth = authentication
+            if(auth != null) {
+                groups = groupDAO.getGroups(auth.id, GroupType.Contact.toString())
+                return groups!!
+            }
+            return listOf()
+        }
+    }
+
+    override suspend fun loadGroups(): List<Group> {
+        var groups = getGroups(authentication, groupDAO)
+        val contacts = contactDAO.getAll(authentication?.id ?: 0L)
+
+        groups = groups.map { group ->
+            group.count = contacts.count { it.groupId == group.id }
+            group
+        }
+        return groups
+    }
+
+    override fun getAuthenticationId(): Long {
+        return authentication?.id ?: 0L
+    }
+
+    override suspend fun loadContacts(addressBook: Long): List<Contact> {
+        this.addressBook = addressBook.toInt()
+        val items = try {
+            val auto = AutocompleteRequest(authentication)
+            auto.getItem(Types.User, "").first()
+        } catch (_: Exception) {
+            listOf()
+        }
+        this.contacts = contactDAO.getAddressBook(addressBook.toInt(), authentication!!.id)
+        val phones = contactDAO.getAddressBookWithPhones(addressBook.toInt(), authentication!!.id)
+        val addresses = contactDAO.getAddressBookWithAddresses(addressBook.toInt(), authentication!!.id)
+        val emails = contactDAO.getAddressBookWithEmails(addressBook.toInt(), authentication!!.id)
+
+        this.contacts.forEach { contact ->
+            phones.forEach {
+                if(contact.uid==it.contact.uid) {
+                    contact.phoneNumbers = it.phones
+                }
+            }
+
+            addresses.forEach {
+                if(contact.uid==it.contact.uid) {
+                    contact.addresses = it.addresses
+                }
+            }
+
+            emails.forEach {
+                if(contact.uid==it.contact.uid) {
+                    contact.emailAddresses = it.emails
+                }
+            }
+
+
+            contact.contactToChat = items.any { it == contact.familyName }
+        }
+
+        return this.contacts
+    }
+
+    override suspend fun getOrCreateChat(contact: Contact): String {
+        try {
+            val request = RoomRequest(this.authentication)
+            val rooms = request.getRooms().first()
+            var fRooms = rooms.filter {
+                it.type == Type.OneToOne.value &&
+                        it.name == contact.familyName
+
+            }
+            if(fRooms.isNotEmpty()) {
+                return fRooms[0].token
+            } else {
+                val roomInput = RoomInput(
+                    roomType = Types.User.value,
+                    invite = contact.familyName ?: "",
+                    roomName = contact.familyName
+                )
+                request.addRoom(roomInput)
+                fRooms = request.getRooms().first().filter {
+                    it.type == Types.toInt(Types.User) &&
+                            it.name == contact.familyName
+
+                }
+                return if(fRooms.isNotEmpty()) {
+                    fRooms[0].token
+                } else {
+                    ""
+                }
+            }
+        } catch (_: Exception) {
+            return ""
+        }
+    }
+
+    override fun insertOrUpdateContact(contact: Contact) {
+        contact.authId = authentication!!.id
+        contact.lastUpdatedContactApp = Date().time
+
+        var id = contact.id
+        try {
+            if(this.authentication != null && id.toInt() != 0) {
+                val tmp = this.contactDAO.getAll(this.authentication!!.id, id.toInt())
+                if(tmp != null) {
+                    contact.contactId = tmp.contactId
+                    contact.lastUpdatedContactPhone = tmp.lastUpdatedContactPhone
+                }
+                contactDAO.deleteAddresses(id.toInt())
+                contactDAO.deleteEmails(id.toInt())
+                contactDAO.deletePhones(id.toInt())
+                contactDAO.deleteContact(id)
+            }
+        } catch (_: Exception) {}
+
+        if(contact.id > 0L) {
+            this.contactDAO.updateContact(contact)
+        } else {
+            id = this.contactDAO.insertContact(contact)
+        }
+        for(i in 0..<contact.addresses.size) {
+            contact.addresses[i].contactId = id
+            contact.addresses[i].id = contactDAO.insertAddress(contact.addresses[i])
+        }
+        for(i in 0..<contact.phoneNumbers.size) {
+            contact.phoneNumbers[i].contactId = id
+            contact.phoneNumbers[i].id = contactDAO.insertPhone(contact.phoneNumbers[i])
+        }
+        for(i in 0..<contact.emailAddresses.size) {
+            contact.emailAddresses[i].contactId = id
+            contact.emailAddresses[i].id = contactDAO.insertEmail(contact.emailAddresses[i])
+        }
+    }
+
+    override fun deleteContact(contact: Contact) {
+        this.contactDAO.deleteContact(contact.id)
+    }
+}

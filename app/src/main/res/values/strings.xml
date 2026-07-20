@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name" translatable="false">Cloud-App</string>
+
+    <string name="widget_news">Top 3 News</string>
+    <string name="widget_contacts">Contacts</string>
+    <string name="widget_calendar">Events in next 2 Weeks</string>
+    <string name="files">Files</string>
+
+    <string name="share_activity">Share File</string>
+    <string name="share_calendars">Calendars</string>
+    <string name="share_contact_list">Contact-Lists</string>
+    <string name="share_save">Save</string>
+    <string name="share_save_success">Data saved successfully!</string>
+    <string name="share_not_sharable">Unknown Format</string>
+
+    <string name="log">Sync-Log</string>
+    <string name="donate">Donate</string>
+
+    <string name="shortcut_notes">Show Notes</string>
+    <string name="shortcut_notes_new">New Note</string>
+    <string name="shortcut_calendars">Show Calendars</string>
+    <string name="shortcut_event_new">New Event</string>
+
+    <string name="group_title_insert_generic">Insert a new Group</string>
+    <string name="group_title_update_generic">Update or delete a Group</string>
+    <string name="group_title_insert_calendar">Insert a new Calendar</string>
+    <string name="group_title_update_calendar">Update or delete a Calendar</string>
+    <string name="group_title_insert_todolist">Insert a new ToDo-List</string>
+    <string name="group_title_update_todolist">Update or delete a ToDo-List</string>
+    <string name="group_title_insert_addressBook">Insert a new Address-Book</string>
+    <string name="group_title_update_addressBook">Update or delete a Address-Book</string>
+</resources>

@@ -1,0 +1,79 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="notes"
+        android:enabled="true"
+        android:icon="@drawable/baseline_note_24"
+        android:shortcutShortLabel="@string/shortcut_notes"
+        android:shortcutLongLabel="@string/shortcut_notes">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="de.domjos.cloudapp2"
+            android:data="cloudapp://dojodev.de/notes/-1" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_note"
+        android:enabled="true"
+        android:icon="@drawable/baseline_note_24"
+        android:shortcutShortLabel="@string/shortcut_notes_new"
+        android:shortcutLongLabel="@string/shortcut_notes_new">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="de.domjos.cloudapp2"
+            android:data="cloudapp://dojodev.de/notes/0" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="calendars"
+        android:enabled="true"
+        android:icon="@drawable/baseline_calendar_month_24"
+        android:shortcutShortLabel="@string/shortcut_calendars"
+        android:shortcutLongLabel="@string/shortcut_calendars">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="de.domjos.cloudapp2"
+            android:data="cloudapp://dojodev.de/calendars/-1" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_event"
+        android:enabled="true"
+        android:icon="@drawable/baseline_calendar_month_24"
+        android:shortcutShortLabel="@string/shortcut_event_new"
+        android:shortcutLongLabel="@string/shortcut_event_new">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="de.domjos.cloudapp2"
+            android:data="cloudapp://dojodev.de/calendars/0" />
+    </shortcut>
+    <!--<shortcut
+        android:shortcutId="todos"
+        android:enabled="true"
+        android:icon="@drawable/baseline_check_24"
+        android:shortcutShortLabel="@string/shortcut_todos"
+        android:shortcutLongLabel="@string/shortcut_todos">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="de.domjos.cloudapp2"
+            android:data="cloudapp://dojodev.de/todos/-1" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_todo"
+        android:enabled="true"
+        android:icon="@drawable/baseline_check_24"
+        android:shortcutShortLabel="@string/shortcut_todo_new"
+        android:shortcutLongLabel="@string/shortcut_todo_new">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="de.domjos.cloudapp2"
+            android:data="cloudapp://dojodev.de/todos/0" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="rooms"
+        android:enabled="true"
+        android:icon="@drawable/baseline_chat_24"
+        android:shortcutShortLabel="@string/shortcut_rooms"
+        android:shortcutLongLabel="@string/shortcut_rooms">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="de.domjos.cloudapp2"
+            android:data="cloudapp://dojodev.de/rooms/-1" />
+    </shortcut>-->
+</shortcuts>

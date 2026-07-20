@@ -1,0 +1,113 @@
+volumes:
+  nextcloud_33:
+  nextcloud_32:
+  nextcloud_31:
+  nextcloud_30:
+  nextcloud_29:
+  nextcloud_28:
+networks:
+  cloud:
+    driver: bridge
+services:
+  nextcloud33:
+    image: nextcloud:33.0.0-apache
+    container_name: nextcloud33
+    profiles:
+      - nextcloud33
+    restart: unless-stopped
+    networks:
+      - cloud
+    ports:
+      - "8033:80"
+    volumes:
+      - nextcloud_33:/var/www/html
+      - ./hooks:/docker-entrypoint-hooks.d
+    environment:
+      - NEXTCLOUD_ADMIN_USER=admin
+      - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
+      - SQLITE_DATABASE=nc33.db
+  nextcloud32:
+    image: nextcloud:32.0.6-apache
+    container_name: nextcloud32
+    profiles:
+      - nextcloud32
+    restart: unless-stopped
+    networks: 
+      - cloud
+    ports:
+      - "8032:80"
+    volumes:
+      - nextcloud_32:/var/www/html
+      - ./hooks:/docker-entrypoint-hooks.d
+    environment:
+      - NEXTCLOUD_ADMIN_USER=admin
+      - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
+      - SQLITE_DATABASE=nc32.db
+  nextcloud31:
+    image: nextcloud:31.0.14-apache
+    container_name: nextcloud31
+    profiles:
+      - nextcloud31
+    restart: unless-stopped
+    networks:
+      - cloud
+    ports:
+      - "8031:80"
+    volumes:
+      - nextcloud_31:/var/www/html
+      - ./hooks:/docker-entrypoint-hooks.d
+    environment:
+      - NEXTCLOUD_ADMIN_USER=admin
+      - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
+      - SQLITE_DATABASE=nc31.db
+  nextcloud30:
+    image: nextcloud:30.0.17-apache
+    container_name: nextcloud30
+    profiles:
+      - nextcloud30
+    restart: unless-stopped
+    networks:
+      - cloud
+    ports:
+      - "8030:80"
+    volumes:
+      - nextcloud_30:/var/www/html
+      - ./hooks:/docker-entrypoint-hooks.d
+    environment:
+      - NEXTCLOUD_ADMIN_USER=admin
+      - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
+      - SQLITE_DATABASE=nc30.db
+  nextcloud29:
+    image: nextcloud:29.0.16-apache
+    container_name: nextcloud29
+    profiles:
+      - nextcloud29
+    restart: unless-stopped
+    networks:
+      - cloud
+    ports:
+      - "8029:80"
+    volumes:
+      - nextcloud_29:/var/www/html
+      - ./hooks:/docker-entrypoint-hooks.d
+    environment:
+      - NEXTCLOUD_ADMIN_USER=admin
+      - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
+      - SQLITE_DATABASE=nc29.db
+  nextcloud28:
+    image: nextcloud:28.0.14-apache
+    container_name: nextcloud28
+    profiles:
+      - nextcloud28
+    restart: unless-stopped
+    networks:
+      - cloud
+    ports:
+      - "8028:80"
+    volumes:
+      - nextcloud_28:/var/www/html
+      - ./hooks:/docker-entrypoint-hooks.d
+    environment:
+      - NEXTCLOUD_ADMIN_USER=admin
+      - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
+      - SQLITE_DATABASE=nc28.db

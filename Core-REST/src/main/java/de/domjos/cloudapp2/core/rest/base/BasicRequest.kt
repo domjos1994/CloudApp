@@ -1,0 +1,130 @@
+/*
+ * Copyright (c) 2026 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.base
+
+import android.util.Log
+import androidx.lifecycle.MutableLiveData
+import de.domjos.cloudapp2.core.rest.model.ocs.Meta
+import de.domjos.cloudapp2.core.db.model.Authentication
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import okhttp3.Credentials
+import okhttp3.Interceptor
+import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+
+open class BasicRequest(authentication: Authentication?, urlPart: String) {
+    private val jsonType: MediaType = "application/json".toMediaType()
+    protected val ex_t = "Error in Request"
+
+    protected val json = Json {
+        ignoreUnknownKeys = true
+        explicitNulls = false
+        coerceInputValues = true
+    }
+    protected val client: OkHttpClient
+    private val url: String
+    val error = MutableLiveData<String?>()
+
+    init {
+        if(authentication!=null) {
+            this.client = OkHttpClient.Builder()
+                .addInterceptor(BasicAuthInterceptor(authentication.userName, authentication.password))
+                .callTimeout(120L, TimeUnit.SECONDS)
+                .readTimeout(120L, TimeUnit.SECONDS)
+                .writeTimeout(300L, TimeUnit.SECONDS)
+                .connectTimeout(120L, TimeUnit.SECONDS)
+                .build()
+            this.url = "${authentication.url}$urlPart"
+        } else {
+            this.client = OkHttpClient()
+            this.url = ""
+        }
+    }
+
+    protected fun setError(ex: Throwable) {
+        this.error.postValue(ex.message)
+        Log.e("REST-Exception", ex.message, ex)
+    }
+
+    protected fun buildRequest(endPoint: String, method: String, body: String?, headers: Map<String, String> = mapOf()): Request? {
+        if(this.url != "") {
+            val builder = if(method.lowercase()=="get") {
+                Request.Builder()
+                    .url("$url$endPoint")
+                    .addHeader("OCS-APIRequest", "true")
+            } else if(method.lowercase()=="post") {
+                if(body==null) {
+                    Request.Builder()
+                        .url("${this.url}$endPoint")
+                        .addHeader("OCS-APIRequest", "true")
+                        .post(RequestBody.EMPTY)
+                } else {
+                    Request.Builder()
+                        .url("${this.url}$endPoint")
+                        .addHeader("OCS-APIRequest", "true")
+                        .post(body.toRequestBody(jsonType))
+                }
+            } else if(method.lowercase()=="delete") {
+                Request.Builder()
+                    .url("${this.url}$endPoint")
+                    .addHeader("OCS-APIRequest", "true")
+                    .delete(body?.toRequestBody(jsonType))
+            } else if(method.lowercase()=="patch") {
+                Request.Builder()
+                    .url("${this.url}$endPoint")
+                    .addHeader("OCS-APIRequest", "true")
+                    .patch(body?.toRequestBody(jsonType)!!)
+            } else if(method.lowercase()=="put") {
+                if(body != null) {
+                    Request.Builder()
+                        .url("${this.url}$endPoint")
+                        .addHeader("OCS-APIRequest", "true")
+                        .put(body.toRequestBody(jsonType))
+                } else {
+                    Request.Builder()
+                        .url("${this.url}$endPoint")
+                        .addHeader("OCS-APIRequest", "true")
+                }
+            } else {
+                null
+            }
+            if(builder != null) {
+                headers.forEach { (key, value) ->  builder.addHeader(key, value)}
+                return builder.build()
+            }
+        }
+        return null
+    }
+
+    @Serializable
+    data class JSONResult(val ocs: OCS)
+
+    @Serializable
+    data class OCS(val meta: Meta)
+}
+
+
+class BasicAuthInterceptor(user: String, password: String) : Interceptor {
+    private val credentials: String = Credentials.basic(user, password)
+
+    @Throws(IOException::class)
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request: Request = chain.request()
+        val authenticatedRequest: Request = request.newBuilder()
+            .header("Authorization", credentials).build()
+        return chain.proceed(authenticatedRequest)
+    }
+}

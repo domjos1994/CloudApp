@@ -1,0 +1,4 @@
+GET {{url}}/ocs/v1.php/cloud/apps?format=json
+ACCEPT: application/json
+Authorization: Basic {{user}} {{password}}
+OCS-APIRequest: true

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Copyright (c) 2026 Dominic Joas
+  ~ This file is part of the CloudApp-Project and licensed under the
+  ~ General Public License V3.
+  -->
+
+<resources>
+    <string name="phone_pref">Pref</string>
+    <string name="phone_work">Work</string>
+    <string name="phone_home">Home</string>
+    <string name="phone_voice">Voice</string>
+    <string name="phone_fax">Fax</string>
+    <string name="phone_msg">Msg</string>
+    <string name="phone_cell">Cell</string>
+
+    <string name="address_domestic">Domestic</string>
+    <string name="address_international">International</string>
+    <string name="address_postal">Postal</string>
+    <string name="address_parcel">Parcel</string>
+    <string name="address_home">Private</string>
+    <string name="address_work">Work</string>
+
+    <string name="todo_tentative">tentative</string>
+    <string name="todo_confirmed">confirmed</string>
+    <string name="todo_cancelled">cancelled</string>
+    <string name="todo_needs_action">needs action</string>
+    <string name="todo_completed">completed</string>
+    <string name="todo_in_progress">in progress</string>
+    <string name="todo_draft">draft</string>
+    <string name="todo_final">final</string>
+</resources>

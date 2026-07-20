@@ -1,0 +1,2 @@
+GET {{url}}/status.php
+Accept: application/json

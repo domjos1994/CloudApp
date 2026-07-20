@@ -1,0 +1,159 @@
+[versions]
+agp = "9.2.0"
+kotlin = "2.3.20"
+coreKtx = "1.18.0"
+junit = "4.13.2"
+junitVersion = "1.3.0"
+espressoCore = "3.7.0"
+lifecycleRuntimeKtx = "2.10.0"
+activityCompose = "1.13.0"
+composeBom = "2026.03.01"
+appcompat = "1.7.1"
+
+# material
+material = "1.13.0"
+material3 = "1.5.0-alpha17"
+material3-icons = "1.7.8"
+material3-adaptive = "1.2.0"
+material3-adaptive-suite = "1.4.0"
+
+androidx-compose = "1.10.6"
+navigation = "2.9.7"
+room = "2.8.4"
+kapt = "2.3.6"
+hilt = "2.59.2"
+hilt-compose = "1.3.0"
+okhttp3 = "5.3.2"
+json = "1.11.0"
+rules = "1.7.0"
+coil = "2.7.0"
+sardine = "0.9"
+constraint = "1.1.1"
+ez-vcard = "0.12.2"
+
+# Error No direct method <init>()V in class Ljava/time/zone/ZoneRulesProvider; or its super classes (declaration of 'java.time.zone.ZoneRulesProvider' appears in /apex/com.android.art/javalib/core-oj.jar)
+#noinspection NewerVersionAvailable
+ical4j = "3.2.19"
+preference = "0.1.4"
+prefs = "1.2.1"
+accompanist = "0.37.3"
+splash = "1.2.0"
+workRuntimeKtx = "2.11.2"
+glance = "1.1.1"
+markdown = "0.40.2"
+# barcode
+camera = "1.6.0"
+barcode = "17.3.0"
+guava = "33.5.0-android"
+media3 = "1.10.0"
+
+sonarqube = "7.2.3.7755"
+lombok = "1.18.44"
+coroutine-test = "1.10.2"
+
+[libraries]
+# core
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+androidx-constraint = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "constraint" }
+androidx-runtime-android = { group = "androidx.compose.runtime", name = "runtime-android", version.ref = "androidx-compose" }
+androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workRuntimeKtx" }
+splash-screen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splash" }
+
+# compose
+androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
+androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-ui-navigation = {group="androidx.navigation", name = "navigation-compose", version.ref = "navigation"}
+androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycleRuntimeKtx" }
+ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling", version.ref = "androidx-compose" }
+
+# preferences
+androidx-preference = { group = "androidx.datastore", name = "datastore-preferences", version.ref="prefs" }
+compose-preference = { group = "com.github.Sh4dowSoul.ComposePreferences", name = "preferences-material3", version.ref = "preference" }
+compose-preference-datastore = { group = "com.github.Sh4dowSoul.ComposePreferences", name = "datastore-manager", version.ref = "preference" }
+
+# widgets
+glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
+glance-material = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }
+
+# material
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+material-compose = { group = "androidx.compose.material", name = "material", version.ref = "androidx-compose" }
+androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
+androidx-material3-icons = { group = "androidx.compose.material", name = "material-icons-core", version.ref = "material3-icons" }
+androidx-material3-adaptive = { group = "androidx.compose.material3.adaptive", name = "adaptive", version.ref="material3-adaptive" }
+androidx-material3-adaptive-layout = { group = "androidx.compose.material3.adaptive", name = "adaptive-layout", version.ref="material3-adaptive" }
+androidx-material3-adaptive-navigation = { group = "androidx.compose.material3.adaptive", name = "adaptive-navigation", version.ref="material3-adaptive" }
+androidx-material3-adaptive-navigation-suite = { group = "androidx.compose.material3", name = "material3-adaptive-navigation-suite", version.ref = "material3-adaptive-suite" }
+
+# room
+room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+
+# hilt
+hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+hilt-android-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
+hilt-android-test = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt"}
+hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hilt-compose" }
+
+# serialization
+kotlin-serialization = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "json" }
+kotlin-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "json" }
+
+# coil
+coil = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+coil-svg = { group = "io.coil-kt", name = "coil-svg", version.ref = "coil" }
+
+# rest
+okhttp3 = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp3" }
+
+# dav
+sardine = { group = "com.github.thegrizzlylabs", name = "sardine-android", version.ref = "sardine" }
+ical4j = { group = "org.mnode.ical4j", name = "ical4j", version.ref="ical4j" }
+ez-vcard = { group = "com.googlecode.ez-vcard", name = "ez-vcard", version.ref = "ez-vcard" }
+
+# permissions
+accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanist" }
+
+# markdown
+markdown-renderer = { group = "com.mikepenz", name = "multiplatform-markdown-renderer", version.ref = "markdown" }
+markdown-renderer-m3 = { group = "com.mikepenz", name = "multiplatform-markdown-renderer-m3", version.ref = "markdown" }
+
+# barcode
+camera = { group = "androidx.camera", name = "camera-camera2", version.ref = "camera" }
+camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camera" }
+camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camera" }
+camera-barcode = { group = "com.google.mlkit", name = "barcode-scanning", version.ref = "barcode"}
+camera-guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
+
+# media
+androidx-media-exo = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
+androidx-media-ui = { group = "androidx.media3", name = "media3-ui-compose", version.ref = "media3" }
+androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
+androidx-media3-common = { group = "androidx.media3", name = "media3-common", version.ref = "media3" }
+
+# testing dependencies
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
+androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
+androidx-rules = { group = "androidx.test", name = "rules", version.ref = "rules" }
+lombok = { group = "org.projectlombok", name = "lombok", version.ref = "lombok" }
+kotlinx-coroutine-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutine-test" }
+
+[plugins]
+androidApplication = { id = "com.android.application", version.ref = "agp" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+androidLibrary = { id = "com.android.library", version.ref = "agp" }
+kaptLibrary = { id = "com.google.devtools.ksp", version.ref = "kapt" }
+hiltLibrary = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+serializationLibrary = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+sonarqube = { id = "org.sonarqube", version.ref = "sonarqube" }
