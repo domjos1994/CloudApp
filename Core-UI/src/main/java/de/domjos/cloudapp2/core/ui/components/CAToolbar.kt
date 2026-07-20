@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarColors
 import androidx.compose.material3.FloatingToolbarDefaults.ScreenOffset
@@ -45,7 +46,7 @@ import de.domjos.cloudapp2.core.ui.model.CAListItem
 import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun CAToolbar(expanded: Boolean, item: CAListItem?, actions: List<CAToolbarItem>, colorForeground: Color, colorBackground: Color, modifier: Modifier = Modifier) {
     val items = actions.filter { it.default }
