@@ -19,8 +19,7 @@ import de.domjos.cloudapp2.core.data.model.bookmarks.Bookmark
 import de.domjos.cloudapp2.core.data.model.bookmarks.Folder
 import de.domjos.cloudapp2.core.data.model.bookmarks.Share
 import de.domjos.cloudapp2.core.data.repository.BookmarkRepository
-import de.domjos.cloudapp2.core.ui.SnackBarItem
-import de.domjos.cloudapp2.core.ui.helper.ConnectivitySnackViewModel
+import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,7 +30,7 @@ import javax.inject.Inject
 @HiltViewModel
 class BookmarkViewModel @Inject constructor(
     private val bookmarkRepository: BookmarkRepository
-) : ConnectivitySnackViewModel() {
+) : ConnectivityViewModel() {
     private val _folders = MutableStateFlow(listOf<Folder>())
     val folders: StateFlow<List<Folder>> get() = _folders
     private val _bookmarks = MutableStateFlow(listOf<Bookmark>())
@@ -225,7 +224,7 @@ class BookmarkViewModel @Inject constructor(
 
                     getShares(Folder(id = folderId.toLong(), title = "", restId = folderId))
                 } else {
-                    printItem(SnackBarItem("${R.string.bookmarks_share_exists}", "error"))
+                    printMessage(R.string.bookmarks_share_exists, share)
                 }
             } catch (ex: Exception) {
                 printException(ex, share)
@@ -239,7 +238,7 @@ class BookmarkViewModel @Inject constructor(
                 bookmarkRepository.deleteShare(share, isConnected())
                 getShares(Folder(id = folderId.toLong(), title = "", restId = folderId))
             } catch (ex: Exception) {
-                printException(ex)
+                printException(ex, share)
             }
         }
     }
@@ -249,7 +248,7 @@ class BookmarkViewModel @Inject constructor(
             try {
                 _token.value = bookmarkRepository.getPublicLink(folder, isConnected(), ifNotExistsCreate)
             } catch (ex: Exception) {
-                printException(ex)
+                printException(ex, folder)
             }
         }
     }
@@ -260,7 +259,7 @@ class BookmarkViewModel @Inject constructor(
                 bookmarkRepository.deletePublicLink(folder, isConnected())
                 _token.value = null
             } catch (ex: Exception) {
-                printException(ex)
+                printException(ex, folder)
             }
         }
     }
@@ -275,7 +274,7 @@ class BookmarkViewModel @Inject constructor(
                     Toast.makeText(context, context.getString(R.string.data_shared_copied), Toast.LENGTH_SHORT).show()
                 }
             } catch (ex: Exception) {
-                printException(ex)
+                printException(ex, token)
             }
         }
     }

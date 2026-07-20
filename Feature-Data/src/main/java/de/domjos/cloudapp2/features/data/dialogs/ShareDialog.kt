@@ -36,11 +36,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.CheckedListBox
-import de.domjos.cloudapp2.core.ui.custom.DatePickerDocked
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
-import de.domjos.cloudapp2.core.ui.custom.DropDown
-import de.domjos.cloudapp2.core.ui.custom.DeleteDialog
+import de.domjos.cloudapp2.core.ui.components.CACheckedListBox
+import de.domjos.cloudapp2.core.ui.components.CADatePickerDocked
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
+import de.domjos.cloudapp2.core.ui.components.CADropDown
+import de.domjos.cloudapp2.core.ui.dialogs.CADeleteDialog
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.core.rest.model.shares.InsertShare
 import de.domjos.cloudapp2.core.rest.model.shares.Permissions
@@ -49,8 +49,8 @@ import de.domjos.cloudapp2.core.rest.model.shares.Types
 import de.domjos.cloudapp2.core.rest.model.shares.UpdateShare
 import de.domjos.cloudapp2.core.dav.model.web.Item
 import de.domjos.cloudapp2.core.rest.model.autocomplete.Item as AutoItem
-import de.domjos.cloudapp2.core.ui.custom.PasswordBox
-import de.domjos.cloudapp2.core.ui.custom.Validation
+import de.domjos.cloudapp2.core.ui.components.CAPasswordBox
+import de.domjos.cloudapp2.core.ui.model.CAValidation
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -100,7 +100,7 @@ fun ShareDialog(
     }
 
     if(showDeleteShareDialog.value) {
-        DeleteDialog(onShowDialog = {showDeleteShareDialog.value = it}, {
+        CADeleteDialog(onShowDialog = {showDeleteShareDialog.value = it}, {
             viewModel.deleteShare(shareId) {
                 showDialog(false)
                 onFinish(null)
@@ -139,7 +139,7 @@ fun ShareDialog(
     }
     var isPasswordValid by remember { mutableStateOf(password.text.isEmpty() || (password.text.isNotEmpty() && password.text.length > 4)) }
 
-    DialogWrapper(
+    CADialogWrapper(
         title = stringResource(R.string.data_share),
         onShowDialog = showDialog,
         onSave = {
@@ -191,7 +191,7 @@ fun ShareDialog(
         }
     ) { scheme ->
         Row {
-            DropDown(
+            CADropDown(
                 items = Types.getLabels(context),
                 initial = type,
                 onSelected = {
@@ -208,7 +208,7 @@ fun ShareDialog(
         Row {
             if(Types.fromString(type, context) != Types.Public) {
                 Column(Modifier.weight(1f)) {
-                    CheckedListBox(
+                    CACheckedListBox(
                         items = items,
                         checkedItems = selectedShareNames,
                         onCheckedChange = {
@@ -224,7 +224,7 @@ fun ShareDialog(
                 }
             }
             Column(Modifier.weight(1f)) {
-                CheckedListBox(
+                CACheckedListBox(
                     items = permissions,
                     checkedItems = selectedPermissions,
                     onCheckedChange = {
@@ -258,7 +258,7 @@ fun ShareDialog(
                 )
             }
             Column(Modifier.weight(9f)) {
-                PasswordBox(
+                CAPasswordBox(
                     value = password,
                     onValueChange = {
                         password = it
@@ -267,14 +267,14 @@ fun ShareDialog(
                     singleLine = true,
                     colorBackground = colorBackground,
                     colorForeground = colorForeground,
-                    validation = Validation(required = false, min = 4, max = 255),
+                    validation = CAValidation(required = false, min = 4, max = 255),
                     modifier = Modifier.fillMaxWidth(),
                     enabled = hasPassword
                 )
             }
         }
         Row {
-            DatePickerDocked(
+            CADatePickerDocked(
                 date = expireDate,
                 onValueChange = {
                     expireDate = it

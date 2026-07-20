@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.ConfirmationDialog
+import de.domjos.cloudapp2.core.ui.dialogs.CAConfirmationDialog
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 
 @Composable
@@ -22,7 +22,7 @@ fun PublicShareDialog(
     colorForeground: Color,
     colorBackground: Color
 ) {
-    ConfirmationDialog(
+    CAConfirmationDialog(
         onShowDialog = onShowDialog,
         action = onOkay,
         title = stringResource(R.string.data_shared_dialog),

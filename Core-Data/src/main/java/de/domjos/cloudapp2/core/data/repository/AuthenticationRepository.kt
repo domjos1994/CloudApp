@@ -30,12 +30,10 @@ interface AuthenticationRepository {
     suspend fun delete(authentication: Authentication)
 
     suspend fun getLoggedInUser(): Authentication?
-    suspend fun updateTheme(authentication: Authentication, force: Boolean): Authentication
+    suspend fun updateServer(authentication: Authentication, force: Boolean): Authentication
     suspend fun checkConnection(authentication: Authentication): User?
     suspend fun getCapabilities(authentication: Authentication?): Data?
     fun hasAuthentications(): Boolean
-
-    suspend fun hasApp(app: APP, connected: Boolean): Boolean
 }
 
 class DefaultAuthenticationRepository @Inject constructor(
@@ -53,29 +51,15 @@ class DefaultAuthenticationRepository @Inject constructor(
     override var authentications: Flow<List<Authentication>> =
         authenticationDAO.getAll()
 
-    private var request = AppRequest(authenticationDAO.getSelectedItem())
-
     override suspend fun check(authentication: Authentication) {
         authenticationDAO.unCheck()
         authentication.selected = true
         authenticationDAO.updateAuthentication(authentication)
         authentications = authenticationDAO.getAll()
-        this.request = AppRequest(authenticationDAO.getSelectedItem())
     }
 
     override fun hasAuthentications(): Boolean {
         return authenticationDAO.selected() != 0L
-    }
-
-    override suspend fun hasApp(app: APP, connected: Boolean): Boolean {
-        var state = true
-        try {
-            if(connected) {
-                val apps = this.request.getApps().first()
-                state = apps.contains(app.key)
-            }
-        } catch (_: Exception) {}
-        return state
     }
 
     override suspend fun insert(authentication: Authentication, msg: String): String {
@@ -86,7 +70,6 @@ class DefaultAuthenticationRepository @Inject constructor(
         } else {
             return msg
         }
-        this.request = AppRequest(authenticationDAO.getSelectedItem())
         return "$id"
     }
 
@@ -112,10 +95,10 @@ class DefaultAuthenticationRepository @Inject constructor(
 
     override suspend fun checkConnection(authentication: Authentication): User? {
         val ur = UserRequest(authentication)
-        return ur.checkConnection()
+        return ur.checkConnection(timeOut = 15)
     }
 
-    override suspend fun updateTheme(authentication: Authentication, force: Boolean): Authentication {
+    override suspend fun updateServer(authentication: Authentication, force: Boolean): Authentication {
         if(force || authentication.colorForeground?.isEmpty() == true) {
             val capabilities = getCapabilities(authentication)
             authentication.colorBackground = capabilities?.capabilities?.theming?.color ?: ""
@@ -124,6 +107,11 @@ class DefaultAuthenticationRepository @Inject constructor(
             authentication.spreed = if(capabilities?.capabilities?.spreed != null) "true" else "false"
             authentication.notes = if(capabilities?.capabilities?.notes != null) "true" else "false"
             authentication.thUrl = capabilities?.capabilities?.theming?.url ?: ""
+
+            val request = AppRequest(authentication)
+            val apps = request.getApps().first()
+            authentication.apps = apps.joinToString(";")
+
             val icon = capabilities?.capabilities?.theming?.logo ?: ""
             if(icon.isNotEmpty()) {
                 val stream = withContext(Dispatchers.IO) {
@@ -181,14 +169,4 @@ class DefaultAuthenticationRepository @Inject constructor(
         }
         return data
     }
-}
-
-enum class APP(val key: String) {
-    NOTIFICATION("notifications"),
-    NOTES("notes"),
-    CALENDAR("calendar"),
-    CONTACTS("contacts"),
-    TODOS("tasks"),
-    BOOKMARKS("bookmarks"),
-    CHATS("spreed")
 }

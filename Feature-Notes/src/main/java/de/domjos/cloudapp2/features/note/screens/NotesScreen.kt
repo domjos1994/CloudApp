@@ -49,13 +49,13 @@ import com.mikepenz.markdown.m3.markdownColor
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.notes.Note
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.DeleteDialog
-import de.domjos.cloudapp2.core.ui.custom.CAActionItem
-import de.domjos.cloudapp2.core.ui.custom.CAFilterElement
-import de.domjos.cloudapp2.core.ui.custom.CAListItem
-import de.domjos.cloudapp2.core.ui.custom.CAListView
-import de.domjos.cloudapp2.core.ui.custom.CAListViewConfig
-import de.domjos.cloudapp2.core.ui.custom.CAToolbarItem
+import de.domjos.cloudapp2.core.ui.dialogs.CADeleteDialog
+import de.domjos.cloudapp2.core.ui.model.CAActionItem
+import de.domjos.cloudapp2.core.ui.components.CAFilterElement
+import de.domjos.cloudapp2.core.ui.model.CAListItem
+import de.domjos.cloudapp2.core.ui.components.CAListView
+import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
+import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 import de.domjos.cloudapp2.features.note.dialogs.NoteDialog
 
 @Composable
@@ -137,7 +137,7 @@ fun NotesScreen(
         )
     }
     if(showDeleteDialog.value) {
-        DeleteDialog({showDeleteDialog.value = it}, {
+        CADeleteDialog({showDeleteDialog.value = it}, {
             onDeleteClick(selectedItem!!)
             selectedItem = null
         })

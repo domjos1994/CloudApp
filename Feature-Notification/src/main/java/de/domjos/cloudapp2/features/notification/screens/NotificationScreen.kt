@@ -39,16 +39,16 @@ import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import coil.size.Scale
-import de.domjos.cloudapp2.core.ui.custom.NoAuthenticationItem
+import de.domjos.cloudapp2.core.ui.views.CANoAuthenticationItem
 import de.domjos.cloudapp2.core.db.model.notifications.Notification
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.CAActionItem
-import de.domjos.cloudapp2.core.ui.custom.CAFilterElement
-import de.domjos.cloudapp2.core.ui.custom.CAListItem
-import de.domjos.cloudapp2.core.ui.custom.CAListView
-import de.domjos.cloudapp2.core.ui.custom.CAListViewConfig
+import de.domjos.cloudapp2.core.ui.components.CAFilterElement
+import de.domjos.cloudapp2.core.ui.model.CAListItem
+import de.domjos.cloudapp2.core.ui.components.CAListView
 import de.domjos.cloudapp2.core.ui.extensions.frontend
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
+import de.domjos.cloudapp2.core.ui.model.CAActionItem
+import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.features.notification.model.NotificationItem
 import java.util.UUID
 
@@ -201,7 +201,7 @@ fun NotificationScreen(
                         )
                     }
                 } else {
-                    NoAuthenticationItem(colorForeground, colorBackground, toAuths)
+                    CANoAuthenticationItem(colorForeground, colorBackground, toAuths)
                 }
             }
         }
@@ -268,12 +268,12 @@ fun convertNotificationToListItem(
         notification.notification.actions.forEach { action ->
             element.actions.add(
                 CAActionItem(
-                name = action.label,
-                action = {
-                    uriHandler.openUri(action.link)
-                    true
-                }
-            ))
+                    name = action.label,
+                    action = {
+                        uriHandler.openUri(action.link)
+                        true
+                    }
+                ))
         }
         if(notification.notification.app == "spreed" && notification.notification.objectType == "chat") {
             element.actions.add(

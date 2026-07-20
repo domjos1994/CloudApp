@@ -1,0 +1,823 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="History">
+    <option name="requestHistoryStates">
+      <list>
+        <requestHistoryState>
+          <option name="dateTime" value="1772175374207" />
+          <option name="id" value="9bb4289a-35c6-4eca-9419-e5f17d5b43a7" />
+          <option name="request">
+            <requestState>
+              <option name="id" value="4405141d-b2e7-464c-b4ed-8afd2f0186a0" />
+              <option name="method" value="GET" />
+              <option name="name" value="GetFolders" />
+              <option name="sortWeight" value="1000000" />
+              <option name="url" value="{{url}}{{bookmarkUrl}}{{endpoint}}" />
+            </requestState>
+          </option>
+          <option name="response">
+            <responseState>
+              <option name="bodyBytesBase64" value="eyJzdGF0dXMiOiJzdWNjZXNzIiwiZGF0YSI6W119" />
+              <option name="bodyString" value="{&#10;  &quot;status&quot;: &quot;success&quot;,&#10;  &quot;data&quot;: []&#10;}" />
+              <option name="code" value="200" />
+              <option name="connectionEstablishingTime" value="99" />
+              <option name="contentType" value="application/json; charset=utf-8" />
+              <option name="headers">
+                <list>
+                  <headerState>
+                    <option name="key" value="Date" />
+                    <option name="value" value="Fri, 27 Feb 2026 06:56:12 GMT" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Server" />
+                    <option name="value" value="Apache/2.4.62 (Debian)" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Referrer-Policy" />
+                    <option name="value" value="no-referrer" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Content-Type-Options" />
+                    <option name="value" value="nosniff" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Frame-Options" />
+                    <option name="value" value="SAMEORIGIN" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Permitted-Cross-Domain-Policies" />
+                    <option name="value" value="none" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Robots-Tag" />
+                    <option name="value" value="noindex, nofollow" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-XSS-Protection" />
+                    <option name="value" value="1; mode=block" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Powered-By" />
+                    <option name="value" value="PHP/8.2.27" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="occ6abe42qwm=732de24e8c060c05dd43fd5675e0836a; path=/; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="oc_sessionPassphrase=tYiz%2BAxQNmBTqWlTzFtnvmdGB09RID3JTX6fl%2FswBQ0oSEWqBRURsBzjZBBDsGTryRC5nrwsK4zyzrcy1Q4BM%2BdwW0oNBWP0PuQir9I0HFQgshTdvbrr%2BOQdRF066aSu; path=/; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="occ6abe42qwm=732de24e8c060c05dd43fd5675e0836a; path=/; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Security-Policy" />
+                    <option name="value" value="default-src 'none';base-uri 'none';manifest-src 'self';frame-ancestors 'none'" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_sameSiteCookielax=true; path=/; httponly;expires=Fri, 31-Dec-2100 23:59:59 GMT; SameSite=lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_sameSiteCookiestrict=true; path=/; httponly;expires=Fri, 31-Dec-2100 23:59:59 GMT; SameSite=strict" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="occ6abe42qwm=732de24e8c060c05dd43fd5675e0836a; path=/; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="occ6abe42qwm=732de24e8c060c05dd43fd5675e0836a; path=/; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="occ6abe42qwm=e0163ad6899a3560af2acf855a700129; path=/; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="cookie_test=test; expires=Fri, 27 Feb 2026 07:56:13 GMT; Max-Age=3600" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="occ6abe42qwm=3e540bd29c25e51f9699efd328e92cf5; path=/; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Request-Id" />
+                    <option name="value" value="7XHBoz1V184dWaV8Cxum" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Cache-Control" />
+                    <option name="value" value="no-cache, must-revalidate" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Feature-Policy" />
+                    <option name="value" value="autoplay 'none';camera 'none';fullscreen 'none';geolocation 'none';microphone 'none';payment 'none'" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Expires" />
+                    <option name="value" value="Sat, 26 Jul 1997 05:00:00 GMT" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Encoding" />
+                    <option name="value" value="gzip" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Length" />
+                    <option name="value" value="50" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Keep-Alive" />
+                    <option name="value" value="timeout=5, max=100" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Connection" />
+                    <option name="value" value="Keep-Alive" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Type" />
+                    <option name="value" value="application/json; charset=utf-8" />
+                  </headerState>
+                </list>
+              </option>
+              <option name="id" value="9bb4289a-35c6-4eca-9419-e5f17d5b43a7" />
+              <option name="message" value="OK" />
+              <option name="prettyResponseType" value="JSON" />
+              <option name="rawBodyString" value="{&quot;status&quot;:&quot;success&quot;,&quot;data&quot;:[]}" />
+              <option name="size" value="50" />
+              <option name="time" value="1326" />
+            </responseState>
+          </option>
+          <option name="workspaceId" value="b4d0de5b-0d56-48fd-9d52-3c9c58ed80ed" />
+        </requestHistoryState>
+        <requestHistoryState>
+          <option name="dateTime" value="1772175383445" />
+          <option name="id" value="29723c2d-6379-46f4-ba02-208f76ad4e5d" />
+          <option name="request">
+            <requestState>
+              <option name="id" value="4405141d-b2e7-464c-b4ed-8afd2f0186a0" />
+              <option name="method" value="GET" />
+              <option name="name" value="GetFolders" />
+              <option name="sortWeight" value="1000000" />
+              <option name="url" value="{{url}}{{bookmarkUrl}}{{endpoint}}" />
+            </requestState>
+          </option>
+          <option name="response">
+            <responseState>
+              <option name="bodyBytesBase64" value="eyJzdGF0dXMiOiJzdWNjZXNzIiwiZGF0YSI6W3siaWQiOjgsInRpdGxlIjoiVGVzdC1Gb2xkZXIiLCJ1c2VySWQiOiJkb21qb3MiLCJ1c2VyRGlzcGxheU5hbWUiOiJEb21pbmljIEpvYXMiLCJwYXJlbnRfZm9sZGVyIjotMSwiY2hpbGRyZW4iOlt7ImlkIjo5LCJ0aXRsZSI6IlNjaG9yc2NoIiwidXNlcklkIjoiZG9tam9zIiwidXNlckRpc3BsYXlOYW1lIjoiRG9taW5pYyBKb2FzIiwicGFyZW50X2ZvbGRlciI6OCwiY2hpbGRyZW4iOltdfV19LHsiaWQiOjEwLCJ0aXRsZSI6IktyYWxvcyIsInVzZXJJZCI6ImRvbWpvcyIsInVzZXJEaXNwbGF5TmFtZSI6IkRvbWluaWMgSm9hcyIsInBhcmVudF9mb2xkZXIiOi0xLCJjaGlsZHJlbiI6W119XSwidGlja2V0IjoiY2I2M2FlZGJhNTg4NDUwYjU3MjUyNzZkMDhiN2VjOGE4YjlmZTUzOThlZWRiMjcxNDgwMzdmYzgzYTUyZWFhMmNjM2UyZThjNTM0ZmVmZmNiM2Y4YmRmZDY2YmJkYTNjfGYzZjZhNTcxYmUzYWEzZWUwNzRjMTg0YjljYmRlNjA0fGRjODU3MTZhNjA1Y2Y3ZWI2NjcwOGQ1MmY1NWQxOGVlNWMxOTBiZjM4YWRlNGMzNThlOTdlMzRjMDllMjc5NWI4MjFhZWY1YmUwZThiY2E4OWYzM2NlMzIxNTVlMmNjYWU4NWVlZTIxNjk0NTAwNDdjNTFjNmY0ODM0YWJmMjZjfDMifQ==" />
+              <option name="bodyString" value="{&#10;  &quot;status&quot;: &quot;success&quot;,&#10;  &quot;data&quot;: [&#10;    {&#10;      &quot;id&quot;: 8,&#10;      &quot;title&quot;: &quot;Test-Folder&quot;,&#10;      &quot;userId&quot;: &quot;domjos&quot;,&#10;      &quot;userDisplayName&quot;: &quot;Dominic Joas&quot;,&#10;      &quot;parent_folder&quot;: -1,&#10;      &quot;children&quot;: [&#10;        {&#10;          &quot;id&quot;: 9,&#10;          &quot;title&quot;: &quot;Schorsch&quot;,&#10;          &quot;userId&quot;: &quot;domjos&quot;,&#10;          &quot;userDisplayName&quot;: &quot;Dominic Joas&quot;,&#10;          &quot;parent_folder&quot;: 8,&#10;          &quot;children&quot;: []&#10;        }&#10;      ]&#10;    },&#10;    {&#10;      &quot;id&quot;: 10,&#10;      &quot;title&quot;: &quot;Kralos&quot;,&#10;      &quot;userId&quot;: &quot;domjos&quot;,&#10;      &quot;userDisplayName&quot;: &quot;Dominic Joas&quot;,&#10;      &quot;parent_folder&quot;: -1,&#10;      &quot;children&quot;: []&#10;    }&#10;  ],&#10;  &quot;ticket&quot;: &quot;cb63aedba588450b5725276d08b7ec8a8b9fe5398eedb27148037fc83a52eaa2cc3e2e8c534feffcb3f8bdfd66bbda3c|f3f6a571be3aa3ee074c184b9cbde604|dc85716a605cf7eb66708d52f55d18ee5c190bf38ade4c358e97e34c09e2795b821aef5be0e8bca89f33ce32155e2ccae85eee2169450047c51c6f4834abf26c|3&quot;&#10;}" />
+              <option name="code" value="200" />
+              <option name="connectionEstablishingTime" value="41" />
+              <option name="contentType" value="application/json; charset=utf-8" />
+              <option name="headers">
+                <list>
+                  <headerState>
+                    <option name="key" value="Date" />
+                    <option name="value" value="Fri, 27 Feb 2026 06:56:22 GMT" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Server" />
+                    <option name="value" value="Apache/2.4.65 (Debian)" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Strict-Transport-Security" />
+                    <option name="value" value="max-age=15552000; includeSubDomains" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-XSS-Protection" />
+                    <option name="value" value="1; mode=block" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Content-Type-Options" />
+                    <option name="value" value="nosniff" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Frame-Options" />
+                    <option name="value" value="SAMEORIGIN" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Permitted-Cross-Domain-Policies" />
+                    <option name="value" value="none" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Robots-Tag" />
+                    <option name="value" value="noindex, nofollow" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Referrer-Policy" />
+                    <option name="value" value="no-referrer" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=8af043095020d0646f778ba2e03a9ad0; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="oc_sessionPassphrase=3yWjMNqb2xFzgnI4ZHRRH29QlKOo7chYY3TYcV%2BmXVdB%2B5tuk5p7bSyA8FAY%2FMIyg5rW%2F%2B0tUl%2F4sVedp0%2FTE9DbuDgDWVhFV%2BYY9SKlFuvG1DmgrxpmqZranuaiW%2FLe; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=8af043095020d0646f778ba2e03a9ad0; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Security-Policy" />
+                    <option name="value" value="default-src 'none';base-uri 'none';manifest-src 'self';frame-ancestors 'none'" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_sameSiteCookielax=true; path=/nextcloud; httponly;secure; expires=Fri, 31-Dec-2100 23:59:59 GMT; SameSite=lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_sameSiteCookiestrict=true; path=/nextcloud; httponly;secure; expires=Fri, 31-Dec-2100 23:59:59 GMT; SameSite=strict" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=8af043095020d0646f778ba2e03a9ad0; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=8af043095020d0646f778ba2e03a9ad0; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=bdee0ce40a98e2d6202f1093b52c0315; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="cookie_test=test; expires=Fri, 27 Feb 2026 07:56:22 GMT; Max-Age=3600" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c7d37804bce25ce61b1007c6ca367c64; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Request-Id" />
+                    <option name="value" value="N9HEYqmadIuac917Lyrz" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Cache-Control" />
+                    <option name="value" value="no-cache, must-revalidate" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Feature-Policy" />
+                    <option name="value" value="autoplay 'none';camera 'none';fullscreen 'none';geolocation 'none';microphone 'none';payment 'none'" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-User-Id" />
+                    <option name="value" value="domjos" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Expires" />
+                    <option name="value" value="Sat, 26 Jul 1997 05:00:00 GMT" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Encoding" />
+                    <option name="value" value="gzip" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Length" />
+                    <option name="value" value="348" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Keep-Alive" />
+                    <option name="value" value="timeout=5, max=100" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Connection" />
+                    <option name="value" value="Keep-Alive" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Type" />
+                    <option name="value" value="application/json; charset=utf-8" />
+                  </headerState>
+                </list>
+              </option>
+              <option name="id" value="29723c2d-6379-46f4-ba02-208f76ad4e5d" />
+              <option name="message" value="OK" />
+              <option name="prettyResponseType" value="JSON" />
+              <option name="rawBodyString" value="{&quot;status&quot;:&quot;success&quot;,&quot;data&quot;:[{&quot;id&quot;:8,&quot;title&quot;:&quot;Test-Folder&quot;,&quot;userId&quot;:&quot;domjos&quot;,&quot;userDisplayName&quot;:&quot;Dominic Joas&quot;,&quot;parent_folder&quot;:-1,&quot;children&quot;:[{&quot;id&quot;:9,&quot;title&quot;:&quot;Schorsch&quot;,&quot;userId&quot;:&quot;domjos&quot;,&quot;userDisplayName&quot;:&quot;Dominic Joas&quot;,&quot;parent_folder&quot;:8,&quot;children&quot;:[]}]},{&quot;id&quot;:10,&quot;title&quot;:&quot;Kralos&quot;,&quot;userId&quot;:&quot;domjos&quot;,&quot;userDisplayName&quot;:&quot;Dominic Joas&quot;,&quot;parent_folder&quot;:-1,&quot;children&quot;:[]}],&quot;ticket&quot;:&quot;cb63aedba588450b5725276d08b7ec8a8b9fe5398eedb27148037fc83a52eaa2cc3e2e8c534feffcb3f8bdfd66bbda3c|f3f6a571be3aa3ee074c184b9cbde604|dc85716a605cf7eb66708d52f55d18ee5c190bf38ade4c358e97e34c09e2795b821aef5be0e8bca89f33ce32155e2ccae85eee2169450047c51c6f4834abf26c|3&quot;}" />
+              <option name="size" value="348" />
+              <option name="time" value="1259" />
+            </responseState>
+          </option>
+          <option name="workspaceId" value="b4d0de5b-0d56-48fd-9d52-3c9c58ed80ed" />
+        </requestHistoryState>
+        <requestHistoryState>
+          <option name="dateTime" value="1772175442024" />
+          <option name="id" value="1d2fb3a4-f228-423a-bf6c-e4c19ba7e9f8" />
+          <option name="request">
+            <requestState>
+              <option name="id" value="4405141d-b2e7-464c-b4ed-8afd2f0186a0" />
+              <option name="method" value="GET" />
+              <option name="name" value="GetFolders" />
+              <option name="sortWeight" value="1000000" />
+              <option name="url" value="{{url}}{{bookmarkUrl}}{{endpoint}}/10" />
+            </requestState>
+          </option>
+          <option name="response">
+            <responseState>
+              <option name="bodyBytesBase64" value="eyJzdGF0dXMiOiJzdWNjZXNzIiwiaXRlbSI6eyJpZCI6MTAsInRpdGxlIjoiS3JhbG9zIiwidXNlcklkIjoiZG9tam9zIiwicGFyZW50X2ZvbGRlciI6LTEsInVzZXJEaXNwbGF5TmFtZSI6IkRvbWluaWMgSm9hcyJ9LCJ0aWNrZXQiOiI4ZDAxMDM4NWQ4OTczYTA5ZGY3OTAyY2YzMjlmOTI5MmYyZThiNjdhZmE1MzcwYTgxOTlmNDFmNmVjY2UxNjY5YjExYzU3N2JjN2VhMGY5MDU5YWRhYzk5MmQ2NTg3NTd8YzczNzAwZWRjYTJiMDFkZTI3NDI4YmZhZDYxYmZmYmV8YWIyNDEzNzg2ZjcxNDczNDQ2NmYzYWIxOGIwYzY5YWNlNThkOTRmN2UwMDhhMzBlMThhMjJmNzVkODdkYzg5Mjk2NmY0YjE2OTY0MDM5ZDBkMmIxYWFjYjg5NGM1YTA4ZmRiNjYyNDA3MDUzZjllNWRkYWVmMzUxODNhODAwM2R8MyJ9" />
+              <option name="bodyString" value="{&#10;  &quot;status&quot;: &quot;success&quot;,&#10;  &quot;item&quot;: {&#10;    &quot;id&quot;: 10,&#10;    &quot;title&quot;: &quot;Kralos&quot;,&#10;    &quot;userId&quot;: &quot;domjos&quot;,&#10;    &quot;parent_folder&quot;: -1,&#10;    &quot;userDisplayName&quot;: &quot;Dominic Joas&quot;&#10;  },&#10;  &quot;ticket&quot;: &quot;8d010385d8973a09df7902cf329f9292f2e8b67afa5370a8199f41f6ecce1669b11c577bc7ea0f9059adac992d658757|c73700edca2b01de27428bfad61bffbe|ab2413786f714734466f3ab18b0c69ace58d94f7e008a30e18a22f75d87dc892966f4b16964039d0d2b1aacb894c5a08fdb662407053f9e5ddaef35183a8003d|3&quot;&#10;}" />
+              <option name="code" value="200" />
+              <option name="connectionEstablishingTime" value="38" />
+              <option name="contentType" value="application/json; charset=utf-8" />
+              <option name="headers">
+                <list>
+                  <headerState>
+                    <option name="key" value="Date" />
+                    <option name="value" value="Fri, 27 Feb 2026 06:57:19 GMT" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Server" />
+                    <option name="value" value="Apache/2.4.65 (Debian)" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Strict-Transport-Security" />
+                    <option name="value" value="max-age=15552000; includeSubDomains" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-XSS-Protection" />
+                    <option name="value" value="1; mode=block" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Content-Type-Options" />
+                    <option name="value" value="nosniff" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Frame-Options" />
+                    <option name="value" value="SAMEORIGIN" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Permitted-Cross-Domain-Policies" />
+                    <option name="value" value="none" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Robots-Tag" />
+                    <option name="value" value="noindex, nofollow" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Referrer-Policy" />
+                    <option name="value" value="no-referrer" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Security-Policy" />
+                    <option name="value" value="default-src 'none';base-uri 'none';manifest-src 'self';frame-ancestors 'none'" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c7d37804bce25ce61b1007c6ca367c64; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c7d37804bce25ce61b1007c6ca367c64; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c7d37804bce25ce61b1007c6ca367c64; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_username=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_token=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_session_id=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_username=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud/; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_token=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud/; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_session_id=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud/; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c7d37804bce25ce61b1007c6ca367c64; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=5633c024585a68345f0569853d970727; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=5633c024585a68345f0569853d970727; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=5633c024585a68345f0569853d970727; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=58b4d0fe200e3747971ebd05b0364937; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c020c2c064ba8c52298579f6e4d93bda; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Request-Id" />
+                    <option name="value" value="gNaHpx4Bi55rHSHBeMfA" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Cache-Control" />
+                    <option name="value" value="no-cache, no-store, must-revalidate" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Feature-Policy" />
+                    <option name="value" value="autoplay 'none';camera 'none';fullscreen 'none';geolocation 'none';microphone 'none';payment 'none'" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-User-Id" />
+                    <option name="value" value="domjos" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Encoding" />
+                    <option name="value" value="gzip" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Length" />
+                    <option name="value" value="298" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Keep-Alive" />
+                    <option name="value" value="timeout=5, max=100" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Connection" />
+                    <option name="value" value="Keep-Alive" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Type" />
+                    <option name="value" value="application/json; charset=utf-8" />
+                  </headerState>
+                </list>
+              </option>
+              <option name="id" value="1d2fb3a4-f228-423a-bf6c-e4c19ba7e9f8" />
+              <option name="message" value="OK" />
+              <option name="prettyResponseType" value="JSON" />
+              <option name="rawBodyString" value="{&quot;status&quot;:&quot;success&quot;,&quot;item&quot;:{&quot;id&quot;:10,&quot;title&quot;:&quot;Kralos&quot;,&quot;userId&quot;:&quot;domjos&quot;,&quot;parent_folder&quot;:-1,&quot;userDisplayName&quot;:&quot;Dominic Joas&quot;},&quot;ticket&quot;:&quot;8d010385d8973a09df7902cf329f9292f2e8b67afa5370a8199f41f6ecce1669b11c577bc7ea0f9059adac992d658757|c73700edca2b01de27428bfad61bffbe|ab2413786f714734466f3ab18b0c69ace58d94f7e008a30e18a22f75d87dc892966f4b16964039d0d2b1aacb894c5a08fdb662407053f9e5ddaef35183a8003d|3&quot;}" />
+              <option name="size" value="298" />
+              <option name="time" value="1995" />
+            </responseState>
+          </option>
+          <option name="workspaceId" value="b4d0de5b-0d56-48fd-9d52-3c9c58ed80ed" />
+        </requestHistoryState>
+        <requestHistoryState>
+          <option name="dateTime" value="1772175547805" />
+          <option name="id" value="d03d28f0-82ec-4c11-b56b-27fe15cbc85c" />
+          <option name="request">
+            <requestState>
+              <option name="id" value="2f6bf2a4-cde8-49c7-a0b9-d7a3472408ce" />
+              <option name="method" value="GET" />
+              <option name="name" value="GetBookmarks" />
+              <option name="sortWeight" value="1000000" />
+              <option name="url" value="{{url}}{{bookmarkUrl}}{{endpoint}}" />
+            </requestState>
+          </option>
+          <option name="response">
+            <responseState>
+              <option name="bodyBytesBase64" value="PCFET0NUWVBFIGh0bWw+CjxodG1sIGNsYXNzPSJuZy1jc3AiIGRhdGEtcGxhY2Vob2xkZXItZm9jdXM9ImZhbHNlIiBsYW5nPSJkZS1ERSIgZGF0YS1sb2NhbGU9ImRlIiB0cmFuc2xhdGU9Im5vIiA+Cgk8aGVhZAogZGF0YS1yZXF1ZXN0dG9rZW49IiI+CgkJPG1ldGEgY2hhcnNldD0idXRmLTgiPgoJCTx0aXRsZT4KCQkJTmV4dGNsb3VkCQk8L3RpdGxlPgoJCTxtZXRhIG5hbWU9ImNzcC1ub25jZSIgbm9uY2U9IjR2NzlDM052MG1LT0NYRVRhSHVyd29KTWg3UTFkYnFDRHdyY1ZteUYyYkU9Ij4KCQk8bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLCBpbml0aWFsLXNjYWxlPTEuMCwgbWluaW11bS1zY2FsZT0xLjAiPgoJCQkJPG1ldGEgbmFtZT0iYXBwbGUtaXR1bmVzLWFwcCIgY29udGVudD0iYXBwLWlkPTExMjU0MjAxMDIiPgoJCQkJPG1ldGEgbmFtZT0idGhlbWUtY29sb3IiIGNvbnRlbnQ9IiMwMDY3OWUiPgoJCTxsaW5rIHJlbD0iaWNvbiIgaHJlZj0iL25leHRjbG91ZC9pbmRleC5waHAvYXBwcy90aGVtaW5nL2Zhdmljb24/dj1mMjI4ODQ4OCI+CgkJPGxpbmsgcmVsPSJhcHBsZS10b3VjaC1pY29uIiBocmVmPSIvbmV4dGNsb3VkL2luZGV4LnBocC9hcHBzL3RoZW1pbmcvaWNvbj92PWYyMjg4NDg4Ij4KCQk8bGluayByZWw9Im1hc2staWNvbiIgc2l6ZXM9ImFueSIgaHJlZj0iL25leHRjbG91ZC9jb3JlL2ltZy9mYXZpY29uLW1hc2suc3ZnIiBjb2xvcj0iIzAwNjc5ZSI+CgkJPGxpbmsgcmVsPSJtYW5pZmVzdCIgaHJlZj0iL25leHRjbG91ZC9jb3JlL2ltZy9tYW5pZmVzdC5qc29uIiBjcm9zc29yaWdpbj0idXNlLWNyZWRlbnRpYWxzIj4KCQk8bGluayByZWw9InN0eWxlc2hlZXQiIGhyZWY9Ii9uZXh0Y2xvdWQvY29yZS9jc3Mvc2VydmVyLmNzcz92PWNmY2QyMDg0LTAiPgo8bGluayByZWw9InN0eWxlc2hlZXQiIGhyZWY9Ii9uZXh0Y2xvdWQvYXBwcy9maXJzdHJ1bndpemFyZC9jc3MvZmlyc3RydW53aXphcmQtc3R5bGUuY3NzP3Y9NDcwNzZkMTItMCI+CjxsaW5rIHJlbD0ic3R5bGVzaGVldCIgaHJlZj0iL25leHRjbG91ZC9hcHBzL25vdGVzL2Nzcy9nbG9iYWwuY3NzP3Y9M2ViYzc4YmMtMCI+CjxsaW5rIHJlbD0ic3R5bGVzaGVldCIgaHJlZj0iL25leHRjbG91ZC9hcHBzL3RoZW1pbmcvY3NzL2RlZmF1bHQuY3NzP3Y9YmMxMjAyY2YtMCI+CjxsaW5rIHJlbD0ic3R5bGVzaGVldCIgaHJlZj0iL25leHRjbG91ZC9jb3JlL2Nzcy9ndWVzdC5jc3M/dj1jZmNkMjA4NC0wIj4KCQk8c2NyaXB0IG5vbmNlPSI0djc5QzNOdjBtS09DWEVUYUh1cndvSk1oN1ExZGJxQ0R3cmNWbXlGMmJFPSIgZGVmZXIgc3JjPSIvbmV4dGNsb3VkL2Rpc3QvY29yZS1jb21tb24uanM/dj1kNGUzYjE3Yy0wIj48L3NjcmlwdD4KPHNjcmlwdCBub25jZT0iNHY3OUMzTnYwbUtPQ1hFVGFIdXJ3b0pNaDdRMWRicUNEd3JjVm15RjJiRT0iIGRlZmVyIHNyYz0iL25leHRjbG91ZC9kaXN0L2NvcmUtbWFpbi5qcz92PWQ0ZTNiMTdjLTAiPjwvc2NyaXB0Pgo8c2NyaXB0IG5vbmNlPSI0djc5QzNOdjBtS09DWEVUYUh1cndvSk1oN1ExZGJxQ0R3cmNWbXlGMmJFPSIgZGVmZXIgc3JjPSIvbmV4dGNsb3VkL2FwcHMvdXBkYXRlbm90aWZpY2F0aW9uL2wxMG4vZGVfREUuanM/dj1kNGUzYjE3Yy0wIj48L3NjcmlwdD4KPHNjcmlwdCBub25jZT0iNHY3OUMzTnYwbUtPQ1hFVGFIdXJ3b0pNaDdRMWRicUNEd3JjVm15RjJiRT0iIGRlZmVyIHNyYz0iL25leHRjbG91ZC9kaXN0L3VwZGF0ZW5vdGlmaWNhdGlvbi1pbml0LmpzP3Y9ZDRlM2IxN2MtMCI+PC9zY3JpcHQ+CjxzY3JpcHQgbm9uY2U9IjR2NzlDM052MG1LT0NYRVRhSHVyd29KTWg3UTFkYnFDRHdyY1ZteUYyYkU9IiBkZWZlciBzcmM9Ii9uZXh0Y2xvdWQvY29yZS9sMTBuL2RlX0RFLmpzP3Y9ZDRlM2IxN2MtMCI+PC9zY3JpcHQ+CjxzY3JpcHQgbm9uY2U9IjR2NzlDM052MG1LT0NYRVRhSHVyd29KTWg3UTFkYnFDRHdyY1ZteUYyYkU9IiBkZWZlciBzcmM9Ii9uZXh0Y2xvdWQvY29yZS9sMTBuL2RlX0RFLmpzP3Y9ZDRlM2IxN2MtMCI+PC9zY3JpcHQ+CjxzY3JpcHQgbm9uY2U9IjR2NzlDM052MG1LT0NYRVRhSHVyd29KTWg3UTFkYnFDRHdyY1ZteUYyYkU9IiBkZWZlciBzcmM9Ii9uZXh0Y2xvdWQvYXBwcy9jYWxlbmRhci9sMTBuL2RlX0RFLmpzP3Y9ZDRlM2IxN2MtMCI+PC9zY3JpcHQ+CjxzY3JpcHQgbm9uY2U9IjR2NzlDM052MG1LT0NYRVRhSHVyd29KTWg3UTFkYnFDRHdyY1ZteUYyYkU9IiBkZWZlciBzcmM9Ii9uZXh0Y2xvdWQvYXBwcy9jYWxlbmRhci9qcy9jYWxlbmRhci1jb250YWN0cy1tZW51LmpzP3Y9ZDRlM2IxN2MtMCI+PC9zY3JpcHQ+CjxzY3JpcHQgbm9uY2U9IjR2NzlDM052MG1LT0NYRVRhSHVyd29KTWg3UTFkYnFDRHdyY1ZteUYyYkU9IiBkZWZlciBzcmM9Ii9uZXh0Y2xvdWQvYXBwcy9maXJzdHJ1bndpemFyZC9sMTBuL2RlX0RFLmpzP3Y9ZDRlM2IxN2MtMCI+PC9zY3JpcHQ+CjxzY3JpcHQgbm9uY2U9IjR2NzlDM052MG1LT0NYRVRhSHVyd29KTWg3UTFkYnFDRHdyY1ZteUYyYkU9IiBkZWZlciBzcmM9Ii9uZXh0Y2xvdWQvYXBwcy9maXJzdHJ1bndpemFyZC9qcy9maXJzdHJ1bndpemFyZC1hYm91dC5tanM/dj1kNGUzYjE3Yy0wIiB0eXBlPSJtb2R1bGUiPjwvc2NyaXB0Pgo8c2NyaXB0IG5vbmNlPSI0djc5QzNOdjBtS09DWEVUYUh1cndvSk1oN1ExZGJxQ0R3cmNWbXlGMmJFPSIgZGVmZXIgc3JjPSIvbmV4dGNsb3VkL2FwcHMvdGhlbWluZy9sMTBuL2RlX0RFLmpzP3Y9ZDRlM2IxN2MtMCI+PC9zY3JpcHQ+CjxzY3JpcHQgbm9uY2U9IjR2NzlDM052MG1LT0NYRVRhSHVyd29KTWg3UTFkYnFDRHdyY1ZteUYyYkU9IiBkZWZlciBzcmM9Ii9uZXh0Y2xvdWQvYXBwcy90aGVtaW5nL2pzL3RoZW1pbmcuanM/dj1kNGUzYjE3Yy0wIj48L3NjcmlwdD4KPHNjcmlwdCBub25jZT0iNHY3OUMzTnYwbUtPQ1hFVGFIdXJ3b0pNaDdRMWRicUNEd3JjVm15RjJiRT0iIGRlZmVyIHNyYz0iL25leHRjbG91ZC9hcHBzL2ZpbGVzX3NoYXJpbmcvbDEwbi9kZV9ERS5qcz92PWQ0ZTNiMTdjLTAiPjwvc2NyaXB0Pgo8c2NyaXB0IG5vbmNlPSI0djc5QzNOdjBtS09DWEVUYUh1cndvSk1oN1ExZGJxQ0R3cmNWbXlGMmJFPSIgZGVmZXIgc3JjPSIvbmV4dGNsb3VkL2Rpc3QvZmlsZXNfc2hhcmluZy1tYWluLmpzP3Y9ZDRlM2IxN2MtMCI+PC9zY3JpcHQ+CgkJPGxpbmsgcmVsPSJzdHlsZXNoZWV0IiBtZWRpYT0iIiBocmVmPSIvbmV4dGNsb3VkL2luZGV4LnBocC9hcHBzL3RoZW1pbmcvdGhlbWUvZGVmYXVsdC5jc3M/cGxhaW49MSZhbXA7dj1mMjI4ODQ4OCIgY2xhc3M9InRoZW1lIi8+PGxpbmsgcmVsPSJzdHlsZXNoZWV0IiBtZWRpYT0iKHByZWZlcnMtY29sb3Itc2NoZW1lOiBsaWdodCkiIGhyZWY9Ii9uZXh0Y2xvdWQvaW5kZXgucGhwL2FwcHMvdGhlbWluZy90aGVtZS9saWdodC5jc3M/cGxhaW49MSZhbXA7dj1mMjI4ODQ4OCIgY2xhc3M9InRoZW1lIi8+PGxpbmsgcmVsPSJzdHlsZXNoZWV0IiBtZWRpYT0iKHByZWZlcnMtY29sb3Itc2NoZW1lOiBkYXJrKSIgaHJlZj0iL25leHRjbG91ZC9pbmRleC5waHAvYXBwcy90aGVtaW5nL3RoZW1lL2RhcmsuY3NzP3BsYWluPTEmYW1wO3Y9ZjIyODg0ODgiIGNsYXNzPSJ0aGVtZSIvPjxsaW5rIHJlbD0ic3R5bGVzaGVldCIgbWVkaWE9IihwcmVmZXJzLWNvbnRyYXN0OiBtb3JlKSIgaHJlZj0iL25leHRjbG91ZC9pbmRleC5waHAvYXBwcy90aGVtaW5nL3RoZW1lL2xpZ2h0LWhpZ2hjb250cmFzdC5jc3M/cGxhaW49MSZhbXA7dj1mMjI4ODQ4OCIgY2xhc3M9InRoZW1lIi8+PGxpbmsgcmVsPSJzdHlsZXNoZWV0IiBtZWRpYT0iKHByZWZlcnMtY29sb3Itc2NoZW1lOiBkYXJrKSBhbmQgKHByZWZlcnMtY29udHJhc3Q6IG1vcmUpIiBocmVmPSIvbmV4dGNsb3VkL2luZGV4LnBocC9hcHBzL3RoZW1pbmcvdGhlbWUvZGFyay1oaWdoY29udHJhc3QuY3NzP3BsYWluPTEmYW1wO3Y9ZjIyODg0ODgiIGNsYXNzPSJ0aGVtZSIvPjxsaW5rIHJlbD0ic3R5bGVzaGVldCIgbWVkaWE9IiIgaHJlZj0iL25leHRjbG91ZC9pbmRleC5waHAvYXBwcy90aGVtaW5nL3RoZW1lL2xpZ2h0LmNzcz9wbGFpbj0wJmFtcDt2PWYyMjg4NDg4IiBjbGFzcz0idGhlbWUiLz48bGluayByZWw9InN0eWxlc2hlZXQiIG1lZGlhPSIiIGhyZWY9Ii9uZXh0Y2xvdWQvaW5kZXgucGhwL2FwcHMvdGhlbWluZy90aGVtZS9kYXJrLmNzcz9wbGFpbj0wJmFtcDt2PWYyMjg4NDg4IiBjbGFzcz0idGhlbWUiLz48bGluayByZWw9InN0eWxlc2hlZXQiIG1lZGlhPSIiIGhyZWY9Ii9uZXh0Y2xvdWQvaW5kZXgucGhwL2FwcHMvdGhlbWluZy90aGVtZS9saWdodC1oaWdoY29udHJhc3QuY3NzP3BsYWluPTAmYW1wO3Y9ZjIyODg0ODgiIGNsYXNzPSJ0aGVtZSIvPjxsaW5rIHJlbD0ic3R5bGVzaGVldCIgbWVkaWE9IiIgaHJlZj0iL25leHRjbG91ZC9pbmRleC5waHAvYXBwcy90aGVtaW5nL3RoZW1lL2RhcmstaGlnaGNvbnRyYXN0LmNzcz9wbGFpbj0wJmFtcDt2PWYyMjg4NDg4IiBjbGFzcz0idGhlbWUiLz48bGluayByZWw9InN0eWxlc2hlZXQiIG1lZGlhPSIiIGhyZWY9Ii9uZXh0Y2xvdWQvaW5kZXgucGhwL2FwcHMvdGhlbWluZy90aGVtZS9vcGVuZHlzbGV4aWMuY3NzP3BsYWluPTAmYW1wO3Y9ZjIyODg0ODgiIGNsYXNzPSJ0aGVtZSIvPjxtZXRhIG5hbWU9ImNvbG9yLXNjaGVtZSIgY29udGVudD0ibGlnaHQgZGFyayIvPgk8L2hlYWQ+Cgk8Ym9keSBpZD0iYm9keS1sb2dpbiIgZGF0YS10aGVtZS1kZWZhdWx0ICBkYXRhLXRoZW1lcz0iZGVmYXVsdCI+CgkJPG5vc2NyaXB0PgoJPGRpdiBpZD0ibm9qYXZhc2NyaXB0Ij4KCQk8ZGl2PgoJCQlEaWVzZSBBbndlbmR1bmcgYmVuw7Z0aWd0IEphdmFTY3JpcHQgenVtIG9yZG51bmdzZ2Vtw6TDn2VuIEJldHJpZWIuIEJpdHRlIDxhIGhyZWY9Imh0dHBzOi8vd3d3LmVuYWJsZS1qYXZhc2NyaXB0LmNvbS8iIHRhcmdldD0iX2JsYW5rIiByZWw9Im5vcmVmZXJyZXIgbm9vcGVuZXIiPmFrdGl2aWVyZW4gU2llIEphdmFTY3JpcHQ8L2E+IHVuZCBsYWRlbiBTaWUgZGllIFNlaXRlIG5ldS4JCTwvZGl2PgoJPC9kaXY+Cjwvbm9zY3JpcHQ+CgkJPGRpdiBpZD0iaW5pdGlhbC1zdGF0ZS1jb250YWluZXIiIHN0eWxlPSJkaXNwbGF5OiBub25lOyI+CgkJCTxpbnB1dCB0eXBlPSJoaWRkZW4iIGlkPSJpbml0aWFsLXN0YXRlLWZpcnN0cnVud2l6YXJkLWNoYW5nZWxvZ09ubHkiIHZhbHVlPSJkSEoxWlE9PSI+CgkJCTxpbnB1dCB0eXBlPSJoaWRkZW4iIGlkPSJpbml0aWFsLXN0YXRlLWZpcnN0cnVud2l6YXJkLWRlc2t0b3AiIHZhbHVlPSJJbWgwZEhCek9sd3ZYQzl1WlhoMFkyeHZkV1F1WTI5dFhDOXBibk4wWVd4c1hDOGphVzV6ZEdGc2JDMWpiR2xsYm5SeklnPT0iPgoJCQk8aW5wdXQgdHlwZT0iaGlkZGVuIiBpZD0iaW5pdGlhbC1zdGF0ZS1maXJzdHJ1bndpemFyZC1hbmRyb2lkIiB2YWx1ZT0iSW1oMGRIQnpPbHd2WEM5d2JHRjVMbWR2YjJkc1pTNWpiMjFjTDNOMGIzSmxYQzloY0hCelhDOWtaWFJoYVd4elAybGtQV052YlM1dVpYaDBZMnh2ZFdRdVkyeHBaVzUwSWc9PSI+CgkJCTxpbnB1dCB0eXBlPSJoaWRkZW4iIGlkPSJpbml0aWFsLXN0YXRlLWZpcnN0cnVud2l6YXJkLWlvcyIgdmFsdWU9IkltaDBkSEJ6T2x3dlhDOW5aVzh1YVhSMWJtVnpMbUZ3Y0d4bExtTnZiVnd2ZFhOY0wyRndjRnd2Ym1WNGRHTnNiM1ZrWEM5cFpERXhNalUwTWpBeE1ESS9iWFE5T0NJPSI+CgkJCTxpbnB1dCB0eXBlPSJoaWRkZW4iIGlkPSJpbml0aWFsLXN0YXRlLXJpY2hkb2N1bWVudHMtc3RhcnRQcmVzZW50YXRpb24iIHZhbHVlPSJabUZzYzJVPSI+CgkJCTxpbnB1dCB0eXBlPSJoaWRkZW4iIGlkPSJpbml0aWFsLXN0YXRlLWNvcmUtdmVyc2lvbkhhc2giIHZhbHVlPSJJbVEwWlROaU1UZGpJZz09Ij4KCQkJPGlucHV0IHR5cGU9ImhpZGRlbiIgaWQ9ImluaXRpYWwtc3RhdGUtdGhlbWluZy1kYXRhIiB2YWx1ZT0iZXlKdVlXMWxJam9pVG1WNGRHTnNiM1ZrSWl3aWMyeHZaMkZ1SWpvaVpXbHVJSE5wWTJobGNtVnlJRTl5ZENCbVhIVXdNR1pqY2lCaGJHd2dTV2h5WlNCRVlYUmxiaUlzSW5WeWJDSTZJbWgwZEhCek9sd3ZYQzl1WlhoMFkyeHZkV1F1WTI5dElpd2lhVzF3Y21sdWRGVnliQ0k2SWlJc0luQnlhWFpoWTNsVmNtd2lPaUlpTENKd2NtbHRZWEo1UTI5c2IzSWlPaUlqTURBMk56bGxJaXdpWW1GamEyZHliM1Z1WkVOdmJHOXlJam9pSXpBd05qYzVaU0lzSW1SbFptRjFiSFJRY21sdFlYSjVRMjlzYjNJaU9pSWpNREEyTnpsbElpd2laR1ZtWVhWc2RFSmhZMnRuY205MWJtUkRiMnh2Y2lJNklpTXdNRFkzT1dVaUxDSnBiblpsY25SbFpDSTZabUZzYzJVc0ltTmhZMmhsUW5WemRHVnlJam9pWmpJeU9EZzBPRGdpTENKbGJtRmliR1ZrVkdobGJXVnpJanBiSW1SbFptRjFiSFFpWFN3aVkyOXNiM0lpT2lJak1EQTJOemxsSWl3aUlqb2lZMjlzYjNJZ2FYTWdaR1Z3Y21WallYUmxaQ0J6YVc1alpTQk9aWGgwWTJ4dmRXUWdNamtzSUhWelpTQndjbWx0WVhKNVEyOXNiM0lnYVc1emRHVmhaQ0o5Ij4KCQkJPGlucHV0IHR5cGU9ImhpZGRlbiIgaWQ9ImluaXRpYWwtc3RhdGUtY29tbWVudHMtbWF4QXV0b0NvbXBsZXRlUmVzdWx0cyIgdmFsdWU9Ik1UQT0iPgoJPC9kaXY+CgkJPGRpdiBjbGFzcz0id3JhcHBlciI+CgkJCTxkaXYgY2xhc3M9InYtYWxpZ24iPgoJCQkJCQkJCQk8aGVhZGVyPgoJCQkJCQk8ZGl2IGlkPSJoZWFkZXIiIGNsYXNzPSJoZWFkZXItZ3Vlc3QiPgoJCQkJCQkJPGRpdiBjbGFzcz0ibG9nbyI+PC9kaXY+CgkJCQkJCTwvZGl2PgoJCQkJCTwvaGVhZGVyPgoJCQkJCQkJCTxkaXY+CgkJCQkJPGgxIGNsYXNzPSJoaWRkZW4tdmlzdWFsbHkiPgoJCQkJCQlOZXh0Y2xvdWQJCQkJCTwvaDE+CgkJCQkJCTxkaXYgY2xhc3M9ImJvZHktbG9naW4tY29udGFpbmVyIHVwZGF0ZSI+CgkJPGRpdiBjbGFzcz0iaWNvbi1iaWcgaWNvbi1zZWFyY2giPjwvZGl2PgoJCTxoMj5TZWl0ZSBuaWNodCBnZWZ1bmRlbjwvaDI+CgkJPHAgY2xhc3M9ImluZm9ncm91cCI+RGllIFNlaXRlIGtvbm50ZSBhdWYgZGVtIFNlcnZlciBuaWNodCBnZWZ1bmRlbiB3ZXJkZW4gb2RlciBTaWUgc2luZCBuaWNodCB6dW0gQW56ZWlnZW4gYmVyZWNodGlndC48L3A+CgkJPHA+PGEgY2xhc3M9ImJ1dHRvbiBwcmltYXJ5IiBocmVmPSIvbmV4dGNsb3VkL2luZGV4LnBocCI+CgkJCVp1csO8Y2sgenUgTmV4dGNsb3VkCQk8L2E+PC9wPgoJPC9kaXY+CgkJCQk8L2Rpdj4KCQkJPC9kaXY+CgkJPC9kaXY+CgkJCQk8Zm9vdGVyIGNsYXNzPSJndWVzdC1ib3ggIj4KCQkJPHAgY2xhc3M9ImluZm8iPgoJCQkJPGEgaHJlZj0iaHR0cHM6Ly9uZXh0Y2xvdWQuY29tIiB0YXJnZXQ9Il9ibGFuayIgcmVsPSJub3JlZmVycmVyIG5vb3BlbmVyIiBjbGFzcz0iZW50aXR5LW5hbWUiPk5leHRjbG91ZDwvYT4g4oCTIGVpbiBzaWNoZXJlciBPcnQgZsO8ciBhbGwgSWhyZSBEYXRlbgkJCTwvcD4KCQk8L2Zvb3Rlcj4KCTwvYm9keT4KPC9odG1sPgo=" />
+              <option name="bodyString" value="&lt;!DOCTYPE html&gt;&#10;&lt;html class=&quot;ng-csp&quot; data-placeholder-focus=&quot;false&quot; lang=&quot;de-DE&quot; data-locale=&quot;de&quot; translate=&quot;no&quot; &gt;&#10;&#9;&lt;head&#10; data-requesttoken=&quot;&quot;&gt;&#10;&#9;&#9;&lt;meta charset=&quot;utf-8&quot;&gt;&#10;&#9;&#9;&lt;title&gt;&#10;&#9;&#9;&#9;Nextcloud&#9;&#9;&lt;/title&gt;&#10;&#9;&#9;&lt;meta name=&quot;csp-nonce&quot; nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot;&gt;&#10;&#9;&#9;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, minimum-scale=1.0&quot;&gt;&#10;&#9;&#9;&#9;&#9;&lt;meta name=&quot;apple-itunes-app&quot; content=&quot;app-id=1125420102&quot;&gt;&#10;&#9;&#9;&#9;&#9;&lt;meta name=&quot;theme-color&quot; content=&quot;#00679e&quot;&gt;&#10;&#9;&#9;&lt;link rel=&quot;icon&quot; href=&quot;/nextcloud/index.php/apps/theming/favicon?v=f2288488&quot;&gt;&#10;&#9;&#9;&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/nextcloud/index.php/apps/theming/icon?v=f2288488&quot;&gt;&#10;&#9;&#9;&lt;link rel=&quot;mask-icon&quot; sizes=&quot;any&quot; href=&quot;/nextcloud/core/img/favicon-mask.svg&quot; color=&quot;#00679e&quot;&gt;&#10;&#9;&#9;&lt;link rel=&quot;manifest&quot; href=&quot;/nextcloud/core/img/manifest.json&quot; crossorigin=&quot;use-credentials&quot;&gt;&#10;&#9;&#9;&lt;link rel=&quot;stylesheet&quot; href=&quot;/nextcloud/core/css/server.css?v=cfcd2084-0&quot;&gt;&#10;&lt;link rel=&quot;stylesheet&quot; href=&quot;/nextcloud/apps/firstrunwizard/css/firstrunwizard-style.css?v=47076d12-0&quot;&gt;&#10;&lt;link rel=&quot;stylesheet&quot; href=&quot;/nextcloud/apps/notes/css/global.css?v=3ebc78bc-0&quot;&gt;&#10;&lt;link rel=&quot;stylesheet&quot; href=&quot;/nextcloud/apps/theming/css/default.css?v=bc1202cf-0&quot;&gt;&#10;&lt;link rel=&quot;stylesheet&quot; href=&quot;/nextcloud/core/css/guest.css?v=cfcd2084-0&quot;&gt;&#10;&#9;&#9;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/dist/core-common.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/dist/core-main.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/updatenotification/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/dist/updatenotification-init.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/core/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/core/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/calendar/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/calendar/js/calendar-contacts-menu.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/firstrunwizard/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/firstrunwizard/js/firstrunwizard-about.mjs?v=d4e3b17c-0&quot; type=&quot;module&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/theming/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/theming/js/theming.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/files_sharing/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/dist/files_sharing-main.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&#9;&#9;&lt;link rel=&quot;stylesheet&quot; media=&quot;&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/default.css?plain=1&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;(prefers-color-scheme: light)&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/light.css?plain=1&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;(prefers-color-scheme: dark)&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/dark.css?plain=1&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;(prefers-contrast: more)&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/light-highcontrast.css?plain=1&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;(prefers-color-scheme: dark) and (prefers-contrast: more)&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/dark-highcontrast.css?plain=1&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/light.css?plain=0&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/dark.css?plain=0&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/light-highcontrast.css?plain=0&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/dark-highcontrast.css?plain=0&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/opendyslexic.css?plain=0&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;meta name=&quot;color-scheme&quot; content=&quot;light dark&quot;/&gt;&#9;&lt;/head&gt;&#10;&#9;&lt;body id=&quot;body-login&quot; data-theme-default  data-themes=&quot;default&quot;&gt;&#10;&#9;&#9;&lt;noscript&gt;&#10;&#9;&lt;div id=&quot;nojavascript&quot;&gt;&#10;&#9;&#9;&lt;div&gt;&#10;&#9;&#9;&#9;Diese Anwendung benötigt JavaScript zum ordnungsgemäßen Betrieb. Bitte &lt;a href=&quot;https://www.enable-javascript.com/&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot;&gt;aktivieren Sie JavaScript&lt;/a&gt; und laden Sie die Seite neu.&#9;&#9;&lt;/div&gt;&#10;&#9;&lt;/div&gt;&#10;&lt;/noscript&gt;&#10;&#9;&#9;&lt;div id=&quot;initial-state-container&quot; style=&quot;display: none;&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-firstrunwizard-changelogOnly&quot; value=&quot;dHJ1ZQ==&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-firstrunwizard-desktop&quot; value=&quot;Imh0dHBzOlwvXC9uZXh0Y2xvdWQuY29tXC9pbnN0YWxsXC8jaW5zdGFsbC1jbGllbnRzIg==&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-firstrunwizard-android&quot; value=&quot;Imh0dHBzOlwvXC9wbGF5Lmdvb2dsZS5jb21cL3N0b3JlXC9hcHBzXC9kZXRhaWxzP2lkPWNvbS5uZXh0Y2xvdWQuY2xpZW50Ig==&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-firstrunwizard-ios&quot; value=&quot;Imh0dHBzOlwvXC9nZW8uaXR1bmVzLmFwcGxlLmNvbVwvdXNcL2FwcFwvbmV4dGNsb3VkXC9pZDExMjU0MjAxMDI/bXQ9OCI=&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-richdocuments-startPresentation&quot; value=&quot;ZmFsc2U=&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-core-versionHash&quot; value=&quot;ImQ0ZTNiMTdjIg==&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-theming-data&quot; value=&quot;eyJuYW1lIjoiTmV4dGNsb3VkIiwic2xvZ2FuIjoiZWluIHNpY2hlcmVyIE9ydCBmXHUwMGZjciBhbGwgSWhyZSBEYXRlbiIsInVybCI6Imh0dHBzOlwvXC9uZXh0Y2xvdWQuY29tIiwiaW1wcmludFVybCI6IiIsInByaXZhY3lVcmwiOiIiLCJwcmltYXJ5Q29sb3IiOiIjMDA2NzllIiwiYmFja2dyb3VuZENvbG9yIjoiIzAwNjc5ZSIsImRlZmF1bHRQcmltYXJ5Q29sb3IiOiIjMDA2NzllIiwiZGVmYXVsdEJhY2tncm91bmRDb2xvciI6IiMwMDY3OWUiLCJpbnZlcnRlZCI6ZmFsc2UsImNhY2hlQnVzdGVyIjoiZjIyODg0ODgiLCJlbmFibGVkVGhlbWVzIjpbImRlZmF1bHQiXSwiY29sb3IiOiIjMDA2NzllIiwiIjoiY29sb3IgaXMgZGVwcmVjYXRlZCBzaW5jZSBOZXh0Y2xvdWQgMjksIHVzZSBwcmltYXJ5Q29sb3IgaW5zdGVhZCJ9&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-comments-maxAutoCompleteResults&quot; value=&quot;MTA=&quot;&gt;&#10;&#9;&lt;/div&gt;&#10;&#9;&#9;&lt;div class=&quot;wrapper&quot;&gt;&#10;&#9;&#9;&#9;&lt;div class=&quot;v-align&quot;&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;&#9;&#9;&#9;&lt;header&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;&lt;div id=&quot;header&quot; class=&quot;header-guest&quot;&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;&#9;&lt;div class=&quot;logo&quot;&gt;&lt;/div&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;&lt;/div&gt;&#10;&#9;&#9;&#9;&#9;&#9;&lt;/header&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;&#9;&#9;&lt;div&gt;&#10;&#9;&#9;&#9;&#9;&#9;&lt;h1 class=&quot;hidden-visually&quot;&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;Nextcloud&#9;&#9;&#9;&#9;&#9;&lt;/h1&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;&lt;div class=&quot;body-login-container update&quot;&gt;&#10;&#9;&#9;&lt;div class=&quot;icon-big icon-search&quot;&gt;&lt;/div&gt;&#10;&#9;&#9;&lt;h2&gt;Seite nicht gefunden&lt;/h2&gt;&#10;&#9;&#9;&lt;p class=&quot;infogroup&quot;&gt;Die Seite konnte auf dem Server nicht gefunden werden oder Sie sind nicht zum Anzeigen berechtigt.&lt;/p&gt;&#10;&#9;&#9;&lt;p&gt;&lt;a class=&quot;button primary&quot; href=&quot;/nextcloud/index.php&quot;&gt;&#10;&#9;&#9;&#9;Zurück zu Nextcloud&#9;&#9;&lt;/a&gt;&lt;/p&gt;&#10;&#9;&lt;/div&gt;&#10;&#9;&#9;&#9;&#9;&lt;/div&gt;&#10;&#9;&#9;&#9;&lt;/div&gt;&#10;&#9;&#9;&lt;/div&gt;&#10;&#9;&#9;&#9;&#9;&lt;footer class=&quot;guest-box &quot;&gt;&#10;&#9;&#9;&#9;&lt;p class=&quot;info&quot;&gt;&#10;&#9;&#9;&#9;&#9;&lt;a href=&quot;https://nextcloud.com&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot; class=&quot;entity-name&quot;&gt;Nextcloud&lt;/a&gt; – ein sicherer Ort für all Ihre Daten&#9;&#9;&#9;&lt;/p&gt;&#10;&#9;&#9;&lt;/footer&gt;&#10;&#9;&lt;/body&gt;&#10;&lt;/html&gt;&#10;" />
+              <option name="code" value="404" />
+              <option name="connectionEstablishingTime" value="60" />
+              <option name="contentType" value="text/html; charset=UTF-8" />
+              <option name="headers">
+                <list>
+                  <headerState>
+                    <option name="key" value="Date" />
+                    <option name="value" value="Fri, 27 Feb 2026 06:59:06 GMT" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Server" />
+                    <option name="value" value="Apache/2.4.65 (Debian)" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Strict-Transport-Security" />
+                    <option name="value" value="max-age=15552000; includeSubDomains" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-XSS-Protection" />
+                    <option name="value" value="1; mode=block" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Content-Type-Options" />
+                    <option name="value" value="nosniff" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Frame-Options" />
+                    <option name="value" value="SAMEORIGIN" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Permitted-Cross-Domain-Policies" />
+                    <option name="value" value="none" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Robots-Tag" />
+                    <option name="value" value="noindex, nofollow" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Referrer-Policy" />
+                    <option name="value" value="no-referrer" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Security-Policy" />
+                    <option name="value" value="default-src 'none';base-uri 'none';manifest-src 'self';script-src 'nonce-4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=';script-src-elem 'strict-dynamic' 'nonce-4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https://*.tile.openstreetmap.org https://v25563.1blu.de;font-src 'self' data:;connect-src 'self';media-src 'self';frame-src 'self' nc: https://v25563.1blu.de;frame-ancestors 'self' https://v25563.1blu.de;form-action 'self' https://v25563.1blu.de" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c020c2c064ba8c52298579f6e4d93bda; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c020c2c064ba8c52298579f6e4d93bda; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c020c2c064ba8c52298579f6e4d93bda; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c020c2c064ba8c52298579f6e4d93bda; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_username=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_token=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_session_id=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_username=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud/; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_token=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud/; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_session_id=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud/; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c020c2c064ba8c52298579f6e4d93bda; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c1ec76dea19b81eab2c70398a00191eb; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c1ec76dea19b81eab2c70398a00191eb; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=c1ec76dea19b81eab2c70398a00191eb; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=066824eba3c521c40a924b4ba34f8677; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="cookie_test=test; expires=Fri, 27 Feb 2026 07:59:07 GMT; Max-Age=3600" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Request-Id" />
+                    <option name="value" value="FpArnHJt8ohkh1XgNw8R" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Cache-Control" />
+                    <option name="value" value="no-cache, no-store, must-revalidate" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Feature-Policy" />
+                    <option name="value" value="autoplay 'self';camera 'none';fullscreen 'self' https://v25563.1blu.de;geolocation 'none';microphone 'none';payment 'none'" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-User-Id" />
+                    <option name="value" value="domjos" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Length" />
+                    <option name="value" value="7484" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Keep-Alive" />
+                    <option name="value" value="timeout=5, max=100" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Connection" />
+                    <option name="value" value="Keep-Alive" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Type" />
+                    <option name="value" value="text/html; charset=UTF-8" />
+                  </headerState>
+                </list>
+              </option>
+              <option name="id" value="d03d28f0-82ec-4c11-b56b-27fe15cbc85c" />
+              <option name="message" value="Not Found" />
+              <option name="prettyResponseType" value="HTML" />
+              <option name="previewType" value="HTML" />
+              <option name="rawBodyString" value="&lt;!DOCTYPE html&gt;&#10;&lt;html class=&quot;ng-csp&quot; data-placeholder-focus=&quot;false&quot; lang=&quot;de-DE&quot; data-locale=&quot;de&quot; translate=&quot;no&quot; &gt;&#10;&#9;&lt;head&#10; data-requesttoken=&quot;&quot;&gt;&#10;&#9;&#9;&lt;meta charset=&quot;utf-8&quot;&gt;&#10;&#9;&#9;&lt;title&gt;&#10;&#9;&#9;&#9;Nextcloud&#9;&#9;&lt;/title&gt;&#10;&#9;&#9;&lt;meta name=&quot;csp-nonce&quot; nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot;&gt;&#10;&#9;&#9;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, minimum-scale=1.0&quot;&gt;&#10;&#9;&#9;&#9;&#9;&lt;meta name=&quot;apple-itunes-app&quot; content=&quot;app-id=1125420102&quot;&gt;&#10;&#9;&#9;&#9;&#9;&lt;meta name=&quot;theme-color&quot; content=&quot;#00679e&quot;&gt;&#10;&#9;&#9;&lt;link rel=&quot;icon&quot; href=&quot;/nextcloud/index.php/apps/theming/favicon?v=f2288488&quot;&gt;&#10;&#9;&#9;&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/nextcloud/index.php/apps/theming/icon?v=f2288488&quot;&gt;&#10;&#9;&#9;&lt;link rel=&quot;mask-icon&quot; sizes=&quot;any&quot; href=&quot;/nextcloud/core/img/favicon-mask.svg&quot; color=&quot;#00679e&quot;&gt;&#10;&#9;&#9;&lt;link rel=&quot;manifest&quot; href=&quot;/nextcloud/core/img/manifest.json&quot; crossorigin=&quot;use-credentials&quot;&gt;&#10;&#9;&#9;&lt;link rel=&quot;stylesheet&quot; href=&quot;/nextcloud/core/css/server.css?v=cfcd2084-0&quot;&gt;&#10;&lt;link rel=&quot;stylesheet&quot; href=&quot;/nextcloud/apps/firstrunwizard/css/firstrunwizard-style.css?v=47076d12-0&quot;&gt;&#10;&lt;link rel=&quot;stylesheet&quot; href=&quot;/nextcloud/apps/notes/css/global.css?v=3ebc78bc-0&quot;&gt;&#10;&lt;link rel=&quot;stylesheet&quot; href=&quot;/nextcloud/apps/theming/css/default.css?v=bc1202cf-0&quot;&gt;&#10;&lt;link rel=&quot;stylesheet&quot; href=&quot;/nextcloud/core/css/guest.css?v=cfcd2084-0&quot;&gt;&#10;&#9;&#9;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/dist/core-common.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/dist/core-main.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/updatenotification/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/dist/updatenotification-init.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/core/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/core/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/calendar/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/calendar/js/calendar-contacts-menu.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/firstrunwizard/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/firstrunwizard/js/firstrunwizard-about.mjs?v=d4e3b17c-0&quot; type=&quot;module&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/theming/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/theming/js/theming.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/apps/files_sharing/l10n/de_DE.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&lt;script nonce=&quot;4v79C3Nv0mKOCXETaHurwoJMh7Q1dbqCDwrcVmyF2bE=&quot; defer src=&quot;/nextcloud/dist/files_sharing-main.js?v=d4e3b17c-0&quot;&gt;&lt;/script&gt;&#10;&#9;&#9;&lt;link rel=&quot;stylesheet&quot; media=&quot;&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/default.css?plain=1&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;(prefers-color-scheme: light)&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/light.css?plain=1&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;(prefers-color-scheme: dark)&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/dark.css?plain=1&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;(prefers-contrast: more)&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/light-highcontrast.css?plain=1&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;(prefers-color-scheme: dark) and (prefers-contrast: more)&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/dark-highcontrast.css?plain=1&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/light.css?plain=0&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/dark.css?plain=0&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/light-highcontrast.css?plain=0&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/dark-highcontrast.css?plain=0&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;link rel=&quot;stylesheet&quot; media=&quot;&quot; href=&quot;/nextcloud/index.php/apps/theming/theme/opendyslexic.css?plain=0&amp;amp;v=f2288488&quot; class=&quot;theme&quot;/&gt;&lt;meta name=&quot;color-scheme&quot; content=&quot;light dark&quot;/&gt;&#9;&lt;/head&gt;&#10;&#9;&lt;body id=&quot;body-login&quot; data-theme-default  data-themes=&quot;default&quot;&gt;&#10;&#9;&#9;&lt;noscript&gt;&#10;&#9;&lt;div id=&quot;nojavascript&quot;&gt;&#10;&#9;&#9;&lt;div&gt;&#10;&#9;&#9;&#9;Diese Anwendung benötigt JavaScript zum ordnungsgemäßen Betrieb. Bitte &lt;a href=&quot;https://www.enable-javascript.com/&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot;&gt;aktivieren Sie JavaScript&lt;/a&gt; und laden Sie die Seite neu.&#9;&#9;&lt;/div&gt;&#10;&#9;&lt;/div&gt;&#10;&lt;/noscript&gt;&#10;&#9;&#9;&lt;div id=&quot;initial-state-container&quot; style=&quot;display: none;&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-firstrunwizard-changelogOnly&quot; value=&quot;dHJ1ZQ==&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-firstrunwizard-desktop&quot; value=&quot;Imh0dHBzOlwvXC9uZXh0Y2xvdWQuY29tXC9pbnN0YWxsXC8jaW5zdGFsbC1jbGllbnRzIg==&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-firstrunwizard-android&quot; value=&quot;Imh0dHBzOlwvXC9wbGF5Lmdvb2dsZS5jb21cL3N0b3JlXC9hcHBzXC9kZXRhaWxzP2lkPWNvbS5uZXh0Y2xvdWQuY2xpZW50Ig==&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-firstrunwizard-ios&quot; value=&quot;Imh0dHBzOlwvXC9nZW8uaXR1bmVzLmFwcGxlLmNvbVwvdXNcL2FwcFwvbmV4dGNsb3VkXC9pZDExMjU0MjAxMDI/bXQ9OCI=&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-richdocuments-startPresentation&quot; value=&quot;ZmFsc2U=&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-core-versionHash&quot; value=&quot;ImQ0ZTNiMTdjIg==&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-theming-data&quot; value=&quot;eyJuYW1lIjoiTmV4dGNsb3VkIiwic2xvZ2FuIjoiZWluIHNpY2hlcmVyIE9ydCBmXHUwMGZjciBhbGwgSWhyZSBEYXRlbiIsInVybCI6Imh0dHBzOlwvXC9uZXh0Y2xvdWQuY29tIiwiaW1wcmludFVybCI6IiIsInByaXZhY3lVcmwiOiIiLCJwcmltYXJ5Q29sb3IiOiIjMDA2NzllIiwiYmFja2dyb3VuZENvbG9yIjoiIzAwNjc5ZSIsImRlZmF1bHRQcmltYXJ5Q29sb3IiOiIjMDA2NzllIiwiZGVmYXVsdEJhY2tncm91bmRDb2xvciI6IiMwMDY3OWUiLCJpbnZlcnRlZCI6ZmFsc2UsImNhY2hlQnVzdGVyIjoiZjIyODg0ODgiLCJlbmFibGVkVGhlbWVzIjpbImRlZmF1bHQiXSwiY29sb3IiOiIjMDA2NzllIiwiIjoiY29sb3IgaXMgZGVwcmVjYXRlZCBzaW5jZSBOZXh0Y2xvdWQgMjksIHVzZSBwcmltYXJ5Q29sb3IgaW5zdGVhZCJ9&quot;&gt;&#10;&#9;&#9;&#9;&lt;input type=&quot;hidden&quot; id=&quot;initial-state-comments-maxAutoCompleteResults&quot; value=&quot;MTA=&quot;&gt;&#10;&#9;&lt;/div&gt;&#10;&#9;&#9;&lt;div class=&quot;wrapper&quot;&gt;&#10;&#9;&#9;&#9;&lt;div class=&quot;v-align&quot;&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;&#9;&#9;&#9;&lt;header&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;&lt;div id=&quot;header&quot; class=&quot;header-guest&quot;&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;&#9;&lt;div class=&quot;logo&quot;&gt;&lt;/div&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;&lt;/div&gt;&#10;&#9;&#9;&#9;&#9;&#9;&lt;/header&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;&#9;&#9;&lt;div&gt;&#10;&#9;&#9;&#9;&#9;&#9;&lt;h1 class=&quot;hidden-visually&quot;&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;Nextcloud&#9;&#9;&#9;&#9;&#9;&lt;/h1&gt;&#10;&#9;&#9;&#9;&#9;&#9;&#9;&lt;div class=&quot;body-login-container update&quot;&gt;&#10;&#9;&#9;&lt;div class=&quot;icon-big icon-search&quot;&gt;&lt;/div&gt;&#10;&#9;&#9;&lt;h2&gt;Seite nicht gefunden&lt;/h2&gt;&#10;&#9;&#9;&lt;p class=&quot;infogroup&quot;&gt;Die Seite konnte auf dem Server nicht gefunden werden oder Sie sind nicht zum Anzeigen berechtigt.&lt;/p&gt;&#10;&#9;&#9;&lt;p&gt;&lt;a class=&quot;button primary&quot; href=&quot;/nextcloud/index.php&quot;&gt;&#10;&#9;&#9;&#9;Zurück zu Nextcloud&#9;&#9;&lt;/a&gt;&lt;/p&gt;&#10;&#9;&lt;/div&gt;&#10;&#9;&#9;&#9;&#9;&lt;/div&gt;&#10;&#9;&#9;&#9;&lt;/div&gt;&#10;&#9;&#9;&lt;/div&gt;&#10;&#9;&#9;&#9;&#9;&lt;footer class=&quot;guest-box &quot;&gt;&#10;&#9;&#9;&#9;&lt;p class=&quot;info&quot;&gt;&#10;&#9;&#9;&#9;&#9;&lt;a href=&quot;https://nextcloud.com&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot; class=&quot;entity-name&quot;&gt;Nextcloud&lt;/a&gt; – ein sicherer Ort für all Ihre Daten&#9;&#9;&#9;&lt;/p&gt;&#10;&#9;&#9;&lt;/footer&gt;&#10;&#9;&lt;/body&gt;&#10;&lt;/html&gt;&#10;" />
+              <option name="size" value="7484" />
+              <option name="time" value="904" />
+            </responseState>
+          </option>
+          <option name="workspaceId" value="b4d0de5b-0d56-48fd-9d52-3c9c58ed80ed" />
+        </requestHistoryState>
+        <requestHistoryState>
+          <option name="dateTime" value="1772175570796" />
+          <option name="id" value="95ca7ff3-eec6-4bf1-8430-4df6e5508f75" />
+          <option name="request">
+            <requestState>
+              <option name="id" value="2f6bf2a4-cde8-49c7-a0b9-d7a3472408ce" />
+              <option name="method" value="GET" />
+              <option name="name" value="GetBookmarks" />
+              <option name="sortWeight" value="1000000" />
+              <option name="url" value="{{url}}{{bookmarkUrl}}{{endpoint}}" />
+            </requestState>
+          </option>
+          <option name="response">
+            <responseState>
+              <option name="bodyBytesBase64" value="eyJkYXRhIjpbeyJpZCI6OCwidXJsIjoiaHR0cHM6XC9cL2dvb2dsZS5jb21cLyIsInRhcmdldCI6Imh0dHBzOlwvXC9nb29nbGUuY29tXC8iLCJ0aXRsZSI6Ikdvb2dsZSIsImRlc2NyaXB0aW9uIjoiIiwibGFzdG1vZGlmaWVkIjoxNzcyMTc0NTIzLCJhZGRlZCI6MTc3MjE3MzM1MCwiY2xpY2tjb3VudCI6MSwibGFzdFByZXZpZXciOjAsImF2YWlsYWJsZSI6dHJ1ZSwiYXJjaGl2ZWRGaWxlIjpudWxsLCJ1c2VySWQiOiJkb21qb3MiLCJ0YWdzIjpbXSwiZm9sZGVycyI6Wy0xXSwidGV4dENvbnRlbnQiOm51bGwsImh0bWxDb250ZW50IjpudWxsfSx7ImlkIjo5LCJ1cmwiOiJodHRwczpcL1wvZG9qb2Rldi5kZVwvIiwidGFyZ2V0IjoiaHR0cHM6XC9cL2Rvam9kZXYuZGVcLyIsInRpdGxlIjoiSG9yc3QiLCJkZXNjcmlwdGlvbiI6IiIsImxhc3Rtb2RpZmllZCI6MTc3MjE3NDQzNiwiYWRkZWQiOjE3NzIxNzQ0MzYsImNsaWNrY291bnQiOjAsImxhc3RQcmV2aWV3IjowLCJhdmFpbGFibGUiOnRydWUsImFyY2hpdmVkRmlsZSI6bnVsbCwidXNlcklkIjoiZG9tam9zIiwidGFncyI6W10sImZvbGRlcnMiOls4XSwidGV4dENvbnRlbnQiOm51bGwsImh0bWxDb250ZW50IjpudWxsfV0sInN0YXR1cyI6InN1Y2Nlc3MiLCJ0aWNrZXQiOiI3NDk5ZTEyODg3ZDgyN2UwYjRmYmY5NmJkY2YyN2JmOTNmNDZmYjFhOTNkZGVkOGJhOGEwYWVkZjMyMzJkM2I5MTFiOGRhYzZiNTliN2FmMGJmZmQzYjE3M2FhMWQ2NmZ8MDgxYWM1NWYwZDcxNzQyZjUwMGYwODBjODAzYWExMTV8ZDc1ODdiZThhYTkyYmZlMGNmYzU5NGJmNTVhMGVjM2NmN2MyN2RmMGViMWE4YTVjNmUxMWRhYzc2MTVmODFiMjA2NjU0NjU1MDdkNjlkMTJkMTdiOGNhZmFmYWZlZGNiMjgzZWQwYTJjYjdhN2ZmMTMxNmE5MmM4ZmFjZmJmMzB8MyJ9" />
+              <option name="bodyString" value="{&#10;  &quot;data&quot;: [&#10;    {&#10;      &quot;id&quot;: 8,&#10;      &quot;url&quot;: &quot;https://google.com/&quot;,&#10;      &quot;target&quot;: &quot;https://google.com/&quot;,&#10;      &quot;title&quot;: &quot;Google&quot;,&#10;      &quot;description&quot;: &quot;&quot;,&#10;      &quot;lastmodified&quot;: 1772174523,&#10;      &quot;added&quot;: 1772173350,&#10;      &quot;clickcount&quot;: 1,&#10;      &quot;lastPreview&quot;: 0,&#10;      &quot;available&quot;: true,&#10;      &quot;archivedFile&quot;: null,&#10;      &quot;userId&quot;: &quot;domjos&quot;,&#10;      &quot;tags&quot;: [],&#10;      &quot;folders&quot;: [&#10;        -1&#10;      ],&#10;      &quot;textContent&quot;: null,&#10;      &quot;htmlContent&quot;: null&#10;    },&#10;    {&#10;      &quot;id&quot;: 9,&#10;      &quot;url&quot;: &quot;https://dojodev.de/&quot;,&#10;      &quot;target&quot;: &quot;https://dojodev.de/&quot;,&#10;      &quot;title&quot;: &quot;Horst&quot;,&#10;      &quot;description&quot;: &quot;&quot;,&#10;      &quot;lastmodified&quot;: 1772174436,&#10;      &quot;added&quot;: 1772174436,&#10;      &quot;clickcount&quot;: 0,&#10;      &quot;lastPreview&quot;: 0,&#10;      &quot;available&quot;: true,&#10;      &quot;archivedFile&quot;: null,&#10;      &quot;userId&quot;: &quot;domjos&quot;,&#10;      &quot;tags&quot;: [],&#10;      &quot;folders&quot;: [&#10;        8&#10;      ],&#10;      &quot;textContent&quot;: null,&#10;      &quot;htmlContent&quot;: null&#10;    }&#10;  ],&#10;  &quot;status&quot;: &quot;success&quot;,&#10;  &quot;ticket&quot;: &quot;7499e12887d827e0b4fbf96bdcf27bf93f46fb1a93dded8ba8a0aedf3232d3b911b8dac6b59b7af0bffd3b173aa1d66f|081ac55f0d71742f500f080c803aa115|d7587be8aa92bfe0cfc594bf55a0ec3cf7c27df0eb1a8a5c6e11dac7615f81b20665465507d69d12d17b8cafafafedcb283ed0a2cb7a7ff1316a92c8facfbf30|3&quot;&#10;}" />
+              <option name="code" value="200" />
+              <option name="connectionEstablishingTime" value="46" />
+              <option name="contentType" value="application/json; charset=utf-8" />
+              <option name="headers">
+                <list>
+                  <headerState>
+                    <option name="key" value="Date" />
+                    <option name="value" value="Fri, 27 Feb 2026 06:59:28 GMT" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Server" />
+                    <option name="value" value="Apache/2.4.65 (Debian)" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Strict-Transport-Security" />
+                    <option name="value" value="max-age=15552000; includeSubDomains" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-XSS-Protection" />
+                    <option name="value" value="1; mode=block" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Content-Type-Options" />
+                    <option name="value" value="nosniff" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Frame-Options" />
+                    <option name="value" value="SAMEORIGIN" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Permitted-Cross-Domain-Policies" />
+                    <option name="value" value="none" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Robots-Tag" />
+                    <option name="value" value="noindex, nofollow" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Referrer-Policy" />
+                    <option name="value" value="no-referrer" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Security-Policy" />
+                    <option name="value" value="default-src 'none';base-uri 'none';manifest-src 'self';frame-ancestors 'none'" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=066824eba3c521c40a924b4ba34f8677; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=066824eba3c521c40a924b4ba34f8677; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=066824eba3c521c40a924b4ba34f8677; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=066824eba3c521c40a924b4ba34f8677; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_username=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_token=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_session_id=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_username=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud/; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_token=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud/; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="nc_session_id=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT; Max-Age=0; path=/nextcloud/; secure; HttpOnly" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=066824eba3c521c40a924b4ba34f8677; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=526e772eacee0f4b88067894b0cbec82; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=526e772eacee0f4b88067894b0cbec82; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=526e772eacee0f4b88067894b0cbec82; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=f0ab574c8095fb20c32c00f7387d3979; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Set-Cookie" />
+                    <option name="value" value="ocqzu034l3fj=d52e2d14b0f73061cbb0f3adf8e384e7; path=/nextcloud; secure; HttpOnly; SameSite=Lax" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-Request-Id" />
+                    <option name="value" value="GDtUFy5TU50TVQGAodXJ" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Cache-Control" />
+                    <option name="value" value="no-cache, no-store, must-revalidate" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Feature-Policy" />
+                    <option name="value" value="autoplay 'none';camera 'none';fullscreen 'none';geolocation 'none';microphone 'none';payment 'none'" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="X-User-Id" />
+                    <option name="value" value="domjos" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Encoding" />
+                    <option name="value" value="gzip" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Length" />
+                    <option name="value" value="454" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Keep-Alive" />
+                    <option name="value" value="timeout=5, max=100" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Connection" />
+                    <option name="value" value="Keep-Alive" />
+                  </headerState>
+                  <headerState>
+                    <option name="key" value="Content-Type" />
+                    <option name="value" value="application/json; charset=utf-8" />
+                  </headerState>
+                </list>
+              </option>
+              <option name="id" value="95ca7ff3-eec6-4bf1-8430-4df6e5508f75" />
+              <option name="message" value="OK" />
+              <option name="prettyResponseType" value="JSON" />
+              <option name="rawBodyString" value="{&quot;data&quot;:[{&quot;id&quot;:8,&quot;url&quot;:&quot;https:\/\/google.com\/&quot;,&quot;target&quot;:&quot;https:\/\/google.com\/&quot;,&quot;title&quot;:&quot;Google&quot;,&quot;description&quot;:&quot;&quot;,&quot;lastmodified&quot;:1772174523,&quot;added&quot;:1772173350,&quot;clickcount&quot;:1,&quot;lastPreview&quot;:0,&quot;available&quot;:true,&quot;archivedFile&quot;:null,&quot;userId&quot;:&quot;domjos&quot;,&quot;tags&quot;:[],&quot;folders&quot;:[-1],&quot;textContent&quot;:null,&quot;htmlContent&quot;:null},{&quot;id&quot;:9,&quot;url&quot;:&quot;https:\/\/dojodev.de\/&quot;,&quot;target&quot;:&quot;https:\/\/dojodev.de\/&quot;,&quot;title&quot;:&quot;Horst&quot;,&quot;description&quot;:&quot;&quot;,&quot;lastmodified&quot;:1772174436,&quot;added&quot;:1772174436,&quot;clickcount&quot;:0,&quot;lastPreview&quot;:0,&quot;available&quot;:true,&quot;archivedFile&quot;:null,&quot;userId&quot;:&quot;domjos&quot;,&quot;tags&quot;:[],&quot;folders&quot;:[8],&quot;textContent&quot;:null,&quot;htmlContent&quot;:null}],&quot;status&quot;:&quot;success&quot;,&quot;ticket&quot;:&quot;7499e12887d827e0b4fbf96bdcf27bf93f46fb1a93dded8ba8a0aedf3232d3b911b8dac6b59b7af0bffd3b173aa1d66f|081ac55f0d71742f500f080c803aa115|d7587be8aa92bfe0cfc594bf55a0ec3cf7c27df0eb1a8a5c6e11dac7615f81b20665465507d69d12d17b8cafafafedcb283ed0a2cb7a7ff1316a92c8facfbf30|3&quot;}" />
+              <option name="size" value="454" />
+              <option name="time" value="2302" />
+            </responseState>
+          </option>
+          <option name="workspaceId" value="b4d0de5b-0d56-48fd-9d52-3c9c58ed80ed" />
+        </requestHistoryState>
+      </list>
+    </option>
+  </component>
+</project>

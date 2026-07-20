@@ -22,11 +22,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.data.model.bookmarks.Bookmark
 import de.domjos.cloudapp2.core.data.model.bookmarks.Folder
-import de.domjos.cloudapp2.core.ui.custom.AutocompleteTextField
+import de.domjos.cloudapp2.core.ui.components.CAAutocompleteTextField
 
 @Composable
 fun BookmarkDialog(
@@ -79,7 +79,7 @@ fun BookmarkDialog(
     val tagsL = stringResource(R.string.bookmarks_bookmark_tags)
 
 
-    DialogWrapper(
+    CADialogWrapper(
         title = header,
         onShowDialog = onShowDialog,
         onSave = {
@@ -173,7 +173,7 @@ fun BookmarkDialog(
         }
 
         Row {
-            AutocompleteTextField(
+            CAAutocompleteTextField(
                 value = tags,
                 onValueChange = { newVal ->
                     tags = newVal

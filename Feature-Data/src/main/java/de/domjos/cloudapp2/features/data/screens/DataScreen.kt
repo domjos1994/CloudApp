@@ -50,9 +50,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
-import de.domjos.cloudapp2.core.ui.custom.NoAuthenticationItem
-import de.domjos.cloudapp2.core.ui.custom.DeleteDialog
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
+import de.domjos.cloudapp2.core.ui.views.CANoAuthenticationItem
+import de.domjos.cloudapp2.core.ui.dialogs.CADeleteDialog
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.core.ui.helper.ConnectionState
 import de.domjos.cloudapp2.core.ui.helper.connectivityState
@@ -78,12 +78,12 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
-import de.domjos.cloudapp2.core.ui.custom.CAActionItem
-import de.domjos.cloudapp2.core.ui.custom.CAFilterElement
-import de.domjos.cloudapp2.core.ui.custom.CAListItem
-import de.domjos.cloudapp2.core.ui.custom.CAListView
-import de.domjos.cloudapp2.core.ui.custom.CAListViewConfig
-import de.domjos.cloudapp2.core.ui.custom.CAToolbarItem
+import de.domjos.cloudapp2.core.ui.model.CAActionItem
+import de.domjos.cloudapp2.core.ui.components.CAFilterElement
+import de.domjos.cloudapp2.core.ui.model.CAListItem
+import de.domjos.cloudapp2.core.ui.components.CAListView
+import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
+import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 
 
 @SuppressLint("StateFlowValueCalledInComposition")
@@ -212,7 +212,7 @@ fun DataDialog(
         }
     }
 
-    DialogWrapper(
+    CADialogWrapper(
         title = "Share",
         onShowDialog = onShowDialog,
         onSave = {
@@ -500,7 +500,7 @@ fun DataScreen(
                 toolbarMenu = toolbarItems
             )
         } else {
-            NoAuthenticationItem(colorForeground, colorBackground, toAuths)
+            CANoAuthenticationItem(colorForeground, colorBackground, toAuths)
         }
     }
 }
@@ -601,7 +601,7 @@ fun dataItem(
     }
 
     if(showDeleteDialog.value && !readOnly) {
-        DeleteDialog(onShowDialog = {
+        CADeleteDialog(onShowDialog = {
             showDeleteDialog.value = it
         }, {onDelete(item)})
     }

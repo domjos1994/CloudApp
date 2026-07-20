@@ -53,13 +53,13 @@ import de.domjos.cloudapp2.background.deleteSyncAccount
 import de.domjos.cloudapp2.background.getOrCreateSyncAccount
 import de.domjos.cloudapp2.core.data.QRCode
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.Authentication
-import de.domjos.cloudapp2.core.ui.custom.AuthenticationDeleteDialog
-import de.domjos.cloudapp2.core.ui.custom.PasswordBox
-import de.domjos.cloudapp2.core.ui.custom.TextBox
-import de.domjos.cloudapp2.core.ui.custom.Validation
+import de.domjos.cloudapp2.core.ui.dialogs.CAAuthenticationDeleteDialog
+import de.domjos.cloudapp2.core.ui.components.CAPasswordBox
+import de.domjos.cloudapp2.core.ui.components.CATextBox
+import de.domjos.cloudapp2.core.ui.model.CAValidation
 import de.domjos.cloudapp2.screens.AuthenticationUiState
 import de.domjos.cloudapp2.screens.AuthenticationViewModel
 import de.domjos.cloudapp2.screens.CameraScreen
@@ -115,7 +115,7 @@ fun AuthenticationDialog(
             onDeleteFiles = {viewModel.deleteLocalData(it)},
             onUpdate = {a,b ->viewModel.updateAuthentication(a,b)},
             onInsert = {a,b,c -> viewModel.insertAuthentication(a,b,c)},
-            onCheckAuthentications = {viewModel.checkAuthentications(it)},
+            onCheckAuthentications = {viewModel.checkAuthentications(it) {} },
             onCheckConnection = {a,b -> viewModel.checkConnection(a, b)},
             onClickPreview = {
                 if(cameraState.status.isGranted) {
@@ -248,7 +248,7 @@ private fun AuthenticationDialog(
     }
 
     if(deleteDialog.value) {
-        AuthenticationDeleteDialog(
+        CAAuthenticationDeleteDialog(
             onShowDialog = {deleteDialog.value = it},
             deleteAction = { localFiles ->
                 if(authentication != null) {
@@ -324,7 +324,7 @@ private fun AuthenticationDialog(
         setShowDialog(false)
     }
 
-    DialogWrapper(
+    CADialogWrapper(
         title = dialogTitle,
         onShowDialog = setShowDialog,
         onSave = {
@@ -413,7 +413,7 @@ private fun AuthenticationDialog(
             }
         }
         Row {
-            TextBox(
+            CATextBox(
                 value = title,
                 onValueChange = {
                     title = it
@@ -422,7 +422,7 @@ private fun AuthenticationDialog(
                 info = stringResource(R.string.auth_title_descr),
                 singleLine = true,
                 validation =
-                    Validation(required = true, min = 3, max = 255, onError = {
+                    CAValidation(required = true, min = 3, max = 255, onError = {
                         isValidTitle = !it
                     }),
                 colorBackground = colorBackground,
@@ -431,7 +431,7 @@ private fun AuthenticationDialog(
             )
         }
         Row {
-            TextBox(
+            CATextBox(
                 value = url,
                 onValueChange = {
                     url = it
@@ -441,7 +441,7 @@ private fun AuthenticationDialog(
                 singleLine = true,
                 leadingIcon = {Text(prefix, Modifier.padding(start = 4.dp))},
                 validation =
-                    Validation(
+                    CAValidation(
                         required = true, min = 3, max = 500,
                         onError = {
                             isValidUrl = !it
@@ -457,7 +457,7 @@ private fun AuthenticationDialog(
             )
         }
         Row {
-            TextBox(
+            CATextBox(
                 value = user,
                 onValueChange = {
                     user = it
@@ -466,14 +466,14 @@ private fun AuthenticationDialog(
                 label = stringResource(id = R.string.login_user),
                 info = stringResource(R.string.auth_user_descr),
                 singleLine = true,
-                validation = Validation(max = 255, onError = { isValidUser.value = !it }),
+                validation = CAValidation(max = 255, onError = { isValidUser.value = !it }),
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
                 modifier = Modifier.fillMaxWidth()
             )
         }
         Row {
-            PasswordBox(
+            CAPasswordBox(
                 value = pwd,
                 onValueChange = {
                     pwd = it
@@ -481,14 +481,14 @@ private fun AuthenticationDialog(
                 label = stringResource(R.string.login_pwd),
                 info = stringResource(R.string.auth_pwd_descr),
                 singleLine = true,
-                validation = Validation(max = 255, onError = { isValidPassword.value = !it }),
+                validation = CAValidation(max = 255, onError = { isValidPassword.value = !it }),
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
                 modifier = Modifier.fillMaxWidth()
             )
         }
         Row {
-            TextBox(
+            CATextBox(
                 value = description,
                 onValueChange = {
                     description = it
@@ -496,7 +496,7 @@ private fun AuthenticationDialog(
                 label = stringResource(id = R.string.login_description),
                 info = stringResource(R.string.auth_descr_descr),
                 singleLine = true,
-                validation = Validation(max = 255, onError = { isValidDescription = !it }),
+                validation = CAValidation(max = 255, onError = { isValidDescription = !it }),
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
                 modifier = Modifier.fillMaxWidth()

@@ -49,19 +49,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.NoAuthenticationItem
+import de.domjos.cloudapp2.core.ui.views.CANoAuthenticationItem
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.features.todo.dialogs.ToDoDialog
 import androidx.core.graphics.toColorInt
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.todo.Status
-import de.domjos.cloudapp2.core.ui.custom.CAActionItem
-import de.domjos.cloudapp2.core.ui.custom.CAFilterElement
-import de.domjos.cloudapp2.core.ui.custom.CAListItem
-import de.domjos.cloudapp2.core.ui.custom.CAListView
-import de.domjos.cloudapp2.core.ui.custom.CAListViewConfig
-import de.domjos.cloudapp2.core.ui.custom.CAToolbarItem
+import de.domjos.cloudapp2.core.ui.components.CAFilterElement
+import de.domjos.cloudapp2.core.ui.model.CAListItem
+import de.domjos.cloudapp2.core.ui.components.CAListView
 import de.domjos.cloudapp2.core.ui.extensions.frontend
+import de.domjos.cloudapp2.core.ui.model.CAActionItem
+import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
+import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 
 @Composable
 fun ToDoScreen(
@@ -139,7 +139,7 @@ fun ToDoScreen(
 
     Column(Modifier.fillMaxSize()) {
         if(hasNoAuthentications()) {
-            NoAuthenticationItem(colorForeground, colorBackground, toAuths)
+            CANoAuthenticationItem(colorForeground, colorBackground, toAuths)
         } else {
             ToDoList(
                 items = items,
@@ -307,7 +307,7 @@ fun ToDoList(
                     default = true,
                     action = { l ->
                         val item = items.find { l.id == "${it.id}${it.groupId}" }
-                        if(item != null) {
+                        if (item != null) {
                             onClick(item)
                         }
                         true

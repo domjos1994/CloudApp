@@ -68,7 +68,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import de.domjos.cloudapp2.R
-import de.domjos.cloudapp2.core.ui.custom.ColoredItem
+import de.domjos.cloudapp2.core.ui.views.CAColoredItem
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.data.model.bookmarks.Folder
@@ -226,7 +226,7 @@ class ShareActivity : ComponentActivity() {
                         HorizontalDivider(Modifier.background(colorForeground), 1.dp)
 
                         accounts.forEach { account ->
-                            ColoredItem(
+                            CAColoredItem(
                                 text = account.title,
                                 color = null,
                                 selected = account.title == selectedAccount?.title,

@@ -11,6 +11,8 @@
     <string name="auth_descr_descr">Die Beschreibung ist optional.</string>
     <string name="auth_delete_local_data">Lösche die Dateien, welche lokal gespeichert wurden!</string>
     <string name="auth_wrong">Benutzername oder Passwort ist falsch! Falls Sie 2-Faktor-Authentifizierung aktiviert haben, benötigen Sie ein App-Passwort.</string>
+    <string name="auth_recheck">Server-Eigenschaften erneut einlesen</string>
+    <string name="auth_select">Server auswählen</string>
 
     <string name="settings">Einstellungen</string>
     <string name="settings_features">Features</string>
@@ -337,8 +339,8 @@
     <string name="services_reset_db">Datenbank zurücksetzen</string>
     <string name="services_reset_successfully">Datenbank zurücksetzen erfolgreich!</string>
 
-    <string name="field_min_max" formatted="true">Aktuell: %d, Min %d, Max %d</string>
     <string name="field_min" formatted="true">Aktuell: %d, Min %d</string>
+    <string name="field_min_max" formatted="true">Aktuell: %d, Min %d, Max %d</string>
     <string name="field_max" formatted="true">%d / %d</string>
 
     <string name="nav_all">Alle Elemente</string>

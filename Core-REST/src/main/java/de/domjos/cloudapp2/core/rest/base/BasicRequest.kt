@@ -40,18 +40,23 @@ open class BasicRequest(authentication: Authentication?, urlPart: String) {
 
     init {
         if(authentication!=null) {
-            this.client = OkHttpClient.Builder()
-                .addInterceptor(BasicAuthInterceptor(authentication.userName, authentication.password))
-                .callTimeout(120L, TimeUnit.SECONDS)
-                .readTimeout(120L, TimeUnit.SECONDS)
-                .writeTimeout(300L, TimeUnit.SECONDS)
-                .connectTimeout(120L, TimeUnit.SECONDS)
-                .build()
+            this.client = createClient(authentication, 120L, 300L)
             this.url = "${authentication.url}$urlPart"
         } else {
             this.client = OkHttpClient()
             this.url = ""
         }
+    }
+
+    @Suppress("SameParameterValue")
+    protected fun createClient(authentication: Authentication, cTimeoutSeconds: Long, wTimeoutSeconds: Long): OkHttpClient {
+        return OkHttpClient.Builder()
+            .addInterceptor(BasicAuthInterceptor(authentication.userName, authentication.password))
+            .callTimeout(cTimeoutSeconds, TimeUnit.SECONDS)
+            .readTimeout(cTimeoutSeconds, TimeUnit.SECONDS)
+            .writeTimeout(wTimeoutSeconds, TimeUnit.SECONDS)
+            .connectTimeout(cTimeoutSeconds, TimeUnit.SECONDS)
+            .build()
     }
 
     protected fun setError(ex: Throwable) {

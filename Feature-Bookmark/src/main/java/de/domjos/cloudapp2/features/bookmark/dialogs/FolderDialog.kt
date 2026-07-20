@@ -22,7 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.data.model.bookmarks.Folder
 
@@ -46,7 +46,7 @@ fun FolderDialog(
     var titleValid by remember { mutableStateOf(title.text.isNotEmpty()) }
 
     // cloud-app dialog
-    DialogWrapper(
+    CADialogWrapper(
         title = header,
         onShowDialog = onShowDialog,
         onSave = {

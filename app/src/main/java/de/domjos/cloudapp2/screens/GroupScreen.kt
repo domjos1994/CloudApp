@@ -64,10 +64,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.domjos.cloudapp2.R
 import de.domjos.cloudapp2.core.dav.model.Group
-import de.domjos.cloudapp2.core.ui.custom.CAToolbarItem
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
-import de.domjos.cloudapp2.core.ui.custom.Toolbar
-import de.domjos.cloudapp2.core.ui.custom.rememberCAShimmerBrush
+import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
+import de.domjos.cloudapp2.core.ui.components.CAToolbar
+import de.domjos.cloudapp2.core.ui.effects.rememberCAShimmerBrush
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 
 @Composable
@@ -153,7 +153,7 @@ fun GroupList(
             }
         }
 
-        Toolbar(
+        CAToolbar(
             expanded = true,
             item = null,
             actions =
@@ -302,7 +302,7 @@ fun DavGroupDialog(
     var event by remember { mutableStateOf(group?.isEvent ?: false) }
     var contact by remember { mutableStateOf(group?.isContact ?: false) }
 
-    DialogWrapper(
+    CADialogWrapper(
         title = stringResource(R.string.group_title_update_generic),
         onShowDialog = onShowDialog,
         onSave = {

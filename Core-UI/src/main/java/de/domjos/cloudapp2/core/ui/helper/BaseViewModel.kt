@@ -6,21 +6,15 @@
 
 package de.domjos.cloudapp2.core.ui.helper
 
-import android.content.Context
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import de.domjos.cloudapp2.core.ui.SnackBarItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 
 /**
@@ -103,72 +97,9 @@ open class LogViewModel : ViewModel() {
     }
 }
 
-open class LogSnackViewModel : ViewModel() {
-    val snackBarItem = MutableLiveData<SnackBarItem>()
-
-    /**
-     * Print an exception to the ui
-     * @param ex the Exception
-     * @param item the Class in which the Exception happens
-     */
-    protected fun printException(ex: Exception, item: Any? = null) {
-        Log.e(item?.javaClass?.name ?: this.javaClass.name, ex.message, ex)
-        this.snackBarItem.postValue(SnackBarItem(ex.message ?: ex.toString(), "error"))
-    }
-
-    /**
-     * Print an item to the ui
-     * @param item the Class in which the Exception happens
-     */
-    protected fun printItem(item: SnackBarItem) {
-        Log.e(item.javaClass.name, item.message)
-        this.snackBarItem.postValue(item)
-    }
-
-    companion object {
-        val printString: (Context, Int) -> String = { ctx, id ->
-            ctx.getString(id)
-        }
-
-
-        /**
-         * Initialize the Observer for the message and print a snackbar
-         */
-        @Composable
-        fun Init(lvm: ViewModel, printMessage: (SnackBarItem) -> Unit) {
-            if(lvm is LogSnackViewModel) {
-                var id by remember { mutableIntStateOf(-1) }
-                var string by remember { mutableStateOf("") }
-                val context = LocalContext.current
-
-                LaunchedEffect(id) {
-                    if(id != -1) {
-                        string = printString(context, id)
-                    }
-                }
-
-                if(!lvm.snackBarItem.hasObservers()) {
-                    lvm.snackBarItem.observe(LocalLifecycleOwner.current) {
-                        if (it != null) {
-                            var sn = it
-                            try {
-                                id = Integer.parseInt(it.message)
-                                sn = it.copy(message = string)
-                            } catch (_: Exception) {
-                            }
-                            printMessage(sn)
-                            lvm.snackBarItem.value = null
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 abstract class ConnectivityViewModel: LogViewModel() {
 
-    protected abstract fun init()
+    abstract fun init()
 
     fun isConnected(): Boolean {
         return IsConnected
@@ -186,31 +117,6 @@ abstract class ConnectivityViewModel: LogViewModel() {
 
             LaunchedEffect(IsConnected) {
                 (vm as ConnectivityViewModel).init()
-            }
-        }
-    }
-}
-
-abstract class ConnectivitySnackViewModel: LogSnackViewModel() {
-
-    protected abstract fun init()
-
-    fun isConnected(): Boolean {
-        return IsConnected
-    }
-
-    companion object {
-        protected var IsConnected: Boolean = false
-
-        @OptIn(ExperimentalCoroutinesApi::class)
-        @Composable
-        fun Init(vm: ViewModel, printMessage: (SnackBarItem) -> Unit) {
-            val connection by connectivityState()
-            IsConnected = connection === ConnectionState.Available
-            LogSnackViewModel.Init(vm, printMessage)
-
-            LaunchedEffect(IsConnected) {
-                (vm as ConnectivitySnackViewModel).init()
             }
         }
     }

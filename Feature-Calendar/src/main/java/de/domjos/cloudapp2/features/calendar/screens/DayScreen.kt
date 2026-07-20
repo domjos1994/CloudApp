@@ -44,7 +44,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.DropDown
+import de.domjos.cloudapp2.core.ui.components.CADropDown
 import de.domjos.cloudapp2.core.ui.extensions.AnimateScrollToDp
 import de.domjos.cloudapp2.core.ui.extensions.printTime
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
@@ -115,7 +115,7 @@ fun DayScreen(
                end.linkTo(parent.end)
            }
        ) {
-           DropDown(
+           CADropDown(
                items = listOf(calendars, locations, categories),
                initial = selected,
                onSelected = {item -> selected = item},

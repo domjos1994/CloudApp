@@ -34,9 +34,9 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.DatePickerDocked
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
-import de.domjos.cloudapp2.core.ui.custom.ImagePicker
+import de.domjos.cloudapp2.core.ui.components.CADatePickerDocked
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
+import de.domjos.cloudapp2.core.ui.components.CAImagePicker
 import de.domjos.cloudapp2.core.ui.helper.Validator
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.Group
@@ -108,7 +108,7 @@ fun EditDialog(
     ) }
     var attachmentPath by remember { mutableStateOf(event?.attachmentPathLocal) }
 
-    DialogWrapper(
+    CADialogWrapper(
         title = stringResource(R.string.calendars),
         onShowDialog = onShowDialog,
         onSave = {
@@ -205,7 +205,7 @@ fun EditDialog(
             }
         }
     ) { scheme ->
-        ImagePicker(
+        CAImagePicker(
             attachmentData,
             stringResource(R.string.calendars),
             R.drawable.baseline_calendar_month_24,
@@ -234,7 +234,7 @@ fun EditDialog(
             )
         }
         Row {
-            DatePickerDocked(
+            CADatePickerDocked(
                 date = from,
                 onValueChange = {
                     from = it!!
@@ -253,7 +253,7 @@ fun EditDialog(
         }
         Row {
             if(!wholeDay) {
-                DatePickerDocked(
+                CADatePickerDocked(
                     date = to,
                     onValueChange = {
                         to = it!!

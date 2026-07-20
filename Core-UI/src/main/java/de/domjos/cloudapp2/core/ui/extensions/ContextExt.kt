@@ -9,8 +9,11 @@
 package de.domjos.cloudapp2.core.ui.extensions
 
 import android.content.ActivityNotFoundException
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.CalendarContract.Events
 import android.provider.ContactsContract
@@ -22,7 +25,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileNotFoundException
 
 
 fun Context.openFileSafely(filePath: String, authority: String) {
@@ -183,6 +188,35 @@ fun Context.openContact(uid: String) {
     intent.data = uri.build()
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     this.startActivity(intent)
+}
+
+fun Context.getFileNameFromUri(uri: Uri): String? {
+    var name: String? = null
+    val cursor = this.contentResolver.query(uri, null, null, null, null)
+    cursor?.use {
+        if (it.moveToFirst()) {
+            val nameIndex = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (nameIndex != -1) {
+                name = it.getString(nameIndex)
+            }
+        }
+    }
+    return name
+}
+
+fun Context.convertImageToByte(uri: Uri?): ByteArray? {
+    var data: ByteArray? = null
+    try {
+        val cr: ContentResolver = this.contentResolver
+        val inputStream = cr.openInputStream(uri!!)
+        val bitmap = BitmapFactory.decodeStream(inputStream)
+        val outputStream = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
+        data = outputStream.toByteArray()
+    } catch (e: FileNotFoundException) {
+        e.printStackTrace()
+    }
+    return data
 }
 
 private fun createPhoneIntent(phone: String): Intent {

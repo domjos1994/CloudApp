@@ -14,8 +14,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,8 +35,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.NoAuthenticationItem
-import de.domjos.cloudapp2.core.ui.custom.DeleteDialog
+import de.domjos.cloudapp2.core.ui.views.CANoAuthenticationItem
+import de.domjos.cloudapp2.core.ui.dialogs.CADeleteDialog
 import de.domjos.cloudapp2.core.ui.extensions.hasEmail
 import de.domjos.cloudapp2.core.ui.extensions.hasPhone
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
@@ -51,18 +49,17 @@ import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.db.model.contacts.Email
 import de.domjos.cloudapp2.core.db.model.contacts.Phone
 import de.domjos.cloudapp2.core.db.model.contacts.PhoneType
-import de.domjos.cloudapp2.core.ui.custom.CAActionItem
-import de.domjos.cloudapp2.core.ui.custom.CAFilterElement
-import de.domjos.cloudapp2.core.ui.custom.CAListItem
-import de.domjos.cloudapp2.core.ui.custom.CAListView
-import de.domjos.cloudapp2.core.ui.custom.CAListViewConfig
-import de.domjos.cloudapp2.core.ui.custom.CAToolbarItem
+import de.domjos.cloudapp2.core.ui.model.CAActionItem
+import de.domjos.cloudapp2.core.ui.components.CAFilterElement
+import de.domjos.cloudapp2.core.ui.model.CAListItem
+import de.domjos.cloudapp2.core.ui.components.CAListView
+import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
+import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 import de.domjos.cloudapp2.features.contact.dialogs.ContactDialog
 import de.domjos.cloudapp2.features.contact.sheets.ContactSheet
 import java.util.Calendar
 import kotlin.collections.listOf
 import kotlin.collections.mutableListOf
-
 
 @Composable
 fun ContactScreen(
@@ -156,7 +153,7 @@ fun ContactScreen(
     }
 
     if(showDeleteDialog.value) {
-        DeleteDialog(
+        CADeleteDialog(
             onShowDialog = { showDeleteDialog.value = it },
             {
                 onDelete(contact!!)
@@ -417,7 +414,7 @@ fun ContactScreen(
                         )
                     }
                 } else {
-                    NoAuthenticationItem(
+                    CANoAuthenticationItem(
                         colorBackground = colorBackground,
                         colorForeground = colorForeground,
                         toAuths = toAuths

@@ -51,9 +51,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.DatePickerDocked
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
-import de.domjos.cloudapp2.core.ui.custom.ImagePicker
+import de.domjos.cloudapp2.core.ui.components.CADatePickerDocked
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
+import de.domjos.cloudapp2.core.ui.components.CAImagePicker
 import de.domjos.cloudapp2.core.ui.helper.Validator
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.Group
@@ -63,7 +63,7 @@ import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.db.model.contacts.Email
 import de.domjos.cloudapp2.core.db.model.contacts.Phone
 import de.domjos.cloudapp2.core.db.model.contacts.PhoneType
-import de.domjos.cloudapp2.core.ui.custom.CAChipList
+import de.domjos.cloudapp2.core.ui.components.CAChipList
 import de.domjos.cloudapp2.features.contact.screens.fakeContact
 import java.util.Date
 import java.util.LinkedList
@@ -115,7 +115,7 @@ fun ContactDialog(
 
     val img = remember { mutableStateOf(contact?.photo) }
 
-    DialogWrapper(
+    CADialogWrapper(
         title = stringResource(R.string.contacts),
         onShowDialog = setShowDialog,
         onSave = {
@@ -256,7 +256,7 @@ fun ContactDialog(
             addresses = addresses,
             onAddressesChange = { addresses = it },
             additional = {
-                ImagePicker(
+                CAImagePicker(
                     img.value,
                     firstName.text,
                     R.drawable.baseline_person_24,
@@ -294,7 +294,7 @@ fun ContactDialog(
                     }
                 }
                 Row {
-                    DatePickerDocked(
+                    CADatePickerDocked(
                         date = birthDate,
                         onValueChange = {
                             birthDate = it!!

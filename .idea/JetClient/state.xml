@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="JetClientState">
+    <option name="folders">
+      <list>
+        <folderState>
+          <option name="auth">
+            <authState>
+              <option name="basic">
+                <basicAuthState>
+                  <option name="pass" value="{{password}}" />
+                  <option name="username" value="{{username}}" />
+                </basicAuthState>
+              </option>
+            </authState>
+          </option>
+          <option name="environmentGroups">
+            <list>
+              <environmentGroupState>
+                <option name="environments">
+                  <list>
+                    <environmentState>
+                      <option name="name" value="Nextcloud 28" />
+                    </environmentState>
+                    <environmentState>
+                      <option name="name" value="Nextcloud 29" />
+                    </environmentState>
+                    <environmentState>
+                      <option name="name" value="Nextcloud 30" />
+                    </environmentState>
+                    <environmentState>
+                      <option name="name" value="Nextcloud 31" />
+                    </environmentState>
+                    <environmentState>
+                      <option name="name" value="Nextcloud 32" />
+                    </environmentState>
+                  </list>
+                </option>
+                <option name="name" value="Default" />
+              </environmentGroupState>
+              <environmentGroupState>
+                <option name="environments">
+                  <list>
+                    <environmentState>
+                      <option name="name" value="V25563" />
+                    </environmentState>
+                    <environmentState>
+                      <option name="name" value="RR457" />
+                    </environmentState>
+                  </list>
+                </option>
+                <option name="name" value="Servers" />
+              </environmentGroupState>
+            </list>
+          </option>
+          <option name="folders">
+            <list>
+              <folderState>
+                <option name="auth">
+                  <authState>
+                    <option name="basic">
+                      <basicAuthState>
+                        <option name="pass" value="{{password}}" />
+                        <option name="username" value="{{username}}" />
+                      </basicAuthState>
+                    </option>
+                    <option name="type" value="BASIC" />
+                  </authState>
+                </option>
+                <option name="folders">
+                  <list>
+                    <folderState>
+                      <option name="id" value="0f1a4e81-c9b4-402a-8a42-498e1cd0ba01" />
+                      <option name="name" value="folders" />
+                      <option name="requests">
+                        <list>
+                          <requestState>
+                            <option name="id" value="4405141d-b2e7-464c-b4ed-8afd2f0186a0" />
+                            <option name="method" value="GET" />
+                            <option name="name" value="GetFolders" />
+                            <option name="sortWeight" value="1000000" />
+                            <option name="url" value="{{url}}{{bookmarkUrl}}{{endpoint}}/10" />
+                          </requestState>
+                          <requestState>
+                            <option name="id" value="4444f5b9-e19a-4d90-8cc5-b814c8f50351" />
+                            <option name="method" value="GET" />
+                            <option name="name" value="Get A Folder" />
+                            <option name="sortWeight" value="2000000" />
+                            <option name="url" value="{{url}}{{bookmarkUrl}}{{endpoint}}/" />
+                          </requestState>
+                        </list>
+                      </option>
+                      <option name="sortWeight" value="1000000" />
+                      <option name="variables">
+                        <variablesState>
+                          <option name="json" value="{&#10;  endpoint: &quot;/folder&quot;&#10;}" />
+                        </variablesState>
+                      </option>
+                    </folderState>
+                    <folderState>
+                      <option name="id" value="43ab16dd-a624-4a39-bced-2a07d90b74cf" />
+                      <option name="name" value="bookmarks" />
+                      <option name="requests">
+                        <list>
+                          <requestState>
+                            <option name="id" value="2f6bf2a4-cde8-49c7-a0b9-d7a3472408ce" />
+                            <option name="method" value="GET" />
+                            <option name="name" value="GetBookmarks" />
+                            <option name="sortWeight" value="1000000" />
+                            <option name="url" value="{{url}}{{bookmarkUrl}}{{endpoint}}" />
+                          </requestState>
+                        </list>
+                      </option>
+                      <option name="sortWeight" value="2000000" />
+                      <option name="variables">
+                        <variablesState>
+                          <option name="json" value="{&#10;  endpoint: &quot;/bookmark&quot;&#10;}" />
+                        </variablesState>
+                      </option>
+                    </folderState>
+                  </list>
+                </option>
+                <option name="id" value="92bf4962-528c-4b42-983a-06f1fafc119c" />
+                <option name="name" value="Bookmarks" />
+                <option name="sortWeight" value="1000000" />
+                <option name="variables">
+                  <variablesState>
+                    <option name="json" value="{&#10;  bookmarkUrl: &quot;/index.php/apps/bookmarks/public/rest/v2&quot;&#10;}" />
+                  </variablesState>
+                </option>
+              </folderState>
+            </list>
+          </option>
+          <option name="headers">
+            <list>
+              <headerState>
+                <option name="key" value="OCS-APIRequest" />
+                <option name="value" value="True" />
+              </headerState>
+            </list>
+          </option>
+          <option name="id" value="b4d0de5b-0d56-48fd-9d52-3c9c58ed80ed" />
+          <option name="name" value="Nextcloud" />
+          <option name="selectedEnvironmentIds">
+            <map>
+              <entry key="default" />
+              <entry key="servers" value="v25563" />
+            </map>
+          </option>
+          <option name="settings">
+            <settings>
+              <option name="locale" value="de" />
+            </settings>
+          </option>
+          <option name="syncProperties">
+            <synchronizationPropertiesState>
+              <option name="autoSync" value="true" />
+              <option name="folderPath" value="C:\Lokal\JoasD\Entwicklung\CloudApp\.jetclient" />
+            </synchronizationPropertiesState>
+          </option>
+          <option name="variables">
+            <variablesState>
+              <option name="json" value="{&#10;  globals: {&#10;    url: &quot;http://localhost:8028&quot;,&#10;    username: &quot;admin&quot;,&#10;    password: &quot;adminadmin1234&quot;&#10;  },&#10;  nextcloud_28: {&#10;    url: &quot;http://localhost:8028&quot;,&#10;    username: &quot;admin&quot;,&#10;    password: &quot;adminadmin1234&quot;&#10;  },&#10;  nextcloud_29: {&#10;    url: &quot;http://localhost:8029&quot;,&#10;    username: &quot;admin&quot;,&#10;    password: &quot;adminadmin1234&quot;&#10;  },&#10;  nextcloud_30: {&#10;    url: &quot;http://localhost:8030&quot;,&#10;    username: &quot;admin&quot;,&#10;    password: &quot;adminadmin1234&quot;&#10;  },&#10;  nextcloud_31: {&#10;    url: &quot;http://localhost:8031&quot;,&#10;    username: &quot;admin&quot;,&#10;    password: &quot;adminadmin1234&quot;&#10;  },&#10;  nextcloud_32: {&#10;    url: &quot;http://localhost:8032&quot;,&#10;    username: &quot;admin&quot;,&#10;    password: &quot;adminadmin1234&quot;&#10;  },&#10;  v25563: {&#10;    url: &quot;https://v25563.1blu.de/nextcloud&quot;,&#10;    username: &quot;domjos&quot;,&#10;    password: &quot;Sygk35cmSs5Pc`wyuhHCd&amp;Pbj--7$c_t&quot;&#10;  },&#10;  rr457: {&#10;    url: &quot;https://cloud.rr-457.de&quot;,&#10;    username: &quot;domjos&quot;,&#10;    password: &quot;U0P$d^tB@T^v96_wd.Uv&quot;&#10;  }&#10;}" />
+            </variablesState>
+          </option>
+        </folderState>
+      </list>
+    </option>
+    <option name="id" value="6ea28557-43dc-44d7-9047-9faeb9c11874" />
+    <option name="version" value="6" />
+  </component>
+</project>

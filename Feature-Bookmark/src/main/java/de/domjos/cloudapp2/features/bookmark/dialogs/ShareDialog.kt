@@ -28,8 +28,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
-import de.domjos.cloudapp2.core.ui.custom.DropDown
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
+import de.domjos.cloudapp2.core.ui.components.CADropDown
 import de.domjos.cloudapp2.core.data.model.bookmarks.Folder
 import de.domjos.cloudapp2.core.data.model.bookmarks.Share
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
@@ -70,7 +70,7 @@ fun ShareDialog(
     var canShare by remember { mutableStateOf(share?.canShare ?: false) }
     var canWrite by remember { mutableStateOf(share?.canWrite ?: false) }
 
-    DialogWrapper(
+    CADialogWrapper(
         title = header,
         onShowDialog = onShowDialog,
         onSave = {
@@ -109,7 +109,7 @@ fun ShareDialog(
         }
     ) {
         Row(modifier = Modifier.fillMaxWidth()) {
-            DropDown(
+            CADropDown(
                 items = types,
                 initial = type,
                 onSelected = { t ->
@@ -121,7 +121,7 @@ fun ShareDialog(
             )
         }
         Row(modifier = Modifier.fillMaxWidth()) {
-            DropDown(
+            CADropDown(
                 items = if (type == lblUser) users else groups,
                 initial = item,
                 onSelected = { t ->

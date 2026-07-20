@@ -59,7 +59,7 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         Notification::class, Action::class, Item::class,
         Bookmark::class, Folder::class, FolderBookmark::class
    ],
-    version = 43,
+    version = 44,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -100,6 +100,7 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         AutoMigration(39, 40),
         AutoMigration(40, 41),
         AutoMigration(42, 43),
+        AutoMigration(43, 44),
     ]
 )
 @TypeConverters(DateConverter::class, AddressTypeConverter::class, PhoneTypeConverter::class, ToDoStatusConverter::class)

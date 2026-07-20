@@ -59,19 +59,18 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.NoAuthenticationItem
+import de.domjos.cloudapp2.core.ui.views.CANoAuthenticationItem
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.data.model.bookmarks.Bookmark
 import de.domjos.cloudapp2.core.data.model.bookmarks.Folder
 import de.domjos.cloudapp2.core.data.model.bookmarks.Share
-import de.domjos.cloudapp2.core.ui.SnackBarItem
-import de.domjos.cloudapp2.core.ui.custom.CAActionItem
-import de.domjos.cloudapp2.core.ui.custom.CAListItem
-import de.domjos.cloudapp2.core.ui.custom.CAListView
-import de.domjos.cloudapp2.core.ui.custom.CAListViewConfig
-import de.domjos.cloudapp2.core.ui.custom.CAToolbarItem
-import de.domjos.cloudapp2.core.ui.custom.DeleteDialog
-import de.domjos.cloudapp2.core.ui.helper.ConnectivitySnackViewModel
+import de.domjos.cloudapp2.core.ui.components.CAListView
+import de.domjos.cloudapp2.core.ui.dialogs.CADeleteDialog
+import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
+import de.domjos.cloudapp2.core.ui.model.CAActionItem
+import de.domjos.cloudapp2.core.ui.model.CAListItem
+import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
+import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 import de.domjos.cloudapp2.features.bookmark.dialogs.BookmarkDialog
 import de.domjos.cloudapp2.features.bookmark.dialogs.FolderDialog
 import de.domjos.cloudapp2.features.bookmark.dialogs.ShareDialog
@@ -83,8 +82,7 @@ fun BookmarkScreen(
     colorBackground: Color,
     colorForeground: Color,
     onBreadCrumbChange: (String) -> Unit,
-    toAuths: () -> Unit,
-    printMessage: (SnackBarItem) -> Unit
+    toAuths: () -> Unit
 ) {
     // get folders from viewmodel
     val folders by viewModel.folders.collectAsStateWithLifecycle()
@@ -99,7 +97,7 @@ fun BookmarkScreen(
     val breadcrumb by viewModel.breadcrumb.collectAsStateWithLifecycle()
 
     // init for toast
-    ConnectivitySnackViewModel.Init(viewModel, printMessage)
+    ConnectivityViewModel.Init(viewModel)
 
     LaunchedEffect(Unit) {
         viewModel.loadTags()
@@ -241,7 +239,7 @@ fun BookmarkScreen(
     }
 
     if(deleteDialog.value) {
-        DeleteDialog(
+        CADeleteDialog(
             onShowDialog = {
                 deleteDialog.value = it
             },
@@ -263,7 +261,7 @@ fun BookmarkScreen(
     ) {
 
         if(!hasAuths()) {
-            NoAuthenticationItem(
+            CANoAuthenticationItem(
                 colorForeground = colorForeground,
                 colorBackground = colorBackground,
                 toAuths = toAuths

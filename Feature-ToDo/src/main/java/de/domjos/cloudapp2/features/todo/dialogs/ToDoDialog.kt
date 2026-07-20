@@ -38,8 +38,8 @@ import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.DatePickerDocked
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
+import de.domjos.cloudapp2.core.ui.components.CADatePickerDocked
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.todo.Status
@@ -75,7 +75,7 @@ fun ToDoDialog(
     var url by remember { mutableStateOf(TextFieldValue(toDoItem?.url ?: "")) }
     var categories by remember { mutableStateOf(TextFieldValue(toDoItem?.categories ?: "")) }
 
-    DialogWrapper(
+    CADialogWrapper(
         stringResource(R.string.todos),
         onShowDialog,
         {
@@ -160,7 +160,7 @@ fun ToDoDialog(
             }
         }
         Row(Modifier.padding(5.dp)) {
-            DatePickerDocked(
+            CADatePickerDocked(
                 date = start,
                 onValueChange = { start = it!! },
                 modifier = Modifier.fillMaxWidth(),
@@ -172,7 +172,7 @@ fun ToDoDialog(
             )
         }
         Row(Modifier.padding(5.dp)) {
-            DatePickerDocked(
+            CADatePickerDocked(
                 date = end,
                 onValueChange = { end = it!! },
                 modifier = Modifier.fillMaxWidth(),

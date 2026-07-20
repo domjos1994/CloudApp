@@ -1,0 +1,77 @@
+GET http://127.0.0.1:8028/ocs/v1.php/cloud/apps?format=json
+Authorization: Basic admin adminadmin1234
+ACCEPT: application/json
+OCS-APIRequest: true
+User-Agent: IntelliJ HTTP Client/Android Studio Panda 3 | 2025.3.3
+Accept-Encoding: br, deflate, gzip, x-gzip
+Cookie: nc_sameSiteCookielax=true; nc_sameSiteCookiestrict=true; oc_sessionPassphrase=tTJ2oCidfU%2Ftg2OBXvUo9%2BDiC7Eqq6uaeL4d3fGSVj2m%2FeteqIqbW5%2B14He19SiDNU4wBI8BmEkm9wVa7GniUtKeB8JE68raLV%2FtWrxcUy%2FznsZ%2F6DmGfy0cC1iWkRXx; ocado586b3ec=85a0843a3b94637c001d392024f68403
+
+<> 2026-04-06T112114.200.json
+
+###
+
+GET http://127.0.0.1:8028/ocs/v1.php/cloud/apps?format=json
+Authorization: Basic admin adminadmin1234
+ACCEPT: application/json
+OCS-APIRequest: True
+User-Agent: IntelliJ HTTP Client/Android Studio Panda 3 | 2025.3.3
+Accept-Encoding: br, deflate, gzip, x-gzip
+Cookie: nc_sameSiteCookielax=true; nc_sameSiteCookiestrict=true; oc_sessionPassphrase=tTJ2oCidfU%2Ftg2OBXvUo9%2BDiC7Eqq6uaeL4d3fGSVj2m%2FeteqIqbW5%2B14He19SiDNU4wBI8BmEkm9wVa7GniUtKeB8JE68raLV%2FtWrxcUy%2FznsZ%2F6DmGfy0cC1iWkRXx; ocado586b3ec=85a0843a3b94637c001d392024f68403
+
+<> 2026-04-06T112041.412.json
+
+###
+
+GET http://127.0.0.1:8028/ocs/v1.php/cloud/apps?format=json
+ACCEPT: application/json
+Authorization: Basic admin|adminadmin1234
+OCS-APIRequest: True
+User-Agent: IntelliJ HTTP Client/Android Studio Panda 3 | 2025.3.3
+Accept-Encoding: br, deflate, gzip, x-gzip
+Cookie: nc_sameSiteCookielax=true; nc_sameSiteCookiestrict=true; oc_sessionPassphrase=tTJ2oCidfU%2Ftg2OBXvUo9%2BDiC7Eqq6uaeL4d3fGSVj2m%2FeteqIqbW5%2B14He19SiDNU4wBI8BmEkm9wVa7GniUtKeB8JE68raLV%2FtWrxcUy%2FznsZ%2F6DmGfy0cC1iWkRXx; ocado586b3ec=85a0843a3b94637c001d392024f68403
+
+<> 2026-04-06T111949.401.json
+
+###
+
+GET http://127.0.0.1:8028/ocs/v1.php/cloud/apps.php?format=json
+ACCEPT: application/json
+Authorization: Basic admin|adminadmin1234
+OCS-APIRequest: True
+User-Agent: IntelliJ HTTP Client/Android Studio Panda 3 | 2025.3.3
+Accept-Encoding: br, deflate, gzip, x-gzip
+Cookie: nc_sameSiteCookielax=true; nc_sameSiteCookiestrict=true; oc_sessionPassphrase=tTJ2oCidfU%2Ftg2OBXvUo9%2BDiC7Eqq6uaeL4d3fGSVj2m%2FeteqIqbW5%2B14He19SiDNU4wBI8BmEkm9wVa7GniUtKeB8JE68raLV%2FtWrxcUy%2FznsZ%2F6DmGfy0cC1iWkRXx; ocado586b3ec=85a0843a3b94637c001d392024f68403
+
+<> 2026-04-06T111922.200.json
+
+###
+
+GET http://127.0.0.1:8028/status.php
+Accept: application/json
+User-Agent: IntelliJ HTTP Client/Android Studio Panda 3 | 2025.3.3
+Accept-Encoding: br, deflate, gzip, x-gzip
+Cookie: nc_sameSiteCookielax=true; nc_sameSiteCookiestrict=true; oc_sessionPassphrase=tTJ2oCidfU%2Ftg2OBXvUo9%2BDiC7Eqq6uaeL4d3fGSVj2m%2FeteqIqbW5%2B14He19SiDNU4wBI8BmEkm9wVa7GniUtKeB8JE68raLV%2FtWrxcUy%2FznsZ%2F6DmGfy0cC1iWkRXx; ocado586b3ec=85a0843a3b94637c001d392024f68403
+
+<> 2026-04-06T111713.200.json
+
+###
+
+GET http://127.0.0.1:8028/status.php
+Accept: application/json
+User-Agent: IntelliJ HTTP Client/Android Studio Panda 3 | 2025.3.3
+Accept-Encoding: br, deflate, gzip, x-gzip
+Cookie: nc_sameSiteCookielax=true; nc_sameSiteCookiestrict=true; oc_sessionPassphrase=tTJ2oCidfU%2Ftg2OBXvUo9%2BDiC7Eqq6uaeL4d3fGSVj2m%2FeteqIqbW5%2B14He19SiDNU4wBI8BmEkm9wVa7GniUtKeB8JE68raLV%2FtWrxcUy%2FznsZ%2F6DmGfy0cC1iWkRXx; ocado586b3ec=85a0843a3b94637c001d392024f68403
+
+<> 2026-04-06T111701.200.json
+
+###
+
+GET http://127.0.0.1:8028/status.php
+Accept: application/json
+User-Agent: IntelliJ HTTP Client/Android Studio Panda 3 | 2025.3.3
+Accept-Encoding: br, deflate, gzip, x-gzip
+
+<> 2026-04-06T101428.200.json
+
+###
+

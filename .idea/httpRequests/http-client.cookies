@@ -1,0 +1,7 @@
+# domain	path	name	value	date
+127.0.0.1	/	nc_sameSiteCookielax	true	Sun, 03-May-2026 15:23:05 GMT
+127.0.0.1	/	nc_sameSiteCookiestrict	true	Sun, 03-May-2026 15:23:05 GMT
+127.0.0.1	/	oc_sessionPassphrase	tTJ2oCidfU%2Ftg2OBXvUo9%2BDiC7Eqq6uaeL4d3fGSVj2m%2FeteqIqbW5%2B14He19SiDNU4wBI8BmEkm9wVa7GniUtKeB8JE68raLV%2FtWrxcUy%2FznsZ%2F6DmGfy0cC1iWkRXx	-1
+127.0.0.1	/	ocado586b3ec	85a0843a3b94637c001d392024f68403	-1
+
+127.0.0.1	/ocs/v1.php/cloud/apps	cookie_test	test	Mon, 06-Apr-2026 09:21:18 GMT

@@ -28,7 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.extensions.selectFile
 
 @Composable
@@ -47,7 +47,7 @@ fun AttachmentDialog(
         path = it
     }
 
-    DialogWrapper(
+    CADialogWrapper(
         title = title,
         onShowDialog = onShowDialog,
         onSave = {

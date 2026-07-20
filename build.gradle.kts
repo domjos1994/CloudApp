@@ -7,21 +7,7 @@ plugins {
     alias(libs.plugins.hiltLibrary) apply false
     alias(libs.plugins.serializationLibrary) apply false
     alias(libs.plugins.compose.compiler) apply false
-    alias(libs.plugins.sonarqube)
     jacoco
-}
-
-sonar {
-    properties {
-        property("sonar.projectKey", "domjos1994_CloudApp_309c55c5-b178-4f48-93f9-65a560c154ed")
-        property("sonar.projectName", "CloudApp")
-        property("sonar.host.url", "https://v25563.1blu.de/sonarqube")
-        property("sonar.token", "sqp_26467aff7dce9a684d4d5124e31dae00431145dd")
-        property("sonar.coverage.jacoco.xmlReportPaths", "${project.rootDir.absolutePath}/Reports/**/Xml")
-        property("sonar.android.skipVariants", "false")
-        property("sonar.sources", "src/main/java,src/main/kotlin")
-        property("sonar.binaries", "build/intermediates/javac/debug/classes")
-    }
 }
 
 val jacocoVersion = "0.8.12"
@@ -30,6 +16,7 @@ jacoco {
 }
 
 allprojects {
+    @Suppress("AvoidApplyPluginMethod")
     apply(plugin = "jacoco")
 
     jacoco {
@@ -67,7 +54,7 @@ allprojects {
 buildscript {
     extra.apply {
         set("java_jvm", JavaVersion.VERSION_21)
-        set("sdk_compile", 36)
+        set("sdk_compile", 37)
         set("sdk_min", 26)
         set("compose_version", "1.5.8")
         set("version", 40)

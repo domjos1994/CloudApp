@@ -27,14 +27,14 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.AutocompleteTextField
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
+import de.domjos.cloudapp2.core.ui.components.CAAutocompleteTextField
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.features.chat.screens.fakeRoom
 import de.domjos.cloudapp2.core.rest.model.room.Room
 import de.domjos.cloudapp2.core.rest.model.room.RoomInput
 import de.domjos.cloudapp2.core.rest.model.room.Type
-import de.domjos.cloudapp2.core.ui.custom.PasswordBox
+import de.domjos.cloudapp2.core.ui.components.CAPasswordBox
 import kotlin.text.ifEmpty
 
 @Composable
@@ -64,7 +64,7 @@ fun RoomDialog(
         description = TextFieldValue(room.description!!)
     }
 
-    DialogWrapper(
+    CADialogWrapper(
         title = stringResource(R.string.chats_room),
         onShowDialog = setShowDialog,
         onSave = {
@@ -144,7 +144,7 @@ fun RoomDialog(
         }
         if(users.isNotEmpty()) {
             Row {
-                AutocompleteTextField(
+                CAAutocompleteTextField(
                     value = sharedUsers,
                     initValues = users,
                     onValueChange = {
@@ -163,7 +163,7 @@ fun RoomDialog(
         }
         if(groups.isNotEmpty()) {
             Row {
-                AutocompleteTextField(
+                CAAutocompleteTextField(
                     value = sharedGroups,
                     initValues = groups,
                     onValueChange = { sharedGroups = it },
@@ -177,7 +177,7 @@ fun RoomDialog(
             }
         }
         Row {
-            PasswordBox(
+            CAPasswordBox(
                 value = password,
                 onValueChange = {password = it},
                 label = stringResource(R.string.chats_rooms_password),

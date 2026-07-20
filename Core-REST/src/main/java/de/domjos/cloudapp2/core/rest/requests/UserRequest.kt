@@ -24,12 +24,12 @@ class UserRequest(private val authentication: Authentication?) : BasicRequest(au
      * @return the user if user exists
      */
     @Throws(Exception::class)
-    fun checkConnection(user: String = authentication?.userName?:""): User? {
+    fun checkConnection(user: String = authentication?.userName?:"", timeOut: Long = 120L): User? {
 
         // build request
         val request = buildRequest("users/${user}?format=json", "get", null)
-
-        client.newCall(request!!).execute().use { response ->
+        val tmpClient = createClient(authentication!!, timeOut, 300L)
+        tmpClient.newCall(request!!).execute().use { response ->
             var user: User? = null
 
             // string to object

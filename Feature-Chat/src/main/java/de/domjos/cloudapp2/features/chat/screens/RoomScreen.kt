@@ -28,18 +28,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.domjos.cloudapp2.core.rest.model.msg.Message
 import de.domjos.cloudapp2.core.rest.model.room.Room
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.NoAuthenticationItem
-import de.domjos.cloudapp2.core.ui.custom.NoInternetItem
-import de.domjos.cloudapp2.core.ui.custom.DeleteDialog
+import de.domjos.cloudapp2.core.ui.views.CANoAuthenticationItem
+import de.domjos.cloudapp2.core.ui.views.CANoInternetItem
+import de.domjos.cloudapp2.core.ui.dialogs.CADeleteDialog
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.features.chat.dialogs.RoomDialog
 import de.domjos.cloudapp2.core.rest.model.room.RoomInput
-import de.domjos.cloudapp2.core.ui.custom.CAActionItem
-import de.domjos.cloudapp2.core.ui.custom.CAFilterElement
-import de.domjos.cloudapp2.core.ui.custom.CAListItem
-import de.domjos.cloudapp2.core.ui.custom.CAListView
-import de.domjos.cloudapp2.core.ui.custom.CAListViewConfig
-import de.domjos.cloudapp2.core.ui.custom.CAToolbarItem
+import de.domjos.cloudapp2.core.ui.model.CAActionItem
+import de.domjos.cloudapp2.core.ui.components.CAFilterElement
+import de.domjos.cloudapp2.core.ui.model.CAListItem
+import de.domjos.cloudapp2.core.ui.components.CAListView
+import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
+import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 
 @Composable
 fun RoomScreen(
@@ -123,7 +123,7 @@ fun RoomScreen(
         )
     }
     if(showDeleteDialog.value) {
-        DeleteDialog({showDeleteDialog.value = it}, {onDeleteClick(selectedItem.value!!)})
+        CADeleteDialog({showDeleteDialog.value = it}, {onDeleteClick(selectedItem.value!!)})
     }
 
     val read = stringResource(R.string.chats_rooms_filter_read)
@@ -273,10 +273,10 @@ fun RoomScreen(
                         )
                     }
                 } else {
-                    NoInternetItem(colorForeground, colorBackground)
+                    CANoInternetItem(colorForeground, colorBackground)
                 }
             } else {
-                NoAuthenticationItem(colorForeground, colorBackground, toAuths)
+                CANoAuthenticationItem(colorForeground, colorBackground, toAuths)
             }
         }
     }

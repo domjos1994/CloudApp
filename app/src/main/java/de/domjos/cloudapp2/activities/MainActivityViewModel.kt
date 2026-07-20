@@ -5,18 +5,12 @@ import android.app.PendingIntent
 import android.app.PendingIntent.FLAG_MUTABLE
 import android.content.Context
 import android.content.Intent
-import android.util.Log
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.mutableStateOf
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.domjos.cloudapp2.components.Screen
 import de.domjos.cloudapp2.core.data.Settings
-import de.domjos.cloudapp2.core.data.repository.APP
 import de.domjos.cloudapp2.core.data.repository.AuthenticationRepository
 import de.domjos.cloudapp2.core.data.repository.BookmarkRepository
 import de.domjos.cloudapp2.core.data.repository.CalendarRepository
@@ -24,7 +18,7 @@ import de.domjos.cloudapp2.core.data.repository.ContactRepository
 import de.domjos.cloudapp2.core.data.repository.RoomRepository
 import de.domjos.cloudapp2.core.data.repository.ToDoRepository
 import de.domjos.cloudapp2.core.db.model.Authentication
-import de.domjos.cloudapp2.core.ui.SnackBarItem
+import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.receiver.ServerSyncReceiver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,93 +35,77 @@ class MainActivityViewModel @Inject constructor(
     private val toDoRepository: ToDoRepository,
     private val roomRepository: RoomRepository,
     private val settings: Settings
-) : ViewModel() {
-    var message = MutableLiveData<String?>()
-    private val _appNotifications = MutableStateFlow(true)
-    val appNotifications: StateFlow<Boolean> get() = _appNotifications
-    private val _appData = MutableStateFlow(true)
-    val appData: StateFlow<Boolean> get() = _appData
-    private val _appNotes = MutableStateFlow(true)
-    val appNotes: StateFlow<Boolean> get() = _appNotes
-    private val _appCalendars = MutableStateFlow(true)
-    val appCalendars: StateFlow<Boolean> get() = _appCalendars
-    private val _appContacts = MutableStateFlow(true)
-    val appContacts: StateFlow<Boolean> get() = _appContacts
-    private val _appTodos = MutableStateFlow(true)
-    val appTodos: StateFlow<Boolean> get() = _appTodos
-    private val _appBookmarks = MutableStateFlow(true)
-    val appBookmarks: StateFlow<Boolean> get() = _appBookmarks
-    private val _appChats = MutableStateFlow(true)
-    val appChats: StateFlow<Boolean> get() = _appChats
+) : ConnectivityViewModel() {
+    private val _visibilities = MutableStateFlow<Map<String, Boolean>>(mapOf())
+    val visibilities: StateFlow<Map<String, Boolean>> get() = _visibilities
 
-    companion object {
-        const val NOTIFICATIONS = "notifications"
-        const val DATA = "data"
-        const val NOTES = "notes"
-        const val CALENDARS = "calendars"
-        const val CONTACTS = "contacts"
-        const val TODOS = "todos"
-        const val BOOKMARKS = "bookmarks"
-        const val ROOMS = "rooms"
-        const val CHATS = "chats"
-        const val LOGS = "logs"
-        const val TASKS = "tasks"
-    }
+    private val _theme = MutableStateFlow(false)
+    val theme: StateFlow<Boolean> get() = _theme
+    private val _themeMobile = MutableStateFlow(false)
+    val themeMobile: StateFlow<Boolean> get() = _themeMobile
+    private val _firstStart = MutableStateFlow(false)
+    val firstStart: StateFlow<Boolean> get() = _firstStart
+    private val _authentication = MutableStateFlow<Authentication?>(null)
+    val authentication: StateFlow<Authentication?> get() = _authentication
 
-    fun setVisibility(isConnected: Boolean) {
+    override fun init() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _appNotifications.value = settings.getSetting(Settings.featureNotifications, true) && authenticationRepository.hasApp(APP.NOTIFICATION, isConnected)
-                _appData.value = settings.getSetting(Settings.featureData, true)
-                _appNotes.value = settings.getSetting(Settings.featureNotes, true) && authenticationRepository.hasApp(APP.NOTES, isConnected)
-                _appCalendars.value = settings.getSetting(Settings.featureCalendars, true) && authenticationRepository.hasApp(APP.CALENDAR, isConnected)
-                _appContacts.value = settings.getSetting(Settings.featureContacts, true) && authenticationRepository.hasApp(APP.CONTACTS, isConnected)
-                _appTodos.value = settings.getSetting(Settings.featureToDos, true) && authenticationRepository.hasApp(APP.TODOS, isConnected)
-                _appBookmarks.value = settings.getSetting(Settings.featureBookmarks, true) && authenticationRepository.hasApp(APP.BOOKMARKS, isConnected)
-                _appChats.value = settings.getSetting(Settings.featureChats, true) && authenticationRepository.hasApp(APP.CHATS, isConnected)
-            } catch (ex: Exception) {
-                message.postValue(ex.message)
-                Log.e(this.javaClass.name, ex.message, ex)
-            }
-        }
-    }
+                val isConnected = super.isConnected()
 
-    fun printMessage(state: SnackbarHostState, item: SnackBarItem) {
-        viewModelScope.launch(Dispatchers.IO) {
-            state.showSnackbar(
-                message = item.message,
-                withDismissAction = false,
-                duration = SnackbarDuration.Long
-            )
+                _authentication.value = authenticationRepository.getLoggedInUser()
+                val appString = _authentication.value?.apps ?: ""
+                if(_authentication.value != null && appString.isBlank() && isConnected) {
+                    authenticationRepository.updateServer(_authentication.value!!, true)
+                }
+                val apps = appString.split(";").toList()
+                val hasApp: (String, Boolean) -> Boolean = { key, isConnected ->
+                    if(isConnected || apps.isNotEmpty()) {
+                        apps.contains(key)
+                    } else {
+                        false
+                    }
+                }
+
+                val screenVisibilities = mutableMapOf<String, Boolean>()
+                screenVisibilities[Screen.NotificationScreen.id] =
+                    settings.getSetting(Settings.featureNotifications, true) && hasApp(Screen.NotificationScreen.id, isConnected)
+                screenVisibilities[Screen.DataScreen.id] =
+                    settings.getSetting(Settings.featureData, true)
+                screenVisibilities[Screen.NoteScreen.id] =
+                    settings.getSetting(Settings.featureNotes, true) && hasApp(Screen.NoteScreen.id, isConnected)
+                screenVisibilities[Screen.CalendarScreen.id] =
+                    settings.getSetting(Settings.featureCalendars, true) && hasApp(Screen.CalendarScreen.id, isConnected)
+                screenVisibilities[Screen.ContactScreen.id] =
+                    settings.getSetting(Settings.featureContacts, true) && hasApp(Screen.ContactScreen.id, isConnected)
+                screenVisibilities[Screen.ToDoScreen.id] =
+                    settings.getSetting(Settings.featureToDos, true) && hasApp(Screen.ToDoScreen.id, isConnected)
+                screenVisibilities[Screen.BookmarkScreen.id] =
+                    settings.getSetting(Settings.featureBookmarks, true) && hasApp(Screen.BookmarkScreen.id, isConnected)
+                screenVisibilities[Screen.ChatScreen.id] =
+                    settings.getSetting(Settings.featureChats, true) && hasApp(Screen.ChatScreen.id, isConnected)
+                _visibilities.value = screenVisibilities
+            } catch (ex: Exception) {
+                super.printException(ex, _authentication)
+            }
         }
     }
 
     fun changeConnection() {
         viewModelScope.launch(Dispatchers.IO) {
-            settings.setSetting(Settings.refresh, true)
-            val auth = authenticationRepository.getLoggedInUser()
-            if(auth != null) {
-                calendarRepository.changeAccount(auth)
-                contactRepository.changeAccount(auth)
-                bookmarkRepository.changeAccount(auth)
-                toDoRepository.changeAccount(auth)
-                roomRepository.changeAccount(auth)
-            }
-        }
-    }
-
-    fun getCapabilities(onResult: (Authentication?) -> Unit, authentication: Authentication?) {
-        viewModelScope.launch(Dispatchers.IO) {
             try {
-                var tmp = authentication ?: authenticationRepository.getLoggedInUser()
-                if(tmp != null) {
-                    tmp = authenticationRepository.updateTheme(tmp, false)
-                    authenticationRepository.update(tmp, "")
-                    onResult(tmp)
+                settings.setSetting(Settings.refresh, true)
+                val auth = authenticationRepository.getLoggedInUser()
+                _authentication.value = auth
+                if (auth != null) {
+                    calendarRepository.changeAccount(auth)
+                    contactRepository.changeAccount(auth)
+                    bookmarkRepository.changeAccount(auth)
+                    toDoRepository.changeAccount(auth)
+                    roomRepository.changeAccount(auth)
                 }
             } catch (ex: Exception) {
-                message.postValue(ex.message)
-                Log.e(this.javaClass.name, ex.message, ex)
+                super.printException(ex, _authentication)
             }
         }
     }
@@ -141,34 +119,28 @@ class MainActivityViewModel @Inject constructor(
                     widget.update(context, glanceId)
                 }
             } catch (ex: Exception) {
-                message.postValue(ex.message)
-                Log.e(this.javaClass.name, ex.message, ex)
+                super.printException(ex, _authentication)
+            }
+        }
+    }
+
+    fun getSettings() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                _firstStart.value = settings.getSetting(Settings.firstStartKey, true)
+                if(_firstStart.value) {
+                    settings.setSetting(Settings.firstStartKey, false)
+                }
+                _theme.value = settings.getSetting(Settings.themeFromCloudKey, true)
+                _themeMobile.value = settings.getSetting(Settings.themeFromCloudMobileKey, true)
+            } catch (ex: Exception) {
+                super.printException(ex, _authentication)
             }
         }
     }
 
     fun hasAuthentications(): Boolean {
         return authenticationRepository.hasAuthentications()
-    }
-
-    fun getFirstStart(): Boolean {
-        val state = mutableStateOf(false)
-        viewModelScope.launch {
-            state.value = settings.getSetting(Settings.firstStartKey, true)
-        }
-        return state.value
-    }
-
-    fun getCloudTheme(onGet: (Boolean) -> Unit) {
-        viewModelScope.launch {
-            onGet(settings.getSetting(Settings.themeFromCloudKey, true))
-        }
-    }
-
-    fun getCloudThemeMobile(onGet: (Boolean) -> Unit) {
-        viewModelScope.launch {
-            onGet(settings.getSetting(Settings.themeFromCloudMobileKey, true))
-        }
     }
 
     fun initAlarmManager(context: Context) {
@@ -192,7 +164,7 @@ class MainActivityViewModel @Inject constructor(
                     alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, System.currentTimeMillis(), millis, pendingIntent)
                 }
             } catch(ex: Exception) {
-                Log.e("Alarm-Manager", ex.message, ex)
+                super.printException(ex, _authentication)
             }
         }
     }

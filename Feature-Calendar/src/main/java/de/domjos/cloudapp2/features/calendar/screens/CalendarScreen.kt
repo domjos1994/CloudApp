@@ -60,8 +60,8 @@ import androidx.constraintlayout.compose.Dimension
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.NoAuthenticationItem
-import de.domjos.cloudapp2.core.ui.custom.DeleteDialog
+import de.domjos.cloudapp2.core.ui.views.CANoAuthenticationItem
+import de.domjos.cloudapp2.core.ui.dialogs.CADeleteDialog
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.core.ui.extensions.frontend
 import de.domjos.cloudapp2.core.ui.extensions.openEvent
@@ -81,11 +81,11 @@ import java.util.LinkedList
 import java.util.Locale
 import androidx.compose.ui.platform.LocalLocale
 import androidx.core.graphics.toColorInt
-import de.domjos.cloudapp2.core.ui.custom.CAActionItem
-import de.domjos.cloudapp2.core.ui.custom.CAFilterElement
-import de.domjos.cloudapp2.core.ui.custom.CAListItem
-import de.domjos.cloudapp2.core.ui.custom.CAListView
-import de.domjos.cloudapp2.core.ui.custom.CAListViewConfig
+import de.domjos.cloudapp2.core.ui.model.CAActionItem
+import de.domjos.cloudapp2.core.ui.components.CAFilterElement
+import de.domjos.cloudapp2.core.ui.model.CAListItem
+import de.domjos.cloudapp2.core.ui.components.CAListView
+import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.extensions.ReadFile
 import kotlin.collections.set
 
@@ -266,7 +266,7 @@ fun CalendarScreen(
         )
     }
     if(showDeleteDialog.value) {
-        DeleteDialog({showDeleteDialog.value = it}, {onDelete(event!!)})
+        CADeleteDialog({showDeleteDialog.value = it}, {onDelete(event!!)})
     }
 
     // view for landscape and portrait
@@ -453,7 +453,7 @@ fun PortraitScreen(
                                 filters = filters
                             )
                         } else {
-                            NoAuthenticationItem(colorForeground, colorBackground, toAuths)
+                            CANoAuthenticationItem(colorForeground, colorBackground, toAuths)
                         }
                     }
                 }
@@ -605,7 +605,7 @@ fun LandScapeScreen(
                                 filters = filters
                             )
                         } else {
-                            NoAuthenticationItem(colorForeground, colorBackground, toAuths)
+                            CANoAuthenticationItem(colorForeground, colorBackground, toAuths)
                         }
                     }
                 }

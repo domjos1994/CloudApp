@@ -44,8 +44,11 @@ data class Authentication(
     var thUrl: String? = "",
     @ColumnInfo("type", defaultValue = "NC")
     var type: String = NEXTCLOUD,
+    @ColumnInfo("apps", defaultValue = "")
+    var apps: String? = "",
     @ColumnInfo("deleted", defaultValue = "0")
-    var deleted: Int = 0) {
+    var deleted: Int = 0
+) {
 
     @Ignore
     var loading: Boolean = false

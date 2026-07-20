@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.schnettler.datastore.compose.material3.PreferenceScreen
 import de.schnettler.datastore.compose.material3.model.Preference
 import de.schnettler.datastore.manager.PreferenceRequest
@@ -222,7 +222,7 @@ fun createTextPreference(key: Preferences.Key<String>, default: String, titleId:
     val showDialog = remember { mutableStateOf(false) }
 
     if(showDialog.value) {
-        DialogWrapper(
+        CADialogWrapper(
             title = headerId,
             onShowDialog = {showDialog.value = it},
             onSave = {

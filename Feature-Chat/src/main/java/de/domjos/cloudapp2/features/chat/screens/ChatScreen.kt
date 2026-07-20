@@ -47,8 +47,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.InputDialog
-import de.domjos.cloudapp2.core.ui.custom.SearchableText
+import de.domjos.cloudapp2.core.ui.dialogs.CAInputDialog
+import de.domjos.cloudapp2.core.ui.components.CASearchableText
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.core.ui.helper.txtDefaults
 import de.domjos.cloudapp2.features.data.screens.DataDialog
@@ -232,7 +232,7 @@ fun ChatItem(userName: String, colorBackground: Color, colorForeground: Color, m
                 var showEditDialog by remember { mutableStateOf(false) }
 
                 if(showEditDialog) {
-                    InputDialog(
+                    CAInputDialog(
                         onShowDialog = { showEditDialog = it },
                         initial = message.message,
                         title = stringResource(R.string.chats_msg_edit),
@@ -298,7 +298,7 @@ fun MsgItem(message: Message, search: String, colorForeground: Color, onDate: (L
         }
     } else {
         Row {
-            SearchableText(
+            CASearchableText(
                 text = message.message,
                 search = search,
                 color = colorForeground

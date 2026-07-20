@@ -38,7 +38,7 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownColor
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.helper.Validator
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
@@ -63,7 +63,7 @@ fun NoteDialog(
     var isValidContent by remember { mutableStateOf(note?.content?.isNotEmpty() == true) }
     var favorite by remember { mutableStateOf(note?.favorite ?: false) }
 
-    DialogWrapper(
+    CADialogWrapper(
         stringResource(R.string.notes),
         onShowDialog = setShowDialog,
         onSave = {

@@ -22,7 +22,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.core.ui.custom.DialogWrapper
+import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.helper.Validator
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.dav.model.web.Item
@@ -37,7 +37,7 @@ fun FolderDialog(
     var name by remember { mutableStateOf(TextFieldValue(item?.name ?: "")) }
     var isNameValid by remember { mutableStateOf(false) }
 
-    DialogWrapper(
+    CADialogWrapper(
         title = stringResource(R.string.data_folder_add),
         onShowDialog = showDialog,
         onSave = {
