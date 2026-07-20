@@ -1,4 +1,5 @@
 volumes:
+  nextcloud_34:
   nextcloud_33:
   nextcloud_32:
   nextcloud_31:
@@ -9,11 +10,30 @@ networks:
   cloud:
     driver: bridge
 services:
+  nextcloud34:
+    image: nextcloud:34.0.1-apache
+    container_name: nextcloud34
+    profiles:
+      - nextcloud34
+      - all
+    restart: unless-stopped
+    networks:
+      - cloud
+    ports:
+      - "8034:80"
+    volumes:
+      - nextcloud_34:/var/www/html
+      - ./hooks:/docker-entrypoint-hooks.d
+    environment:
+      - NEXTCLOUD_ADMIN_USER=admin
+      - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
+      - SQLITE_DATABASE=nc34.db
   nextcloud33:
-    image: nextcloud:33.0.0-apache
+    image: nextcloud:33.0.6-apache
     container_name: nextcloud33
     profiles:
       - nextcloud33
+      - all
     restart: unless-stopped
     networks:
       - cloud
@@ -27,10 +47,11 @@ services:
       - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
       - SQLITE_DATABASE=nc33.db
   nextcloud32:
-    image: nextcloud:32.0.6-apache
+    image: nextcloud:32.0.12-apache
     container_name: nextcloud32
     profiles:
       - nextcloud32
+      - all
     restart: unless-stopped
     networks: 
       - cloud
@@ -48,6 +69,7 @@ services:
     container_name: nextcloud31
     profiles:
       - nextcloud31
+      - all
     restart: unless-stopped
     networks:
       - cloud
@@ -65,6 +87,7 @@ services:
     container_name: nextcloud30
     profiles:
       - nextcloud30
+      - all
     restart: unless-stopped
     networks:
       - cloud
@@ -82,6 +105,7 @@ services:
     container_name: nextcloud29
     profiles:
       - nextcloud29
+      - all
     restart: unless-stopped
     networks:
       - cloud
@@ -99,6 +123,7 @@ services:
     container_name: nextcloud28
     profiles:
       - nextcloud28
+      - all
     restart: unless-stopped
     networks:
       - cloud
