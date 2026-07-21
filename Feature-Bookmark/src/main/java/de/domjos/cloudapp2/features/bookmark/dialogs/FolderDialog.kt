@@ -30,7 +30,6 @@ import de.domjos.cloudapp2.core.data.model.bookmarks.Folder
 fun FolderDialog(
     onShowDialog: (Boolean) -> Unit,
     folder: Folder?,
-    parent: Folder?,
     onSave: (Folder) -> Unit,
     colorForeground: Color,
     colorBackground: Color
@@ -55,7 +54,6 @@ fun FolderDialog(
                 title = title.text,
                 restId = folder?.restId ?: 0
             )
-            f.parent = parent
             onSave(f)
             onShowDialog(false)
         },
@@ -115,7 +113,6 @@ private fun FolderDialogPreview() {
         FolderDialog(
             onShowDialog = {},
             folder = folder,
-            parent = null,
             onSave = {},
             colorForeground = Color.White,
             colorBackground = Color.Blue
@@ -131,7 +128,6 @@ private fun NewFolderDialogPreview() {
         FolderDialog(
             onShowDialog = {},
             folder = null,
-            parent = null,
             onSave = {},
             colorForeground = Color.White,
             colorBackground = Color.Blue

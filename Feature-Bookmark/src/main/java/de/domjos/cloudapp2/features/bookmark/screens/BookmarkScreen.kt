@@ -120,7 +120,6 @@ fun BookmarkScreen(
         onSelect = { folder: Folder?, tag ->
             viewModel.getFolders(folder, tag)
         },
-        getSelected = {viewModel.getSelected()},
         isEmpty = {viewModel.isEmpty()},
         onBack = {
             viewModel.back()
@@ -177,7 +176,6 @@ fun BookmarkScreen(
     users: List<String>,
     groups: List<String>,
     onSelect: (Folder?, String) -> Unit,
-    getSelected: () -> Folder?,
     isEmpty: () -> Boolean,
     onBack: () -> Unit,
     onSaveFolder: (Folder) -> Unit,
@@ -205,6 +203,7 @@ fun BookmarkScreen(
 
     // selected Items
     val currentFolder = remember { mutableStateOf<Folder?>(null) }
+    val selectedFolder = remember { mutableStateOf<Folder?>(null) }
     val currentBookmark = remember { mutableStateOf<Bookmark?>(null) }
     val currentTag = remember { mutableStateOf("") }
 
@@ -213,12 +212,10 @@ fun BookmarkScreen(
     }
 
     // folder dialog
-    val parent = getSelected()
     if(folderDialog.value) {
         FolderDialog(
             onShowDialog = { folderDialog.value = it },
-            folder = currentFolder.value,
-            parent = parent,
+            folder = selectedFolder.value,
             onSave = onSaveFolder,
             colorForeground = colorForeground,
             colorBackground = colorBackground
@@ -247,7 +244,7 @@ fun BookmarkScreen(
                 if(currentBookmark.value != null) {
                     onDeleteBookmark(currentBookmark.value!!)
                 } else {
-                    onDeleteFolder(currentFolder.value!!)
+                    onDeleteFolder(selectedFolder.value!!)
                     onBack()
                 }
             },
@@ -313,7 +310,7 @@ fun BookmarkScreen(
                                 name = stringResource(R.string.sys_list_edit),
                                 icon = Icons.Default.Edit,
                                 action = {
-                                    currentFolder.value = folders.find { c ->
+                                    selectedFolder.value = folders.find { c ->
                                         c.restId == it.id.removePrefix("folder:").toInt()
                                     }
                                     folderDialog.value = true
@@ -326,7 +323,7 @@ fun BookmarkScreen(
                                 name = stringResource(R.string.sys_list_delete),
                                 icon = Icons.Default.Delete,
                                 action = {
-                                    currentFolder.value = folders.find { c ->
+                                    selectedFolder.value = folders.find { c ->
                                         c.restId == it.id.removePrefix("folder:").toInt()
                                     }
                                     currentBookmark.value = null
@@ -468,7 +465,7 @@ fun BookmarkScreen(
                         name = stringResource(R.string.bookmarks_folder_new),
                         painter = painterResource(R.drawable.baseline_create_new_folder_24),
                         action = {
-                            currentFolder.value = null
+                            selectedFolder.value = null
                             folderDialog.value = true
                             true
                         }
@@ -478,7 +475,6 @@ fun BookmarkScreen(
                         painter = painterResource(R.drawable.baseline_bookmark_add_24),
                         action = {
                             currentBookmark.value = null
-                            currentFolder.value = getSelected()
                             bookmarkDialog.value = true
                             true
                         },
