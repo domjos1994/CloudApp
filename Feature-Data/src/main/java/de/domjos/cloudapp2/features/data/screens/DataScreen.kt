@@ -75,6 +75,7 @@ import de.domjos.cloudapp2.features.data.viewer.VideoViewer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import java.text.SimpleDateFormat
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
@@ -703,6 +704,9 @@ fun dataItem(
         painter = painterResource(id),
         icons = icons
     )
+    listItem.customDescription = {
+        Text(text = it, color = colorForeground, fontSize = 12.sp, fontStyle = FontStyle.Italic, modifier = Modifier.basicMarquee())
+    }
     if(!item.directory) {
         listItem.config = CAListViewConfig(defaultActionOnClick = true)
     }
