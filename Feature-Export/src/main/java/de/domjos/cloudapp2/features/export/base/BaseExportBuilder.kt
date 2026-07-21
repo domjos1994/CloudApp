@@ -112,12 +112,12 @@ abstract class BaseExportBuilder(private val context: Context) : ExportBuilder {
         toDoItemDAO: ToDoItemDAO,
         authenticationDAO: AuthenticationDAO
     ) {
+        this.authenticationDAO = authenticationDAO
         val auth = this.authenticationDAO.getSelectedItem()
 
         this.contactDAO = contactDAO
         this.calendarEventDAO = calendarEventDAO
         this.toDoItemDAO = toDoItemDAO
-        this.authenticationDAO = authenticationDAO
         this.noteRequest = NoteRequest(auth)
         this.notificationRequest = NotificationRequest(auth)
         this.roomRequest = RoomRequest(auth)
