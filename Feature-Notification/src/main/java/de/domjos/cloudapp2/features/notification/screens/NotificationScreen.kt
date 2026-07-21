@@ -49,6 +49,7 @@ import de.domjos.cloudapp2.core.ui.extensions.frontend
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.core.ui.model.CAActionItem
 import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
+import de.domjos.cloudapp2.features.notification.model.NotificationFilter
 import de.domjos.cloudapp2.features.notification.model.NotificationItem
 import java.util.UUID
 
@@ -61,6 +62,7 @@ fun NotificationScreen(
 
     val appNotifications by viewModel.appNotifications.collectAsStateWithLifecycle()
     val serverNotifications by viewModel.serverNotifications.collectAsStateWithLifecycle()
+    val filter by viewModel.filter.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
 
     ConnectivityViewModel.Init(viewModel)
@@ -68,11 +70,11 @@ fun NotificationScreen(
     NotificationScreen(
         appNotifications = appNotifications,
         serverNotifications = serverNotifications,
-        isApp = viewModel.app(),
-        isServer = viewModel.server(),
+        notificationFilter = filter,
         loading = loading,
-        onUpdate = {server: Boolean, app: Boolean ->
-            viewModel.updateSettings(server, app)
+        onUpdate = { filter ->
+            viewModel.updateSettings(filter)
+            viewModel.reload()
         },
         onIconLoad = { element: Notification -> viewModel.getFullIconLink(element) },
         hasAuthentications = viewModel.hasAuthentications(),
@@ -87,10 +89,9 @@ fun NotificationScreen(
 fun NotificationScreen(
     appNotifications: List<NotificationItem>,
     serverNotifications: List<NotificationItem>,
-    isApp: Boolean,
-    isServer: Boolean,
+    notificationFilter: NotificationFilter,
     loading: Boolean,
-    onUpdate: (Boolean, Boolean) -> Unit,
+    onUpdate: (NotificationFilter) -> Unit,
     onIconLoad: (Notification) -> String,
     hasAuthentications: Boolean,
     colorBackground: Color,
@@ -98,7 +99,6 @@ fun NotificationScreen(
     toAuths: () -> Unit,
     onChatScreen: (Int, String) -> Unit
 ) {
-
     Column(modifier = Modifier
         .fillMaxSize()) {
 
@@ -110,7 +110,6 @@ fun NotificationScreen(
 
         val resApp = stringResource(R.string.notification_app)
         val resServer = stringResource(R.string.notification_server)
-        val filter = remember { mutableStateOf(if(isApp && isServer) "" else if(isApp) resApp else resServer) }
         val appItems = appNotifications.map {
             convertNotificationToListItem(
                 notification = it,
@@ -136,15 +135,12 @@ fun NotificationScreen(
             )
         }
 
-        LaunchedEffect(filter.value, appNotifications, serverNotifications) {
-            if(filter.value == resApp) {
-                items = appItems
-            }
-            if(filter.value == resServer) {
-                items = serverItems
-            }
-            if(filter.value == "") {
-                items = (appItems + serverItems).toMutableList()
+        LaunchedEffect(notificationFilter, appNotifications, serverNotifications) {
+            items = when(notificationFilter) {
+                NotificationFilter.ALL -> (appItems + serverItems).toMutableList()
+                NotificationFilter.NONE -> listOf()
+                NotificationFilter.APP -> appItems
+                NotificationFilter.SERVER -> serverItems
             }
         }
 
@@ -169,34 +165,84 @@ fun NotificationScreen(
                             filters = mapOf(
                                 "app" to { isFilterActive, onUpdateFilter ->
                                     CAFilterElement(
-                                        selectedFilter = filter.value,
+                                        selectedFilter = when(notificationFilter) {
+                                            NotificationFilter.ALL, NotificationFilter.APP -> {
+                                                resApp
+                                            }
+                                            else -> ""
+                                        },
                                         count = appNotifications.count(),
                                         title = resApp,
                                         colorForeground = colorForeground,
                                         updateFilter = {
-                                            filter.value = it
                                             onUpdateFilter(it)
-                                            onUpdate(false, true)
+                                            when(notificationFilter) {
+                                                NotificationFilter.ALL -> {
+                                                    if(it.isEmpty()) {
+                                                        onUpdate(NotificationFilter.SERVER)
+                                                    }
+                                                }
+                                                NotificationFilter.APP -> {
+                                                    if(it.isEmpty()) {
+                                                        onUpdate(NotificationFilter.NONE)
+                                                    }
+                                                }
+                                                NotificationFilter.SERVER -> {
+                                                    if(it.isNotEmpty()) {
+                                                        onUpdate(NotificationFilter.ALL)
+                                                    }
+                                                }
+                                                else -> {
+                                                    if(it.isNotEmpty()) {
+                                                        onUpdate(NotificationFilter.APP)
+                                                    }
+                                                }
+                                            }
                                         },
                                         isFiltered = isFilterActive
                                     )
                                 },
                                 "server" to { isFilterActive, onUpdateFilter ->
                                     CAFilterElement(
-                                        selectedFilter = filter.value,
+                                        selectedFilter = when(notificationFilter) {
+                                            NotificationFilter.ALL, NotificationFilter.SERVER -> {
+                                                resServer
+                                            }
+                                            else -> ""
+                                        },
                                         count = serverNotifications.count(),
                                         title = resServer,
                                         colorForeground = colorForeground,
                                         updateFilter = {
-                                            filter.value = it
                                             onUpdateFilter(it)
-                                            onUpdate(true, false)
+                                            when(notificationFilter) {
+                                                NotificationFilter.ALL -> {
+                                                    if(it.isEmpty()) {
+                                                        onUpdate(NotificationFilter.APP)
+                                                    }
+                                                }
+                                                NotificationFilter.APP -> {
+                                                    if(it.isNotEmpty()) {
+                                                        onUpdate(NotificationFilter.ALL)
+                                                    }
+                                                }
+                                                NotificationFilter.SERVER -> {
+                                                    if(it.isEmpty()) {
+                                                        onUpdate(NotificationFilter.NONE)
+                                                    }
+                                                }
+                                                else -> {
+                                                    if(it.isNotEmpty()) {
+                                                        onUpdate(NotificationFilter.SERVER)
+                                                    }
+                                                }
+                                            }
                                         },
                                         isFiltered = isFilterActive
                                     )
                                 }
                             ),
-                            initialFilter = filter.value,
+                            initialFilter = if(notificationFilter == NotificationFilter.ALL) "" else notificationFilter.name,
                             config = CAListViewConfig(customFilter = true)
                         )
                     }
@@ -308,12 +354,11 @@ fun convertNotificationToListItem(
 @Composable
 fun NotificationScreenPreview() {
     NotificationScreen(
-        listOf(fake(1), fake(2), fake(3)),
-        listOf(fake(1), fake(2), fake(3)),
-        isApp = true,
-        isServer = true,
+        appNotifications = listOf(fake(1), fake(2), fake(3)),
+        serverNotifications = listOf(fake(1), fake(2), fake(3)),
+        notificationFilter = NotificationFilter.ALL,
         loading = false,
-        onUpdate = { _, _->},
+        onUpdate = {},
         onIconLoad = { "" },
         hasAuthentications = true,
         colorBackground = Color.Blue,
