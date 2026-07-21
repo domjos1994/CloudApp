@@ -82,8 +82,8 @@ class MainActivityViewModel @Inject constructor(
                     settings.getSetting(Settings.featureToDos, true) && hasApp(Screen.ToDoScreen.id, isConnected)
                 screenVisibilities[Screen.BookmarkScreen.id] =
                     settings.getSetting(Settings.featureBookmarks, true) && hasApp(Screen.BookmarkScreen.id, isConnected)
-                screenVisibilities[Screen.ChatScreen.id] =
-                    settings.getSetting(Settings.featureChats, true) && hasApp(Screen.ChatScreen.id, isConnected)
+                screenVisibilities[Screen.RoomScreen.id] =
+                    settings.getSetting(Settings.featureChats, true) && hasApp("spreed", isConnected)
                 _visibilities.value = screenVisibilities
             } catch (ex: Exception) {
                 super.printException(ex, _authentication)

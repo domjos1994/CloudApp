@@ -10,7 +10,7 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.provider.MediaStore
+import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -77,7 +77,6 @@ import de.domjos.cloudapp2.core.dav.model.web.Item
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 
 @AndroidEntryPoint
 class ShareActivity : ComponentActivity() {
@@ -232,7 +231,7 @@ class ShareActivity : ComponentActivity() {
                                 selected = account.title == selectedAccount?.title,
                                 colorForeground = colorForeground,
                                 colorBackground = colorBackground,
-                                onLongCLick = {},
+                                onLongCLick = null,
                                 onClick = {
                                     onSelect(account)
                                 }
@@ -250,8 +249,8 @@ class ShareActivity : ComponentActivity() {
                                 titleContentColor = colorForeground,
                             ),
                             title = {
-                                Row(Modifier.height(56.dp)) {
-                                    Column(Modifier.height(56.dp)) {
+                                Row(Modifier.height(30.dp)) {
+                                    Column(Modifier.height(30.dp)) {
                                         IconButton(
                                             onClick = {
                                                 coroutineScope.launch {
@@ -622,49 +621,61 @@ class ShareActivity : ComponentActivity() {
     }
 
     private fun getFileMetaData(uri: Uri): FileObject? {
-        val projection = arrayOf(
-            MediaStore.Files.FileColumns.DISPLAY_NAME,
-            MediaStore.Files.FileColumns.SIZE,
-            MediaStore.Files.FileColumns.DATE_ADDED,
-            MediaStore.Files.FileColumns.MIME_TYPE,
-            MediaStore.Files.FileColumns.RELATIVE_PATH
-        )
+        var fileName: String? = null
+        var fileSize = 0L
 
+        // 1. Versuche allgemeine Metadaten (Name & Größe) über den Cursor zu lesen
         try {
-            val c = contentResolver.query(uri, projection, null, null, null)
-            c?.use { cursor ->
-                if(cursor.moveToNext()) {
-                    val nameIndex = cursor.getColumnIndex(MediaStore.Files.FileColumns.DISPLAY_NAME)
-                    val sizeIndex = cursor.getColumnIndex(MediaStore.Files.FileColumns.SIZE)
-                    val mimeTypeIndex = cursor.getColumnIndex(MediaStore.Files.FileColumns.MIME_TYPE)
-                    val pathIndex = cursor.getColumnIndex(MediaStore.Files.FileColumns.RELATIVE_PATH)
+            contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    // OpenableColumns ist der Standard für Share-Intents & SAF
+                    val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
 
-                    val fileName = cursor.getString(nameIndex)
-                    val fileSize = cursor.getLong(sizeIndex)
-                    val path = cursor.getString(pathIndex)
-                    val mimeType = cursor.getString(mimeTypeIndex)
-                    val stream = contentResolver.openInputStream(uri)
-                    val baOs = ByteArrayOutputStream()
-                    var ba: ByteArray? = null
-                    stream?.use { st ->
-                        baOs.use { b ->
-                            st.copyTo(b)
-                            ba = b.toByteArray()
-                        }
+                    if (nameIndex != -1) {
+                        fileName = cursor.getString(nameIndex)
                     }
-                    return FileObject(
-                        name = fileName ?: "",
-                        size = fileSize,
-                        mimeType = mimeType ?: "",
-                        path = path ?: "",
-                        data = ba!!
-                    )
+                    if (sizeIndex != -1) {
+                        fileSize = cursor.getLong(sizeIndex)
+                    }
                 }
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        return null
+
+        // Fallback für den Dateinamen, falls der Cursor nix geliefert hat
+        if (fileName.isNullOrEmpty()) {
+            fileName = uri.lastPathSegment ?: "shared_file"
+        }
+
+        // 2. MIME-Type ermitteln (Zuerst ContentResolver, dann Fallback)
+        val mimeType = contentResolver.getType(uri) ?: "application/octet-stream"
+
+        // 3. Pfad ermitteln (Für content:// URIs gibt es oft keinen physischen Pfad)
+        val path = if (uri.scheme == "file") {
+            uri.path ?: ""
+        } else {
+            uri.toString() // Nutze die URI-Zeichenkette als Referenz-Pfad
+        }
+
+        // 4. Daten-Stream einlesen
+        return try {
+            val byteArray = contentResolver.openInputStream(uri)?.use { stream ->
+                stream.readBytes()
+            } ?: return null
+
+            FileObject(
+                name = fileName,
+                size = if (fileSize > 0) fileSize else byteArray.size.toLong(),
+                mimeType = mimeType,
+                path = path,
+                data = byteArray
+            )
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
     }
 
 

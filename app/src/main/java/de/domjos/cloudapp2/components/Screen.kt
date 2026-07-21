@@ -89,7 +89,7 @@ sealed class Screen(
     object BookmarkScreen : Screen(
         id = BOOKMARKS,
         title = R.string.bookmarks,
-        selectedPainter = AppR.drawable.baseline_message_24,
+        selectedPainter = AppR.drawable.baseline_bookmark_24,
         unselectedPainter = AppR.drawable.outline_bookmark_24,
         header = R.string.bookmarks,
         visibleInFooter = true

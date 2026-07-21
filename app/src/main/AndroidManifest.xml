@@ -65,7 +65,9 @@
             android:name=".activities.ShareActivity"
             android:exported="true"
             android:label="@string/share_activity"
-            android:theme="@style/Theme.CloudApp">
+            android:theme="@style/Theme.CloudApp"
+            android:allowEmbedded="true"
+            android:resizeableActivity="true">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
