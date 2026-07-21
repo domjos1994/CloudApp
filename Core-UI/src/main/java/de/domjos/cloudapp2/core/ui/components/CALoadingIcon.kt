@@ -11,13 +11,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import de.domjos.cloudapp2.core.ui.effects.caTurnAround
 
 @Composable
-fun CALoadingIcon() {
+fun CALoadingIcon(
+    color: Color
+) {
     Icon(
         imageVector = Icons.Default.Refresh,
         contentDescription = "Reload",
-        modifier = Modifier.caTurnAround()
+        modifier = Modifier.caTurnAround(),
+        tint = color
     )
 }

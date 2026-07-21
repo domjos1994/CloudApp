@@ -150,7 +150,7 @@ private fun CATreeViewListItem(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if(loading) {
-                CALoadingIcon()
+                CALoadingIcon(colorForeground)
             } else {
                 if(item.file) {
                     Icon(

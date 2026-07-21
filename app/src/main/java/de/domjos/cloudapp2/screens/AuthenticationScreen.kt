@@ -311,7 +311,7 @@ fun AuthenticationItem(
             ) {
 
                 if(loading) {
-                    CALoadingIcon()
+                    CALoadingIcon(colorForeground)
                 } else {
                     if(canConnect) {
                         if(authentication.selected) {
