@@ -269,7 +269,7 @@ private fun AuthenticationDialog(
         link = if(link.endsWith("/")) link.substring(0, link.length - 1) else link
 
         val auth = Authentication(
-            0L, title.text, link, user.text,
+            authentication?.id ?: 0L, title.text, link, user.text,
             pwd.text, false, "", null
         )
 
@@ -278,7 +278,7 @@ private fun AuthenticationDialog(
                 state && isValidTitle && isValidUrl && isValidDescription
 
             if(data is Exception) {
-                error = data.message
+                error = ""
             }
             if(data is Int) {
                 error = context.getString(data)
@@ -337,6 +337,19 @@ private fun AuthenticationDialog(
         enabled = isValidUrl && isValidTitle && isValidDescription &&
                 isValidUser.value && isValidPassword.value,
         canCancel = canCancel,
+        message = {
+            if(error != null) {
+                Row {
+                    Text(
+                        text = (error as String).ifEmpty { stringResource(R.string.auth_wrong) },
+                        modifier = Modifier.fillMaxWidth().padding(2.dp).basicMarquee(),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Red
+                    )
+                }
+            }
+        },
         buttons = { scheme ->
             IconButton(
                 onClick = {
@@ -503,17 +516,6 @@ private fun AuthenticationDialog(
                 colorForeground = colorForeground,
                 modifier = Modifier.fillMaxWidth()
             )
-        }
-        if(error != null) {
-            Row {
-                Text(
-                    text = stringResource(R.string.auth_wrong),
-                    modifier = Modifier.fillMaxWidth().padding(2.dp).basicMarquee(),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Red
-                )
-            }
         }
     }
 }

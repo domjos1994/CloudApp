@@ -16,6 +16,7 @@ import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 @HiltViewModel
@@ -120,6 +121,13 @@ class AuthenticationViewModel @Inject constructor(
             try {
                 // trim url
                 trimUrl(authentication)
+                val accounts = authenticationRepository.authentications.first()
+                val filtered = accounts.filter { it.title == authentication.title && it.id != authentication.id }
+                if(filtered.isNotEmpty()) {
+                    onSuccess(false, R.string.validate_auth)
+                    return@launch
+                }
+
 
                 if(authentication.url.trim().startsWith("http")) {
                     val user = authenticationRepository.checkConnection(authentication)
@@ -140,7 +148,6 @@ class AuthenticationViewModel @Inject constructor(
                     onSuccess(false, R.string.login_check_url)
                 }
             } catch (ex: Exception) {
-                super.printException(ex, authentication)
                 onSuccess(false, ex)
             }
         }

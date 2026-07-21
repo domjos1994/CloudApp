@@ -8,6 +8,7 @@ package de.domjos.cloudapp2.core.ui.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,7 +58,9 @@ fun CADialogWrapper(
     canSave: Boolean = true,
     scrollable: Boolean = true,
     buttons: @Composable (IconButtonColors) -> Unit = {},
-    content: @Composable (TextFieldColors) -> Unit) {
+    message: (@Composable () -> Unit)? = null,
+    content: @Composable (TextFieldColors) -> Unit
+) {
 
     Dialog(
         onDismissRequest = { onShowDialog(false) },
@@ -67,17 +70,18 @@ fun CADialogWrapper(
         )
     ) {
         DialogContent(
-            title,
-            onSave,
-            onCancel,
-            colorBackground,
-            colorForeground,
-            enabled,
-            canCancel,
-            canSave,
-            scrollable,
-            buttons,
-            content
+            title = title,
+            onSave = onSave,
+            onCancel = onCancel,
+            colorBackground = colorBackground,
+            colorForeground = colorForeground,
+            enabled = enabled,
+            canCancel = canCancel,
+            canSave = canSave,
+            scrollable = scrollable,
+            buttons = buttons,
+            content = content,
+            message = message
         )
     }
 }
@@ -94,7 +98,9 @@ private fun DialogContent(
     canSave: Boolean = true,
     scrollable: Boolean = true,
     buttons: @Composable (IconButtonColors) -> Unit = {},
-    content: @Composable (TextFieldColors) -> Unit) {
+    content: @Composable (TextFieldColors) -> Unit,
+    message: (@Composable () -> Unit)? = null
+) {
 
     Surface(
         modifier = Modifier
@@ -148,13 +154,18 @@ private fun DialogContent(
                 }
             }
             HorizontalDivider(thickness = 1.dp, color = colorForeground)
-            Row {
+            Row(modifier = Modifier.height(40.dp)) {
                 val buttonScheme = IconButtonDefaults.iconButtonColors(
                     contentColor = colorForeground
                 )
                 buttons(buttonScheme)
-                Column(Modifier.weight(18f)) {
-
+                Column(
+                    Modifier.weight(18f).height(40.dp),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    if(message != null) {
+                        message()
+                    }
                 }
                 if(canCancel) {
                     IconButton(
@@ -189,25 +200,35 @@ private fun DialogContent(
 @Composable
 private fun DialogWrapperPreview() {
     CloudAppTheme {
-        DialogContent("Test-Dialog", {}, {}, Color.Blue, Color.White, true) {
-            Row(Modifier.padding(bottom = 5.dp)) {
-                OutlinedTextField("", {}, modifier = Modifier.fillMaxWidth())
+        DialogContent(
+            title = "Test-Dialog",
+            onSave = {},
+            onCancel = {},
+            colorBackground = Color.Blue,
+            colorForeground = Color.White,
+            canSave = true,
+            canCancel = true,
+            message = null,
+            content = {
+                Row(Modifier.padding(bottom = 5.dp)) {
+                    OutlinedTextField("", {}, modifier = Modifier.fillMaxWidth())
+                }
+                Row(Modifier.padding(bottom = 5.dp)) {
+                    OutlinedTextField("", {}, modifier = Modifier.fillMaxWidth())
+                }
+                Row(Modifier.padding(bottom = 5.dp)) {
+                    OutlinedTextField("", {}, modifier = Modifier.fillMaxWidth())
+                }
+                Row(Modifier.padding(bottom = 5.dp)) {
+                    OutlinedTextField("", {}, modifier = Modifier.fillMaxWidth())
+                }
+                Row(Modifier.padding(bottom = 5.dp)) {
+                    OutlinedTextField("", {}, modifier = Modifier.fillMaxWidth())
+                }
+                Row(Modifier.padding(bottom = 5.dp)) {
+                    OutlinedTextField("", {}, modifier = Modifier.fillMaxWidth())
+                }
             }
-            Row(Modifier.padding(bottom = 5.dp)) {
-                OutlinedTextField("", {}, modifier = Modifier.fillMaxWidth())
-            }
-            Row(Modifier.padding(bottom = 5.dp)) {
-                OutlinedTextField("", {}, modifier = Modifier.fillMaxWidth())
-            }
-            Row(Modifier.padding(bottom = 5.dp)) {
-                OutlinedTextField("", {}, modifier = Modifier.fillMaxWidth())
-            }
-            Row(Modifier.padding(bottom = 5.dp)) {
-                OutlinedTextField("", {}, modifier = Modifier.fillMaxWidth())
-            }
-            Row(Modifier.padding(bottom = 5.dp)) {
-                OutlinedTextField("", {}, modifier = Modifier.fillMaxWidth())
-            }
-        }
+        )
     }
 }

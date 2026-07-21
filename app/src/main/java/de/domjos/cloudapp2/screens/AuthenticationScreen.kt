@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Warning
@@ -56,6 +57,7 @@ import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import de.domjos.cloudapp2.background.deleteSyncAccount
 import de.domjos.cloudapp2.components.Screen
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.ui.R
@@ -64,6 +66,7 @@ import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 import de.domjos.cloudapp2.core.ui.views.CANoEntryItem
 import de.domjos.cloudapp2.core.ui.views.CANoInternetItem
 import de.domjos.cloudapp2.core.ui.components.CAToolbar
+import de.domjos.cloudapp2.core.ui.dialogs.CAAuthenticationDeleteDialog
 import de.domjos.cloudapp2.core.ui.helper.ConnectionState
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.core.ui.helper.connectivityState
@@ -142,6 +145,12 @@ fun AuthenticationScreen(
             colorForeground = colorForeground,
             checkConnection = { auth, onFinish ->
                 viewModel.checkConnection(authentication = auth, onSuccess = { state, _ -> onFinish(state) })
+            },
+            onDelete = { authentication ->
+                viewModel.deleteAuthentication(authentication)
+            },
+            onDeleteFiles = { authentication ->
+                viewModel.deleteLocalData(authentication)
             }
         )
     }
@@ -152,6 +161,8 @@ fun AuthenticationScreen(
 fun AuthenticationScreen(
     onSelectedChange: (Authentication) -> Unit,
     select: (Authentication, () -> Unit) -> Unit,
+    onDelete: (Authentication) -> Unit,
+    onDeleteFiles: (Authentication) -> Unit,
     authentications: List<Authentication>,
     colorBackground: Color,
     colorForeground: Color,
@@ -193,7 +204,9 @@ fun AuthenticationScreen(
                 select = select,
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
-                checkConnection = checkConnection
+                checkConnection = checkConnection,
+                onDeleteFiles = onDeleteFiles,
+                onDelete = onDelete
             )
         }
         if(isConnected) {
@@ -226,6 +239,8 @@ fun AuthenticationList(
     isConnected: Boolean,
     edit: (Authentication) -> Unit,
     select: (Authentication, () -> Unit) -> Unit,
+    onDelete: (Authentication) -> Unit,
+    onDeleteFiles: (Authentication) -> Unit,
     colorBackground: Color,
     colorForeground: Color,
     checkConnection: (Authentication, (Boolean) -> Unit) -> Unit) {
@@ -243,7 +258,9 @@ fun AuthenticationList(
                     select = select,
                     colorBackground = colorBackground,
                     colorForeground = colorForeground,
-                    checkConnection = checkConnection
+                    checkConnection = checkConnection,
+                    onDelete = onDelete,
+                    onDeleteFiles = onDeleteFiles
                 )
             }
         }
@@ -262,6 +279,8 @@ fun AuthenticationItem(
     colorForeground: Color,
     select: (Authentication, () -> Unit) -> Unit,
     edit: (Authentication) -> Unit,
+    onDelete: (Authentication) -> Unit,
+    onDeleteFiles: (Authentication) -> Unit,
     checkConnection: (Authentication, (Boolean) -> Unit) -> Unit
 ) {
     var canConnect by remember { mutableStateOf(authentication.canConnect) }
@@ -393,6 +412,23 @@ fun AuthenticationItem(
                     )
                 }
 
+                var deleteDialog by remember { mutableStateOf(false) }
+                val context = LocalContext.current
+
+                if(deleteDialog) {
+                    CAAuthenticationDeleteDialog(
+                        onShowDialog = { deleteDialog = it },
+                        deleteAction = { localFiles ->
+                            if(localFiles) onDeleteFiles(authentication)
+                            deleteSyncAccount(context, authentication)
+                            onDelete(authentication)
+                            deleteDialog = false
+                        },
+                        foregroundColor = colorForeground,
+                        backgroundColor = colorBackground
+                    )
+                }
+
                 DropdownMenu(
                     expanded = dropDown,
                     onDismissRequest = {
@@ -469,6 +505,22 @@ fun AuthenticationItem(
                         },
                         onClick = {
                             edit(authentication)
+                            dropDown = false
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(stringResource(R.string.sys_list_delete), color = colorBackground)
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = stringResource(R.string.sys_list_delete),
+                                tint = colorBackground
+                            )
+                        },
+                        onClick = {
+                            deleteDialog = true
                             dropDown = false
                         }
                     )
@@ -580,6 +632,8 @@ private fun AuthenticationItemPreview() {
             colorBackground = Color.Red,
             colorForeground = Color.Green,
             select = {_,_->},
+            onDelete = {},
+            onDeleteFiles = {},
             checkConnection = {_,_->}
         )
     }
@@ -597,6 +651,8 @@ private fun AuthenticationItemSelectedPreview() {
             colorBackground = Color.Red,
             colorForeground = Color.Green,
             select = {_,_->},
+            onDelete = {},
+            onDeleteFiles = {},
             checkConnection = {_,_->}
         )
     }
@@ -612,7 +668,9 @@ private fun AuthenticationScreenPreview() {
             authentications = listOf(fake(1L), fake(2L)),
             checkConnection = {_,_->},
             colorForeground = Color.Red,
-            colorBackground = Color.Green
+            colorBackground = Color.Green,
+            onDelete = {},
+            onDeleteFiles = {},
         )
     }
 }
