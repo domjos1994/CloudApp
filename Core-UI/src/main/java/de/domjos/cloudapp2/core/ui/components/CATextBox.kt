@@ -89,7 +89,8 @@ fun CATextBox(
                         errorContainerColor = colorBackground,
                         focusedBorderColor = colorForeground,
                         errorBorderColor = Color.Red,
-                        unfocusedBorderColor = colorForeground
+                        unfocusedBorderColor = colorForeground,
+                        errorLeadingIconColor = colorForeground
                     ),
                     leadingIcon = leadingIcon,
                     trailingIcon = {

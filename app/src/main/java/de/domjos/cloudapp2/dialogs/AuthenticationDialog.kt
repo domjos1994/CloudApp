@@ -439,7 +439,9 @@ private fun AuthenticationDialog(
                 label = stringResource(id = R.string.login_url),
                 info = stringResource(R.string.auth_url_descr),
                 singleLine = true,
-                leadingIcon = {Text(prefix, Modifier.padding(start = 4.dp))},
+                leadingIcon = {
+                    Text(prefix, Modifier.padding(start = 4.dp))
+                },
                 validation =
                     CAValidation(
                         required = true, min = 3, max = 500,

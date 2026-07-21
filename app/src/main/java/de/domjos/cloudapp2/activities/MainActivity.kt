@@ -137,6 +137,7 @@ class MainActivity : ComponentActivity() {
             var authTitle by remember { mutableStateOf("") }
             // check if app has accounts
             var hasAuthentications by remember { mutableStateOf(viewModel.hasAuthentications()) }
+            var showDialog by remember { mutableStateOf(true) }
 
             // the observer for the toast-message
             viewModel.message.observe(LocalLifecycleOwner.current) { msg ->
@@ -146,7 +147,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            if(!hasAuthentications) {
+            if(!hasAuthentications && showDialog) {
                 AuthenticationDialog(
                     onSelectedChange = {
                         viewModel.changeConnection()
@@ -154,6 +155,7 @@ class MainActivity : ComponentActivity() {
                     authentication = null,
                     setShowDialog = {
                         hasAuthentications = viewModel.hasAuthentications()
+                        showDialog = false
                     },
                     canCancel = false,
                     colorForeground = colorForeground,
