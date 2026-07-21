@@ -61,7 +61,9 @@ import de.domjos.cloudapp2.features.note.dialogs.NoteDialog
 @Composable
 fun NotesScreen(
     viewModel: NotesViewModel = hiltViewModel(),
-    colorBackground: Color, colorForeground: Color,
+    onSyncFinished: (() -> Unit) -> Unit,
+    colorBackground: Color,
+    colorForeground: Color,
     id: Int
 ) {
     val notes by viewModel.notes.collectAsStateWithLifecycle()
@@ -72,6 +74,13 @@ fun NotesScreen(
 
     val painter = painterResource(R.drawable.baseline_note_24)
     val painterFav = painterResource(R.drawable.outline_info_24)
+
+    LaunchedEffect(Unit) {
+        onSyncFinished {
+            viewModel.reload(category, context)
+        }
+    }
+
     NotesScreen(
         notes = notes,
         categories = categories,

@@ -103,6 +103,7 @@ fun CloudAppNavHost(
             val id = stack.arguments?.getInt("id", -1) ?: -1
 
             NotesScreen(
+                onSyncFinished = { action -> onSyncFinish(action) },
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
                 id = id
