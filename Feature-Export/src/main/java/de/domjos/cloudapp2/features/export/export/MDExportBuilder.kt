@@ -96,7 +96,6 @@ class MDExportBuilder(private val context: Context) : BaseExportBuilder(context)
                         item.path,
                         item.name,
                         item.directory.toString(),
-                        item.exists.toString(),
                         item.type,
                         item.sharedWithMe?.displayname_owner ?: "",
                         item.sharedFromMe?.share_with ?: ""
@@ -436,7 +435,7 @@ class MDExportBuilder(private val context: Context) : BaseExportBuilder(context)
     @Suppress("SameParameterValue")
     private fun printHeader(type: Int, value: String): String {
         var line = ""
-        (type downTo 1 step 1).forEach { i ->
+        (type downTo 1 step 1).forEach { _ ->
             line = "#$line"
         }
         return "$line $value\n"

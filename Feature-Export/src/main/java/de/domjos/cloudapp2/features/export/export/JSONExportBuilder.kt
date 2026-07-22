@@ -75,7 +75,7 @@ class JSONExportBuilder(private val context: Context): BaseExportBuilder(context
         items.addAll(super.webDav.getList())
         serializedItems.addAll(items.map {
             SerializedData(
-                it.name, it.directory, it.exists, it.type,
+                it.name, it.directory, it.type,
                 Share(
                     it.sharedWithMe?.displayname_owner ?: "",
                     it.sharedFromMe?.share_with ?: ""
@@ -103,7 +103,7 @@ class JSONExportBuilder(private val context: Context): BaseExportBuilder(context
             val subs = super.webDav.getList()
             items.addAll(subs.filter { it.name != ".." }.map {
                 SerializedData(
-                    it.name, it.directory, it.exists, it.type,
+                    it.name, it.directory, it.type,
                     Share(
                         it.sharedWithMe?.displayname_owner ?: "",
                         it.sharedFromMe?.share_with ?: ""

@@ -60,7 +60,10 @@ class DataViewModel @Inject constructor(
                     dataRepository.setNull()
                     dataRepository.init(isConnected())
 
-                    val list = dataRepository.getList(isConnected())
+                    val list = dataRepository.getList(isConnected()).map {
+                        it.downloaded = !exists(it, true) || size(it) == 0L
+                        it
+                    }
 
                     list.toList()
                 }
@@ -76,27 +79,15 @@ class DataViewModel @Inject constructor(
         }
     }
 
-    fun exists(item: Item): Boolean {
+    fun exists(item: Item, isLoading: Boolean = false): Boolean {
         return try {
-            _loading.value = true
+            if(!isLoading) _loading.value = true
             fileSystemRepository.exists(item.path.replace(" ", "_"), !item.directory)
         } catch (ex: Exception) {
             printException(ex, this)
             false
         } finally {
-            _loading.value = false
-        }
-    }
-
-    private fun size(item: Item): Long {
-        return try {
-            _loading.value = true
-            fileSystemRepository.size(item.path.replace(" ", "_"), !item.directory)
-        } catch (ex: Exception) {
-            printException(ex, this)
-            0L
-        } finally {
-            _loading.value = false
+            if(!isLoading) _loading.value = false
         }
     }
 
@@ -119,9 +110,11 @@ class DataViewModel @Inject constructor(
                     _path.value = dataRepository.path
                 } else {
                     val dir = fileSystemRepository.getAbsolutePath(dataRepository.path.ifEmpty { "/" }.replace(fileSystemRepository.parentPath(), ""), true)
-                    if(!exists(item) || size(item) == 0L) {
+                    if(!exists(item, true) || size(item) == 0L) {
+                        item.downloaded = true
                         dataRepository.openResource(item, dir, isConnected(), onFinish)
                     } else {
+                        item.downloaded = false
                         onFinish("$dir/${item.name}")
                     }
                 }
@@ -133,19 +126,21 @@ class DataViewModel @Inject constructor(
         }
     }
 
-    fun downloadFiles(items: List<Item>, onFinish: () -> Unit) {
+    fun downloadFiles(items: List<Item>) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 _loading.value = true
                 items.forEach { item ->
                     if(!item.directory) {
                         val dir = fileSystemRepository.getAbsolutePath(dataRepository.path, true)
-                        if(!exists(item) || size(item) == 0L) {
+                        if(!exists(item, true) || size(item) == 0L) {
+                            item.downloaded = true
                             dataRepository.openResource(item, dir, isConnected()) {}
+                        } else {
+                            item.downloaded = false
                         }
                     }
                 }
-                onFinish()
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
@@ -213,14 +208,13 @@ class DataViewModel @Inject constructor(
         }
     }
 
-    fun createFile(name: String, stream: InputStream, onFinish: () -> Unit) {
+    fun createFile(name: String, stream: InputStream) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 _loading.value = true
                 dataRepository.createFile(name, stream)
                 _items.value = dataRepository.getList(isConnected())
                 _path.value = dataRepository.path
-                onFinish()
             } catch (ex: Exception) {
                 printException(ex, R.string.data_element_add_error, this)
             } finally {
@@ -267,6 +261,15 @@ class DataViewModel @Inject constructor(
                     ClipData.newPlainText("Copied Text", data)
                 )
             )
+        }
+    }
+
+    private fun size(item: Item): Long {
+        return try {
+            fileSystemRepository.size(item.path.replace(" ", "_"), !item.directory)
+        } catch (ex: Exception) {
+            printException(ex, this)
+            0L
         }
     }
 }

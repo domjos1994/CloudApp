@@ -101,8 +101,6 @@ fun DataScreen(
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val path by viewModel.path.collectAsStateWithLifecycle()
 
-    val showDialog = remember { mutableStateOf(false) }
-
     ConnectivityViewModel.Init(viewModel)
 
     LaunchedEffect(path) {
@@ -132,16 +130,10 @@ fun DataScreen(
     }
 
     val download = {items: List<Item> ->
-        try {
-            showDialog.value = true
-
-            val files = items.filter { item -> !item.directory && item.name != ".." }
-            viewModel.downloadFiles(files) {
-                showDialog.value = false
-            }
-        } catch (_: Exception) {
-            showDialog.value = false
+        val files = items.filter { item ->
+            !item.directory && item.name != ".."
         }
+        viewModel.downloadFiles(files)
     }
 
     val clipboardManager = LocalClipboard.current
@@ -160,8 +152,7 @@ fun DataScreen(
         onDelete = { item: Item -> viewModel.deleteFolder(item)},
         onCreateFolder = { item: Item?, data: String -> viewModel.createOrUpdateFolder(item, data)},
         uploadFile = {name, stream ->
-            showDialog.value = true
-            viewModel.createFile(name, stream) { showDialog.value = false }
+            viewModel.createFile(name, stream)
         },
         onInsertShare = {share: InsertShare, onFinish: (Share?) -> Unit ->
             viewModel.insertShare(share) { res ->
@@ -573,7 +564,7 @@ fun dataItem(
     var share by remember(item) { mutableStateOf(item.sharedFromMe) }
     val context = LocalContext.current
     val msg = stringResource(R.string.data_shared_copied)
-    var downloaded by remember { mutableStateOf(item.exists) }
+    var downloaded by remember { mutableStateOf(item.downloaded) }
 
     var image by remember {
         mutableStateOf(
@@ -592,12 +583,6 @@ fun dataItem(
             if (!item.directory && onExists(item)) {
                 downloaded = true
             }
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        if (!item.directory && onExists(item)) {
-            downloaded = true
         }
     }
 
@@ -709,8 +694,10 @@ fun dataItem(
         painter = painterResource(id),
         icons = icons
     )
-    listItem.customDescription = {
-        Text(text = it, color = colorForeground, fontSize = 12.sp, fontStyle = FontStyle.Italic, modifier = Modifier.basicMarquee())
+    if(item.name != "..") {
+        listItem.customDescription = {
+            Text(text = it, color = colorForeground, fontSize = 12.sp, fontStyle = FontStyle.Italic, modifier = Modifier.basicMarquee())
+        }
     }
     if(!item.directory) {
         listItem.config = CAListViewConfig(defaultActionOnClick = true)

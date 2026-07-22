@@ -103,7 +103,6 @@ class CSVExportBuilder(private val context: Context): BaseExportBuilder(context)
                         item.path,
                         item.name,
                         item.directory.toString(),
-                        item.exists.toString(),
                         item.type,
                         item.sharedWithMe?.displayname_owner ?: "",
                         item.sharedFromMe?.share_with ?: ""

@@ -9,7 +9,6 @@ package de.domjos.cloudapp2.core.dav.model.web
 import java.util.Date
 
 data class Item(var name: String, var directory: Boolean, val type: String, val path: String) {
-    var exists: Boolean = false
     var sharedWithMe: Share? = null
     var sharedFromMe: Share? = null
 
@@ -24,6 +23,8 @@ data class Item(var name: String, var directory: Boolean, val type: String, val 
 
     var size: Long = 0L
 
+    var downloaded: Boolean = false
+
     override fun hashCode(): Int {
         return super.hashCode()
     }
@@ -35,7 +36,6 @@ data class Item(var name: String, var directory: Boolean, val type: String, val 
         other as Item
 
         if (directory != other.directory) return false
-        if (exists != other.exists) return false
         if (canRead != other.canRead) return false
         if (canCreate != other.canCreate) return false
         if (canUpdate != other.canUpdate) return false

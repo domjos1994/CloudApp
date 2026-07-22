@@ -29,10 +29,10 @@ import de.domjos.cloudapp2.core.dav.model.web.Item
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import java.io.FileOutputStream
 import java.util.concurrent.ConcurrentLinkedQueue
-import kotlin.coroutines.coroutineContext
 
 @Suppress("SameParameterValue")
 class PDFExportBuilder(private val context: Context) : BaseExportBuilder(context) {
@@ -97,7 +97,6 @@ class PDFExportBuilder(private val context: Context) : BaseExportBuilder(context
             this.printContent("Path: ${item.path}")
             this.printContent("Directory: ${item.directory}")
             this.printContent("Type: ${item.type}")
-            this.printContent("Exists: ${item.exists}")
             this.printContent("Shared With Me: ${item.sharedWithMe?.displayname_owner ?: ""}")
             this.printContent("Shared By Me: ${item.sharedFromMe?.share_with ?: ""}")
         }
@@ -321,7 +320,7 @@ class PDFExportBuilder(private val context: Context) : BaseExportBuilder(context
     }
 
     private suspend fun printImage(url: String) {
-        urlToBitmap(CoroutineScope(coroutineContext), url, this.context, {
+        urlToBitmap(CoroutineScope(currentCoroutineContext()), url, this.context, {
             canvas.drawBitmap(it,borderWidth, this.y, null)
             this.y += it.height + 20
         }, {})

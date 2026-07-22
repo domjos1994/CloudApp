@@ -32,7 +32,6 @@ data class SerializedDataItems(
 data class SerializedData(
     val name: String,
     val directory: Boolean,
-    val exists: Boolean,
     val type: String,
     val share: Share,
     val path: String
