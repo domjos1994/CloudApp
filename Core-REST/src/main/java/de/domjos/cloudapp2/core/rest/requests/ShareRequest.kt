@@ -81,6 +81,8 @@ class ShareRequest(private val authentication: Authentication?) : BasicRequest(a
                         val res = response.body.string()
                         val ocsObject = super.json.decodeFromString<OCSObject2>(res)
                         emit(ocsObject.ocs.data)
+                    } else {
+                        throw Exception("State: ${response.code}")
                     }
                 }
             }
@@ -135,6 +137,8 @@ class ShareRequest(private val authentication: Authentication?) : BasicRequest(a
                         val res = response.body.string()
                         val ocsObject = super.json.decodeFromString<OCSObject2>(res)
                         emit(ocsObject.ocs.data)
+                    } else {
+                        throw Exception("State: ${response.code}")
                     }
                 }
             }

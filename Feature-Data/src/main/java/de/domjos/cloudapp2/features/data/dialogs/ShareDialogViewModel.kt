@@ -33,32 +33,26 @@ class ShareDialogViewModel @Inject constructor(
 
     override fun init() {
         viewModelScope.launch(Dispatchers.IO) {
-            selectType(Types.User)
-        }
-    }
-
-    fun selectType(types: Types) {
-        viewModelScope.launch(Dispatchers.IO) {
-            when(types) {
-                Types.Group -> {
-                    dataRepository.getGroups().collect { data ->
-                        _items.value = data
-                    }
-                }
-                Types.User -> {
-                    dataRepository.getUsers().collect { data ->
-                        _items.value = data
-                    }
-                }
-                Types.Conversation -> {
-                    roomRepository.rooms.collect { rooms ->
-                        _items.value = rooms.map { room -> AutoItem(room.token, room.displayName ?: "", room.name ?: "") }
-                    }
-                }
-                else -> {
-                    _items.value = listOf()
-                }
+            val items = mutableListOf<AutoItem>()
+            dataRepository.getGroups().collect { data ->
+                items.addAll(data)
             }
+            dataRepository.getUsers().collect { data ->
+                items.addAll(data)
+            }
+            roomRepository.rooms.collect { rooms ->
+                items.addAll(
+                    rooms.map { room ->
+                        AutoItem(
+                            room.token,
+                            room.displayName ?: "",
+                            room.name ?: "",
+                            Types.Conversation
+                        )
+                    }
+                )
+            }
+            _items.value = items
         }
     }
 

@@ -27,6 +27,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,75 +46,100 @@ import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
-import androidx.compose.ui.platform.LocalLocale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CADatePickerDocked(date: Date?, onValueChange: (Date?) -> Unit, modifier: Modifier = Modifier, label: @Composable (() -> Unit)? = null, isError: Boolean = false, showTime: Boolean = true, colors: TextFieldColors = OutlinedTextFieldDefaults.colors()) {
-    var cal: Calendar? =  Calendar.getInstance(LocalLocale.current.platformLocale)
-    if(date != null) {
-        cal?.time = date
-    } else {
-       cal = null
-    }
+fun CADatePickerDocked(
+    date: Date?,
+    onValueChange: (Date?) -> Unit,
+    modifier: Modifier = Modifier,
+    label: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+    showTime: Boolean = true,
+    colors: TextFieldColors = OutlinedTextFieldDefaults.colors()
+) {
     val context = LocalContext.current
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
+
+    // 1. UTC-Millis berechnen, die Material3 DatePicker erwartet
     val initialDateMillisForPicker = remember(date) {
         date?.let {
-            // Get the local date from the input 'date'
             val localDate = it.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
-            // Convert that local date's start of day to milliseconds in the system's default zone
-            localDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            localDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         }
     }
+
     val datePickerState = rememberDatePickerState(
         initialSelectedDateMillis = initialDateMillisForPicker
     )
 
-    val timePickerState = if(cal != null && showTime) {
-        rememberTimePickerState(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true)
-    } else {
-        rememberTimePickerState(0, 0, true)
+    // 2. WICHTIG: Wenn sich `date` von außen ändert (z.B. API-Load), den Picker-State aktualisieren!
+    LaunchedEffect(initialDateMillisForPicker) {
+        if (datePickerState.selectedDateMillis != initialDateMillisForPicker) {
+            datePickerState.selectedDateMillis = initialDateMillisForPicker
+        }
     }
-    val selectedDate = datePickerState.selectedDateMillis?.let { millis ->
-        val tzm = millis + TimeZone.getDefault().rawOffset + 1
-        val zoneId = ZoneId.systemDefault()
-        val localDate = Instant.ofEpochMilli(tzm).atZone(zoneId).toLocalDate()
 
-        val zonedDateTime = localDate
-            .atTime(timePickerState.hour, timePickerState.minute)
-            .atZone(zoneId)
+    val cal = remember(date) {
+        if (date != null) {
+            Calendar.getInstance().apply { time = date }
+        } else null
+    }
 
-        val correctedMillis = zonedDateTime.toInstant().toEpochMilli()
+    val timePickerState = rememberTimePickerState(
+        initialHour = cal?.get(Calendar.HOUR_OF_DAY) ?: 0,
+        initialMinute = cal?.get(Calendar.MINUTE) ?: 0,
+        is24Hour = true
+    )
 
-        onValueChange(Date(correctedMillis))
-        convertMillisToDate(context, correctedMillis, showTime)
-    } ?: ""
+    // 3. Wenn der User ein Datum im DatePicker anklickt
+    LaunchedEffect(datePickerState.selectedDateMillis) {
+        val millis = datePickerState.selectedDateMillis
+        if (millis != null) {
+            // Aus UTC DatePicker Millis das lokale LocalDate machen
+            val localDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+            val zonedDateTime = localDate
+                .atTime(timePickerState.hour, timePickerState.minute)
+                .atZone(ZoneId.systemDefault())
 
-    Box(
-        modifier = modifier
-    ) {
+            val newDate = Date(zonedDateTime.toInstant().toEpochMilli())
+            if (newDate != date) {
+                onValueChange(newDate)
+            }
+        }
+    }
+
+    // Text für das Textfeld aufbereiten
+    val formattedDisplayDate = remember(date, showTime) {
+        date?.let { convertMillisToDate(context, it.time, showTime) } ?: ""
+    }
+
+    Box(modifier = modifier) {
         OutlinedTextField(
-            value = selectedDate,
+            value = formattedDisplayDate,
             onValueChange = {
-                onValueChange(convertStringToDate(context, it, showTime))
+                if (it.isBlank()) {
+                    onValueChange(null)
+                } else {
+                    onValueChange(convertStringToDate(context, it, showTime))
+                }
             },
             label = label,
             placeholder = {
-                if(showTime) {
-                    Text(stringResource(R.string.sys_dt_format))
+                if (showTime) {
+                    Text(stringResource(R.string.sys_dt_format), color = colors.focusedTextColor)
                 } else {
-                    Text(stringResource(R.string.sys_d_format))
+                    Text(stringResource(R.string.sys_d_format), color = colors.focusedTextColor)
                 }
             },
             readOnly = true,
             trailingIcon = {
-                if(showTime) {
+                if (showTime) {
                     IconButton(onClick = { showTimePicker = !showTimePicker }) {
                         Icon(
                             painterResource(id = R.drawable.ic_time),
@@ -132,8 +158,7 @@ fun CADatePickerDocked(date: Date?, onValueChange: (Date?) -> Unit, modifier: Mo
                     )
                 }
             },
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             isError = isError,
             colors = colors
         )
@@ -158,6 +183,7 @@ fun CADatePickerDocked(date: Date?, onValueChange: (Date?) -> Unit, modifier: Mo
                 }
             }
         }
+
         if (showTimePicker) {
             Popup(
                 onDismissRequest = { showTimePicker = false },
@@ -181,7 +207,7 @@ fun CADatePickerDocked(date: Date?, onValueChange: (Date?) -> Unit, modifier: Mo
 }
 
 private fun convertMillisToDate(context: Context, millis: Long, showTime: Boolean): String {
-    val formatter = if(showTime) {
+    val formatter = if (showTime) {
         SimpleDateFormat(context.getString(R.string.sys_format), Locale.getDefault())
     } else {
         SimpleDateFormat(context.getString(R.string.sys_format_date), Locale.getDefault())
@@ -190,12 +216,16 @@ private fun convertMillisToDate(context: Context, millis: Long, showTime: Boolea
 }
 
 private fun convertStringToDate(context: Context, date: String, showTime: Boolean): Date {
-    val formatter = if(showTime) {
-        SimpleDateFormat(context.getString(R.string.sys_format), Locale.getDefault())
-    } else {
-        SimpleDateFormat(context.getString(R.string.sys_format_date), Locale.getDefault())
+    return try {
+        val formatter = if (showTime) {
+            SimpleDateFormat(context.getString(R.string.sys_format), Locale.getDefault())
+        } else {
+            SimpleDateFormat(context.getString(R.string.sys_format_date), Locale.getDefault())
+        }
+        formatter.parse(date) ?: Date()
+    } catch (_: Exception) {
+        Date()
     }
-    return formatter.parse(date) ?: Date()
 }
 
 @PreviewFontScale

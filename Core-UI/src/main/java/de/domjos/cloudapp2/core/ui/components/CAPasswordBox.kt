@@ -60,7 +60,8 @@ fun CAPasswordBox(
             IconButton(onClick = { passwordVisible = !passwordVisible }) {
                 Icon(
                     painter = painterResource(image),
-                    contentDescription = pwdDescr
+                    contentDescription = pwdDescr,
+                    tint = colorForeground
                 )
             }
         },

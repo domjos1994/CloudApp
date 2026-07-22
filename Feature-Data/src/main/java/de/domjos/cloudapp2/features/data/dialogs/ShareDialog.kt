@@ -19,9 +19,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,115 +72,53 @@ fun ShareDialog(
 ) {
 
     // context
-    val context = LocalContext.current
     val items by viewModel.items.collectAsStateWithLifecycle()
     val showDeleteShareDialog = remember { mutableStateOf(false) }
     var shareId by remember { mutableLongStateOf(share?.id ?: 0L) }
+    var isFormValid by remember { mutableStateOf(false) }
+
+    var onSave by remember { mutableStateOf<(()-> InsertShare)?>(null) }
+    var onUpdate by remember { mutableStateOf<(()-> UpdateShare)?>(null) }
 
     ConnectivityViewModel.Init(viewModel)
 
-    LaunchedEffect(true) {
-        if(share != null) {
-            val type = Types.fromInt(share.share_type)
-            viewModel.selectType(type)
-        }
-    }
-
-    // share-name
-    var selectedShareNames = remember { mutableListOf<AutoItem>() }
-    share?.share_with?.split(",")?.forEach { shareId ->
-        val shares = items.filter { i -> i.id == shareId }
-        if(shares.isNotEmpty()) {
-            selectedShareNames.add(shares.first())
-        }
-    }
-
-    // permissions
-    val permissions = remember { Permissions.getLabels(context) }
-    var selectedPermissions = remember {
-        Permissions.getItemsByInt(share?.permissions ?: 1).map { Permissions.toString(it, context) }
-            .toMutableList()
-    }
-
     if(showDeleteShareDialog.value) {
-        CADeleteDialog(onShowDialog = {showDeleteShareDialog.value = it}, {
-            viewModel.deleteShare(shareId) {
-                showDialog(false)
-                onFinish(null)
-            }
-        })
-    }
-
-    var type by remember {
-        mutableStateOf(
-            Types.toString(
-                Types.fromInt(
-                    share?.share_type ?: Types.User.value
-                ), context
-            )
+        CADeleteDialog(
+            onShowDialog = {showDeleteShareDialog.value = it},
+            deleteAction = {
+                viewModel.deleteShare(shareId) {
+                    showDialog(false)
+                    onFinish(null)
+                }
+            },
+            foregroundColor = colorForeground,
+            backgroundColor = colorBackground
         )
     }
-
-    var hasPassword by remember { mutableStateOf((share?.password ?: "").isNotEmpty()) }
-    var password by remember { mutableStateOf(TextFieldValue(share?.password ?: "")) }
-
-    val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", LocalLocale.current.platformLocale)
-    val date = if((share?.expiration ?: "").isEmpty()) null else sdf.parse(share?.expiration ?: "")
-    var expireDate by remember { mutableStateOf(date) }
-
-    var note by remember { mutableStateOf(TextFieldValue(share?.note ?: "")) }
-
-    var isShareNameValid by remember { mutableStateOf(selectedShareNames.isNotEmpty()) }
-    var isPermissionValid by remember { mutableStateOf(selectedPermissions.isNotEmpty()) }
-    var isNoteValid by remember { mutableStateOf(note.text.isEmpty() || note.text.length <= 5000) }
-    var isDateValid by remember {
-        mutableStateOf(
-            expireDate == null || (expireDate != null && expireDate!!.after(
-                Date()
-            ))
-        )
-    }
-    var isPasswordValid by remember { mutableStateOf(password.text.isEmpty() || (password.text.isNotEmpty() && password.text.length > 4)) }
 
     CADialogWrapper(
         title = stringResource(R.string.data_share),
         onShowDialog = showDialog,
         onSave = {
-            val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-            val perms = Permissions.getItemsToInt(selectedPermissions.map {
-                Permissions.fromString(
-                    it,
-                    context
-                )
-            })
-            val pwd = if(hasPassword) password.text else null
-            val exp = if (expireDate != null) sdf.format(expireDate!!) else ""
             if (share != null) {
-                val updateShare = UpdateShare(perms, pwd, exp, note.text)
-                viewModel.updateShare(share.id.toInt(), updateShare, onFinish)
-            } else {
-                val intType = Types.fromString(type, context).value
-                val strName = when (intType) {
-                    3 -> ""
-                    else -> selectedShareNames.joinToString(",") { it.id }
+                onUpdate?.let {
+                    viewModel.updateShare(share.id.toInt(), it.invoke()) { element ->
+                        showDialog(false)
+                        onFinish(element)
+                    }
                 }
-
-                val insertShare = InsertShare(
-                    path = item.path,
-                    shareType = intType,
-                    shareWith = strName,
-                    password = pwd,
-                    permissions = perms,
-                    expireDate = exp,
-                    note = note.text
-                )
-                viewModel.insertShare(insertShare, onFinish)
+            } else {
+                onSave?.let {
+                    viewModel.insertShare(it.invoke()) { element ->
+                        showDialog(false)
+                        onFinish(element)
+                    }
+                }
             }
-            showDialog(false)
         },
         colorForeground = colorForeground,
         colorBackground = colorBackground,
-        enabled = ((Types.fromString(type, context) != Types.Public && isShareNameValid) || Types.fromString(type, context) == Types.Public) && isPermissionValid && isNoteValid && isDateValid && isPasswordValid,
+        enabled = isFormValid,
         buttons = { scheme ->
             IconButton(
                 onClick = {
@@ -190,46 +131,194 @@ fun ShareDialog(
             }
         }
     ) { scheme ->
-        Row {
-            CADropDown(
-                items = Types.getLabels(context),
-                initial = type,
-                onSelected = {
-                    type = it
-                    selectedShareNames.clear()
-                    viewModel.selectType(Types.fromString(type, context))
-                    isShareNameValid = selectedShareNames.isNotEmpty()
-                },
-                label = stringResource(R.string.data_shared_type),
+        key(items) {
+            ShareDialogContent(
+                share = share,
+                items = items,
+                item = item,
+                scheme = scheme,
                 colorBackground = colorBackground,
-                colorForeground = colorForeground
+                colorForeground = colorForeground,
+                onFormValid = { isFormValid = it },
+                onSave = {
+                    onSave = it
+                },
+                onUpdate = {
+                    onUpdate = it
+                }
             )
         }
-        Row {
-            if(Types.fromString(type, context) != Types.Public) {
-                Column(Modifier.weight(1f)) {
+    }
+}
+
+@Composable
+private fun ShareDialogContent(
+    share: Share?,
+    items: List<AutoItem>,
+    item: Item,
+    scheme: TextFieldColors,
+    colorForeground: Color,
+    colorBackground: Color,
+    onFormValid: (Boolean)-> Unit,
+    onSave: (() -> InsertShare) -> Unit,
+    onUpdate: (() -> UpdateShare) -> Unit
+) {
+    val locale = LocalLocale.current.platformLocale
+    val context = LocalContext.current
+
+    // fields
+    var visibleItems by remember { mutableStateOf(items) }
+
+    val types = remember(context) { Types.getLabels(context) }
+    val permissions = remember(context) { Permissions.getLabels(context) }
+
+    var selectedType by remember { mutableStateOf(Types.fromInt(share?.share_type?: Types.User.value)) }
+    var selectedShareName by remember { mutableStateOf<AutoItem?>(null) }
+    var selectedPermissions by remember { mutableStateOf(listOf<String>()) }
+    var hasPassword by remember { mutableStateOf(false) }
+    var password by remember { mutableStateOf(TextFieldValue("")) }
+    var expireDate by remember { mutableStateOf<Date?>(null) }
+    var note by remember(share) { mutableStateOf("") }
+
+    // Derived Validations (Re-calculated automatically without side effects)
+    val isShareNameValid by remember {
+        derivedStateOf { selectedType == Types.Public || selectedShareName != null }
+    }
+    val isPermissionValid by remember {
+        derivedStateOf { selectedPermissions.isNotEmpty() }
+    }
+    val isNoteValid by remember {
+        derivedStateOf { note.length <= 5000 }
+    }
+    val isDateValid by remember {
+        derivedStateOf { expireDate == null || expireDate!!.after(Date()) }
+    }
+    val isPasswordValid by remember {
+        derivedStateOf { !hasPassword || password.text.length >= 4 }
+    }
+
+    LaunchedEffect(true) {
+        onSave {
+            val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val perms = Permissions.getItemsToInt(selectedPermissions.map {
+                Permissions.fromString(it, context)
+            })
+            val pwd = if (hasPassword) password.text else null
+            val exp = if (expireDate != null) sdf.format(expireDate!!) else ""
+
+            val strName = selectedShareName?.id ?: ""
+
+            InsertShare(
+                path = item.path,
+                shareType = selectedType.value,
+                shareWith = strName,
+                password = pwd,
+                permissions = perms,
+                expireDate = exp,
+                note = note
+            )
+        }
+
+        onUpdate {
+            val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val perms = Permissions.getItemsToInt(selectedPermissions.map {
+                Permissions.fromString(it, context)
+            })
+            val pwd = if (hasPassword) password.text else null
+            val exp = if (expireDate != null) sdf.format(expireDate!!) else ""
+
+            UpdateShare(perms, pwd, exp, note)
+        }
+    }
+
+    LaunchedEffect(share) {
+        // init share
+        if(share != null) {
+            val type = Types.fromInt(share.share_type)
+            selectedType = type
+
+        } else {
+            selectedType = Types.User
+        }
+        visibleItems = items.filter { it.types == selectedType }
+    }
+
+    LaunchedEffect(selectedType) {
+        if(share != null) {
+            if (share.share_with != null) {
+                val shareIds = share.share_with?.split(",")?.toSet() ?: setOf()
+                selectedShareName = visibleItems.firstOrNull { it.id == shareIds.first() }
+            }
+
+            // Permissions
+            selectedPermissions = Permissions.getItemsByInt(share.permissions)
+                .map { Permissions.toString(it, context) }
+
+            // Password
+            hasPassword = !share.password.isNullOrEmpty()
+            password = TextFieldValue("")
+
+            // Expiration Date
+            val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", locale)
+            expireDate = if (share.expiration.isNullOrEmpty()) null else sdf.parse(share.expiration!!)
+
+            // Note
+            note = share.note
+        } else {
+            selectedPermissions = emptyList()
+            hasPassword = false
+            password = TextFieldValue("")
+            expireDate = null
+            note = ""
+        }
+        onFormValid(isShareNameValid && isPermissionValid && isNoteValid && isDateValid && isPasswordValid)
+    }
+
+    Row {
+        CADropDown(
+            items = types,
+            initial = Types.toString(selectedType, context),
+            onSelected = { selectedLabel ->
+                val type = Types.fromString(selectedLabel, context)
+                selectedType = type
+                visibleItems = items.filter { it.types == selectedType }
+                onFormValid(isShareNameValid && isPermissionValid && isNoteValid && isDateValid && isPasswordValid)
+            },
+            label = stringResource(R.string.data_shared_type),
+            colorBackground = colorBackground,
+            colorForeground = colorForeground,
+            isReadOnly = share != null
+        )
+    }
+    Row {
+        if(selectedType != Types.Public) {
+            Column(Modifier.weight(1f)) {
+                key(selectedShareName) {
                     CACheckedListBox(
-                        items = items,
-                        checkedItems = selectedShareNames,
+                        items = visibleItems,
+                        checkedItem = selectedShareName,
                         onCheckedChange = {
-                            selectedShareNames = it.toMutableList()
-                            isShareNameValid = selectedShareNames.isNotEmpty()
+                            selectedShareName = it
+                            onFormValid(isShareNameValid && isPermissionValid && isNoteValid && isDateValid && isPasswordValid)
                         },
                         onPrint = { it.label },
                         showSearch = false,
                         isError = !isShareNameValid,
                         colorForeground = colorForeground,
-                        colorBackground = colorBackground
+                        colorBackground = colorBackground,
+                        isReadOnly = share != null
                     )
                 }
             }
-            Column(Modifier.weight(1f)) {
+        }
+        Column(Modifier.weight(1f)) {
+            key(selectedPermissions) {
                 CACheckedListBox(
                     items = permissions,
                     checkedItems = selectedPermissions,
                     onCheckedChange = {
-                        selectedPermissions = it.toMutableList()
-                        isPermissionValid = selectedPermissions.isNotEmpty()
+                        selectedPermissions = it
+                        onFormValid(isShareNameValid && isPermissionValid && isNoteValid && isDateValid && isPasswordValid)
                     },
                     onPrint = { it },
                     showSearch = false,
@@ -239,16 +328,19 @@ fun ShareDialog(
                 )
             }
         }
+    }
+    if(selectedType == Types.Public) {
         Row {
             Column(
-                modifier = Modifier.weight(1f).height(50.dp),
+                modifier = Modifier.weight(1f).height(100.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center) {
-
+                verticalArrangement = Arrangement.Center
+            ) {
                 Checkbox(
                     checked = hasPassword,
                     onCheckedChange = {
                         hasPassword = it
+                        onFormValid(isShareNameValid && isPermissionValid && isNoteValid && isDateValid && isPasswordValid)
                     },
                     colors = CheckboxDefaults.colors(
                         checkmarkColor = colorBackground,
@@ -257,28 +349,31 @@ fun ShareDialog(
                     )
                 )
             }
-            Column(Modifier.weight(9f)) {
+            Column(Modifier.weight(9f).height(100.dp)) {
                 CAPasswordBox(
                     value = password,
                     onValueChange = {
                         password = it
+                        onFormValid(isShareNameValid && isPermissionValid && isNoteValid && isDateValid && isPasswordValid)
                     },
                     label = stringResource(R.string.data_shared_password),
                     singleLine = true,
                     colorBackground = colorBackground,
                     colorForeground = colorForeground,
-                    validation = CAValidation(required = false, min = 4, max = 255),
+                    validation = CAValidation(required = false, min = 10, max = 255),
                     modifier = Modifier.fillMaxWidth(),
                     enabled = hasPassword
                 )
             }
         }
-        Row {
+    }
+    Row {
+        key(expireDate) {
             CADatePickerDocked(
                 date = expireDate,
                 onValueChange = {
                     expireDate = it
-                    isDateValid = expireDate == null || (expireDate!!.after(Date()))
+                    onFormValid(isShareNameValid && isPermissionValid && isNoteValid && isDateValid && isPasswordValid)
                 },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(id = R.string.data_shared_expiredDate)) },
@@ -287,18 +382,18 @@ fun ShareDialog(
                 colors = scheme
             )
         }
-        Row {
-            OutlinedTextField(
-                value = note,
-                onValueChange = {
-                    note = it
-                    isNoteValid = note.text.isEmpty() || note.text.length <= 5000
-                },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.data_shared_note)) },
-                isError = !isNoteValid,
-                colors = scheme
-            )
-        }
+    }
+    Row {
+        OutlinedTextField(
+            value = note,
+            onValueChange = {
+                note = it
+                onFormValid(isShareNameValid && isPermissionValid && isNoteValid && isDateValid && isPasswordValid)
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.data_shared_note)) },
+            isError = !isNoteValid,
+            colors = scheme
+        )
     }
 }

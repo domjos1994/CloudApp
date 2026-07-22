@@ -570,7 +570,7 @@ fun dataItem(
     val showPublicShareDialog = remember { mutableStateOf(false) }
 
     val canDelete = parentItem?.sharedWithMe?.can_delete != false
-    var share by remember { mutableStateOf(item.sharedFromMe) }
+    var share by remember(item) { mutableStateOf(item.sharedFromMe) }
     val context = LocalContext.current
     val msg = stringResource(R.string.data_shared_copied)
     var downloaded by remember { mutableStateOf(item.exists) }
@@ -602,9 +602,14 @@ fun dataItem(
     }
 
     if(showDeleteDialog.value && !readOnly) {
-        CADeleteDialog(onShowDialog = {
-            showDeleteDialog.value = it
-        }, {onDelete(item)})
+        CADeleteDialog(
+            onShowDialog = {
+                showDeleteDialog.value = it
+            },
+            deleteAction = {onDelete(item)},
+            foregroundColor = colorForeground,
+            backgroundColor = colorBackground
+        )
     }
     if(showShareDialog.value && !readOnly) {
         ShareDialog(

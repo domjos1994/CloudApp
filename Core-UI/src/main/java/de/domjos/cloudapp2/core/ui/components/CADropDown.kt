@@ -46,7 +46,8 @@ fun CADropDown(
     onSelected: (String) -> Unit,
     label: String,
     colorBackground: Color = OutlinedTextFieldDefaults.colors().focusedContainerColor,
-    colorForeground: Color = OutlinedTextFieldDefaults.colors().focusedTextColor) {
+    colorForeground: Color = OutlinedTextFieldDefaults.colors().focusedTextColor,
+    isReadOnly: Boolean = false) {
 
     var expanded by remember { mutableStateOf(false) }
     var selectedItem by remember { mutableStateOf(initial) }
@@ -63,14 +64,16 @@ fun CADropDown(
             trailingIcon = {
                 IconButton(
                     onClick = { expanded = !expanded },
-                    modifier = Modifier.testTag("DropDownIcon")
+                    modifier = Modifier.testTag("DropDownIcon"),
+                    enabled = !isReadOnly
                 ) {
                     Icon(
                         Icons.Default.ArrowDropDown,
                         stringResource(R.string.sys_dropdown_open),
                         tint = colorForeground
                     )
-            }},
+                }
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = colorForeground,
                 unfocusedTextColor = colorForeground,

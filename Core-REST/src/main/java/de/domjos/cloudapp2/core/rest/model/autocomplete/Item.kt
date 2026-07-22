@@ -6,7 +6,8 @@
 
 package de.domjos.cloudapp2.core.rest.model.autocomplete
 
+import de.domjos.cloudapp2.core.rest.model.shares.Types
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Item(val id: String, val label: String, val shareWithDisplayNameUnique: String)
+data class Item(val id: String, val label: String, val shareWithDisplayNameUnique: String, var types: Types? = null)

@@ -27,6 +27,7 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,15 +50,17 @@ import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 @Composable
 fun <T> CACheckedListBox(
     items: List<T>,
-    checkedItems: MutableList<T>,
+    checkedItems: List<T>,
     onCheckedChange: (List<T>) -> Unit,
     onPrint: ((T) -> String)? = null,
     isError: Boolean = false,
     showSearch: Boolean = false,
     colorForeground: Color,
-    colorBackground: Color) {
+    colorBackground: Color,
+    isReadOnly: Boolean = false
+) {
 
-    var checkedItemState = remember { checkedItems }
+    var checkedItemState by remember { mutableStateOf(checkedItems) }
     val onPrintItem: ((T) -> String) = { item ->
         if(onPrint != null) {
             onPrint(item)
@@ -77,7 +80,6 @@ fun <T> CACheckedListBox(
                             search = it
                             checkedItemState = checkedItems
                                 .filter { filter -> filter.toString().lowercase().contains(search.text) }
-                                .toMutableList()
                         },
                         trailingIcon = {
                             Icon(Icons.Default.Search, contentDescription = "Search List-Box")
@@ -110,6 +112,11 @@ fun <T> CACheckedListBox(
                                 )
                             }
 
+                            LaunchedEffect(checkedItemState) {
+                                checked = checkedItemState.find {
+                                    onPrintItem(it) == onPrintItem(item) } != null
+                            }
+
                             Row(Modifier.fillMaxWidth().height(35.dp)) {
                                 Column(
                                     Modifier.padding(1.dp).height(35.dp),
@@ -118,20 +125,159 @@ fun <T> CACheckedListBox(
                                     Checkbox(
                                         checked = checked,
                                         onCheckedChange = {
-                                            if(it) {
-                                                if(checkedItemState.find { checkedItem ->
-                                                        onPrintItem(checkedItem) == onPrintItem(item) } == null) {
-                                                    checkedItemState.add(item)
+                                            if(!isReadOnly) {
+                                                val items = checkedItemState.toMutableList()
+                                                if(it) {
+                                                    if(checkedItemState.find { checkedItem ->
+                                                            onPrintItem(checkedItem) == onPrintItem(item) } == null) {
+                                                        items.add(item)
+                                                    }
+                                                } else {
+                                                    if(checkedItemState.find { checkedItem ->
+                                                            onPrintItem(checkedItem) == onPrintItem(item) } != null) {
+                                                        items.remove(item)
+                                                    }
                                                 }
-                                            } else {
-                                                if(checkedItemState.find { checkedItem ->
-                                                        onPrintItem(checkedItem) == onPrintItem(item) } != null) {
-                                                    checkedItemState.remove(item)
-                                                }
+                                                checkedItemState = items
+                                                onCheckedChange(checkedItemState)
+                                                checked = it
                                             }
-                                            onCheckedChange(checkedItemState)
-                                            checked = it
                                         },
+                                        enabled = !isReadOnly,
+                                        modifier = Modifier.testTag("Check ${onPrintItem(item)}"),
+                                        colors = CheckboxDefaults.colors(
+                                            checkmarkColor = colorBackground,
+                                            checkedColor = colorForeground,
+                                            uncheckedColor = colorForeground
+                                        )
+                                    )
+                                }
+                                Column(
+                                    Modifier.padding(1.dp).height(35.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Text(
+                                        onPrintItem(item),
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.testTag("Label ${onPrintItem(item)}").basicMarquee(),
+                                        maxLines = 1,
+                                        color = colorForeground
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Row(Modifier.fillMaxWidth().height(35.dp)) {
+                            Column(
+                                Modifier.padding(1.dp).height(35.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    stringResource(R.string.sys_no_entry),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.basicMarquee(),
+                                    maxLines = 1,
+                                    color = colorForeground
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun <T> CACheckedListBox(
+    items: List<T>,
+    checkedItem: T?,
+    onCheckedChange: (T?) -> Unit,
+    onPrint: ((T) -> String)? = null,
+    isError: Boolean = false,
+    showSearch: Boolean = false,
+    colorForeground: Color,
+    colorBackground: Color,
+    isReadOnly: Boolean = false
+) {
+
+    var checkedItemState by remember { mutableStateOf(checkedItem) }
+    val onPrintItem: ((T) -> String) = { item ->
+        if(onPrint != null) {
+            onPrint(item)
+        } else {
+            item.toString()
+        }
+    }
+
+    Column(Modifier.background(colorBackground)) {
+        Column(Modifier.height(200.dp).fillMaxWidth().padding(5.dp)) {
+            if(showSearch) {
+                Row(Modifier.padding(bottom = 2.dp)) {
+                    var search by remember { mutableStateOf(TextFieldValue("")) }
+                    OutlinedTextField(
+                        value = search,
+                        onValueChange = {
+                            search = it
+                        },
+                        trailingIcon = {
+                            Icon(Icons.Default.Search, contentDescription = "Search List-Box")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedLabelColor = colorForeground,
+                            unfocusedLabelColor = colorForeground,
+                            focusedTextColor = colorForeground,
+                            unfocusedTextColor = colorForeground,
+                            focusedBorderColor = colorForeground,
+                            unfocusedBorderColor = colorForeground,
+                            focusedTrailingIconColor = colorForeground,
+                            unfocusedTrailingIconColor = colorForeground
+                        )
+                    )
+                }
+            }
+
+            Row {
+                Column(Modifier
+                    .border(width = 1.dp, color = if(isError) Red else colorForeground, shape = RoundedCornerShape(5.dp))
+                    .verticalScroll(rememberScrollState())) {
+                    if(items.isNotEmpty()) {
+                        items.forEach { item ->
+                            var checked by remember {
+                                mutableStateOf(
+                                    if(checkedItemState != null)
+                                        onPrintItem(checkedItemState!!) == onPrintItem(item)
+                                    else false
+                                )
+                            }
+
+                            LaunchedEffect(checkedItemState) {
+                                checked =
+                                    if(checkedItemState != null)
+                                        onPrintItem(checkedItemState!!) == onPrintItem(item)
+                                    else false
+                            }
+
+                            Row(Modifier.fillMaxWidth().height(35.dp)) {
+                                Column(
+                                    Modifier.padding(1.dp).height(35.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center) {
+                                    Checkbox(
+                                        checked = checked,
+                                        onCheckedChange = {
+                                            if(!isReadOnly) {
+                                                checkedItemState = if(it) item else null
+                                                onCheckedChange(checkedItemState)
+                                                checked = it
+                                            }
+                                        },
+                                        enabled = !isReadOnly,
                                         modifier = Modifier.testTag("Check ${onPrintItem(item)}"),
                                         colors = CheckboxDefaults.colors(
                                             checkmarkColor = colorBackground,
@@ -189,7 +335,10 @@ private fun CACheckedListBoxPreview() {
 
     CloudAppTheme {
         CACheckedListBox(
-            itemList, selectedList, {}, { it },
+            items = itemList,
+            checkedItems = selectedList,
+            onCheckedChange = {},
+            onPrint = { it },
             isError = false,
             showSearch = true,
             colorForeground = Color.White,
@@ -207,8 +356,14 @@ private fun CACheckedListBoxWithSearchPreview() {
 
     CloudAppTheme {
         CACheckedListBox(
-            itemList, selectedList, {}, { it }, true,
-            showSearch = true, colorForeground = Color.White, colorBackground = Color.Blue
+            items = itemList,
+            checkedItems = selectedList,
+            onCheckedChange = {},
+            onPrint = { it },
+            isError = true,
+            showSearch = true,
+            colorForeground = Color.White,
+            colorBackground = Color.Blue
         )
     }
 }

@@ -12,9 +12,11 @@ import de.domjos.cloudapp2.core.rest.requests.ShareRequest
 import de.domjos.cloudapp2.core.rest.requests.UserAvatarRequest
 import de.domjos.cloudapp2.core.dav.WebDav
 import de.domjos.cloudapp2.core.dav.model.web.Item
+import de.domjos.cloudapp2.core.rest.model.shares.Types
 import de.domjos.cloudapp2.core.dav.model.web.Share as DavShare
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import java.io.File
 import java.io.InputStream
 import javax.inject.Inject
@@ -238,6 +240,7 @@ class DefaultDataRepository @Inject constructor(
         return shareRequest.getShares(false)
     }
 
+    @Throws(Exception::class)
     override suspend fun insertShare(share: InsertShare): Flow<Share?> {
         val result = shareRequest.addShare(share)
         this.loadShares()
@@ -258,10 +261,22 @@ class DefaultDataRepository @Inject constructor(
 
     override suspend fun getGroups(): Flow<List<RItem>> {
         return autoRequest.getGroups()
+            .map {
+                it.map { i ->
+                    i.types = Types.Group
+                    i
+                }
+            }
     }
 
     override suspend fun getUsers(): Flow<List<RItem>> {
         return autoRequest.getUsers()
+            .map {
+                it.map { i ->
+                    i.types = Types.User
+                    i
+                }
+            }
     }
 
     private fun loadShares() {
