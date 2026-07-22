@@ -11,6 +11,10 @@ import android.os.ResultReceiver
 import androidx.compose.animation.core.*
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +24,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Menu
 import de.domjos.cloudapp2.components.navigationSuiteItems
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
@@ -248,11 +254,26 @@ class MainActivity : ComponentActivity() {
                                                         }
                                                     }
                                                 ) {
-                                                    Icon(
-                                                        painter = painterResource(AppR.drawable.baseline_density_medium_24),
-                                                        contentDescription = "",
-                                                        tint = colorForeground
-                                                    )
+                                                    val hidden = suiteScaffoldState.currentValue == NavigationSuiteScaffoldValue.Hidden
+                                                    AnimatedContent(
+                                                        targetState = !hidden,
+                                                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                                                        label = "DrawerIconAnimation"
+                                                    ) { targetIsOpen ->
+                                                        if (targetIsOpen) {
+                                                            Icon(
+                                                                imageVector = Icons.Default.Close,
+                                                                contentDescription = "Close Sidebar",
+                                                                tint = colorForeground
+                                                            )
+                                                        } else {
+                                                            Icon(
+                                                                imageVector = Icons.Default.Menu,
+                                                                contentDescription = "Open Sidebar",
+                                                                tint = colorForeground
+                                                            )
+                                                        }
+                                                    }
                                                 }
                                             }
                                             Column(
