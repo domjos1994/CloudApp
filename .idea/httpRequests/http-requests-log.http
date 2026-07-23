@@ -4,6 +4,65 @@ OCS-APIRequest: true
 User-Agent: IntelliJ HTTP Client/Android Studio Quail 2 | 2026.1.2
 Accept-Encoding: br, deflate, gzip, x-gzip
 Accept: */*
+Cookie: __Host-nc_sameSiteCookielax=true; __Host-nc_sameSiteCookiestrict=true; oc_sessionPassphrase=5T8huk1PfqF2GrNcsb7wFoPqy1TGh%2FKXVKIqYcYNUaF947%2BTbYNNpR3c6PW28iBcnRcBO3CXyKXmmI5gVHfHwfOGxJhWwNnhstHwPuqR4PKp2CkTF8UrmihopQL%2FcOFN; occv6vea334i=743e9fe6a8d4ad3d1ba86338857f08e4
+
+<> 2026-07-23T161229.200.json
+
+###
+
+GET https://n28.domjos-test.de/ocs/v1.php/cloud/users/Test-2?format=json
+Authorization: Basic admin 6KBd5WzFlFm9lN
+OCS-APIRequest: true
+User-Agent: IntelliJ HTTP Client/Android Studio Quail 2 | 2026.1.2
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+Cookie: __Host-nc_sameSiteCookielax=true; __Host-nc_sameSiteCookiestrict=true; oc_sessionPassphrase=5T8huk1PfqF2GrNcsb7wFoPqy1TGh%2FKXVKIqYcYNUaF947%2BTbYNNpR3c6PW28iBcnRcBO3CXyKXmmI5gVHfHwfOGxJhWwNnhstHwPuqR4PKp2CkTF8UrmihopQL%2FcOFN; occv6vea334i=743e9fe6a8d4ad3d1ba86338857f08e4
+
+<> 2026-07-23T160350.200.json
+
+###
+
+GET https://n28.domjos-test.de/ocs/v1.php/cloud/users/Test-2?format=json
+Authorization: Basic admin 6KBd5WzFlFm9lN
+OCS-APIRequest: true
+User-Agent: IntelliJ HTTP Client/Android Studio Quail 2 | 2026.1.2
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+Cookie: __Host-nc_sameSiteCookielax=true; __Host-nc_sameSiteCookiestrict=true; oc_sessionPassphrase=5T8huk1PfqF2GrNcsb7wFoPqy1TGh%2FKXVKIqYcYNUaF947%2BTbYNNpR3c6PW28iBcnRcBO3CXyKXmmI5gVHfHwfOGxJhWwNnhstHwPuqR4PKp2CkTF8UrmihopQL%2FcOFN; occv6vea334i=743e9fe6a8d4ad3d1ba86338857f08e4
+
+<> 2026-07-23T160045.503.html
+
+###
+
+GET https://n28.domjos-test.de/ocs/v1.php/cloud/users/Test-2?format=json
+Authorization: Basic admin 6KBd5WzFlFm9lN
+OCS-APIRequest: true
+User-Agent: IntelliJ HTTP Client/Android Studio Quail 2 | 2026.1.2
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+Cookie: cookie_test=test; __Host-nc_sameSiteCookielax=true; __Host-nc_sameSiteCookiestrict=true; oc_sessionPassphrase=5T8huk1PfqF2GrNcsb7wFoPqy1TGh%2FKXVKIqYcYNUaF947%2BTbYNNpR3c6PW28iBcnRcBO3CXyKXmmI5gVHfHwfOGxJhWwNnhstHwPuqR4PKp2CkTF8UrmihopQL%2FcOFN; occv6vea334i=743e9fe6a8d4ad3d1ba86338857f08e4
+
+<> 2026-07-23T102019.200.json
+
+###
+
+GET https://n28.domjos-test.de/ocs/v1.php/cloud/users/Test-2?format=json
+Authorization: Basic admin 6KBd5WzFlFm9lN
+OCS-APIRequest: true
+User-Agent: IntelliJ HTTP Client/Android Studio Quail 2 | 2026.1.2
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+<> 2026-07-23T101405.200.json
+
+###
+
+GET https://n28.domjos-test.de/ocs/v1.php/cloud/users?format=json&search=t
+Authorization: Basic admin 6KBd5WzFlFm9lN
+OCS-APIRequest: true
+User-Agent: IntelliJ HTTP Client/Android Studio Quail 2 | 2026.1.2
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
 Cookie: cookie_test=test; __Host-nc_sameSiteCookielax=true; __Host-nc_sameSiteCookiestrict=true; oc_sessionPassphrase=F5KOGLLgz1%2FR%2FAqojgdRnNxqW5IjD9St85ffPk%2BoRuWiAVhnY8mkAatglbxCW%2F1eWCbKrCm3pAA8BGI%2FWlTuyGCIZEpGRUjwe0PQJWjn89mLymcsrRFksZvmcG7kzl9M; occv6vea334i=7c747e3a2a2e1227c5ec1537e6646f89
 
 <> 2026-07-23T082454.200.json

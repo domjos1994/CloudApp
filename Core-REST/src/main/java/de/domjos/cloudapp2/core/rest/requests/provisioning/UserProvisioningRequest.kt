@@ -12,6 +12,7 @@ import de.domjos.cloudapp2.core.rest.model.provisioning.OcsDataSerializer
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningMeta
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningOCS
+import de.domjos.cloudapp2.core.rest.model.provisioning.UserResponse
 import de.domjos.cloudapp2.core.rest.model.provisioning.UsersResponse
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -36,6 +37,33 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                         )
                         if(usersResponse.ocs.meta.statusCode == 100) {
                             emit(usersResponse.ocs.data?.users?.toList() ?: listOf())
+                        } else {
+                            throw ProvisioningException(usersResponse.ocs.meta)
+                        }
+                    } else {
+                        throw ProvisioningException(ProvisioningMeta("Error", response.code, response.message))
+                    }
+                }
+            }
+        }
+    }
+
+    @Throws(ProvisioningException::class)
+    fun getUser(id: String): Flow<UserResponse?> {
+
+        // build request
+        val request = buildRequest("users/$id", "GET", null)
+
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    if(response.code == 200) {
+                        val usersResponse = json.decodeFromString(
+                            ProvisioningOCS.serializer(OcsDataSerializer(UserResponse.serializer())),
+                            response.body.string()
+                        )
+                        if(usersResponse.ocs.meta.statusCode == 100) {
+                            emit(usersResponse.ocs.data)
                         } else {
                             throw ProvisioningException(usersResponse.ocs.meta)
                         }
