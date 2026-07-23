@@ -40,4 +40,30 @@ class UserProvisioningRequestTest : BasicTest() {
             assertEquals(403, ex.provisioningMeta.statusCode)
         }
     }
+
+    @Test
+    fun getUserTest() {
+
+        runBlocking {
+            val userProvisioningRequest = UserProvisioningRequest(authentication = authentication)
+            val userProvisioningRequest2 = UserProvisioningRequest(authentication = authentication2)
+            val users = userProvisioningRequest.getUsers().firstOrNull()
+            assertNotNull(users)
+
+            users?.forEach { user ->
+                val userDetails = userProvisioningRequest.getUser(user).firstOrNull()
+                assertNotNull(userDetails)
+
+                if(user != authentication2?.userName) {
+                    val ex = assertThrows(ProvisioningException::class.java) {
+                        runBlocking {
+                            val res = userProvisioningRequest2.getUser(user).firstOrNull()
+                            assertNotNull(res)
+                        }
+                    }
+                    assertEquals(998, ex.provisioningMeta.statusCode)
+                }
+            }
+        }
+    }
 }

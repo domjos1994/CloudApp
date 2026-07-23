@@ -11,10 +11,10 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class UserResponse(
-    val id: String,
-    val enabled: Boolean,
-    val email: String,
-    val displayname: String,
+    val id: String = "",
+    val enabled: Boolean = false,
+    val email: String = "",
+    val displayname: String = "",
     val manager: String = "",
     val subadmin: Array<String> = arrayOf(),
     val backend: String = "",

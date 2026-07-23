@@ -52,20 +52,20 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
     fun getUser(id: String): Flow<UserResponse?> {
 
         // build request
-        val request = buildRequest("users/$id", "GET", null)
+        val request = buildRequest("users/$id?format=json", "GET", null)
 
         return flow {
             if(request != null) {
                 client.newCall(request).execute().use { response ->
                     if(response.code == 200) {
-                        val usersResponse = json.decodeFromString(
+                        val userResponse = json.decodeFromString(
                             ProvisioningOCS.serializer(OcsDataSerializer(UserResponse.serializer())),
                             response.body.string()
                         )
-                        if(usersResponse.ocs.meta.statusCode == 100) {
-                            emit(usersResponse.ocs.data)
+                        if(userResponse.ocs.meta.statusCode == 100) {
+                            emit(userResponse.ocs.data)
                         } else {
-                            throw ProvisioningException(usersResponse.ocs.meta)
+                            throw ProvisioningException(userResponse.ocs.meta)
                         }
                     } else {
                         throw ProvisioningException(ProvisioningMeta("Error", response.code, response.message))
