@@ -57,8 +57,8 @@ buildscript {
         set("sdk_compile", 37)
         set("sdk_min", 26)
         set("compose_version", "1.5.8")
-        set("version", 40)
-        set("version_name", "1.2.0")
+        set("version", 41)
+        set("version_name", "1.2.1")
         set("minify", true)
         set("default_nc", "nextcloud29")
     }
