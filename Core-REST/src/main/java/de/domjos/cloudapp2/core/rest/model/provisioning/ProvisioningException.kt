@@ -6,4 +6,4 @@
 
 package de.domjos.cloudapp2.core.rest.model.provisioning
 
-data class ProvisioningException(val provisioningMeta: ProvisioningMeta) : Exception(provisioningMeta.message)
+class ProvisioningException(val provisioningMeta: ProvisioningMeta) : Exception(provisioningMeta.message)

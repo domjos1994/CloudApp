@@ -9,12 +9,12 @@ package de.domjos.cloudapp2.core.rest.model.provisioning
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ProvisioningOCS<T>(
+data class ProvisioningOCS<T: Any>(
     val ocs: OCS<T>
 )
 
 @Serializable
-data class OCS<T>(
+data class OCS<T: Any>(
     val meta: ProvisioningMeta,
-    val data: T
+    val data: T? = null
 )

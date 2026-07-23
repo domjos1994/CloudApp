@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class UsersResponse(
-    val users: Array<String>
+    val users: Array<String>? = arrayOf()
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -18,9 +18,7 @@ data class UsersResponse(
 
         other as UsersResponse
 
-        if (!users.contentEquals(other.users)) return false
-
-        return true
+        return users.contentEquals(other.users)
     }
 
     override fun hashCode(): Int {

@@ -8,6 +8,7 @@ package de.domjos.cloudapp2.core.rest.requests.provisioning
 
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.rest.model.provisioning.OcsDataSerializer
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningMeta
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningOCS
@@ -29,9 +30,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
             if(request != null) {
                 client.newCall(request).execute().use { response ->
                     if(response.code == 200) {
-                        val usersResponse = json.decodeFromString<ProvisioningOCS<UsersResponse>>(response.body.string())
+                        val usersResponse = json.decodeFromString(
+                            ProvisioningOCS.serializer(OcsDataSerializer(UsersResponse.serializer())),
+                            response.body.string()
+                        )
                         if(usersResponse.ocs.meta.statusCode == 100) {
-                            emit(usersResponse.ocs.data.users.toList())
+                            emit(usersResponse.ocs.data?.users?.toList() ?: listOf())
                         } else {
                             throw ProvisioningException(usersResponse.ocs.meta)
                         }
