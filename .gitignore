@@ -19,3 +19,8 @@ example*
 errors*
 build
 Reports/**/Html
+
+# rest-client
+http-client.private.env.json
+credentials.properties
+.idea/httpRequests/**

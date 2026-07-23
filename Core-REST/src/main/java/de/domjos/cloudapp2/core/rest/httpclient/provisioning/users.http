@@ -1,0 +1,9 @@
+### Get a List of Users
+GET {{url}}/ocs/v1.php/cloud/users?format=json&search=t
+OCS-APIRequest: true
+Authorization: Basic {{user}} {{password}}
+
+### Get a single User
+GET {{url}}/ocs/v1.php/cloud/users/Test-2?format=json
+OCS-APIRequest: true
+Authorization: Basic {{user}} {{password}}
