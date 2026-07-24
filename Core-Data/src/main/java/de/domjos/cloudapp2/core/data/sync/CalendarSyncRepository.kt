@@ -144,7 +144,8 @@ class CalendarSyncRepository @Inject constructor(
         onStart: () -> Unit,
         onEnd: () -> Unit,
         onState: (SyncState, StateSyncItem, Long) -> Unit,
-        onError: (Exception) -> Unit
+        onError: (Exception) -> Unit,
+        onCancel: () -> Boolean
     ) {
 
         try {
@@ -161,6 +162,9 @@ class CalendarSyncRepository @Inject constructor(
             // analyse data
             val items: MutableMap<SyncState, MutableList<SyncItem<CalendarEvent, CalendarEventModel>>> = mutableMapOf()
             this.events.forEach { event ->
+                if(onCancel()) {
+                    return@forEach
+                }
                 val group = this.groups.find { it.id == event.groupId }
                 val list = this.davGroups.find { it.name == (group?.name ?: "") }
                 if(list == null) {
@@ -208,6 +212,9 @@ class CalendarSyncRepository @Inject constructor(
 
             // insert item if not exists
             this.eventModels.forEach { model ->
+                if(onCancel()) {
+                    return@forEach
+                }
                 val event = this.events.find { event -> model.uid == event.uid }
                 if(event == null && this.deletedEvents.find { it.uid == model.uid }==null) {
                     this.addOrAppend(items, SyncState.InsertOnPhone, SyncItem(server = model))
@@ -216,6 +223,9 @@ class CalendarSyncRepository @Inject constructor(
 
             // delete on server
             this.deletedEvents.forEach { deletedEvent ->
+                if(onCancel()) {
+                    return@forEach
+                }
                 val group = this.groups.find { it.id == deletedEvent.groupId }
                 val list = this.davGroups.find { it.name == (group?.name ?: "") }
                 if(list != null) {
@@ -233,6 +243,9 @@ class CalendarSyncRepository @Inject constructor(
             items.forEach { (key, entries) ->
                 entries.forEach { entry ->
                     try {
+                        if(onCancel()) {
+                            return@forEach
+                        }
                         onState(
                             key,
                             StateSyncItem(

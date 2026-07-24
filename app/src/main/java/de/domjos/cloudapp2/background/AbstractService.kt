@@ -87,6 +87,11 @@ abstract class AbstractService : Service() {
         return super.onStartCommand(intent, flags, startId)
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        this.stopTask()
+    }
+
     fun startTask() {
         if(_isBusy.value) return
 

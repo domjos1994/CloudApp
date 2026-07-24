@@ -148,7 +148,13 @@ class ContactSyncRepository @Inject constructor(
         }
     }
 
-    override fun sync(onStart: () -> Unit, onEnd: () -> Unit, onState: (SyncState, StateSyncItem, Long) -> Unit, onError: (Exception) -> Unit) {
+    override fun sync(
+        onStart: () -> Unit,
+        onEnd: () -> Unit,
+        onState: (SyncState, StateSyncItem, Long) -> Unit,
+        onError: (Exception) -> Unit,
+        onCancel: () -> Boolean
+    ) {
         try {
             onStart()
 
@@ -162,6 +168,9 @@ class ContactSyncRepository @Inject constructor(
             // analyse data
             val items: MutableMap<SyncState, MutableList<SyncItem<Contact, Person>>> = mutableMapOf()
             this.contacts.forEach { contact ->
+                if(onCancel()) {
+                    return@forEach
+                }
                 printLog("Analyze Contact: ${contact.givenName} ${contact.familyName}")
 
                 val name = this.groups.find { it.id == contact.groupId }?.name ?: ""
@@ -222,6 +231,9 @@ class ContactSyncRepository @Inject constructor(
 
             // insert item if not exists
             this.people.forEach { person ->
+                if(onCancel()) {
+                    return@forEach
+                }
                 if(person.uid != "") {
                     val contact = this.contacts.find { contact -> person.uid == contact.uid }
                     if(contact == null && this.deletedContacts.find { it.uid == person.uid }==null) {
@@ -233,6 +245,9 @@ class ContactSyncRepository @Inject constructor(
 
             // delete on server
             this.deletedContacts.forEach { deletedContact ->
+                if(onCancel()) {
+                    return@forEach
+                }
                 val name = this.groups.find { it.id == deletedContact.groupId }?.name ?: ""
                 val list = this.davGroups.find { it.name == name }
                 if(list != null) {
@@ -252,6 +267,9 @@ class ContactSyncRepository @Inject constructor(
             items.forEach { (key, entries) ->
                 entries.forEach { entry ->
                     try {
+                        if(onCancel()) {
+                            return@forEach
+                        }
                         onState(
                             key,
                             StateSyncItem(

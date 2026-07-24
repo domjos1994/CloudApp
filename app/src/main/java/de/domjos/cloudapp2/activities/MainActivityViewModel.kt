@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.app.PendingIntent.FLAG_MUTABLE
 import android.content.Context
 import android.content.Intent
+import android.os.ResultReceiver
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.lifecycle.viewModelScope
@@ -143,12 +144,13 @@ class MainActivityViewModel @Inject constructor(
         return authenticationRepository.hasAuthentications()
     }
 
-    fun initAlarmManager(context: Context) {
+    fun initAlarmManager(context: Context, receiver: ResultReceiver) {
         viewModelScope.launch {
             try {
                 val millis = (settings.getSetting(Settings.serverSyncTime, 5.0f) * 60 * 1000).toLong()
                 val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
                 val intent = Intent(context, ServerSyncReceiver::class.java)
+                intent.putExtra("receiver", receiver)
                 val pendingIntent =
                     PendingIntent.getBroadcast(
                         context,

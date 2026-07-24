@@ -9,7 +9,9 @@ package de.domjos.cloudapp2.receiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.os.ResultReceiver
 import de.domjos.cloudapp2.background.AbstractService
 import de.domjos.cloudapp2.background.CalDavCalendarService
 import de.domjos.cloudapp2.background.CalDavToDoService
@@ -27,6 +29,12 @@ class ServerSyncReceiver : BroadcastReceiver() {
 
         val bundle = Bundle()
         bundle.putBoolean(AbstractService.START_TASK, true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            bundle.putParcelable("receiver", p1?.getParcelableExtra("receiver", ResultReceiver::class.java))
+        } else {
+            @Suppress("DEPRECATION")
+            bundle.putParcelable("receiver", p1?.getParcelableExtra("receiver"))
+        }
 
         if(this.getAutomatically(p0, CalDavCalendarService::class.java)) {
             val calendars = Intent(p0, CalDavCalendarService::class.java)

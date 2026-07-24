@@ -109,7 +109,8 @@ class RESTNoteService : AbstractService() {
                 current += 1
             },
             onError = {ex -> progress(message = ex.message)},
-            onEnd = {progress(message = finish)}
+            onEnd = {progress(message = finish)},
+            onCancel = {super.cancelRequest.value}
         )
     }
 }

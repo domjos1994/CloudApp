@@ -41,7 +41,6 @@ class CalDavCalendarService : AbstractService() {
         }
     }
 
-    @Suppress("AssignedValueIsNeverRead")
     override fun doWork() {
         this.calendarSyncRepository.loadDatabase(
             onStart = { progress(message = String.format(load, app)) },
@@ -110,7 +109,8 @@ class CalDavCalendarService : AbstractService() {
                 current += 1
             },
             onError = {ex -> progress(message = ex.message)},
-            onEnd = {progress(message = finish)}
+            onEnd = {progress(message = finish)},
+            onCancel = {super.cancelRequest.value}
         )
     }
 }

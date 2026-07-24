@@ -134,7 +134,7 @@ class MainActivity : ComponentActivity() {
             val connection by connectivityState()
             val connectionType by connectivityType()
             // is connected
-            val isConnected = connection === ConnectionState.Available
+            var isConnected = connection === ConnectionState.Available
             // is in Wi-Fi
             val isWifi = connectionType === ConnectionType.Wifi
 
@@ -180,10 +180,33 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            var isRotating by remember {
+                mutableStateOf(
+                    false
+                )
+            }
+
+
+            var onSyncFinish by remember { mutableStateOf({}) }
+            val receiver = object :
+                ResultReceiver(Handler(Looper.getMainLooper())) {
+                override fun onReceiveResult(
+                    resultCode: Int,
+                    resultData: Bundle?
+                ) {
+                    isRotating = false
+                    onSyncFinish()
+                }
+            }
+
             LaunchedEffect(true) {
                 viewModel.changeConnection()
-                viewModel.initAlarmManager(context)
+                viewModel.initAlarmManager(context, receiver)
                 viewModel.getSettings()
+            }
+
+            LaunchedEffect(connection) {
+                isConnected = connection === ConnectionState.Available
             }
 
             LaunchedEffect(isConnected) {
@@ -221,8 +244,6 @@ class MainActivity : ComponentActivity() {
             }
 
             val coroutineScope = rememberCoroutineScope()
-
-            var onSyncFinish by remember { mutableStateOf({}) }
             var breadcrumb by remember { mutableStateOf("") }
 
             CloudAppTheme {
@@ -300,11 +321,6 @@ class MainActivity : ComponentActivity() {
                                     },
                                     actions = {
                                         val rotation = remember { Animatable(0f) }
-                                        var isRotating by remember {
-                                            mutableStateOf(
-                                                false
-                                            )
-                                        }
 
                                         LaunchedEffect(isRotating) {
                                             if (isRotating) {
@@ -322,26 +338,17 @@ class MainActivity : ComponentActivity() {
                                             }
                                         }
 
-                                        val receiver = object :
-                                            ResultReceiver(Handler(Looper.getMainLooper())) {
-                                            override fun onReceiveResult(
-                                                resultCode: Int,
-                                                resultData: Bundle?
-                                            ) {
-                                                isRotating = false
-                                                onSyncFinish()
-                                            }
-                                        }
-
                                         if (refreshVisible && isConnected && hasAuthentications) {
                                             IconButton(onClick = {
-                                                if (progress != null) {
-                                                    progress?.putExtra(
-                                                        "receiver",
-                                                        receiver
-                                                    )
-                                                    context.startService(progress!!)
-                                                    isRotating = true
+                                                if(progress != null) {
+                                                    if(isRotating) {
+                                                        context.stopService(progress!!)
+                                                        isRotating = false
+                                                        onSyncFinish()
+                                                    } else {
+                                                        context.startService(progress!!)
+                                                        isRotating = true
+                                                    }
                                                 }
                                             }) {
                                                 Icon(
@@ -426,7 +433,9 @@ class MainActivity : ComponentActivity() {
                                 breadCrumbChange = { breadcrumb = it },
                                 headerChange = { header = stringResource(it) },
                                 refreshVisibleChange = { refreshVisible = it },
-                                progressChange = { progress = it },
+                                progressChange = {
+                                    progress = it
+                                },
                                 onSyncFinish = { onSyncFinish = it },
                                 updateTheme = {
                                     viewModel.changeConnection()
@@ -434,7 +443,8 @@ class MainActivity : ComponentActivity() {
                                 },
                                 colorForeground = colorForeground,
                                 colorBackground = colorBackground,
-                                search = search
+                                search = search,
+                                receiver = receiver
                             )
                         }
                     }

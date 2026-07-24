@@ -16,8 +16,10 @@ class PhoneTypeConverter {
     fun fromString(value: String): MutableList<PhoneType> {
         val lst = mutableListOf<PhoneType>()
         try {
-            value.split(",").forEach { type ->
-                lst.add(PhoneType.valueOf(type))
+            if(value.isNotBlank()) {
+                value.split(",").forEach { type ->
+                    lst.add(PhoneType.valueOf(type))
+                }
             }
         } catch (ex: Exception) {
             Log.e("Error", ex.message, ex)

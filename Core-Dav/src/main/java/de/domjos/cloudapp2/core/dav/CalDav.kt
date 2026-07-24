@@ -331,6 +331,9 @@ open class CalDav(
                                         }
 
                                         if(elements.nodeName == "d:resourcetype" || elements.nodeName == "cal:supported-calendar-component-set") {
+                                            if(basePath.endsWith(cName)) {
+                                                continue
+                                            }
                                             val p = "${basePath}/${cName}"
 
                                             val index = groups.indexOfFirst { it.name == cName }

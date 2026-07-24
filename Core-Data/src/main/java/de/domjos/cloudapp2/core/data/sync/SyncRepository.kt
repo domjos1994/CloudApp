@@ -10,7 +10,7 @@ interface SyncRepository {
     fun loadDatabase(onStart: () -> Unit, onEnd: () -> Unit, onError: (Exception) -> Unit)
     fun loadServer(onStart: () -> Unit, onEnd: () -> Unit, onUpdate: (Int, Int, String) -> Unit, onError: (Exception) -> Unit)
 
-    fun sync(onStart: () -> Unit, onEnd: () -> Unit, onState: (SyncState, StateSyncItem, Long) -> Unit, onError: (Exception) -> Unit)
+    fun sync(onStart: () -> Unit, onEnd: () -> Unit, onState: (SyncState, StateSyncItem, Long) -> Unit, onError: (Exception) -> Unit, onCancel: () -> Boolean)
 
     enum class SyncState {
         NothingToChange,
