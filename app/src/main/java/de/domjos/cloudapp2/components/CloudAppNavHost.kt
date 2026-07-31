@@ -20,6 +20,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import de.domjos.cloudapp2.background.AbstractService
 import de.domjos.cloudapp2.background.CalDavCalendarService
+import de.domjos.cloudapp2.background.CalDavToDoService
 import de.domjos.cloudapp2.background.CarDavService
 import de.domjos.cloudapp2.background.RESTNoteService
 import de.domjos.cloudapp2.core.db.model.Authentication
@@ -201,7 +202,7 @@ fun CloudAppNavHost(
 
             val context = LocalContext.current
             LaunchedEffect(id, receiver) {
-                val intent = Intent(context, CalDavCalendarService::class.java).apply {
+                val intent = Intent(context, CalDavToDoService::class.java).apply {
                     putExtra("receiver", receiver)
                     putExtra(AbstractService.START_TASK, true)
                 }

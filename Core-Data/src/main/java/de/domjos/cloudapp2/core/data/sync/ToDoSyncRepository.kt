@@ -61,7 +61,7 @@ class ToDoSyncRepository @Inject constructor(
                 val toDoItems = all.filter { it.deleted == 0 }
                 val groupsToDelete = mutableListOf<Group>()
                 groups.forEach { group ->
-                    val count = toDoItems.count { it.groupId == group.id }
+                    val count = all.count { it.groupId == group.id }
                     if(count == 0) {
                         groupsToDelete.add(group)
                     }
@@ -298,7 +298,7 @@ class ToDoSyncRepository @Inject constructor(
                             SyncState.DeleteOnServer -> {
                                 if(entry.database != null) {
                                     val toDoItem = entry.database!!
-                                    val found = this.toDos.filter { it.summary==toDoItem.summary }
+                                    val found = this.toDos.filter { it.uid==toDoItem.uid }
 
                                     if(found.count()==1) {
                                         val p = databaseToToDo(list, toDoItem, url)
