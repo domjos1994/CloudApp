@@ -501,12 +501,14 @@ private fun ListItem(
                 verticalArrangement = Arrangement.Center) {
 
                 val showMenu = remember { mutableStateOf(false) }
+                val shownMenuItems = contextMenu.filter { !it.default && it.visible(element) }
+                val shownActions = element.actions.filter { !it.default && it.visible(element) }
 
                 DropdownMenu(
                     expanded = showMenu.value,
                     onDismissRequest = { showMenu.value = false }
                 ) {
-                    contextMenu.filter { !it.default && it.visible(element) }.forEach { action ->
+                    shownMenuItems.forEach { action ->
                         val icon: (@Composable (() -> Unit))? = if(action.icon == null && action.painter == null) null else {
                             {
                                 if (action.icon != null) {
@@ -528,7 +530,7 @@ private fun ListItem(
                         )
 
                     }
-                    element.actions.filter { !it.default && it.visible(element) }.forEach { action ->
+                    shownActions.forEach { action ->
                         val icon: (@Composable (() -> Unit))? = if(action.icon == null && action.painter == null) null else {
                             {
                                 if (action.icon != null) {
@@ -551,16 +553,18 @@ private fun ListItem(
                     }
                 }
 
-                IconButton(
-                    onClick = {
-                        showMenu.value = true
+                if(shownActions.isNotEmpty() || shownMenuItems.isNotEmpty()) {
+                    IconButton(
+                        onClick = {
+                            showMenu.value = true
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "Dropdown-Menu",
+                            tint = colorForeground
+                        )
                     }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Dropdown-Menu",
-                        tint = colorForeground
-                    )
                 }
             }
         }
