@@ -16,6 +16,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.AutoMigrationSpec
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import de.domjos.cloudapp2.core.db.converters.AddressTypeConverter
 import de.domjos.cloudapp2.core.db.converters.DateConverter
@@ -59,7 +60,7 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         Notification::class, Action::class, Item::class,
         Bookmark::class, Folder::class, FolderBookmark::class
    ],
-    version = 44,
+    version = 49,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -101,6 +102,9 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         AutoMigration(40, 41),
         AutoMigration(42, 43),
         AutoMigration(43, 44),
+        AutoMigration(44, 45),
+        AutoMigration(45, 46),
+        AutoMigration(46, 47),
     ]
 )
 @TypeConverters(DateConverter::class, AddressTypeConverter::class, PhoneTypeConverter::class, ToDoStatusConverter::class)
@@ -131,21 +135,10 @@ abstract class DB : RoomDatabase() {
                 .addMigrations(
                     migration3031,
                     migration3637,
-                    migration4142
+                    migration4142,
+                    DeleteEvents(),
+                    DeleteEventsAndDate()
                 )
-                .addCallback(object : Callback() {
-                    override fun onCreate(db: SupportSQLiteDatabase) {
-                        super.onCreate(db)
-
-                        if(BuildConfig.DEBUG) {
-                            db.execSQL("INSERT INTO authentications(title, url, username, password, selected) VALUES('N28', 'http://10.0.2.2:8028/', 'admin', 'adminadmin1234', true)")
-                            db.execSQL("INSERT INTO authentications(title, url, username, password, selected) VALUES('N29', 'http://10.0.2.2:8029', 'admin', 'adminadmin1234', false)")
-                            db.execSQL("INSERT INTO authentications(title, url, username, password, selected) VALUES('N30', 'http://10.0.2.2:8030', 'admin', 'adminadmin1234', false)")
-                            db.execSQL("INSERT INTO authentications(title, url, username, password, selected) VALUES('N31', 'http://10.0.2.2:8031', 'admin', 'adminadmin1234', false)")
-                            db.execSQL("INSERT INTO authentications(title, url, username, password, selected) VALUES('N32', 'http://10.0.2.2:8032', 'admin', 'adminadmin1234', false)")
-                        }
-                    }
-                })
                 .build()
         }
     }
@@ -161,3 +154,21 @@ class DeleteEventFromTo : AutoMigrationSpec
 @RenameColumn("calendarEvents", "attachment_path", "attachment_path_server")
 @DeleteColumn("calendarEvents", "attachment_data")
 class RenameDeleteAttachment : AutoMigrationSpec
+
+class DeleteEvents : Migration(47, 48) {
+
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DELETE FROM `calendarEvents`")
+        db.execSQL("ALTER TABLE `calendarEvents` DROP COLUMN `recurrenceId`")
+        db.execSQL("ALTER TABLE `calendarEvents` ADD COLUMN `recurrenceId` TEXT NOT NULL DEFAULT ''")
+    }
+}
+
+class DeleteEventsAndDate : Migration(48, 49) {
+
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DELETE FROM `calendarEvents`")
+        db.execSQL("ALTER TABLE `calendarEvents` DROP COLUMN `recurrenceId`")
+        db.execSQL("ALTER TABLE `calendarEvents` ADD COLUMN `recurrenceId` INTEGER DEFAULT null")
+    }
+}

@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.core.data.sync
 
+import android.util.Log
 import de.domjos.cloudapp2.core.data.repository.Type
 import de.domjos.cloudapp2.core.dav.ToDoCalDav
 import de.domjos.cloudapp2.core.dav.model.todo.Todo
@@ -35,6 +36,10 @@ class ToDoSyncRepository @Inject constructor(
 
     private lateinit var toDoCalDav: ToDoCalDav
     private var auth: Authentication? = null
+
+    override fun getId(): Int {
+        return 4204
+    }
 
     override fun loadDatabase(
         onStart: () -> Unit,
@@ -232,6 +237,22 @@ class ToDoSyncRepository @Inject constructor(
                 }
             }
 
+            var text = ""
+            items.forEach { (state, items) ->
+                text += "=====\n$state:\n=====\n"
+                items.forEach { item ->
+                    if(item.server != null) {
+                        text += "Server: ${item.server?.uid} (${item.server?.summary}), "
+                    }
+                    text += if(item.database != null) {
+                        "Database: ${item.database?.uid} (${item.database?.summary})\n"
+                    } else {
+                        "\n"
+                    }
+                }
+            }
+            printLog(text)
+
             // now analyzing is finish
             var max = 0L
             items.forEach { (_, entries) -> max += entries.size}
@@ -373,5 +394,9 @@ class ToDoSyncRepository @Inject constructor(
                 lastUpdatedEventServer = todo.lastUpdated
             )
         }
+    }
+
+    private fun printLog(text: String) {
+        Log.d("de.domjos.cloudapp2.sync.${getId()}", text)
     }
 }

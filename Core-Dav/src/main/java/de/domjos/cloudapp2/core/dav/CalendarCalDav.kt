@@ -8,11 +8,17 @@ import de.domjos.cloudapp2.core.dav.model.Group
 import de.domjos.cloudapp2.core.dav.utils.Helper
 import net.fortuna.ical4j.data.CalendarBuilder
 import net.fortuna.ical4j.model.Calendar
+import net.fortuna.ical4j.model.Date
+import net.fortuna.ical4j.model.DateList
+import net.fortuna.ical4j.model.MonthList
 import net.fortuna.ical4j.model.Parameter
 import net.fortuna.ical4j.model.ParameterBuilder
+import net.fortuna.ical4j.model.Recur
+import net.fortuna.ical4j.model.WeekDayList
 import net.fortuna.ical4j.model.component.CalendarComponent
 import net.fortuna.ical4j.model.component.VEvent
 import net.fortuna.ical4j.model.parameter.FmtType
+import net.fortuna.ical4j.model.parameter.Value
 import net.fortuna.ical4j.model.property.Attach
 import net.fortuna.ical4j.model.property.Categories
 import net.fortuna.ical4j.model.property.Color
@@ -20,23 +26,21 @@ import net.fortuna.ical4j.model.property.Description
 import net.fortuna.ical4j.model.property.DtEnd
 import net.fortuna.ical4j.model.property.DtStamp
 import net.fortuna.ical4j.model.property.DtStart
+import net.fortuna.ical4j.model.property.ExDate
 import net.fortuna.ical4j.model.property.LastModified
 import net.fortuna.ical4j.model.property.Location
 import net.fortuna.ical4j.model.property.RRule
+import net.fortuna.ical4j.model.property.RecurrenceId
+import net.fortuna.ical4j.model.property.Sequence
 import net.fortuna.ical4j.model.property.Status
 import net.fortuna.ical4j.model.property.Summary
 import net.fortuna.ical4j.model.property.Uid
-import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.ByteArrayInputStream
 import java.io.File
-import java.io.StringWriter
 import java.net.URI
+import java.text.SimpleDateFormat
+import java.util.Locale
 import java.util.UUID
-import javax.xml.parsers.DocumentBuilderFactory
-import javax.xml.transform.OutputKeys
-import javax.xml.transform.TransformerFactory
-import javax.xml.transform.dom.DOMSource
-import javax.xml.transform.stream.StreamResult
 import kotlin.jvm.Throws
 
 
@@ -44,6 +48,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
     private var sardine: OkHttpSardine? = null
     private var basePath = ""
     private var eventName = ""
+    private val calDavModels = mutableMapOf<String, List<CalendarEventModel>>()
 
     private var attachPath = "/Calendar"
 
@@ -56,58 +61,6 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
     @Suppress("unused")
     fun setAttachmentPath(path: String) {
         this.attachPath = path
-    }
-
-    fun insertCalendar(group: Group): String {
-        val url = "${this.basePath}/${group.name}"
-        val okHttp = super.buildClient()
-        val request = super.buildRequest(url, "MKCALENDAR", null, false)
-        val response = okHttp.newCall(request).execute()
-        if(response.code >= 400) {
-            throw Exception(response.message)
-        }
-        group.path = url
-        updateCalendar(group)
-        return url
-    }
-
-    fun updateCalendar(group: Group) {
-        val factory = DocumentBuilderFactory.newInstance()
-        val builder = factory.newDocumentBuilder()
-        val document = builder.newDocument()
-
-
-        val propertyUpdateElement = document.createElementNS("DAV:", "propertyupdate")
-        propertyUpdateElement.prefix = "d"
-        document.appendChild(propertyUpdateElement)
-
-        val setElement = document.createElement("d:set")
-        propertyUpdateElement.appendChild(setElement)
-
-        val propElement = document.createElement("d:prop")
-        setElement.appendChild(propElement)
-
-        val displayNameElement = document.createElement("d:displayname")
-        displayNameElement.textContent = group.label
-        propElement.appendChild(displayNameElement)
-
-        val tf = TransformerFactory.newInstance()
-        val transformer = tf.newTransformer()
-        transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8")
-        val writer = StringWriter()
-        transformer.transform(DOMSource(document), StreamResult(writer))
-        val output = writer.buffer.toString()
-
-        val okHttp = super.buildClient()
-        val request = super.buildRequest(group.path, "PROPPATCH", output.toRequestBody(), false)
-        val response = okHttp.newCall(request).execute()
-        if(response.code >= 400) {
-            throw Exception(response.message)
-        }
-    }
-
-    fun deleteCalendar(group: Group) {
-        this.sardine!!.delete(group.path)
     }
 
     fun loadCalendarEvents(group: Group): List<CalendarEventModel> {
@@ -138,20 +91,15 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
         return items
     }
 
-    fun reloadCalendarEvents(): Map<String, List<CalendarEventModel>> {
-        val mp = mutableMapOf<String, List<CalendarEventModel>>()
-        val calendars = this.getGroups()
-        calendars.forEach { calendar ->
-            mp[calendar.name] = this.loadCalendarEvents(calendar)
-        }
-        return mp
-    }
-
     fun updateCalendarEvent(group: Group, calendarEvent: CalendarEventModel): CalendarEventModel? {
         if(this.sardine != null && group.writeContent) {
-            val calendar = this.modelToICal(calendarEvent)
+            val stream = this.sardine?.get(calendarEvent.path, Helper.buildHeaders(this.userName, this.password))
+            val builder = CalendarBuilder()
+            val old = builder.build(stream)
+
+            val calendar = this.modelToICal(calendarEvent, old)
             if(calendar != null) {
-                this.sardine?.put(calendarEvent.path, Helper.getData(calendar))
+                this.sardine?.put(calendarEvent.path, Helper.getData(calendar), "text/calendar; charset=utf-8")
             }
             return this.getCalendarEventByPath(calendarEvent.path, calendarEvent.calendar, calendarEvent.uid)
         }
@@ -161,14 +109,36 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
     fun newCalendarEvent(group: Group, calendarEvent: CalendarEventModel): CalendarEventModel? {
         try {
             if(this.sardine != null && group.writeContent) {
-                val uid = UUID.randomUUID().toString()
-                calendarEvent.uid = uid
-                calendarEvent.path = "${group.path}/$uid.ics"
-                val calendar = this.modelToICal(calendarEvent)
-                if(calendar != null) {
-                    this.sardine?.put(calendarEvent.path, Helper.getData(calendar))
+                if(calendarEvent.path == this.url || calendarEvent.path.isEmpty()) {
+                    val uid = calendarEvent.uid.ifEmpty { UUID.randomUUID().toString() }
+                    calendarEvent.uid = uid
+                    calendarEvent.path = "${group.path}/$uid.ics"
+                    val calendar = this.modelToICal(calendarEvent)
+                    if(calendar != null) {
+                        this.sardine?.put(calendarEvent.path, Helper.getData(calendar))
+                    }
+                    return this.getCalendarEventByPath(calendarEvent.path, calendarEvent.calendar, calendarEvent.uid)
+                } else {
+                    val stream = this.sardine?.get(
+                        calendarEvent.path,
+                        Helper.buildHeaders(this.userName, this.password)
+                    )
+                    val builder = CalendarBuilder()
+                    val old = builder.build(stream)
+
+                    val uid = calendarEvent.uid.ifEmpty { UUID.randomUUID().toString() }
+                    calendarEvent.uid = uid
+                    calendarEvent.path = calendarEvent.path.ifEmpty { "${group.path}/$uid.ics" }
+                    val calendar = this.modelToICal(calendarEvent, old)
+                    if (calendar != null) {
+                        this.sardine?.put(calendarEvent.path, Helper.getData(calendar))
+                    }
+                    return this.getCalendarEventByPath(
+                        calendarEvent.path,
+                        calendarEvent.calendar,
+                        calendarEvent.uid
+                    )
                 }
-                return this.getCalendarEventByPath(calendarEvent.path, calendarEvent.calendar, calendarEvent.uid)
             }
         } catch (ex: Exception) {
             print(ex)
@@ -202,15 +172,19 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
     }
 
     @Throws(Exception::class)
-    fun checkCalendarEvent(calendarEvent: CalendarEventModel): Boolean {
+    fun checkCalendarEvent(calendarEvent: CalendarEventModel, group: Group): Boolean {
         if(calendarEvent.path.isEmpty()) {
+            return false
+        }
+
+        if(group.isDeleted) {
             return false
         }
 
         val serverEvent = this.getCalendarEventByPath(
             path = calendarEvent.path,
             uid = calendarEvent.uid,
-            name = calendarEvent.calendar
+            name = group.name
         )
         return if(serverEvent == null) {
             false
@@ -232,6 +206,10 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
     }
 
     private fun iCalToModel(calendar: Calendar, name: String, path: String, modified: Long) : List<CalendarEventModel> {
+        if(this.calDavModels.containsKey(path)) {
+            return this.calDavModels[path]!!
+        }
+
         val items = mutableListOf<CalendarEventModel>()
         try {
             val components = calendar.components
@@ -251,6 +229,8 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
                         val from = Helper.readPropertyToDate<DtStart>(component)!!
                         val to = Helper.readPropertyToDate<DtEnd>(component)!!
                         val recurrence = buildRecurrence(component)
+                        val sequence = Helper.readPropertyToInt<Sequence>(component)
+                        val recurrenceId = Helper.readPropertyToDate<RecurrenceId>(component, "RECURRENCE-ID")
 
                         val event = CalendarEventModel(
                             uid = uid,
@@ -265,8 +245,23 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
                             lastUpdated = lastModified,
                             path = path,
                             recurrence = recurrence,
-                            calendar = name
+                            calendar = name,
+                            sequence = sequence,
+                            recurrenceId = recurrenceId
                         )
+
+                        val df = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
+                        val dtf = SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.getDefault())
+                        event.exclusions = try {
+                            component.getProperties<ExDate>(ExDate::class.simpleName?.uppercase())
+                                .map {
+                                    if(it.value.contains("T")) {
+                                        dtf.parse(it.value)
+                                    } else {
+                                        df.parse(it.value)
+                                    }
+                                }
+                        } catch (_: Exception) {listOf()}
                         buildAttachmentData(component, event)
 
                         items.add(event)
@@ -278,6 +273,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
         } catch (ex: Exception) {
             Log.e("Error", ex.message, ex)
         }
+        this.calDavModels[path] = items
         return items
     }
 
@@ -287,7 +283,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             if(attachment != null) {
                 event.attachmentPath = attachment.getParameter<Parameter>("FILENAME").value
                 event.attachmentData = try {
-                    val data = this.pathToFile(event.attachmentPath!!)
+                    val data = this.pathToFile(event.attachmentPath ?: "")
                     data ?: this.pathToFile("${attachPath}${event.attachmentPath}")
                 } catch (_: Exception) {null}
             }
@@ -326,7 +322,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
                     }
                     "monthly" -> {
                         freq = Frequency.Monthly
-                        frequency.recur.dayList.forEach {d -> itemList.add(d.day.ordinal)}
+                        frequency.recur.monthDayList.forEach {d -> itemList.add(d)}
                     }
                     "weekly" -> {
                         freq = Frequency.Weekly
@@ -402,7 +398,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
         }
     }
 
-    private fun modelToICal(event: CalendarEventModel): Calendar? {
+    private fun modelToICal(event: CalendarEventModel, calendar: Calendar? = null): Calendar? {
         try {
             val vEvent =
                 VEvent(
@@ -416,10 +412,58 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             vEvent.properties.add(Location(event.location))
             vEvent.properties.add(Status(event.confirmation))
             vEvent.properties.add(Uid(event.uid))
+            if(event.sequence != -1) {
+                vEvent.properties.add(Sequence(event.sequence))
+            }
+            val rule = this.buildRecurrence(event.recurrence)
+            if(rule != null) {
+                vEvent.properties.add(rule)
+            }
+            if(event.recurrence.isBlank() && event.recurrenceId != null) {
+                vEvent.properties.add(RecurrenceId(event.recurrenceId?.toICal()))
+            }
+
+            if(event.exclusions.isNotEmpty()) {
+                val dates = DateList(Value.DATE_TIME)
+                event.exclusions.forEach { exclusion ->
+                    dates.add(exclusion.toICal())
+                }
+                val exDate = ExDate(dates)
+                vEvent.properties.add(exDate)
+            }
+
             this.addAttachmentData(vEvent, event)
 
-            val cal = Calendar()
-            cal.components.add(vEvent)
+            val cal = calendar ?: Calendar()
+            var found = false
+
+            cal.components.forEachIndexed { index, c ->
+                val comp = if(c is VEvent) {
+                    if(c.recurrenceId != null || vEvent.recurrenceId != null) {
+                        if(
+                            c.uid.value == vEvent.uid.value &&
+                            c.recurrenceId?.date?.toICal() == vEvent.recurrenceId?.date?.toICal() &&
+                            c.sequence.sequenceNo == vEvent.sequence.sequenceNo - 1
+                        ) {
+                            found = true
+                            vEvent
+                        } else {
+                            c
+                        }
+                    } else {
+                        if(c.uid.value == vEvent.uid.value && c.sequence == vEvent.sequence) {
+                            found = true
+                            vEvent
+                        } else {
+                            c
+                        }
+                    }
+                } else { c }
+                cal.components[index] = comp
+            }
+            if(!found) {
+                cal.components.add(vEvent)
+            }
             return cal
         } catch (ex: Exception) {
             Log.e("Error", ex.message, ex)
@@ -427,7 +471,93 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
         return null
     }
 
+    private fun buildRecurrence(rule: String): RRule? {
+        try {
+            if (rule.isBlank()) return null
 
+            val startParen = rule.indexOf("(")
+            val endParen = rule.indexOf(")")
+            if (startParen == -1 || endParen == -1 || endParen <= startParen) return null
+
+            val type = rule.substring(0, startParen).lowercase().trim()
+            val recurItems = rule.substring(startParen + 1, endParen)
+
+            val remainder = rule.substring(endParen + 1).split(",")
+            val interval = remainder.getOrNull(0)?.trim()?.toIntOrNull() ?: 1
+            val repeats = remainder.getOrNull(1)?.trim()?.toIntOrNull() ?: 0
+            val untilTimestamp = remainder.getOrNull(2)?.trim()?.toLongOrNull() ?: 0L
+
+            val lst = recurItems.split(",")
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+
+            val builder = Recur.Builder().interval(interval)
+
+            // 3. Typ-Spezifische Listen setzen (NUR wenn Daten vorhanden sind!)
+            when (type) {
+                "yearly" -> {
+                    builder.frequency(Recur.Frequency.YEARLY)
+                    if (lst.isNotEmpty()) {
+                        // Monate (1-12)
+                        builder.monthList(MonthList(lst.joinToString(",")))
+                    }
+                }
+                "monthly" -> {
+                    builder.frequency(Recur.Frequency.MONTHLY)
+                    if (lst.isNotEmpty()) {
+                        // Tage im Monat (1..31) -> dayList mit NumberList/Set
+                        val days = lst.mapNotNull { it.toIntOrNull() }
+                        if (days.isNotEmpty()) {
+                            builder.dayList(WeekDayList(days.joinToString(",")))
+                        }
+                    }
+                }
+                "weekly" -> {
+                    builder.frequency(Recur.Frequency.WEEKLY)
+                    if (lst.isNotEmpty()) {
+                        // ACHTUNG: Wochentage müssen Kürzel sein (MO, TU, WE, TH, FR, SA, SU)
+                        // Wenn lst Zahlen sind (1=Mo, 2=Di...), hier mappen:
+                        val weekDays = lst.mapNotNull { convertToWeekDay(it) }
+                        if (weekDays.isNotEmpty()) {
+                            builder.dayList(WeekDayList(weekDays.joinToString(",")))
+                        }
+                    }
+                }
+                "daily" -> {
+                    builder.frequency(Recur.Frequency.DAILY)
+                }
+                else -> builder.frequency(Recur.Frequency.DAILY)
+            }
+
+            // 4. UNTIL vs. COUNT (NIEMALS BEIDE SETZEN!)
+            if (untilTimestamp > 0) {
+                // UNTIL erwartet UTC-Datum
+                builder.until(Date(untilTimestamp))
+            } else if (repeats > 0) {
+                builder.count(repeats)
+            }
+
+            return RRule(builder.build())
+
+        } catch (ex: Exception) {
+            Log.e("Error", "Fehler beim Erstellen der RRULE aus String: $rule", ex)
+        }
+        return null
+    }
+
+    // Hilfsfunktion: Konvertiert Zahlen (1..7) in iCal-Wochentage (MO..SU)
+    private fun convertToWeekDay(dayStr: String): String? {
+        return when (dayStr.toIntOrNull()) {
+            1 -> "MO"
+            2 -> "TU"
+            3 -> "WE"
+            4 -> "TH"
+            5 -> "FR"
+            6 -> "SA"
+            7 -> "SU"
+            else -> dayStr.uppercase().takeIf { it in listOf("MO","TU","WE","TH","FR","SA","SU") }
+        }
+    }
 
     /**
      * Uploads an Attachment
@@ -480,7 +610,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
 
         // get the file-id of the uploaded file
         val fileId = try {
-            if(event.attachmentPath!!.isNotEmpty()) {
+            if(event.attachmentPath?.isNotEmpty() == true) {
                 val id = super.getFileId(event.attachmentPath.toString(), url, userName)
                 if(id != -1) {
                     id
@@ -508,7 +638,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
 
         if(attach != null) {
             attach.parameters?.add(FmtType(this.getMimeType(event.attachmentPath)))
-            attach.parameters?.add(ParameterBuilder().name("FIlENAME").value(event.attachmentPath).build())
+            attach.parameters?.add(ParameterBuilder().name("FILENAME").value(event.attachmentPath).build())
             attach.parameters?.add(ParameterBuilder().name("X-NC-HAS-PREVIEW").value("true").build())
             attach.parameters?.add(ParameterBuilder().name("X-NC-FILE-ID").value("$fileId").build())
             vEvent.properties.add(attach)

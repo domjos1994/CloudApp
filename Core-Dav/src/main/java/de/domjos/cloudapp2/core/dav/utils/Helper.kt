@@ -1,3 +1,5 @@
+@file:Suppress("HttpUrlsUsage")
+
 package de.domjos.cloudapp2.core.dav.utils
 
 import android.util.Log
@@ -44,9 +46,35 @@ class Helper {
             return ""
         }
 
+        inline fun <reified T: Property> readPropertyToInt(component: Component): Int {
+            try {
+                val name = T::class.simpleName?.uppercase()
+                val item = component.getProperty<T>(name)
+                if(item != null) {
+                    return item.value.toInt()
+                }
+            } catch (ex: Exception) {
+                Log.e("Error", ex.message, ex)
+            }
+            return -1
+        }
+
         inline fun <reified  T: Property> readPropertyToDate(component: Component): Date? {
             try {
                 val name = T::class.simpleName?.uppercase()
+                val item = component.getProperty<DateProperty>(name)
+                if(item != null) {
+                    return item.date
+                }
+            } catch (ex: Exception) {
+                Log.e("Error", ex.message, ex)
+            }
+            return null
+        }
+
+        inline fun <reified  T: Property> readPropertyToDate(component: Component, key: String? = null): Date? {
+            try {
+                val name = key ?: T::class.simpleName?.uppercase()
                 val item = component.getProperty<DateProperty>(name)
                 if(item != null) {
                     return item.date

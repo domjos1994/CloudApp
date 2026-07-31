@@ -14,7 +14,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.domjos.cloudapp2.background.CalDavCalendarService
 import de.domjos.cloudapp2.background.CalDavToDoService
 import de.domjos.cloudapp2.background.CarDavService
-import de.domjos.cloudapp2.background.ChatService
 import de.domjos.cloudapp2.background.RESTNoteService
 import de.domjos.cloudapp2.core.data.Settings
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
@@ -61,9 +60,6 @@ class ServiceScreenViewModel @Inject constructor(
         this.calDavToDoService.bindService(context, CalDavToDoService::class)
         this.carDavService.bindService(context, CarDavService::class)
         this.restNoteService.bindService(context, RESTNoteService::class)
-        if(hasPermission(android.Manifest.permission.POST_NOTIFICATIONS, context)) {
-            this.chatService.bindService(context, ChatService::class)
-        }
     }
 
     fun unbindServices(context: Context) {
@@ -82,7 +78,6 @@ class ServiceScreenViewModel @Inject constructor(
             CalDavToDoService::class -> this.calDavToDoService.startTask()
             CarDavService::class -> this.carDavService.startTask()
             RESTNoteService::class -> this.restNoteService.startTask()
-            ChatService::class -> this.chatService.startTask()
         }
     }
 
@@ -92,7 +87,6 @@ class ServiceScreenViewModel @Inject constructor(
             CalDavToDoService::class -> this.calDavToDoService.stopTask()
             CarDavService::class -> this.carDavService.stopTask()
             RESTNoteService::class -> this.restNoteService.stopTask()
-            ChatService::class -> this.chatService.stopTask()
         }
     }
 
@@ -105,7 +99,6 @@ class ServiceScreenViewModel @Inject constructor(
                 CalDavToDoService::class -> state = settings.getSetting(Settings.todoDavAutomatically, true)
                 CarDavService::class -> state = settings.getSetting(Settings.carDavAutomatically, true)
                 RESTNoteService::class -> state = settings.getSetting(Settings.noteAutomatically, true)
-                ChatService::class -> state = settings.getSetting(Settings.chatAutomatically, true)
             }
         }
         return state
@@ -119,7 +112,6 @@ class ServiceScreenViewModel @Inject constructor(
                 CalDavToDoService::class -> settings.setSetting(Settings.todoDavAutomatically, state)
                 CarDavService::class -> settings.setSetting(Settings.carDavAutomatically, state)
                 RESTNoteService::class -> settings.setSetting(Settings.noteAutomatically, state)
-                ChatService::class -> settings.setSetting(Settings.chatAutomatically, state)
             }
         }
     }

@@ -199,6 +199,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+
             LaunchedEffect(true) {
                 viewModel.changeConnection()
                 viewModel.initAlarmManager(context, receiver)

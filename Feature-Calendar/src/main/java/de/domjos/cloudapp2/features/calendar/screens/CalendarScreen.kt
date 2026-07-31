@@ -85,6 +85,8 @@ import de.domjos.cloudapp2.core.ui.model.CAActionItem
 import de.domjos.cloudapp2.core.ui.components.CAFilterElement
 import de.domjos.cloudapp2.core.ui.model.CAListItem
 import de.domjos.cloudapp2.core.ui.components.CAListView
+import de.domjos.cloudapp2.core.ui.dialogs.CACalendarEventDeleteDialog
+import de.domjos.cloudapp2.core.ui.dialogs.CACalendarEventUpdateDialog
 import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.extensions.ReadFile
 import kotlin.collections.set
@@ -200,8 +202,8 @@ fun CalendarScreen(
         hasAuths = viewModel.hasAuthentications(),
         toAuths = toAuths,
         onChange = onChange,
-        onSave = { item: CalendarEvent -> viewModel.insertCalendar(item) },
-        onDelete = { item: CalendarEvent -> viewModel.deleteCalendar(item)},
+        onSave = { item, all -> viewModel.insertCalendar(item, all) },
+        onDelete = { item, all -> viewModel.deleteCalendar(item, all)},
         onCreateFile = onCreateFile,
         id = id,
         loading = loading,
@@ -223,8 +225,8 @@ fun CalendarScreen(
     hasAuths: Boolean,
     toAuths: () -> Unit,
     onChange: (Int, Calendar) -> String,
-    onSave: (CalendarEvent) -> Unit,
-    onDelete: (CalendarEvent) -> Unit,
+    onSave: (CalendarEvent, Boolean) -> Unit,
+    onDelete: (CalendarEvent, Boolean) -> Unit,
     onCreateFile: (CalendarEvent) -> String,
     id: Int,
     loading: Boolean,
@@ -234,6 +236,7 @@ fun CalendarScreen(
     // init dialog parameters
     val showDialog = remember { mutableStateOf(id != -1) }
     val showDeleteDialog = remember { mutableStateOf(false) }
+    val showUpdateDialog = remember { mutableStateOf(false) }
 
     // init variables
     val group = remember { mutableStateOf<Group?>(null) }
@@ -249,7 +252,12 @@ fun CalendarScreen(
             event = event,
             groups = groups,
             onSave = {
-                onSave(it)
+                if(it.id != 0L && (it.recurrence.isNotBlank() || it.recurrenceId != null)) {
+                    event = it
+                    showUpdateDialog.value = true
+                } else {
+                    onSave(it, false)
+                }
                 showDialog.value = false
              },
             onDelete = {
@@ -265,8 +273,32 @@ fun CalendarScreen(
             canSelectCalendar = group.value?.label?.isEmpty() != false
         )
     }
+
+    if(showUpdateDialog.value) {
+        CACalendarEventUpdateDialog(
+            onShowDialog = { showUpdateDialog.value = it },
+            updateAction = { onSave(event!!, it) },
+            foregroundColor = colorForeground,
+            backgroundColor = colorBackground
+        )
+    }
+
     if(showDeleteDialog.value) {
-        CADeleteDialog({showDeleteDialog.value = it}, {onDelete(event!!)})
+        if(event?.recurrence?.isNotBlank() == true || event?.recurrenceId != null) {
+            CACalendarEventDeleteDialog(
+                onShowDialog = {showDeleteDialog.value = it},
+                deleteAction = {onDelete(event!!, it)},
+                foregroundColor = colorForeground,
+                backgroundColor = colorBackground
+            )
+        } else {
+            CADeleteDialog(
+                onShowDialog = {showDeleteDialog.value = it},
+                deleteAction = {onDelete(event!!, false)},
+                foregroundColor = colorForeground,
+                backgroundColor = colorBackground
+            )
+        }
     }
 
     // view for landscape and portrait
@@ -1274,8 +1306,8 @@ private fun ScreenPreview() {
         toAuths = {},
         onChange = { _: Int, _: Calendar -> ""},
         onGroupSelected = {},
-        onDelete = {},
-        onSave = {},
+        onDelete = {_,_->},
+        onSave = {_,_->},
         onCreateFile = { _: CalendarEvent -> "" },
         id = 0,
         loading = false,

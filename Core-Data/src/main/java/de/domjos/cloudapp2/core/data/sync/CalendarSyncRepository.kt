@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.core.data.sync
 
+import android.util.Log
 import de.domjos.cloudapp2.core.data.repository.FileSystemRepository
 import de.domjos.cloudapp2.core.data.repository.Type
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
@@ -21,6 +22,9 @@ import de.domjos.cloudapp2.core.dav.model.cal.CalendarEventModel
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.ui.extensions.readPath
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
 
 class CalendarSyncRepository @Inject constructor(
@@ -28,7 +32,6 @@ class CalendarSyncRepository @Inject constructor(
     private val groupDAO: GroupDAO,
     private val calendarEventDAO: CalendarEventDAO
 ) : SyncRepository {
-    private var auth: Authentication? = null
     private var groups: MutableList<Group> = mutableListOf()
     private val events: MutableList<CalendarEvent> = mutableListOf()
     private val deletedEvents: MutableList<CalendarEvent> = mutableListOf()
@@ -40,6 +43,10 @@ class CalendarSyncRepository @Inject constructor(
     @Inject
     lateinit var fileSystemRepository: FileSystemRepository
 
+    override fun getId(): Int {
+        return 4202
+    }
+
     override fun loadDatabase(
         onStart: () -> Unit,
         onEnd: () -> Unit,
@@ -49,18 +56,15 @@ class CalendarSyncRepository @Inject constructor(
         try {
             onStart()
 
-            this.auth = authenticationDAO.getSelectedItem()
+            val auth = authenticationDAO.getSelectedItem()
 
-            if(this.auth != null) {
-                val id = this.auth?.id ?: 0L
+            if(auth != null) {
+                val id = auth.id
 
                 this.groups.clear()
 
                 var groups = this.groupDAO.getGroups(id, Type.Calendar.toString())
-                val events = this.calendarEventDAO.getAll(id).map {
-                    it.data = it.attachmentPathLocal?.readPath()
-                    it
-                }
+                val events = this.calendarEventDAO.getAll(id)
                 val groupsToDelete = mutableListOf<Group>()
                 groups.forEach { group ->
                     val count = events.count { it.groupId == group.id }
@@ -98,14 +102,42 @@ class CalendarSyncRepository @Inject constructor(
         try {
             onStart()
 
-            if(this.auth != null) {
-                val url = this.auth?.url ?: ""
-                val user = this.auth?.userName ?: ""
-                val password = this.auth?.password ?: ""
+            val auth = authenticationDAO.getSelectedItem()
+
+            if(auth != null) {
+                val url = auth.url
+                val user = auth.userName
+                val password = auth.password
 
                 this.calendarCalDav = CalendarCalDav(url, user, password)
+
+                val calendars = this.calendarCalDav.getGroups(true)
+                if(calendars.any { it.isDeleted }) {
+                    calendars.filter { it.isDeleted }.forEach { calendar ->
+                        val g = this.groups.find { c -> c.path.isNotBlank() && calendar.path == c.path }
+                        if(g != null) {
+                            this.calendarEventDAO.getAllWitGroup(auth.id)
+                                .filter { it.group.path == g.path }
+                                .forEach { event -> this.calendarEventDAO.deleteCalendarEvent(event.calendarEvent) }
+
+                            //this.groupDAO.delete(g)
+                        }
+                    }
+                    this.loadDatabase({}, {}, {})
+                } else {
+                    this.groups.forEach { group ->
+                        if(!calendars.any { group.path == it.path }) {
+                            this.calendarEventDAO.getAllWitGroup(auth.id)
+                                .filter { it.group.path == group.path }
+                                .forEach { event -> this.calendarEventDAO.deleteCalendarEvent(event.calendarEvent) }
+                            //this.groupDAO.delete(group)
+                        }
+                    }
+                }
+
                 this.davGroups.clear()
-                this.davGroups.addAll(this.calendarCalDav.getGroups())
+                this.davGroups.addAll(calendars.filter { !it.isDeleted })
+
                 this.eventModels.clear()
                 var count = 0
                 this.davGroups.forEach { calendarModel ->
@@ -114,13 +146,13 @@ class CalendarSyncRepository @Inject constructor(
                         this.groups,
                         this.groupDAO,
                         replace = {oldId, newId ->
-                            this.calendarEventDAO.getAll(this.auth?.id!!).filter { it.groupId == oldId }.forEach {
+                            this.calendarEventDAO.getAll(auth.id).filter { it.groupId == oldId }.forEach {
                                 it.groupId = newId
                                 this.calendarEventDAO.updateCalendarEvent(it)
                             }
                         },
                         Type.Calendar.toString(),
-                        auth?.id ?: 0L
+                        auth.id
                     )
 
                     this.groups.clear()
@@ -151,13 +183,15 @@ class CalendarSyncRepository @Inject constructor(
         try {
             onStart()
 
-            if(this.auth == null) {
+            val auth = authenticationDAO.getSelectedItem()
+
+            if(auth == null) {
                 onEnd()
                 return
             }
 
-            val url = this.auth?.url ?: ""
-            val id = this.auth?.id ?: 0L
+            val url = auth.url
+            val id = auth.id
 
             // analyse data
             val items: MutableMap<SyncState, MutableList<SyncItem<CalendarEvent, CalendarEventModel>>> = mutableMapOf()
@@ -171,10 +205,9 @@ class CalendarSyncRepository @Inject constructor(
                     return@forEach
                 }
 
-                val model = this.eventModels.find { model -> model.uid == event.uid && event.uid != "" }
-                if(model == null) {
-
-                    // contact is connected by uid
+                // case 1: simple no recurrenceId
+                val models = this.eventModels.filter { model -> model.uid == event.uid }
+                if(models.isEmpty()) {
                     if(event.uid.isEmpty()) {
                         if(list.writeContent) {
                             this.addOrAppend(items, SyncState.InsertOnServer, SyncItem(event))
@@ -185,27 +218,76 @@ class CalendarSyncRepository @Inject constructor(
                         this.addOrAppend(items, SyncState.DeleteOnPhone, SyncItem(event))
                     }
                 } else {
+                    val filteredModels = models.filter { it.recurrenceId == null && event.recurrenceId == null }
+                    val model = filteredModels.firstOrNull()
 
                     // both exists then check timestamp and data
-                    val name = this.groups.find { it.id == event.groupId }?.name ?: ""
-                    if((event.lastUpdatedEventApp ?: 0L) > model.lastUpdated) {
-                        if(!this.calendarCalDav.checkCalendarEvent(databaseToCalendarEventModel(event, name, url))) {
-                            if(list.writeContent) {
-                                this.addOrAppend(items, SyncState.UpdateOnServer, SyncItem(event, model))
+                    val group = this.groups.find { it.id == event.groupId }
+                    val davGroup = this.davGroups.find { it.path == group?.path }
+
+                    if(model != null) {
+                        if((event.lastUpdatedEventApp ?: 0L) > model.lastUpdated) {
+                            if(!this.calendarCalDav.checkCalendarEvent(databaseToCalendarEventModel(event, group?.name ?: "", url), davGroup!!)) {
+                                if(list.writeContent) {
+                                    this.addOrAppend(items, SyncState.UpdateOnServer, SyncItem(event, model))
+                                } else {
+                                    this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, model))
+                                }
+                            } else {
+                                this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, model))
+                            }
+                        } else if((event.lastUpdatedEventApp ?: 0L) < model.lastUpdated) {
+                            if(!this.calendarCalDav.checkCalendarEvent(databaseToCalendarEventModel(event, group?.name ?: "", url), davGroup!!)) {
+                                this.addOrAppend(items, SyncState.UpdateOnPhone, SyncItem(event, model))
                             } else {
                                 this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, model))
                             }
                         } else {
                             this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, model))
                         }
-                    } else if((event.lastUpdatedEventApp ?: 0L) < model.lastUpdated) {
-                        if(!this.calendarCalDav.checkCalendarEvent(databaseToCalendarEventModel(event, name, url))) {
-                            this.addOrAppend(items, SyncState.UpdateOnPhone, SyncItem(event, model))
-                        } else {
-                            this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, model))
-                        }
                     } else {
-                        this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, model))
+                        val subItems = models.filter { it.recurrenceId == event.recurrenceId }
+                        if(subItems.isEmpty()) {
+                            if(event.uid.isEmpty()) {
+                                if(list.writeContent) {
+                                    this.addOrAppend(items, SyncState.InsertOnServer, SyncItem(event))
+                                } else {
+                                    this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event))
+                                }
+                            } else {
+                                this.addOrAppend(items, SyncState.DeleteOnPhone, SyncItem(event))
+                            }
+                        } else {
+                            val upd = subItems.filter { it.sequence == event.sequence }
+                            upd.forEach { m ->
+                                if((event.lastUpdatedEventApp ?: 0L) > m.lastUpdated) {
+                                    if(!this.calendarCalDav.checkCalendarEvent(databaseToCalendarEventModel(event, group?.name ?: "", url), davGroup!!)) {
+                                        if (list.writeContent) {
+                                            this.addOrAppend(items, SyncState.UpdateOnServer, SyncItem(event, m))
+                                        } else {
+                                            this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, m))
+                                        }
+                                    }
+                                } else if((event.lastUpdatedEventApp ?: 0L) < m.lastUpdated) {
+                                    if(!this.calendarCalDav.checkCalendarEvent(databaseToCalendarEventModel(event, group?.name ?: "", url), davGroup!!)) {
+                                        this.addOrAppend(items, SyncState.UpdateOnPhone, SyncItem(event, m))
+                                    } else {
+                                        this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, m))
+                                    }
+                                } else {
+                                    this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, m))
+                                }
+                            }
+                            if(upd.isEmpty()) {
+                                subItems.filter { it.sequence == event.sequence - 1 }.forEach { _ ->
+                                    if(list.writeContent) {
+                                        this.addOrAppend(items, SyncState.InsertOnServer, SyncItem(event))
+                                    } else {
+                                        this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event))
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -215,8 +297,15 @@ class CalendarSyncRepository @Inject constructor(
                 if(onCancel()) {
                     return@forEach
                 }
-                val event = this.events.find { event -> model.uid == event.uid }
-                if(event == null && this.deletedEvents.find { it.uid == model.uid }==null) {
+
+                val groupName: (CalendarEvent) -> String? = { event -> this.groups.find { i-> i.id == event.groupId  }?.name}
+
+                val event = this.events.find { event ->
+                    model.uid == event.uid &&
+                    model.calendar == groupName(event) &&
+                    (model.recurrenceId == null || (model.recurrenceId == event.recurrenceId && model.sequence == event.sequence))
+                }
+                if(event == null && this.deletedEvents.find { it.uid == model.uid && model.calendar == groupName(it) }==null) {
                     this.addOrAppend(items, SyncState.InsertOnPhone, SyncItem(server = model))
                 }
             }
@@ -236,6 +325,22 @@ class CalendarSyncRepository @Inject constructor(
                     }
                 }
             }
+
+            var text = ""
+            items.forEach { (state, items) ->
+                text += "=====\n$state:\n=====\n"
+                items.forEach { item ->
+                    if(item.server != null) {
+                        text += "Server: ${item.server?.uid} (${item.server?.name} - ${item.server?.calendar}), "
+                    }
+                    text += if(item.database != null) {
+                        "Database: ${item.database?.uid} (${item.database?.title} - ${item.database?.groupId})\n"
+                    } else {
+                        "\n"
+                    }
+                }
+            }
+            printLog(text)
 
             // now analyzing is finish
             var max = 0L
@@ -373,8 +478,13 @@ class CalendarSyncRepository @Inject constructor(
             return listOf()
         }
         fun databaseToCalendarEventModel(calendarEvent: CalendarEvent, calendar: String, url: String): CalendarEventModel {
+            if(calendarEvent.attachmentPathLocal?.isNotBlank() == true) {
+                calendarEvent.data = calendarEvent.attachmentPathLocal?.readPath()
+            }
+
             val model = CalendarEventModel(
                 uid = calendarEvent.uid,
+                sequence = calendarEvent.sequence,
                 name = calendarEvent.title,
                 description = calendarEvent.description,
                 location = calendarEvent.location,
@@ -383,6 +493,7 @@ class CalendarSyncRepository @Inject constructor(
                 from = calendarEvent.from,
                 to = calendarEvent.to,
                 recurrence = calendarEvent.recurrence,
+                recurrenceId = calendarEvent.recurrenceId,
                 lastUpdated = calendarEvent.lastUpdatedEventApp ?: -1L,
                 path = calendarEvent.path,
                 calendar = calendar,
@@ -394,12 +505,21 @@ class CalendarSyncRepository @Inject constructor(
             model.attachmentData = calendarEvent.data
             model.attachmentPath = calendarEvent.attachmentPathServer
             model.attachmentPathLocal = calendarEvent.attachmentPathLocal
+
+            val sdf = SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.getDefault())
+            model.exclusions = calendarEvent.exclusions
+                .split(",")
+                .filter { try {if(it.isNotBlank()) sdf.parse(it) != null else false } catch (_: Exception) {false} }
+                .map { sdf.parse(it) ?: Date() }.toList()
             return model
         }
 
         fun calendarEventModelToDatabase(calendarEventModel: CalendarEventModel, groups: List<Group>): CalendarEvent {
+            val sdf = SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.getDefault())
+
             val event = CalendarEvent(
                 uid = calendarEventModel.uid,
+                sequence = calendarEventModel.sequence,
                 from = calendarEventModel.from,
                 to = calendarEventModel.to,
                 title = calendarEventModel.name,
@@ -408,14 +528,21 @@ class CalendarSyncRepository @Inject constructor(
                 confirmation = calendarEventModel.confirmation,
                 categories = calendarEventModel.categories,
                 recurrence = calendarEventModel.recurrence,
+                recurrenceId = calendarEventModel.recurrenceId,
                 lastUpdatedEventServer = calendarEventModel.lastUpdated,
+                lastUpdatedEventApp = calendarEventModel.lastUpdated,
                 path = calendarEventModel.path,
                 groupId = groups.find { it.name == calendarEventModel.calendar }?.id ?: 0L
             )
             event.data = calendarEventModel.attachmentData
+            event.exclusions = calendarEventModel.exclusions.joinToString(",") { sdf.format(it) }
             event.attachmentPathServer = calendarEventModel.attachmentPath
             event.attachmentPathLocal = calendarEventModel.attachmentPathLocal
             return event
         }
+    }
+
+    private fun printLog(text: String) {
+        Log.d("de.domjos.cloudapp2.sync.${getId()}", text)
     }
 }

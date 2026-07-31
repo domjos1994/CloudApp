@@ -102,6 +102,9 @@
     <string name="calendar_day_calendars">Kalender</string>
     <string name="calendar_day_categories">Kategorien</string>
     <string name="calendar_day_locations">Orte</string>
+    <string name="calendar_event_is_series">Das Event ist eine Serie.</string>
+    <string name="calendar_event_is_series_delete">Lösche alle Events der Serie!</string>
+    <string name="calendar_event_is_series_update">Aktualisiere alle Events der Serie!</string>
 
 
     <string name="sys_dt_format">Tag.Moant.Jahr Stunde:Minute</string>

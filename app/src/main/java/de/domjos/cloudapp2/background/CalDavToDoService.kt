@@ -27,7 +27,7 @@ class CalDavToDoService : AbstractService() {
     }
 
     override fun getId(): Int {
-        return 4202
+        return toDoSyncRepository.getId()
     }
 
     override fun before() {

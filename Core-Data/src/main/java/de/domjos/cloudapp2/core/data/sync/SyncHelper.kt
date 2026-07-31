@@ -13,7 +13,7 @@ import de.domjos.cloudapp2.core.dav.model.Group as DavGroup
 fun addOrUpdateGroup(group: DavGroup, dbGroups: List<Group>, groupDAO: GroupDAO, replace: (oldId: Long, newId: Long) -> Unit, type: String, authId: Long): List<Group> {
     var newGroups = mutableListOf<Group>()
 
-    var dbGroup = dbGroups.find { it.name == group.name }
+    var dbGroup = dbGroups.find { it.path == group.path }
     if(dbGroup != null) {
         dbGroup.color = group.color
         dbGroup.label = group.label

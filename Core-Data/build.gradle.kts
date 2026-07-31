@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.kaptLibrary)
+    alias(libs.plugins.serializationLibrary)
     alias(libs.plugins.hiltLibrary)
 }
 
@@ -61,8 +62,11 @@ dependencies {
     ksp(libs.hilt.android.compiler)
     implementation(libs.hilt.android)
 
+    // serialization
+    implementation(libs.kotlin.serialization)
+    implementation(libs.kotlin.serialization.json)
+
     // testing
-    kspTest(libs.hilt.android.compiler)
     androidTestImplementation(libs.androidx.rules)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.hilt.android.test)

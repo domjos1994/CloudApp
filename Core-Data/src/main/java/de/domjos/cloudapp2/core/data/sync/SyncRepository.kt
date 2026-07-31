@@ -7,6 +7,8 @@
 package de.domjos.cloudapp2.core.data.sync
 
 interface SyncRepository {
+
+    fun getId(): Int
     fun loadDatabase(onStart: () -> Unit, onEnd: () -> Unit, onError: (Exception) -> Unit)
     fun loadServer(onStart: () -> Unit, onEnd: () -> Unit, onUpdate: (Int, Int, String) -> Unit, onError: (Exception) -> Unit)
 

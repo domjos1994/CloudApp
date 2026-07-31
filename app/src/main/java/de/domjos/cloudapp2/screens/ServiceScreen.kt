@@ -51,7 +51,6 @@ import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.background.CalDavCalendarService
 import de.domjos.cloudapp2.background.CalDavToDoService
 import de.domjos.cloudapp2.background.CarDavService
-import de.domjos.cloudapp2.background.ChatService
 import de.domjos.cloudapp2.background.RESTNoteService
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -173,17 +172,6 @@ fun ServiceScreen(
             onStart = { viewModel.startTask(RESTNoteService::class) },
             onStop = { viewModel.stopTask(RESTNoteService::class) },
             onAutomaticallyChange = { viewModel.setAutomatically(RESTNoteService::class, it, context) }
-        )
-        ServiceItem(
-            icon = Icons.Default.Person,
-            title = stringResource(R.string.services_chat_title),
-            model = viewModel.chatService,
-            colorForeground = colorForeground,
-            colorBackground = colorBackground,
-            isAutomatically = viewModel.isAutomatically(ChatService::class, context),
-            onStart = { viewModel.startTask(ChatService::class) },
-            onStop = { viewModel.stopTask(ChatService::class) },
-            onAutomaticallyChange = { viewModel.setAutomatically(ChatService::class, it, context) }
         )
     }
 }

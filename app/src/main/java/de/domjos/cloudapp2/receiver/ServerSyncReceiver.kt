@@ -16,7 +16,6 @@ import de.domjos.cloudapp2.background.AbstractService
 import de.domjos.cloudapp2.background.CalDavCalendarService
 import de.domjos.cloudapp2.background.CalDavToDoService
 import de.domjos.cloudapp2.background.CarDavService
-import de.domjos.cloudapp2.background.ChatService
 import de.domjos.cloudapp2.background.RESTNoteService
 import de.domjos.cloudapp2.core.data.Settings
 import kotlinx.coroutines.runBlocking
@@ -54,16 +53,10 @@ class ServerSyncReceiver : BroadcastReceiver() {
             p0?.startService(contacts)
         }
 
-        if(this.getAutomatically(p0, ChatService::class.java)) {
+        if(this.getAutomatically(p0, RESTNoteService::class.java)) {
             val notes = Intent(p0, RESTNoteService::class.java)
             notes.putExtras(bundle)
             p0?.startService(notes)
-        }
-
-        if(this.getAutomatically(p0, ChatService::class.java)) {
-            val chats = Intent(p0, ChatService::class.java)
-            chats.putExtras(bundle)
-            p0?.startService(chats)
         }
     }
 
@@ -77,7 +70,6 @@ class ServerSyncReceiver : BroadcastReceiver() {
                     CalDavToDoService::class.java -> settings.getSetting(Settings.todoDavAutomatically, true)
                     CarDavService::class.java -> settings.getSetting(Settings.carDavAutomatically, true)
                     RESTNoteService::class.java -> settings.getSetting(Settings.noteAutomatically, true)
-                    ChatService::class.java -> settings.getSetting(Settings.chatAutomatically, true)
                     else -> true
                 }
             }

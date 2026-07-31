@@ -12,4 +12,5 @@ data class Group(var name: String, var label: String, var path: String = "", var
     var isToDo = false
     var isEvent = false
     var isContact = false
+    var isDeleted = false
 }

@@ -27,7 +27,7 @@ class RESTNoteService : AbstractService() {
     }
 
     override fun getId(): Int {
-        return 4301
+        return noteSyncRepository.getId()
     }
 
     override fun before() {

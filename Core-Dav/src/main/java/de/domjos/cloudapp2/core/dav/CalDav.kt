@@ -26,6 +26,7 @@ import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
 
+@Suppress("HttpUrlsUsage")
 open class CalDav(
     private val url: String,
     private val userName: String,
@@ -79,7 +80,7 @@ open class CalDav(
         }
     }
 
-    fun getGroups(): List<Group> {
+    fun getGroups(showDeleted: Boolean = false): List<Group> {
         val basePath = getUrl(type)
 
         // build request
@@ -159,7 +160,7 @@ open class CalDav(
                                 }
                             }
 
-                            if(!isDeletedCalendar) {
+                            if(!isDeletedCalendar || showDeleted) {
                                 var write = false
                                 var writeContent = false
                                 for(x in 0..<propElement.childNodes.length) {
@@ -190,6 +191,7 @@ open class CalDav(
                                             path = "${getUrl(type)}/${cName}",
                                             color = cColor
                                         )
+                                        model.isDeleted = isDeletedCalendar
                                         model.write = write
                                         model.writeContent = writeContent
                                         item.add(model)
@@ -210,6 +212,7 @@ open class CalDav(
                                                 path = "${getUrl(type)}/${cName}",
                                                 color = cColor
                                             )
+                                            model.isDeleted = isDeletedCalendar
                                             model.write = write
                                             model.writeContent = writeContent
                                             item.add(model)

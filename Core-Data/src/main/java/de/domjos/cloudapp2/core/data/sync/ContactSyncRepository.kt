@@ -46,6 +46,11 @@ class ContactSyncRepository @Inject constructor(
 
     private lateinit var carDav: CarDav
 
+
+    override fun getId(): Int {
+        return 4201
+    }
+
     override fun loadDatabase(onStart: ()->Unit, onEnd: ()->Unit, onError: (Exception)->Unit) {
         try {
             onStart()
@@ -111,7 +116,6 @@ class ContactSyncRepository @Inject constructor(
                 // load data from server
                 this.davGroups.clear()
                 this.davGroups.addAll(this.carDav.getGroups())
-                printLog("Number of Groups on Server: ${this.davGroups.size}")
 
                 this.people.clear()
                 var count = 0
@@ -135,7 +139,6 @@ class ContactSyncRepository @Inject constructor(
 
                     val tmp = this.carDav.getContacts(addressBook)
                     tmp.forEach {this.people.add(it)}
-                    printLog("Number of Contacts on Server: ${tmp.size} in Group ${addressBook.label}")
 
                     count++
                     onUpdate(this.davGroups.size, count, addressBook.label)
@@ -171,7 +174,6 @@ class ContactSyncRepository @Inject constructor(
                 if(onCancel()) {
                     return@forEach
                 }
-                printLog("Analyze Contact: ${contact.givenName} ${contact.familyName}")
 
                 val name = this.groups.find { it.id == contact.groupId }?.name ?: ""
                 val list = this.davGroups.find { it.name == name }
@@ -187,14 +189,11 @@ class ContactSyncRepository @Inject constructor(
                     // contact is connected by uid
                     if((contact.uid ?: "" ).isEmpty()) {
                         if(list.writeContent) {
-                            printLog("Insert on Server")
                             this.addOrAppend(items, SyncState.InsertOnServer, SyncItem(contact))
                         } else {
-                            printLog("Nothing to do")
                             this.addOrAppend(items, SyncState.NothingToChange, SyncItem(contact))
                         }
                     } else {
-                        printLog("Delete on Phone")
                         this.addOrAppend(items, SyncState.DeleteOnPhone, SyncItem(contact))
                     }
                 } else {
@@ -204,26 +203,20 @@ class ContactSyncRepository @Inject constructor(
                     if((contact.lastUpdatedContactApp ?: -1L) > person.lastUpdated) {
                         if(!this.carDav.checkContact(contactToPerson(contact, n))) {
                             if(list.writeContent) {
-                                printLog("Update on Server")
                                 this.addOrAppend(items, SyncState.UpdateOnServer, SyncItem(contact, person))
                             } else {
-                                printLog("Nothing to do")
                                 this.addOrAppend(items, SyncState.NothingToChange, SyncItem(contact, person))
                             }
                         } else {
-                            printLog("Nothing to do")
                             this.addOrAppend(items, SyncState.NothingToChange, SyncItem(contact, person))
                         }
                     } else if((contact.lastUpdatedContactApp ?: -1L) < person.lastUpdated) {
                         if(!this.carDav.checkContact(contactToPerson(contact, n))) {
-                            printLog("Update on Phone")
                             this.addOrAppend(items, SyncState.UpdateOnPhone, SyncItem(contact, person))
                         } else {
-                            printLog("Nothing to do")
                             this.addOrAppend(items, SyncState.NothingToChange, SyncItem(contact, person))
                         }
                     } else {
-                        printLog("Nothing to do")
                         this.addOrAppend(items, SyncState.NothingToChange, SyncItem(contact, person))
                     }
                 }
@@ -237,7 +230,6 @@ class ContactSyncRepository @Inject constructor(
                 if(person.uid != "") {
                     val contact = this.contacts.find { contact -> person.uid == contact.uid }
                     if(contact == null && this.deletedContacts.find { it.uid == person.uid }==null) {
-                        printLog("Insert on Phone")
                         this.addOrAppend(items, SyncState.InsertOnPhone, SyncItem(server = person))
                     }
                 }
@@ -252,14 +244,28 @@ class ContactSyncRepository @Inject constructor(
                 val list = this.davGroups.find { it.name == name }
                 if(list != null) {
                     if(list.writeContent) {
-                        printLog("Delete on Server")
                         this.addOrAppend(items, SyncState.DeleteOnServer, SyncItem(deletedContact))
                     } else {
-                        printLog("Nothing to do")
                         this.addOrAppend(items, SyncState.NothingToChange, SyncItem(deletedContact))
                     }
                 }
             }
+
+            var text = ""
+            items.forEach { (state, items) ->
+                text += "=====\n$state:\n=====\n"
+                items.forEach { item ->
+                    if(item.server != null) {
+                        text += "Server: ${item.server?.uid} (${item.server?.firstName} ${item.server?.lastName}), "
+                    }
+                    text += if(item.database != null) {
+                        "Database: ${item.database?.uid} (${item.database?.givenName} ${item.database?.familyName})\n"
+                    } else {
+                        "\n"
+                    }
+                }
+            }
+            printLog(text)
 
             // now analyzing is finish
             var max = 0L
@@ -551,6 +557,6 @@ class ContactSyncRepository @Inject constructor(
     }
 
     private fun printLog(text: String) {
-        Log.d("Contact-Sync", text)
+        Log.d("de.domjos.cloudapp2.sync.${getId()}", text)
     }
 }

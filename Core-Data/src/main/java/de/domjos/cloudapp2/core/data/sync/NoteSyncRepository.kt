@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.core.data.sync
 
+import android.util.Log
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.model.notes.Note as ServerNote
@@ -30,6 +31,10 @@ class NoteSyncRepository @Inject constructor(
     private val serverNotes: MutableList<ServerNote> = mutableListOf()
 
     private lateinit var noteRequest: NoteRequest
+
+    override fun getId(): Int {
+        return 4203
+    }
 
     override fun loadDatabase(
         onStart: () -> Unit,
@@ -155,6 +160,22 @@ class NoteSyncRepository @Inject constructor(
                 this.addOrAppend(items, SyncState.DeleteOnServer, SyncItem(deletedContact))
             }
 
+            var text = ""
+            items.forEach { (state, items) ->
+                text += "=====\n$state:\n=====\n"
+                items.forEach { item ->
+                    if(item.server != null) {
+                        text += "Server: ${item.server?.id} (${item.server?.title}), "
+                    }
+                    text += if(item.database != null) {
+                        "Database: ${item.database?.id} (${item.database?.title})\n"
+                    } else {
+                        "\n"
+                    }
+                }
+            }
+            printLog(text)
+
             var max = 0L
             items.forEach { (_, entries) -> max += entries.size}
             items.forEach { (key, entries) ->
@@ -263,5 +284,9 @@ class NoteSyncRepository @Inject constructor(
         } else {
             map[syncState] = mutableListOf(syncItem)
         }
+    }
+
+    private fun printLog(text: String) {
+        Log.d("de.domjos.cloudapp2.sync.${getId()}", text)
     }
 }

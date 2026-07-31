@@ -72,12 +72,12 @@ class CalendarViewModel @Inject constructor(
         }
     }
 
-    fun insertCalendar(calendarEvent: CalendarEvent) {
+    fun insertCalendar(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 _loading.value = true
                 if(calendarEvent.id != 0L) {
-                    calendarRepository.update(calendarEvent)
+                    calendarRepository.update(calendarEvent, allEventsInCaseOfSeries)
                 } else {
                     calendarRepository.insert(calendarEvent)
                 }
@@ -95,11 +95,11 @@ class CalendarViewModel @Inject constructor(
         return fileSystemRepository.getAbsolutePath("/$path", true)
     }
 
-    fun deleteCalendar(calendarEvent: CalendarEvent) {
+    fun deleteCalendar(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 _loading.value = true
-                calendarRepository.delete(calendarEvent)
+                calendarRepository.delete(calendarEvent, allEventsInCaseOfSeries)
                 load(group, start, end)
             } catch (ex: Exception) {
                 printException(ex, this)

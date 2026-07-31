@@ -31,6 +31,8 @@ data class CalendarEvent(
     var id: Long = 0L,
     @ColumnInfo("uid", defaultValue = "")
     var uid: String = "",
+    @ColumnInfo("sequence", defaultValue = "0")
+    var sequence: Int = 0,
     @ColumnInfo("from")
     var from: Date,
     @ColumnInfo("to")
@@ -46,6 +48,10 @@ data class CalendarEvent(
     var categories: String = "",
     @ColumnInfo("recurrence", defaultValue = "")
     var recurrence: String = "",
+    @ColumnInfo("recurrenceId", defaultValue = "null")
+    var recurrenceId: Date? = null,
+    @ColumnInfo("exclusions", defaultValue = "")
+    var exclusions: String = "",
     @ColumnInfo("attachmentPathServer", defaultValue = "")
     var attachmentPathServer: String? = "",
     @ColumnInfo("attachmentPathLocal", defaultValue = "")
@@ -65,7 +71,8 @@ data class CalendarEvent(
     @ColumnInfo("authId", defaultValue = "0", index = true)
     var authId: Long = 0L,
     @ColumnInfo("groupId", defaultValue = "0", index = true)
-    var groupId: Long = 0L) {
+    var groupId: Long = 0L
+) {
 
     @Ignore
     var data: ByteArray? = null

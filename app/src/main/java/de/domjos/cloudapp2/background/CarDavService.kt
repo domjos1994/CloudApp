@@ -27,7 +27,7 @@ class CarDavService : AbstractService() {
     }
 
     override fun getId(): Int {
-        return 4211
+        return contactSyncRepository.getId()
     }
 
     override fun before() {

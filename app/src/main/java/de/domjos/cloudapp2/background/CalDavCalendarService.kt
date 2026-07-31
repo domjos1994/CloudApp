@@ -27,7 +27,7 @@ class CalDavCalendarService : AbstractService() {
     }
 
     override fun getId(): Int {
-        return 4201
+        return calendarSyncRepository.getId()
     }
 
     override fun before() {

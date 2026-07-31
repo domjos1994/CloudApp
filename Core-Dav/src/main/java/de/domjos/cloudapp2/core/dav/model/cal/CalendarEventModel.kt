@@ -10,6 +10,7 @@ import java.util.Date
 
 data class CalendarEventModel(
     var uid: String,
+    var sequence: Int,
     var name: String,
     var description: String,
     var location: String,
@@ -19,6 +20,7 @@ data class CalendarEventModel(
     var from: Date,
     var to: Date,
     var recurrence: String,
+    var recurrenceId: Date?,
     var lastUpdated: Long,
     var path: String,
     var calendar: String
@@ -26,6 +28,7 @@ data class CalendarEventModel(
     var attachmentPath: String? = null
     var attachmentPathLocal: String? = null
     var attachmentData: ByteArray? = null
+    var exclusions: List<Date> = listOf()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -47,6 +50,9 @@ data class CalendarEventModel(
         if (calendar != other.calendar) return false
         if (attachmentPath != other.attachmentPath) return false
         if (!attachmentData.contentEquals(other.attachmentData)) return false
+        if(exclusions != other.exclusions) return false
+        if(sequence != other.sequence) return false
+        if(recurrenceId != other.recurrenceId) return false
 
         return true
     }
@@ -66,6 +72,9 @@ data class CalendarEventModel(
         result = 31 * result + recurrence.hashCode()
         result = 31 * result + path.hashCode()
         result = 31 * result + calendar.hashCode()
+        result = 31 * result + exclusions.hashCode()
+        result = 31 * result + sequence.hashCode()
+        result = 31 * result + recurrenceId.hashCode()
         return result
     }
 }

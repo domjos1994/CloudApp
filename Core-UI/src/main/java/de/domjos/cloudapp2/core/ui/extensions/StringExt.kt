@@ -23,8 +23,10 @@ fun String.ReadFile(colorForeground: Color, description: String, painter: Painte
         var imgBmp: ImageBitmap? = null
         try {
             val bytes = this.readPath()
-            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-            imgBmp = bmp.asImageBitmap()
+            if(bytes != null) {
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                imgBmp = bmp.asImageBitmap()
+            }
         } catch (_: Exception) {
             Icon(
                 painter = painter,
@@ -47,10 +49,13 @@ fun String.ReadFile(colorForeground: Color, description: String, painter: Painte
     }
 }
 
-fun String.readPath(): ByteArray {
+fun String.readPath(): ByteArray? {
     val file = File(this)
-    val stream = file.inputStream()
-    val byteArray = stream.readBytes()
-    stream.close()
-    return byteArray
+    if(file.exists()) {
+        val stream = file.inputStream()
+        val byteArray = stream.readBytes()
+        stream.close()
+        return byteArray
+    }
+    return null
 }

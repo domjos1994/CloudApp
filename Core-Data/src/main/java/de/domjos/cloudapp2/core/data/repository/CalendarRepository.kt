@@ -20,8 +20,8 @@ interface CalendarRepository {
     fun getGroups(): List<Group>
     fun countData(): LinkedList<Int>
     fun insert(calendarEvent: CalendarEvent): Long
-    fun update(calendarEvent: CalendarEvent)
-    fun delete(calendarEvent: CalendarEvent)
+    fun update(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean)
+    fun delete(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean)
     fun getAuthenticationId(): Long
 }
 
@@ -81,18 +81,101 @@ class DefaultCalendarRepository @Inject constructor(
         return calendarEvent.id
     }
 
-    override fun update(calendarEvent: CalendarEvent) {
+    override fun update(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean) {
         calendarEvent.authId = this.authentication?.id!!
         val item = getGroups(this.authentication, groupDAO).find { it.id == calendarEvent.groupId }
 
         if(item != null) {
-            calendarEvent.lastUpdatedEventApp = Date().time
-            this.calendarEventDAO.updateCalendarEvent(calendarEvent)
+            if(calendarEvent.recurrence.isBlank() && calendarEvent.recurrenceId == null) {
+                calendarEvent.lastUpdatedEventApp = Date().time
+                this.calendarEventDAO.updateCalendarEvent(calendarEvent)
+            } else {
+                val items = this.calendarEventDAO.getAll(authentication?.id ?: 0L)
+                val pItem = items.find { item -> item.groupId == calendarEvent.groupId && item.uid == calendarEvent.uid && item.recurrence.isNotBlank() }
+
+                if(pItem != null) {
+                    if(allEventsInCaseOfSeries) {
+                        val event = calendarEvent.copy(
+                            id = pItem.id,
+                            groupId = pItem.groupId,
+                            recurrenceId = pItem.recurrenceId,
+                            recurrence = pItem.recurrence,
+                            sequence = pItem.sequence,
+                            lastUpdatedEventApp = Date().time
+                        )
+                        this.calendarEventDAO.updateCalendarEvent(event)
+                    } else {
+                        val item = items.find { item ->
+                            item.groupId == calendarEvent.groupId &&
+                            item.uid == calendarEvent.uid &&
+                            item.recurrenceId == calendarEvent.recurrenceId &&
+                            item.sequence == calendarEvent.sequence + 1
+                        }
+                        if(item == null) {
+                            val event = calendarEvent.copy(
+                                sequence = calendarEvent.sequence + 1,
+                                recurrence = "",
+                                lastUpdatedEventApp = Date().time,
+                            )
+                            this.calendarEventDAO.updateCalendarEvent(event)
+                        } else {
+                            val event = item.copy(
+                                sequence = item.sequence + 1,
+                                recurrence = "",
+                                lastUpdatedEventApp = Date().time,
+                            )
+                            this.calendarEventDAO.updateCalendarEvent(event)
+                        }
+                    }
+                }
+            }
         }
     }
 
-    override fun delete(calendarEvent: CalendarEvent) {
-        this.calendarEventDAO.deleteCalendarEvent(calendarEvent.id)
+    override fun delete(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean) {
+        if(calendarEvent.recurrence.isBlank() && calendarEvent.recurrenceId == null) {
+            this.calendarEventDAO.deleteCalendarEvent(calendarEvent.id)
+        } else {
+            val sdf = SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.getDefault())
+            val from = sdf.format(calendarEvent.from)
+            val items = this.calendarEventDAO.getAll(authentication?.id ?: 0L)
+
+
+            val rootItems = items.find { item ->
+                item.groupId == calendarEvent.groupId &&
+                item.uid == calendarEvent.uid &&
+                item.recurrenceId == null &&
+                item.recurrence.isNotBlank()
+            }
+            val revisionItems = items.filter { item ->
+                item.groupId == calendarEvent.groupId &&
+                item.uid == calendarEvent.uid &&
+                item.recurrence.isBlank()
+            }
+            if(rootItems != null) {
+
+                if(allEventsInCaseOfSeries) {
+                    this.calendarEventDAO.deleteCalendarEvent(rootItems)
+                    revisionItems.forEach { i -> this.calendarEventDAO.deleteCalendarEvent(i.id) }
+                } else {
+                    val subItems = revisionItems.filter { it.recurrenceId == calendarEvent.recurrenceId }
+                    subItems.forEach { i -> this.calendarEventDAO.deleteCalendarEvent(i.id) }
+
+
+                    val list = if(rootItems.exclusions.isNotBlank()) {
+                        rootItems.exclusions.split(",").toMutableList()
+                    } else {
+                        mutableListOf()
+                    }
+                    if(!list.contains(from)) {
+                        list.add(from)
+                    }
+                    rootItems.exclusions = list.joinToString(",")
+                    rootItems.lastUpdatedEventApp = Date().time
+                    this.calendarEventDAO.updateCalendarEvent(rootItems)
+                }
+            }
+        }
     }
 
     override fun getAuthenticationId(): Long {
@@ -146,7 +229,47 @@ class DefaultCalendarRepository @Inject constructor(
         filteredEvents.forEach { event ->
             allEvents.addAll(addRecurrences(event, startCal.time.time, endCal.time.time))
         }
-        return allEvents
+
+        val sequencedFiltered = mutableListOf<CalendarEvent>()
+        val uids = allEvents.map { it.uid }.toSet()
+        uids.forEach { uid ->
+            val events = allEvents.filter { it.uid == uid }
+            val root = filteredEvents.find { it.recurrence.isNotBlank() && it.uid == uid }
+            if(root != null) {
+                if(events.size > 1) {
+                    val map = mutableMapOf<Long, MutableList<CalendarEvent>>()
+                    events.sortedBy { it.from.time }.forEach { ev ->
+                        if(map.contains(ev.from.time)) {
+                            map[ev.from.time]!!.add(ev)
+                        } else {
+                            map[ev.from.time] = mutableListOf(ev)
+                        }
+                    }
+
+
+                    map.forEach { (_, events) ->
+                        if(events.size == 1) {
+                            if(!this.isExcludedEvent(root, events.first())) {
+                                sequencedFiltered.add(events.first())
+                            }
+                        } else {
+                            val item = events
+                                .filter { it.recurrence.isEmpty() }.maxByOrNull { it.sequence }
+                            if(item != null) {
+                                if(!this.isExcludedEvent(root, item)) {
+                                    sequencedFiltered.add(item)
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if(!this.isExcludedEvent(root, events.first())) {
+                        sequencedFiltered.add(events.first())
+                    }
+                }
+            }
+        }
+        return sequencedFiltered
     }
 
     private fun start(time: Long): Calendar {
@@ -159,7 +282,16 @@ class DefaultCalendarRepository @Inject constructor(
     private fun end(time: Long): Calendar {
         val cal = Calendar.getInstance()
         cal.time = Date(time)
-        cal.set(Calendar.DAY_OF_MONTH, cal.getActualMaximum(Calendar.DAY_OF_MONTH))
+        val m = cal.get(Calendar.MONTH)
+        if(m == 12) {
+            cal.set(Calendar.MONTH, 1)
+        } else {
+            cal.set(Calendar.MONTH, m + 1)
+        }
+        cal.set(Calendar.DAY_OF_MONTH, 1)
+        cal.set(Calendar.HOUR_OF_DAY, 0)
+        cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 1)
         return cal
     }
 
@@ -191,9 +323,16 @@ class DefaultCalendarRepository @Inject constructor(
             cEnd.time = end
 
             val endDay =
-                if(cEnd.get(Calendar.HOUR) == 0 && cEnd.get(Calendar.MINUTE) == 0 && cEnd.get(Calendar.DAY_OF_MONTH) != cStart.get(Calendar.DAY_OF_MONTH))
-                    cEnd.get(Calendar.DAY_OF_MONTH) - 1
-                else cEnd.get(Calendar.DAY_OF_MONTH)
+                if(cEnd.get(Calendar.HOUR) == 0 && cEnd.get(Calendar.MINUTE) == 0 && cEnd.get(Calendar.DAY_OF_MONTH) != cStart.get(Calendar.DAY_OF_MONTH)) {
+                    val item = cEnd.get(Calendar.DAY_OF_MONTH) - 1
+                    if(item != 0) {
+                        item
+                    } else {
+                        cEnd.getActualMaximum(Calendar.DAY_OF_MONTH)
+                    }
+                } else {
+                    cEnd.get(Calendar.DAY_OF_MONTH)
+                }
 
             for(day in cStart.get(Calendar.DAY_OF_MONTH)..endDay) {
                 if(!days.contains(day)) {
@@ -201,6 +340,21 @@ class DefaultCalendarRepository @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun isExcludedEvent(event: CalendarEvent, other: CalendarEvent): Boolean {
+        val sdf = SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.getDefault())
+
+        var isExcluded = false
+        event.exclusions.split(",").forEach { item ->
+            if(item.isNotBlank()) {
+                if(item == sdf.format(other.recurrenceId ?: other.to) || item == sdf.format(other.recurrenceId ?: other.from)) {
+                    isExcluded = true
+                    return@forEach
+                }
+            }
+        }
+        return isExcluded
     }
 
     private fun addRecurrences(event: CalendarEvent, startTime: Long, endTime: Long): List<CalendarEvent> {
@@ -215,6 +369,7 @@ class DefaultCalendarRepository @Inject constructor(
                 val index = req.indexOf("(") + 1
                 val length = req.indexOf(")")
                 val recurItems = req.substring(index, length)
+
                 var interval = items.split(",")[0].trim().toInt()
                 val repeats = items.split(",")[1].trim().toInt()
                 var until = items.split(",")[2].trim().toLong()
@@ -250,7 +405,8 @@ class DefaultCalendarRepository @Inject constructor(
                                 tmpEvent.from = currentFrom.time
                                 tmpEvent.to = currentTo.time
 
-                                if(currentFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR)) {
+                                if(currentFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                    !this.isExcludedEvent(event, tmpEvent)) {
                                     recurrences.add(tmpEvent)
                                 }
                                 count++
@@ -264,7 +420,8 @@ class DefaultCalendarRepository @Inject constructor(
                                     tmpEvent.from = currentFrom.time
                                     tmpEvent.to = currentTo.time
 
-                                    if(tmpFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR)) {
+                                    if(tmpFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                        !this.isExcludedEvent(event, tmpEvent)) {
                                         recurrences.add(tmpEvent)
                                     }
 
@@ -287,7 +444,8 @@ class DefaultCalendarRepository @Inject constructor(
                                 tmpEvent.from = currentFrom.time
                                 tmpEvent.to = currentTo.time
 
-                                if(currentFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR)) {
+                                if(currentFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                    !this.isExcludedEvent(event, tmpEvent)) {
                                     recurrences.add(tmpEvent)
                                 }
                                 count++
@@ -301,7 +459,8 @@ class DefaultCalendarRepository @Inject constructor(
                                     tmpEvent.from = currentFrom.time
                                     tmpEvent.to = currentTo.time
 
-                                    if(tmpFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR)) {
+                                    if(tmpFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                        !this.isExcludedEvent(event, tmpEvent)) {
                                         recurrences.add(tmpEvent)
                                     }
                                 }
@@ -323,7 +482,8 @@ class DefaultCalendarRepository @Inject constructor(
                                 tmpEvent.from = currentFrom.time
                                 tmpEvent.to = currentTo.time
 
-                                if(currentFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR)) {
+                                if(currentFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                    !this.isExcludedEvent(event, tmpEvent)) {
                                     recurrences.add(tmpEvent)
                                 }
                                 count++
@@ -337,7 +497,8 @@ class DefaultCalendarRepository @Inject constructor(
                                     tmpEvent.from = currentFrom.time
                                     tmpEvent.to = currentTo.time
 
-                                    if(tmpFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR)) {
+                                    if(tmpFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                        !this.isExcludedEvent(event, tmpEvent)) {
                                         recurrences.add(tmpEvent)
                                     }
                                 }
@@ -359,7 +520,8 @@ class DefaultCalendarRepository @Inject constructor(
                                 tmpEvent.from = currentFrom.time
                                 tmpEvent.to = currentTo.time
 
-                                if(currentFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR)) {
+                                if(currentFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                    !this.isExcludedEvent(event, tmpEvent)) {
                                     recurrences.add(tmpEvent)
                                 }
                                 count++
@@ -373,7 +535,8 @@ class DefaultCalendarRepository @Inject constructor(
                                     tmpEvent.from = currentFrom.time
                                     tmpEvent.to = currentTo.time
 
-                                    if(tmpFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR)) {
+                                    if(tmpFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                        !this.isExcludedEvent(event, tmpEvent)) {
                                         recurrences.add(tmpEvent)
                                     }
                                 }

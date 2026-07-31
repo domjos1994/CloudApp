@@ -64,6 +64,7 @@ fun EditDialog(
     val id = event?.id ?: 0L
     val uid = event?.uid ?: ""
     val path = event?.path ?: ""
+    val recurrence = event?.recurrence ?: ""
 
     var title by remember { mutableStateOf(TextFieldValue(event?.title ?: "")) }
     var isTitleValid by remember { mutableStateOf(event?.title?.isNotEmpty() == true) }
@@ -122,6 +123,8 @@ fun EditDialog(
             }
             val eventId = event?.eventId ?: ""
             val authId = event?.authId ?: 0L
+            val sequence = event?.sequence ?: 0
+            val recurrenceId = event?.recurrenceId
             val lastUpdatedApp = event?.lastUpdatedEventApp ?: -1L
             val lastUpdatedPhone = event?.lastUpdatedEventPhone ?: -1L
             val lastUpdatedServer = event?.lastUpdatedEventServer ?: -1
@@ -147,8 +150,11 @@ fun EditDialog(
                 lastUpdatedEventServer = lastUpdatedServer,
                 lastUpdatedEventApp = lastUpdatedApp,
                 authId = authId,
-                groupId = groupId
+                groupId = groupId,
+                sequence = sequence,
+                recurrenceId = recurrenceId
             )
+            calendarEvent.recurrence = recurrence
 
             try {
                 calendarEvent.data = attachmentData
