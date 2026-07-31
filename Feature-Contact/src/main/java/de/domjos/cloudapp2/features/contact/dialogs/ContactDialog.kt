@@ -172,7 +172,7 @@ fun ContactDialog(
                 enabled = contact != null,
                 colors = scheme
             ) {
-                Icon(Icons.Default.Delete, "Delete Contact")
+                Icon(Icons.Default.Delete, "Delete Contact", tint = colorForeground)
             }
         }
     ) { scheme ->
