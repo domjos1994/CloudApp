@@ -507,40 +507,47 @@ private fun ListItem(
                     onDismissRequest = { showMenu.value = false }
                 ) {
                     contextMenu.filter { !it.default && it.visible(element) }.forEach { action ->
+                        val icon: (@Composable (() -> Unit))? = if(action.icon == null && action.painter == null) null else {
+                            {
+                                if (action.icon != null) {
+                                    Icon(action.icon, contentDescription = action.name)
+                                }
+                                if (action.painter != null) {
+                                    Icon(action.painter, contentDescription = action.name)
+                                }
+                            }
+                        }
+
                         DropdownMenuItem(
-                            text = { Text(action.name) },
+                            text = { Text(action.name, fontWeight = if(action.isBold) FontWeight.Bold else FontWeight.Normal) },
                             onClick = {
                                 action.action(element)
                                 showMenu.value = false
                             },
-                            leadingIcon = {
-                                if(action.icon != null) {
-                                    Icon(action.icon, contentDescription = action.name)
-                                }
-                                if(action.painter != null) {
-                                    Icon(action.painter, contentDescription = action.name)
-                                }
-                            }
+                            leadingIcon = icon,
                         )
 
                     }
                     element.actions.filter { !it.default && it.visible(element) }.forEach { action ->
+                        val icon: (@Composable (() -> Unit))? = if(action.icon == null && action.painter == null) null else {
+                            {
+                                if (action.icon != null) {
+                                    Icon(action.icon, contentDescription = action.name)
+                                }
+                                if (action.painter != null) {
+                                    Icon(action.painter, contentDescription = action.name)
+                                }
+                            }
+                        }
+
                         DropdownMenuItem(
-                            text = { Text(action.name) },
+                            text = { Text(action.name, fontWeight = if(action.isBold) FontWeight.Bold else FontWeight.Normal) },
                             onClick = {
                                 action.action(element)
                                 showMenu.value = false
                             },
-                            leadingIcon = {
-                                if(action.icon != null) {
-                                    Icon(action.icon, contentDescription = action.name)
-                                }
-                                if(action.painter != null) {
-                                    Icon(action.painter, contentDescription = action.name)
-                                }
-                            }
+                            leadingIcon = icon
                         )
-
                     }
                 }
 

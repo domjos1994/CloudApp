@@ -18,5 +18,7 @@ data class CAActionItem(
     val color: Color = Color.Transparent,
     val default: Boolean = false,
     val visible: (CAListItem) -> Boolean = {true}
-)
+) {
+    var isBold: Boolean = false
+}
 

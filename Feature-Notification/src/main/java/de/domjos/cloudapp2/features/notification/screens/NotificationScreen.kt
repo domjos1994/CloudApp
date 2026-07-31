@@ -312,14 +312,15 @@ fun convertNotificationToListItem(
     if(notification.notification != null) {
         element.id = "${notification.notification.notificationId}"
         notification.notification.actions.forEach { action ->
-            element.actions.add(
-                CAActionItem(
-                    name = action.label,
-                    action = {
-                        uriHandler.openUri(action.link)
-                        true
-                    }
-                ))
+            val item = CAActionItem(
+                name = action.label,
+                action = {
+                    uriHandler.openUri(action.link)
+                    true
+                }
+            )
+            item.isBold = action.primary
+            element.actions.add(item)
         }
         if(notification.notification.app == "spreed" && notification.notification.objectType == "chat") {
             element.actions.add(
