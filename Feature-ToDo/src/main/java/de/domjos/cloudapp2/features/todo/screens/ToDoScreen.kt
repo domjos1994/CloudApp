@@ -21,11 +21,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,6 +61,8 @@ import de.domjos.cloudapp2.core.ui.extensions.frontend
 import de.domjos.cloudapp2.core.ui.model.CAActionItem
 import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
+import io.github.koalaplot.core.pie.PieChart
+import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 
 @Composable
 fun ToDoScreen(
@@ -158,6 +159,7 @@ fun ToDoScreen(
     }
 }
 
+@OptIn(ExperimentalKoalaPlotApi::class)
 @Composable
 fun ToDoList(
     items: List<ToDoItem>,
@@ -180,65 +182,40 @@ fun ToDoList(
                 it.groupId == selectedGroup.value?.id
             }
         }.map { item ->
+            val list = lists.find { it.id == item.groupId }
             CAListItem(
                 id = item.id.toString() + item.groupId.toString(),
                 title = item.summary,
-                description = item.location ?: "",
+                description = list?.label ?: item.status.toString(),
                 composeIcon = {
-                    val list = lists.find { it.id == item.groupId }
-                    if (list == null) {
-                        if (item.status == Status.COMPLETED) {
-                            Icon(Icons.Default.Check, item.summary, tint = colorForeground)
-                        } else {
-                            Icon(Icons.Default.Close, item.summary, tint = colorForeground)
-                        }
+                    if (item.status == Status.COMPLETED) {
+                        Icon(
+                            Icons.Default.Check,
+                            item.summary,
+                            tint = colorForeground
+                        )
                     } else {
-                        if (list.color.isNotEmpty()) {
-                            val color = if (list.color.isEmpty()) {
-                                colorForeground
-                            } else {
-                                stringToColor(list.color)
-                            }
-                            if(item.status == Status.COMPLETED) {
-                                Icon(Icons.Default.Check, item.summary, tint = color)
-                            } else {
-                                Icon(Icons.Default.Close, item.summary, tint = color)
-                            }
-                        } else {
-                            if (item.status == Status.COMPLETED) {
-                                Icon(
-                                    Icons.Default.Check,
-                                    item.summary,
-                                    tint = colorForeground
-                                )
-                            } else {
-                                Icon(
-                                    Icons.Default.Close,
-                                    item.summary,
-                                    tint = colorForeground
-                                )
-                            }
-                        }
+                        Icon(
+                            Icons.Default.Close,
+                            item.summary,
+                            tint = colorForeground
+                        )
                     }
                 },
                 icons = listOf(
                     {
-                        CircularProgressIndicator(
-                            { (item.completed.toFloat() / 100.0).toFloat() },
-                            trackColor = colorBackground,
-                            color = colorForeground
+                        val value = item.completed.toFloat()
+                        PieChart(
+                            values = listOf(value, 100.0f - value),
+                            holeSize = 0.75F,
+                            holeContent = {
+                                Text("$value %", color = colorForeground, fontSize = 10.sp)
+                            },
+                            minPieDiameter = 30.dp,
+                            maxPieDiameter = 30.dp
                         )
-                    },
-                    {
-                        IconButton({ onDelete(item) }) {
-                            Icon(
-                                Icons.Default.Delete,
-                                stringResource(R.string.sys_delete_item),
-                                tint = colorForeground
-                            )
-                        }
                     }
-                ),
+                )
             )
         }
     }
@@ -303,12 +280,25 @@ fun ToDoList(
             ),
             contextMenu = listOf(
                 CAActionItem(
-                    name = "Click",
-                    default = true,
+                    name = stringResource(R.string.sys_list_edit),
+                    icon = Icons.Default.Edit,
+                    default = false,
                     action = { l ->
                         val item = items.find { l.id == "${it.id}${it.groupId}" }
                         if (item != null) {
                             onClick(item)
+                        }
+                        true
+                    }
+                ),
+                CAActionItem(
+                    name = stringResource(R.string.sys_list_delete),
+                    icon = Icons.Default.Delete,
+                    default = false,
+                    action = { l ->
+                        val item = items.find { l.id == "${it.id}${it.groupId}" }
+                        if (item != null) {
+                            onDelete(item)
                         }
                         true
                     }
@@ -318,6 +308,7 @@ fun ToDoList(
     }
 }
 
+@OptIn(ExperimentalKoalaPlotApi::class)
 @Composable
 fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color, colorBackground: Color) {
     Column(
@@ -374,10 +365,15 @@ fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CircularProgressIndicator(
-                    { (toDoItem.completed.toFloat() / 100.0).toFloat() },
-                    trackColor = colorBackground,
-                    color = colorForeground
+                val value = toDoItem.completed.toFloat()
+                PieChart(
+                    values = listOf(value, 100.0f - value),
+                    holeSize = 0.75F,
+                    holeContent = {
+                        Text("$value %", color = colorForeground, fontSize = 12.sp)
+                    },
+                    minPieDiameter = 60.dp,
+                    maxPieDiameter = 60.dp
                 )
             }
 
@@ -537,12 +533,6 @@ fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color
             }
         }
     }
-}
-
-private fun stringToColor(color: String): Color {
-    return try {
-        Color(color.toColorInt())
-    } catch (_: Exception) { Color.Transparent}
 }
 
 @Preview

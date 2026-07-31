@@ -12,7 +12,7 @@ appcompat = "1.7.1"
 
 # material
 material = "1.14.0"
-material3 = "1.5.0-alpha24"
+material3 = "1.5.0-alpha25"
 material3-icons = "1.7.8"
 material3-adaptive = "1.2.0"
 material3-adaptive-suite = "1.4.0"
@@ -28,8 +28,9 @@ json = "1.11.0"
 rules = "1.7.0"
 coil = "2.7.0"
 sardine = "0.9"
-constraint = "1.1.1"
+constraint = "1.1.2"
 ez-vcard = "0.12.2"
+koala = "0.12.0"
 
 # Error No direct method <init>()V in class Ljava/time/zone/ZoneRulesProvider; or its super classes (declaration of 'java.time.zone.ZoneRulesProvider' appears in /apex/com.android.art/javalib/core-oj.jar)
 #noinspection NewerVersionAvailable
@@ -136,6 +137,9 @@ androidx-media-exo = { group = "androidx.media3", name = "media3-exoplayer", ver
 androidx-media-ui = { group = "androidx.media3", name = "media3-ui-compose", version.ref = "media3" }
 androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
 androidx-media3-common = { group = "androidx.media3", name = "media3-common", version.ref = "media3" }
+
+# charts
+koala-plot = { group = "io.github.koalaplot", name = "koalaplot-core", version.ref = "koala" }
 
 # testing dependencies
 junit = { group = "junit", name = "junit", version.ref = "junit" }

@@ -69,6 +69,9 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
 
+    // third-party
+    implementation(libs.koala.plot)
+
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
 
