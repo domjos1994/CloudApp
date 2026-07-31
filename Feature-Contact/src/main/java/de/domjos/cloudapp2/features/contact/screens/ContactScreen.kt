@@ -11,6 +11,7 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -155,10 +156,12 @@ fun ContactScreen(
     if(showDeleteDialog.value) {
         CADeleteDialog(
             onShowDialog = { showDeleteDialog.value = it },
-            {
+            deleteAction = {
                 onDelete(contact!!)
                 contact = null
-            }
+            },
+            backgroundColor = colorBackground,
+            foregroundColor = colorForeground
         )
     }
 
@@ -365,7 +368,7 @@ fun ContactScreen(
                                     }
                                 ),
                                 CAActionItem(
-                                    name = stringResource(R.string.contact_mail),
+                                    name = stringResource(R.string.contact_open_mail),
                                     painter = painterResource(R.drawable.baseline_mail_24),
                                     action = { item ->
                                         try {
@@ -399,6 +402,25 @@ fun ContactScreen(
                                         if (c != null) {
                                             contact = c
                                             showDialog.value = true
+                                            true
+                                        } else {
+                                            false
+                                        }
+                                    },
+                                    visible = { item ->
+                                        val c = contacts.find { it.id == item.id.toLong() }
+                                        val book = groups.values.find { it.id == c?.groupId }
+                                        book?.writeContent == 1
+                                    }
+                                ),
+                                CAActionItem(
+                                    name = stringResource(R.string.sys_list_delete),
+                                    icon = Icons.Default.Delete,
+                                    action = { item ->
+                                        val c = contacts.find { it.id == item.id.toLong() }
+                                        if (c != null) {
+                                            contact = c
+                                            showDeleteDialog.value = true
                                             true
                                         } else {
                                             false

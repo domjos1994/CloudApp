@@ -161,6 +161,7 @@
     <string name="contact_mail">Mail-Address</string>
     <string name="contact_open">Open Item in Contacts</string>
     <string name="contact_open_phone">Call Contact</string>
+    <string name="contact_open_mail">Mail Contact</string>
 
     <string name="import_loading">Load all Data…</string>
 
