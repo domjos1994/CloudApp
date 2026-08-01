@@ -383,6 +383,8 @@ class CalendarSyncRepository @Inject constructor(
                                     val eventModel = this.calendarCalDav.updateCalendarEvent(list, databaseToCalendarEventModel(entry.database!!, (entry.server?.calendar ?: ""), url))
                                     if(eventModel != null) {
                                         entry.database?.lastUpdatedEventServer = eventModel.lastUpdated
+                                        entry.database?.path = eventModel.path
+                                        entry.database?.uid = eventModel.uid
                                         calendarEventDAO.updateCalendarEvent(entry.database!!)
                                     }
                                 }

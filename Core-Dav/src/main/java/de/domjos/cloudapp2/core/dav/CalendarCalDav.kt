@@ -93,15 +93,19 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
 
     fun updateCalendarEvent(group: Group, calendarEvent: CalendarEventModel): CalendarEventModel? {
         if(this.sardine != null && group.writeContent) {
-            val stream = this.sardine?.get(calendarEvent.path, Helper.buildHeaders(this.userName, this.password))
-            val builder = CalendarBuilder()
-            val old = builder.build(stream)
+            if(calendarEvent.path == url) {
+                return this.newCalendarEvent(group, calendarEvent)
+            } else {
+                val stream = this.sardine?.get(calendarEvent.path, Helper.buildHeaders(this.userName, this.password))
+                val builder = CalendarBuilder()
+                val old = builder.build(stream)
 
-            val calendar = this.modelToICal(calendarEvent, old)
-            if(calendar != null) {
-                this.sardine?.put(calendarEvent.path, Helper.getData(calendar), "text/calendar; charset=utf-8")
+                val calendar = this.modelToICal(calendarEvent, old)
+                if(calendar != null) {
+                    this.sardine?.put(calendarEvent.path, Helper.getData(calendar), "text/calendar; charset=utf-8")
+                }
+                return this.getCalendarEventByPath(calendarEvent.path, calendarEvent.calendar, calendarEvent.uid)
             }
-            return this.getCalendarEventByPath(calendarEvent.path, calendarEvent.calendar, calendarEvent.uid)
         }
         return null
     }

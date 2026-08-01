@@ -267,6 +267,8 @@ class DefaultCalendarRepository @Inject constructor(
                         sequencedFiltered.add(events.first())
                     }
                 }
+            } else {
+                sequencedFiltered.addAll(events.filter { it.recurrenceId == null })
             }
         }
         return sequencedFiltered
