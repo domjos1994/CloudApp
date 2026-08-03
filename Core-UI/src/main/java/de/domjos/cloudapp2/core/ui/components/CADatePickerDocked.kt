@@ -98,7 +98,7 @@ fun CADatePickerDocked(
     )
 
     // 3. Wenn der User ein Datum im DatePicker anklickt
-    LaunchedEffect(datePickerState.selectedDateMillis) {
+    LaunchedEffect(datePickerState.selectedDateMillis, timePickerState.hour, timePickerState.minute) {
         val millis = datePickerState.selectedDateMillis
         if (millis != null) {
             // Aus UTC DatePicker Millis das lokale LocalDate machen
