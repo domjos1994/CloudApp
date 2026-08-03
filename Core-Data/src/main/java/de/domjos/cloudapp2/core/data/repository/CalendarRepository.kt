@@ -238,11 +238,11 @@ class DefaultCalendarRepository @Inject constructor(
             if(root != null) {
                 if(events.size > 1) {
                     val map = mutableMapOf<Long, MutableList<CalendarEvent>>()
-                    events.sortedBy { it.from.time }.forEach { ev ->
-                        if(map.contains(ev.from.time)) {
-                            map[ev.from.time]!!.add(ev)
+                    events.sortedBy { it.recurrenceId?.time ?: it.from.time }.forEach { ev ->
+                        if(map.contains(ev.recurrenceId?.time ?: ev.from.time)) {
+                            map[ev.recurrenceId?.time ?: ev.from.time]!!.add(ev)
                         } else {
-                            map[ev.from.time] = mutableListOf(ev)
+                            map[ev.recurrenceId?.time ?: ev.from.time] = mutableListOf(ev)
                         }
                     }
 
