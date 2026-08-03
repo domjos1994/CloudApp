@@ -125,6 +125,7 @@ class MainActivity : ComponentActivity() {
             var colorBackground by remember { mutableStateOf(tmpBackground) }
             var colorForeground by remember { mutableStateOf(tmpForeground) }
             var icon by remember { mutableStateOf<ByteArray?>(null) }
+            var isRotating by remember { mutableStateOf(false) }
 
             // the content of the search
             var search by remember { mutableStateOf("") }
@@ -153,10 +154,24 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            var onSyncFinish by remember { mutableStateOf({}) }
+            val receiver = object :
+                ResultReceiver(Handler(Looper.getMainLooper())) {
+                override fun onReceiveResult(
+                    resultCode: Int,
+                    resultData: Bundle?
+                ) {
+                    isRotating = false
+                    onSyncFinish()
+                }
+            }
+
             if(!hasAuthentications && showDialog) {
                 AuthenticationDialog(
                     onSelectedChange = {
                         viewModel.changeConnection()
+                        viewModel.cancelAlarmManager(context, receiver)
+                        viewModel.initAlarmManager(context, receiver)
                     },
                     authentication = null,
                     setShowDialog = {
@@ -177,25 +192,6 @@ class MainActivity : ComponentActivity() {
                     viewModel.updateWidget(ContactsWidget(), context)
                 } catch (ex: Exception) {
                     viewModel.message.postValue(ex.message)
-                }
-            }
-
-            var isRotating by remember {
-                mutableStateOf(
-                    false
-                )
-            }
-
-
-            var onSyncFinish by remember { mutableStateOf({}) }
-            val receiver = object :
-                ResultReceiver(Handler(Looper.getMainLooper())) {
-                override fun onReceiveResult(
-                    resultCode: Int,
-                    resultData: Bundle?
-                ) {
-                    isRotating = false
-                    onSyncFinish()
                 }
             }
 
@@ -440,6 +436,8 @@ class MainActivity : ComponentActivity() {
                                 onSyncFinish = { onSyncFinish = it },
                                 updateTheme = {
                                     viewModel.changeConnection()
+                                    viewModel.cancelAlarmManager(context, receiver)
+                                    viewModel.initAlarmManager(context, receiver)
                                     viewModel.getSettings()
                                 },
                                 colorForeground = colorForeground,

@@ -148,16 +148,8 @@ class MainActivityViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val millis = (settings.getSetting(Settings.serverSyncTime, 5.0f) * 60 * 1000).toLong()
-                val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-                val intent = Intent(context, ServerSyncReceiver::class.java)
-                intent.putExtra("receiver", receiver)
-                val pendingIntent =
-                    PendingIntent.getBroadcast(
-                        context,
-                        0,
-                        intent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or FLAG_MUTABLE
-                    )
+                val alarmManager = getAlarmManager(context)
+                val pendingIntent = getBroadcastIntent(context, receiver)
 
                 if(millis == 0L) {
                     alarmManager.cancel(pendingIntent)
@@ -169,5 +161,32 @@ class MainActivityViewModel @Inject constructor(
                 super.printException(ex, _authentication)
             }
         }
+    }
+
+    fun cancelAlarmManager(context: Context, receiver: ResultReceiver) {
+        viewModelScope.launch {
+            try {
+                val alarmManager = getAlarmManager(context)
+                val pendingIntent = getBroadcastIntent(context, receiver)
+                alarmManager.cancel(pendingIntent)
+            } catch(ex: Exception) {
+                super.printException(ex, _authentication)
+            }
+        }
+    }
+
+    private fun getAlarmManager(context: Context): AlarmManager {
+        return context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    }
+
+    private fun getBroadcastIntent(context: Context, receiver: ResultReceiver): PendingIntent {
+        val intent = Intent(context, ServerSyncReceiver::class.java)
+        intent.putExtra("receiver", receiver)
+        return PendingIntent.getBroadcast(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or FLAG_MUTABLE
+        )
     }
 }
