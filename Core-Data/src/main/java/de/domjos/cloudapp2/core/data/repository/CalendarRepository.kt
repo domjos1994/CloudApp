@@ -210,7 +210,8 @@ class DefaultCalendarRepository @Inject constructor(
         val startCal = this.start(startTime)
         val endCal = this.end(endTime)
 
-        var events = calendarEventDAO.getAll(this.authentication?.id!!)
+        val groups = groupDAO.getGroups(this.authentication?.id!!, Type.Calendar.toString())
+        var events = calendarEventDAO.getAll(this.authentication?.id!!).filter { i -> groups.map { it.id }.contains(i.groupId) }
         events = events.map {
             try {
                 if(it.attachmentPathLocal?.isNotEmpty() == true) {

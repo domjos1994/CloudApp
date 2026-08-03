@@ -656,9 +656,11 @@ open class CalDav(
         val c = Calendar.getInstance()
         c.time = this
         return if(c.get(Calendar.HOUR_OF_DAY) != 0 || c.get(Calendar.MINUTE) != 0) {
-            DateTime(this)
+            val dt = DateTime(this)
+            dt.isUtc = true
+            dt
         } else {
-            net.fortuna.ical4j.model.Date(this)
+           net.fortuna.ical4j.model.Date(this)
         }
     }
 }
