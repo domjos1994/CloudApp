@@ -89,6 +89,7 @@ import de.domjos.cloudapp2.core.ui.dialogs.CACalendarEventDeleteDialog
 import de.domjos.cloudapp2.core.ui.dialogs.CACalendarEventUpdateDialog
 import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.extensions.ReadFile
+import de.domjos.cloudapp2.features.calendar.components.CAAttachmentItem
 import kotlin.collections.set
 
 @Composable
@@ -670,7 +671,26 @@ fun DetailsPane(
         colorForeground
     }
 
-    Column {
+    Column(
+        modifier = Modifier.verticalScroll(rememberScrollState())
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .wrapContentHeight()
+                .padding(5.dp)) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center) {
+                CAAttachmentItem(
+                    event = event,
+                    onChange = {_,_->},
+                    colorForeground = colorForeground,
+                    readOnly = true
+                )
+            }
+        }
         Row(
             Modifier
                 .fillMaxWidth()
@@ -850,7 +870,6 @@ fun DetailsPane(
                 Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
-                    .verticalScroll(rememberScrollState())
                     .padding(5.dp)) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),

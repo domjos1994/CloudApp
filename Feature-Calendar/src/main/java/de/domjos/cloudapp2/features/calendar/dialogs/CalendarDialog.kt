@@ -36,11 +36,11 @@ import androidx.compose.ui.unit.dp
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.components.CADatePickerDocked
 import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
-import de.domjos.cloudapp2.core.ui.components.CAImagePicker
 import de.domjos.cloudapp2.core.ui.helper.Validator
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
+import de.domjos.cloudapp2.features.calendar.components.CAAttachmentItem
 import de.domjos.cloudapp2.features.calendar.screens.fakeEvent
 import java.io.File
 import java.util.Calendar
@@ -90,24 +90,8 @@ fun EditDialog(
     var showDropDown by remember { mutableStateOf(false) }
     var wholeDay by remember { mutableStateOf(dtTo == dtFrom) }
 
-    var attachmentData by remember { mutableStateOf(
-        try {
-            if(event?.data != null) {
-                event.data
-            } else {
-                if (event?.attachmentPathLocal != null) {
-                    if (event.attachmentPathLocal?.isNotEmpty() == true) {
-                        File(event.attachmentPathLocal!!).readBytes()
-                    } else {
-                        null
-                    }
-                } else {
-                    null
-                }
-            }
-        } catch(_: Exception) {null}
-    ) }
-    var attachmentPath by remember { mutableStateOf(event?.attachmentPathLocal) }
+    var attachmentData by remember { mutableStateOf<ByteArray?>(null) }
+    var attachmentPath by remember { mutableStateOf<String?>(null) }
 
     CADialogWrapper(
         title = stringResource(R.string.calendars),
@@ -211,14 +195,14 @@ fun EditDialog(
             }
         }
     ) { scheme ->
-        CAImagePicker(
-            attachmentData,
-            stringResource(R.string.calendars),
-            R.drawable.baseline_calendar_month_24,
-            colorForeground) { img,path,_ ->
-            attachmentData = img!!
-            attachmentPath = path
-        }
+        CAAttachmentItem(
+            event = event,
+            onChange = { data, path ->
+                attachmentData = data
+                attachmentPath = path
+            },
+            colorForeground = colorForeground
+        )
         Row {
             OutlinedTextField(
                 value = title,
