@@ -41,10 +41,8 @@ class LocalAccountRepository @Inject constructor(
             this.updateLocalAccount(authentication)
         } else {
             account = Account(authentication.title, TYPE)
-            val success = accountManager.addAccountExplicitly(account, null, null)
-            if(success) {
-                accountManager.setUserData(account, ID_KEY, authentication.id.toString())
-            }
+            accountManager.addAccountExplicitly(account, null, null)
+            accountManager.setUserData(account, ID_KEY, authentication.id.toString())
         }
     }
 
@@ -53,6 +51,7 @@ class LocalAccountRepository @Inject constructor(
 
         if(account != null) {
             accountManager.renameAccount(account, authentication.title, null, null)
+            accountManager.setUserData(account, ID_KEY, authentication.id.toString())
         } else {
             this.insertLocalAccount(authentication)
         }

@@ -12,6 +12,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
+import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.dao.GroupDAO
 import de.domjos.cloudapp2.sync.repositories.LocalAccountRepository
 import de.domjos.cloudapp2.sync.repositories.LocalCalendarRepository
@@ -26,7 +27,7 @@ class SyncModule {
     }
 
     @Provides
-    fun provideLocalCalendarRepository(context: Context, authenticationDAO: AuthenticationDAO, groupDAO: GroupDAO): LocalCalendarRepository {
-        return LocalCalendarRepository(context, authenticationDAO, groupDAO)
+    fun provideLocalCalendarRepository(context: Context, authenticationDAO: AuthenticationDAO, groupDAO: GroupDAO, calendarEventDAO: CalendarEventDAO): LocalCalendarRepository {
+        return LocalCalendarRepository(context, authenticationDAO, groupDAO, calendarEventDAO)
     }
 }

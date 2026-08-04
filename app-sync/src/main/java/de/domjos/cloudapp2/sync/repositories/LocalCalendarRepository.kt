@@ -16,19 +16,25 @@ import androidx.core.database.getFloatOrNull
 import androidx.core.database.getIntOrNull
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
+import de.domjos.cloudapp2.core.data.repository.DefaultCalendarRepository
 import de.domjos.cloudapp2.core.data.repository.Type
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
+import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.dao.GroupDAO
+import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import kotlinx.coroutines.flow.firstOrNull
+import java.util.Calendar
 import java.util.Date
+import java.util.TimeZone
 import javax.inject.Inject
 
 class LocalCalendarRepository@Inject constructor(
     private val context: Context,
     private val authenticationDAO: AuthenticationDAO,
-    private val groupDAO: GroupDAO
+    private val groupDAO: GroupDAO,
+    private val calendarEventDAO: CalendarEventDAO
 ) {
     val groups = mutableListOf<Group>()
 
@@ -48,6 +54,19 @@ class LocalCalendarRepository@Inject constructor(
                 if(find == null) {
                     this.deleteCalendar(localCalendar, account)
                 }
+            }
+
+            localCalendars.forEach { localCalendar ->
+
+                val events = this.getAppCalendarEvents(localCalendar, auth)
+                events.forEach { event ->
+                    this.insertOrUpdateLocalCalendarEvents(event, localCalendar, auth)
+                }
+
+                val localEvents = this.getLocalCalendarEvents(localCalendar, auth)
+                localEvents
+                    .filter { events.map { i -> i.id }.contains(it.id) }
+                    .forEach { e -> this.deleteLocalCalendarEvents(e, localCalendar, auth) }
             }
         }
     }
@@ -166,53 +185,154 @@ class LocalCalendarRepository@Inject constructor(
         )
     }
 
-    private fun getCalendarEvents(account: Account, group: Group): List<CalendarEvent> {
+    private fun getLocalCalendarEvents(group: Group, authentication: Authentication): List<CalendarEvent> {
+        val account = LocalAccountRepository.getAccount(authentication.id, context)
         val events = mutableListOf<CalendarEvent>()
 
-        val uriBuilder = CalendarContract.Events.CONTENT_URI.buildUpon()
-            .appendQueryParameter(CalendarContract.Events.ACCOUNT_NAME, account.name)
-            .appendQueryParameter(CalendarContract.Events.ACCOUNT_TYPE, account.type)
+        if(account != null) {
+            val uriBuilder = CalendarContract.Events.CONTENT_URI.buildUpon()
+                .appendQueryParameter(CalendarContract.CALLER_IS_SYNCADAPTER, "true")
+                .appendQueryParameter(CalendarContract.Events.ACCOUNT_NAME, account.name)
+                .appendQueryParameter(CalendarContract.Events.ACCOUNT_TYPE, account.type)
 
-        val uri = uriBuilder.build()
-        val where = "${CalendarContract.Events.CALENDAR_ID}=?"
-        val args = arrayOf(group.id.toString())
+            val uri = uriBuilder.build()
+            val where = "${CalendarContract.Events.CALENDAR_ID}=?"
+            val args = arrayOf(getId(group, account).toString())
 
-        val columns = arrayOf(
-            CalendarContract.Events.TITLE,
-            CalendarContract.Events.DESCRIPTION,
-            CalendarContract.Events.DTSTART,
-            CalendarContract.Events.DTEND,
-            CalendarContract.Events.EVENT_LOCATION,
-            CalendarContract.Events.STATUS,
-            CalendarContract.Events.RRULE,
-            CalendarContract.Events.EXDATE,
-            CalendarContract.Events.ORIGINAL_ID,
-            CalendarContract.Events.LAST_SYNCED,
-            CalendarContract.Events.ORIGINAL_SYNC_ID
-        )
+            val columns = arrayOf(
+                CalendarContract.Events.TITLE,
+                CalendarContract.Events.DESCRIPTION,
+                CalendarContract.Events.DTSTART,
+                CalendarContract.Events.DTEND,
+                CalendarContract.Events.EVENT_LOCATION,
+                CalendarContract.Events.STATUS,
+                CalendarContract.Events.RRULE,
+                CalendarContract.Events.EXDATE,
+                CalendarContract.Events.ORIGINAL_ID,
+                CalendarContract.Events.LAST_SYNCED,
+                CalendarContract.Events.ORIGINAL_SYNC_ID,
+                CalendarContract.Events.SYNC_DATA1,
+                CalendarContract.Events.SYNC_DATA2,
+                CalendarContract.Events.SYNC_DATA3
+            )
 
-        context.contentResolver.query(
-            uri, columns, where, args, null
-        )?.use { cursor ->
+            context.contentResolver.query(
+                uri, columns, where, args, null
+            )?.use { cursor ->
 
-            while (cursor.moveToNext()) {
-                val c = CalendarEvent(
-                    id = 0L,
-                    uid = "",
-                    sequence = 0,
-                    from = Date(getData(CalendarContract.Events.DTSTART, 0L, cursor)),
-                    to = Date(getData(CalendarContract.Events.DTEND, 0L, cursor)),
-                    title = this.getData(CalendarContract.Events.TITLE, "", cursor),
-                    description = this.getData(CalendarContract.Events.DESCRIPTION, "", cursor),
-                    confirmation = this.getData(CalendarContract.Events.STATUS, "", cursor),
-                    location = this.getData(CalendarContract.Events.EVENT_LOCATION, "", cursor),
-                    recurrence = this.getData(CalendarContract.Events.RRULE, "", cursor),
-                    exclusions = this.getData(CalendarContract.Events.EXDATE, "", cursor),
-                )
+                while (cursor.moveToNext()) {
+                    val c = CalendarEvent(
+                        id = getData(CalendarContract.Events.SYNC_DATA1, 0L, cursor),
+                        uid = "",
+                        sequence = getData(CalendarContract.Events.SYNC_DATA2, 0, cursor),
+                        from = Date(getData(CalendarContract.Events.DTSTART, 0L, cursor)),
+                        to = Date(getData(CalendarContract.Events.DTEND, 0L, cursor)),
+                        title = this.getData(CalendarContract.Events.TITLE, "", cursor),
+                        description = this.getData(CalendarContract.Events.DESCRIPTION, "", cursor),
+                        confirmation = this.getData(CalendarContract.Events.STATUS, "", cursor),
+                        location = this.getData(CalendarContract.Events.EVENT_LOCATION, "", cursor),
+                        recurrence = this.getData(CalendarContract.Events.RRULE, "", cursor),
+                        exclusions = this.getData(CalendarContract.Events.EXDATE, "", cursor),
+                        recurrenceId = Date(getData(CalendarContract.Events.SYNC_DATA3, 0L, cursor)),
+                        lastUpdatedEventPhone = getData(CalendarContract.Events.LAST_SYNCED, 0L, cursor),
+                        groupId = group.id,
+                        authId = authentication.id
+                    )
+                    events.add(c)
+                }
             }
         }
 
         return events
+    }
+
+    private fun insertOrUpdateLocalCalendarEvents(event: CalendarEvent, group: Group, authentication: Authentication) {
+        val account = LocalAccountRepository.getAccount(authentication.id, context)
+
+        if(account != null) {
+            val uriBuilder = CalendarContract.Events.CONTENT_URI.buildUpon()
+                .appendQueryParameter(CalendarContract.CALLER_IS_SYNCADAPTER, "true")
+                .appendQueryParameter(CalendarContract.Events.ACCOUNT_NAME, account.name)
+                .appendQueryParameter(CalendarContract.Events.ACCOUNT_TYPE, account.type)
+
+            val uri = uriBuilder.build()
+            val calendarId = getId(group, account).toString()
+            val where = "${CalendarContract.Events.CALENDAR_ID}=? AND ${CalendarContract.Events.SYNC_DATA1}=?"
+            val args = arrayOf(calendarId, event.id.toString())
+
+            val columns = arrayOf(
+                CalendarContract.Events._ID
+            )
+
+            var exists = false
+            var id = 0L
+            context.contentResolver.query(
+                uri, columns, where, args, null
+            )?.use { cursor ->
+
+                while (cursor.moveToNext()) {
+                    exists = true
+                    id = this.getData(CalendarContract.Events._ID, 0L, cursor)
+                }
+            }
+
+            val values = ContentValues().apply {
+                put(CalendarContract.Events.TITLE, event.title)
+                put(CalendarContract.Events.DESCRIPTION, event.description)
+                put(CalendarContract.Events.DTSTART, event.from.time)
+                put(CalendarContract.Events.DTEND, event.to.time)
+                put(CalendarContract.Events.EVENT_LOCATION, event.location)
+                put(CalendarContract.Events.STATUS, event.confirmation)
+                //put(CalendarContract.Events.RRULE, event.recurrence)
+                put(CalendarContract.Events.EXDATE, event.exclusions)
+                put(CalendarContract.Events.LAST_SYNCED, Date().time)
+                put(CalendarContract.Events.SYNC_DATA1, event.id)
+                put(CalendarContract.Events.SYNC_DATA2, event.sequence)
+                put(CalendarContract.Events.SYNC_DATA3, event.recurrenceId?.time ?: 0L)
+                put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
+                put(CalendarContract.Events.CALENDAR_ID, calendarId)
+            }
+
+            if(exists) {
+                context.contentResolver.update(uri, values, "${CalendarContract.Events._ID}=?", arrayOf(id.toString()))
+            } else {
+                context.contentResolver.insert(uri, values)
+            }
+        }
+    }
+
+    private fun deleteLocalCalendarEvents(event: CalendarEvent, group: Group, authentication: Authentication) {
+        val account = LocalAccountRepository.getAccount(authentication.id, context)
+
+        if(account != null) {
+            val uriBuilder = CalendarContract.Events.CONTENT_URI.buildUpon()
+                .appendQueryParameter(CalendarContract.CALLER_IS_SYNCADAPTER, "true")
+                .appendQueryParameter(CalendarContract.Events.ACCOUNT_NAME, account.name)
+                .appendQueryParameter(CalendarContract.Events.ACCOUNT_TYPE, account.type)
+
+            val uri = uriBuilder.build()
+            val calendarId = getId(group, account).toString()
+            val where =
+                "${CalendarContract.Events.CALENDAR_ID}=? AND ${CalendarContract.Events.SYNC_DATA1}=?"
+            val args = arrayOf(calendarId, event.id.toString())
+
+            context.contentResolver.delete(uri, where, args)
+        }
+    }
+
+    private suspend fun getAppCalendarEvents(group: Group, authentication: Authentication): List<CalendarEvent> {
+        val repository = DefaultCalendarRepository(authenticationDAO, groupDAO, calendarEventDAO)
+        repository.changeAccount(authentication)
+        val start = Calendar.getInstance()
+        start.set(Calendar.YEAR, 1970)
+        start.set(Calendar.MONTH, 1)
+        start.set(Calendar.DAY_OF_MONTH, 1)
+        val end = Calendar.getInstance()
+        end.set(Calendar.YEAR, 2050)
+        end.set(Calendar.MONTH, 12)
+        end.set(Calendar.DAY_OF_MONTH, 31)
+
+        return repository.loadData(group.id.toInt(), start.time.time, end.time.time)
     }
 
     @Suppress("UNCHECKED_CAST")
