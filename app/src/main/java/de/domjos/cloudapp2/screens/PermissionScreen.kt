@@ -110,13 +110,13 @@ fun PermissionScreen(
 //            ) {
 //                viewModel.initContactSync(context, viewModel.getContactRegularitySetting())
 //            }
-//            PermissionItem(
-//                stringResource(R.string.permissions_calendar_title),
-//                stringResource(R.string.permissions_calendar_summary),
-//                arrayOf(android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR)
-//            ) {
-//                viewModel.initCalendarSync(context, viewModel.getCalendarRegularitySetting())
-//            }
+            PermissionItem(
+                stringResource(R.string.permissions_calendar_title),
+                stringResource(R.string.permissions_calendar_summary),
+                arrayOf(android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR)
+            ) {
+
+            }
             PermissionItem(
                 stringResource(R.string.permissions_phone_title),
                 stringResource(R.string.permissions_phone_summary),

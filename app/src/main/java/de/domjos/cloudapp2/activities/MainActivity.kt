@@ -81,6 +81,9 @@ import kotlinx.coroutines.withContext
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
 import de.domjos.cloudapp2.components.AppForegroundState
 import de.domjos.cloudapp2.components.CloudAppMenu
 import de.domjos.cloudapp2.components.CloudAppNavHost
@@ -92,7 +95,11 @@ import de.domjos.cloudapp2.toast
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    @OptIn(ExperimentalMaterial3Api::class, ExperimentalCoroutinesApi::class)
+    @OptIn(
+        ExperimentalMaterial3Api::class,
+        ExperimentalCoroutinesApi::class,
+        ExperimentalPermissionsApi::class
+    )
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -109,6 +116,8 @@ class MainActivity : ComponentActivity() {
             val theme by viewModel.theme.collectAsStateWithLifecycle()
             val themeMobile by viewModel.themeMobile.collectAsStateWithLifecycle()
             val authentication by viewModel.authentication.collectAsStateWithLifecycle()
+
+            val calendarPermission = rememberPermissionState(android.Manifest.permission.WRITE_CALENDAR)
 
             ConnectivityViewModel.Init(viewModel)
 
@@ -203,6 +212,15 @@ class MainActivity : ComponentActivity() {
                 viewModel.createAccountsIfNotExists()
                 viewModel.initAlarmManager(context, receiver)
                 viewModel.getSettings()
+            }
+
+            LaunchedEffect(calendarPermission.status.isGranted) {
+                if(calendarPermission.status.isGranted) {
+                    viewModel.cancelLocalCalendarAlarmManager(context)
+                    viewModel.initLocalCalendarAlarmManager(context)
+                } else {
+                    viewModel.initLocalCalendarAlarmManager(context)
+                }
             }
 
             LaunchedEffect(connection) {

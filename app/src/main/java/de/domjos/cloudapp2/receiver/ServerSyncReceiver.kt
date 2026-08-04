@@ -21,6 +21,7 @@ import de.domjos.cloudapp2.core.data.Settings
 import kotlinx.coroutines.runBlocking
 
 class ServerSyncReceiver : BroadcastReceiver() {
+
     override fun onReceive(p0: Context?, p1: Intent?) {
         if(p1?.action != null && p1.action != "android.intent.action.BOOT_COMPLETED") {
             return
@@ -54,9 +55,11 @@ class ServerSyncReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun startServiceSafely(context: Context, serviceClass: Class<*>, bundle: Bundle) {
+    private fun startServiceSafely(context: Context, serviceClass: Class<*>, bundle: Bundle? = null) {
         val intent = Intent(context, serviceClass).apply {
-            putExtras(bundle)
+            if(bundle != null) {
+                putExtras(bundle)
+            }
         }
         context.startForegroundService(intent)
     }

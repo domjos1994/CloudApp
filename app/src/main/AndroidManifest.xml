@@ -105,9 +105,20 @@
             android:name=".background.RESTNoteService"
             android:foregroundServiceType="dataSync"
             android:exported="false" />
+        <service
+            android:name="de.domjos.cloudapp2.sync.services.LocalCalendarService"
+            android:exported="false" />
 
         <receiver
             android:name=".receiver.ServerSyncReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".receiver.LocalCalendarServiceReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
