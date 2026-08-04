@@ -35,29 +35,30 @@ class ServerSyncReceiver : BroadcastReceiver() {
             bundle.putParcelable("receiver", p1?.getParcelableExtra("receiver"))
         }
 
-        if(this.getAutomatically(p0, CalDavCalendarService::class.java)) {
-            val calendars = Intent(p0, CalDavCalendarService::class.java)
-            calendars.putExtras(bundle)
-            p0?.startService(calendars)
-        }
+        if(p0 != null) {
+            if(this.getAutomatically(p0, CalDavCalendarService::class.java)) {
+                startServiceSafely(p0, CalDavCalendarService::class.java, bundle)
+            }
 
-        if(this.getAutomatically(p0, CalDavToDoService::class.java)) {
-            val todos = Intent(p0, CalDavToDoService::class.java)
-            todos.putExtras(bundle)
-            p0?.startService(todos)
-        }
+            if(this.getAutomatically(p0, CalDavToDoService::class.java)) {
+                startServiceSafely(p0, CalDavToDoService::class.java, bundle)
+            }
 
-        if(this.getAutomatically(p0, CarDavService::class.java)) {
-            val contacts = Intent(p0, CarDavService::class.java)
-            contacts.putExtras(bundle)
-            p0?.startService(contacts)
-        }
+            if(this.getAutomatically(p0, CarDavService::class.java)) {
+                startServiceSafely(p0, CarDavService::class.java, bundle)
+            }
 
-        if(this.getAutomatically(p0, RESTNoteService::class.java)) {
-            val notes = Intent(p0, RESTNoteService::class.java)
-            notes.putExtras(bundle)
-            p0?.startService(notes)
+            if(this.getAutomatically(p0, RESTNoteService::class.java)) {
+                startServiceSafely(p0, RESTNoteService::class.java, bundle)
+            }
         }
+    }
+
+    private fun startServiceSafely(context: Context, serviceClass: Class<*>, bundle: Bundle) {
+        val intent = Intent(context, serviceClass).apply {
+            putExtras(bundle)
+        }
+        context.startForegroundService(intent)
     }
 
     private fun getAutomatically(context: Context?, kClass: Class<*>): Boolean {
