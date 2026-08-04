@@ -7,6 +7,7 @@
 package de.domjos.cloudapp2.sync.services
 
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import dagger.hilt.android.AndroidEntryPoint
@@ -16,11 +17,12 @@ import javax.inject.Inject
 
 @OptIn(DelicateCoroutinesApi::class)
 @AndroidEntryPoint
-class AuthenticatorService @Inject constructor() : Service() {
+class AuthenticatorService : Service() {
 
-    private var mAuthenticator: Authenticator? = null
+    @Inject
+    lateinit var authenticator: Authenticator
 
     override fun onBind(intent: Intent?): IBinder {
-        return mAuthenticator!!.iBinder
+        return authenticator.iBinder
     }
 }

@@ -11,7 +11,7 @@ android {
     defaultConfig {
         minSdk = rootProject.extra["sdk_min"] as Int
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "de.domjos.cloudapp2.sync.CustomTestRunner"
         consumerProguardFiles("consumer-rules.pro")
     }
 
@@ -45,10 +45,11 @@ dependencies {
     // hilt
     ksp(libs.hilt.android.compiler)
     implementation(libs.hilt.android)
-    implementation(libs.hilt.navigation.compose)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.rules)
+    androidTestImplementation(libs.hilt.android.test)
     androidTestImplementation(libs.androidx.espresso.core)
 }
 

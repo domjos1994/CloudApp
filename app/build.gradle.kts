@@ -81,6 +81,7 @@ dependencies {
 
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.material3.adaptive.navigation.suite)
 
     ksp(libs.room.compiler)

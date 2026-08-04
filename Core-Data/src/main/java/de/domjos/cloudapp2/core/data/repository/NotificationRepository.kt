@@ -7,6 +7,7 @@
 package de.domjos.cloudapp2.core.data.repository
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -24,16 +25,18 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.domjos.cloudapp2.core.data.R
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 interface NotificationRepository {
     fun updateOrCreateChannel(id: String, name: String, description: String? = null, importance: Int = NotificationManager.IMPORTANCE_HIGH)
     fun deleteChannel(id: String)
-    fun createNotification(channelId: String, title: String, header: String?, content: String, max: Int = -1)
-    fun addDeepLinkAction(callbackId: Int, title: String, url: String)
+    fun createNotification(id: Int, channelId: String, title: String, header: String?, content: String, max: Int = -1)
+    fun addDeepLinkAction(id: Int, callbackId: Int, title: String, url: String)
     fun updateNotification(id: Int, progress: Int, max: Int, message: String?)
     fun showNotification(id: Int)
     fun stopNotification(id: Int)
+    fun getNotification(id: Int): Notification?
 
     fun hasPerm(): Boolean
 }
@@ -42,7 +45,9 @@ class DefaultNotificationRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val notificationManager: NotificationManager
 ) : NotificationRepository {
-    private lateinit var builder: NotificationCompat.Builder
+
+    // Verhindert das Überschreiben des Builders, wenn mehrere Services gleichzeitig laufen
+    private val builders = ConcurrentHashMap<Int, NotificationCompat.Builder>()
 
     override fun updateOrCreateChannel(
         id: String,
@@ -52,7 +57,7 @@ class DefaultNotificationRepository @Inject constructor(
     ) {
         try {
             val channel = this.notificationManager.getNotificationChannel(id)
-            if(channel != null) {
+            if (channel != null) {
                 this.updateNotificationChannel(id, name, description, importance)
             } else {
                 this.createNotificationChannel(id, name, description, importance)
@@ -70,12 +75,9 @@ class DefaultNotificationRepository @Inject constructor(
         }
     }
 
-    override fun createNotification(channelId: String, title: String, header: String?, content: String, max: Int) {
+    override fun createNotification(id: Int, channelId: String, title: String, header: String?, content: String, max: Int) {
         try {
-            this.builder =
-                NotificationCompat.Builder(this.context, channelId)
-
-            this.builder = this.builder
+            val builder = NotificationCompat.Builder(this.context, channelId)
                 .setContentTitle(title)
                 .setContentText(content)
                 .setSmallIcon(R.drawable.ic_notifications)
@@ -85,24 +87,26 @@ class DefaultNotificationRepository @Inject constructor(
                         R.drawable.ic_notifications
                     )
                 )
-                .setPriority(NotificationManager.IMPORTANCE_DEFAULT)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(false)
                 .setOngoing(true)
-            if(header != null) {
-                this.builder = this.builder.setContentInfo(header)
+
+            if (header != null) {
+                builder.setContentInfo(header)
             }
-            if(max != -1) {
-                this.builder = this.builder.setProgress(max, 0, false)
+            if (max != -1) {
+                builder.setProgress(max, 0, false)
             }
+
+            this.builders[id] = builder
         } catch (ex: Exception) {
             this.createMessage(ex)
         }
     }
 
-
-
-    override fun addDeepLinkAction(callbackId: Int, title: String, url: String) {
+    override fun addDeepLinkAction(id: Int, callbackId: Int, title: String, url: String) {
         try {
+            val builder = this.builders[id] ?: return
             val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
                 addFlags(FLAG_ACTIVITY_NEW_TASK or FLAG_ACTIVITY_CLEAR_TASK)
             }
@@ -114,7 +118,7 @@ class DefaultNotificationRepository @Inject constructor(
                 PendingIntent.FLAG_IMMUTABLE
             )
 
-            this.builder.addAction(R.drawable.ic_notifications, title, pendingIntent)
+            builder.addAction(R.drawable.ic_notifications, title, pendingIntent)
         } catch (ex: Exception) {
             this.createMessage(ex)
         }
@@ -122,14 +126,15 @@ class DefaultNotificationRepository @Inject constructor(
 
     override fun updateNotification(id: Int, progress: Int, max: Int, message: String?) {
         try {
-            if(this.hasPerm()) {
-                if(progress != -1) {
-                    this.builder.setProgress(max, progress, false)
+            if (this.hasPerm()) {
+                val builder = this.builders[id] ?: return
+                if (progress != -1) {
+                    builder.setProgress(max, progress, false)
                 }
-                if(message != null) {
-                    this.builder.setContentText(message)
+                if (message != null) {
+                    builder.setContentText(message)
                 }
-                this.notificationManager.notify(id, this.builder.build())
+                this.notificationManager.notify(id, builder.build())
             }
         } catch (ex: Exception) {
             this.createMessage(ex)
@@ -138,8 +143,11 @@ class DefaultNotificationRepository @Inject constructor(
 
     override fun showNotification(id: Int) {
         try {
-            if(this.hasPerm()) {
-                this.notificationManager.notify(id, this.builder.build())
+            if (this.hasPerm()) {
+                val notification = getNotification(id)
+                if (notification != null) {
+                    this.notificationManager.notify(id, notification)
+                }
             }
         } catch (ex: Exception) {
             this.createMessage(ex)
@@ -147,7 +155,12 @@ class DefaultNotificationRepository @Inject constructor(
     }
 
     override fun stopNotification(id: Int) {
+        this.builders.remove(id)
         this.notificationManager.cancel(id)
+    }
+
+    override fun getNotification(id: Int): Notification? {
+        return this.builders[id]?.build()
     }
 
     override fun hasPerm(): Boolean {
@@ -163,11 +176,11 @@ class DefaultNotificationRepository @Inject constructor(
         channelId: String,
         name: String,
         description: String? = null,
-        importance: Int = NotificationManager.IMPORTANCE_HIGH) {
-
+        importance: Int = NotificationManager.IMPORTANCE_HIGH
+    ) {
         try {
             val channel = NotificationChannel(channelId, name, importance)
-            if(description != null) {
+            if (description != null) {
                 channel.description = description
             }
             this.notificationManager.createNotificationChannel(channel)
@@ -180,8 +193,8 @@ class DefaultNotificationRepository @Inject constructor(
         channelId: String,
         name: String,
         description: String? = null,
-        importance: Int = NotificationManager.IMPORTANCE_HIGH) {
-
+        importance: Int = NotificationManager.IMPORTANCE_HIGH
+    ) {
         try {
             val channel = this.notificationManager.getNotificationChannel(channelId)
             channel.name = name

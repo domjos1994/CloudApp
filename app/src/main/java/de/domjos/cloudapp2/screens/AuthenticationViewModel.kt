@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
+import de.domjos.cloudapp2.sync.repositories.LocalAccountRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
@@ -22,7 +23,8 @@ import javax.inject.Inject
 @HiltViewModel
 class AuthenticationViewModel @Inject constructor(
     private val authenticationRepository: AuthenticationRepository,
-    private val fileSystemRepository: FileSystemRepository
+    private val fileSystemRepository: FileSystemRepository,
+    private val localAccountRepository: LocalAccountRepository
 ) : ConnectivityViewModel() {
     private val _accountSwitched = MutableSharedFlow<Authentication>()
     val accountSwitched = _accountSwitched.asSharedFlow()
@@ -82,7 +84,10 @@ class AuthenticationViewModel @Inject constructor(
                 if(result != "" && result.toLongOrNull() == null) {
                     message.postValue(result)
                 } else if(result.toLongOrNull() != null) {
-                    onFinish(result.toLong())
+                    val id = result.toLong()
+                    authentication.id = id
+                    localAccountRepository.insertLocalAccount(authentication)
+                    onFinish(id)
                 }
             } catch (ex: Exception) {
                 super.printException(ex, authentication)
@@ -99,6 +104,8 @@ class AuthenticationViewModel @Inject constructor(
                 val result = authenticationRepository.update(authenticationRepository.updateServer(authentication, true), msg)
                 if(result != "") {
                     message.postValue(result)
+                } else {
+                    localAccountRepository.updateLocalAccount(authentication)
                 }
             } catch (ex: Exception) {
                 super.printException(ex, authentication)
@@ -110,6 +117,7 @@ class AuthenticationViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 authenticationRepository.delete(authentication)
+                localAccountRepository.deleteLocalAccount(authentication)
             } catch (ex: Exception) {
                 super.printException(ex, authentication)
             }

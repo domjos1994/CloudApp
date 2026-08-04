@@ -81,6 +81,7 @@ import kotlinx.coroutines.withContext
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
+import de.domjos.cloudapp2.components.AppForegroundState
 import de.domjos.cloudapp2.components.CloudAppMenu
 import de.domjos.cloudapp2.components.CloudAppNavHost
 import de.domjos.cloudapp2.components.Screen
@@ -98,6 +99,7 @@ class MainActivity : ComponentActivity() {
 
         // create splash-Screen
         installSplashScreen()
+        AppForegroundState.init()
 
         setContent {
             // initialize viewmodel
@@ -198,6 +200,7 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(true) {
                 viewModel.changeConnection()
+                viewModel.createAccountsIfNotExists()
                 viewModel.initAlarmManager(context, receiver)
                 viewModel.getSettings()
             }

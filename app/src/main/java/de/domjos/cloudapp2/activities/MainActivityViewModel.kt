@@ -21,9 +21,11 @@ import de.domjos.cloudapp2.core.data.repository.ToDoRepository
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.receiver.ServerSyncReceiver
+import de.domjos.cloudapp2.sync.repositories.LocalAccountRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -35,7 +37,8 @@ class MainActivityViewModel @Inject constructor(
     private val bookmarkRepository: BookmarkRepository,
     private val toDoRepository: ToDoRepository,
     private val roomRepository: RoomRepository,
-    private val settings: Settings
+    private val settings: Settings,
+    private val localAccountRepository: LocalAccountRepository
 ) : ConnectivityViewModel() {
     private val _visibilities = MutableStateFlow<Map<String, Boolean>>(mapOf())
     val visibilities: StateFlow<Map<String, Boolean>> get() = _visibilities
@@ -107,6 +110,14 @@ class MainActivityViewModel @Inject constructor(
                 }
             } catch (ex: Exception) {
                 super.printException(ex, _authentication)
+            }
+        }
+    }
+
+    fun createAccountsIfNotExists() {
+        viewModelScope.launch(Dispatchers.IO) {
+            authenticationRepository.authentications.first().forEach { authentication ->
+                localAccountRepository.insertLocalAccount(authentication)
             }
         }
     }
