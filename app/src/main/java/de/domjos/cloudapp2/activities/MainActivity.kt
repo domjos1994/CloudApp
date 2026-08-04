@@ -181,6 +181,8 @@ class MainActivity : ComponentActivity() {
                 AuthenticationDialog(
                     onSelectedChange = {
                         viewModel.changeConnection()
+                        hasAuthentications = viewModel.hasAuthentications()
+                        viewModel.init()
                         viewModel.cancelAlarmManager(context, receiver)
                         viewModel.initAlarmManager(context, receiver)
                     },
