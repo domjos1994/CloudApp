@@ -10,6 +10,7 @@ import android.app.Activity
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Binder
 import android.os.Build
 import android.os.Bundle
@@ -17,6 +18,7 @@ import android.os.IBinder
 import android.os.ResultReceiver
 import androidx.room.Room
 import dagger.hilt.android.AndroidEntryPoint
+import de.domjos.cloudapp2.components.AppForegroundState
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.data.repository.NotificationRepository
 import de.domjos.cloudapp2.core.db.DB
@@ -120,13 +122,27 @@ abstract class AbstractService : Service() {
             NotificationManager.IMPORTANCE_LOW
         )
         this.notificationRepository.createNotification(
-            "cloud_app_bg_service_channel",
+            this.getId(),
+            channelId,
             this.getTitle(),
             null,
             ""
         )
         this.notificationRepository.showNotification(this.getId())
         this.progress(0.0f, 100.0f, "")
+
+        val notification = this.notificationRepository.getNotification(this.getId())
+        if (notification != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(
+                    getId(),
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                )
+            } else {
+                startForeground(getId(), notification)
+            }
+        }
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -150,16 +166,20 @@ abstract class AbstractService : Service() {
                     _isBusy.value = false
                     notificationRepository.stopNotification(getId())
 
-                    val receiver = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        intent!!.getParcelableExtra("receiver", ResultReceiver::class.java)
+                    if(AppForegroundState.isForeground.value) {
+                        val receiver = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            intent!!.getParcelableExtra("receiver", ResultReceiver::class.java)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            intent!!.getParcelableExtra("receiver")
+                        }
+                        val bundle = Bundle().apply {
+                            putString("message", "Finished successfully")
+                        }
+                        receiver?.send(Activity.RESULT_OK, bundle)
                     } else {
-                        @Suppress("DEPRECATION")
-                        intent!!.getParcelableExtra("receiver")
+                        progress(100.0f, 100.0f, "Sync Finished")
                     }
-                    val bundle = Bundle().apply {
-                        putString("message", "Finished successfully")
-                    }
-                    receiver?.send(Activity.RESULT_OK, bundle)
 
                     after()
                 } catch (ex: Exception) {

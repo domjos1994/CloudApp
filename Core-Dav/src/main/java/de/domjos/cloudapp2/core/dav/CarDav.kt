@@ -56,20 +56,23 @@ class CarDav(url: String, private val userName: String, private val password: St
 
         if(this.sardine != null) {
             try {
-                this.sardine?.list(group.path)?.drop(1)?.forEach { davResource ->
-                    try {
-                        val cardPath = "${group.path}/${davResource.name}"
+                if(this.sardine?.exists(group.path) == true) {
+                    this.sardine?.list(group.path)?.drop(1)?.forEach { davResource ->
+                        try {
+                            val cardPath = "${group.path}/${davResource.name}"
 
-                        val inputStream = this.sardine?.get(cardPath, getHeader())
-                        val modified = this.sardine?.list(cardPath, 0)?.firstOrNull()?.modified?.time ?: -1L
-                        val tmp = Ezvcard.parse(inputStream).all()
-                        tmp.forEach { vCard ->
-                            lst.add(this.vcardToContact(vCard, cardPath, group.name, modified))
+                            val inputStream = this.sardine?.get(cardPath, getHeader())
+                            val modified = this.sardine?.list(cardPath, 0)?.firstOrNull()?.modified?.time ?: -1L
+                            val tmp = Ezvcard.parse(inputStream).all()
+                            tmp.forEach { vCard ->
+                                lst.add(this.vcardToContact(vCard, cardPath, group.name, modified))
+                            }
+                        } catch (ex: Exception) {
+                            println(ex.message)
                         }
-                    } catch (ex: Exception) {
-                        println(ex.message)
                     }
                 }
+
             } catch (ex: Exception) {
                 Log.e("Error", ex.message, ex)
             }

@@ -17,7 +17,9 @@ class AddressTypeConverter {
         val lst = mutableListOf<AddressType>()
         try {
             value.split(",").forEach { type ->
-                lst.add(AddressType.valueOf(type))
+                if(AddressType.entries.map { it.name }.contains(type)) {
+                    lst.add(AddressType.valueOf(type))
+                }
             }
         } catch (ex:Exception) {
             Log.e("Error", ex.message, ex)
