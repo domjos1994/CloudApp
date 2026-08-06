@@ -9,6 +9,6 @@
     android:contentAuthority="com.android.contacts"
     android:accountType="de.domjos.cloudapp2.account"
     android:userVisible="true"
-    android:supportsUploading="true"
+    android:supportsUploading="false"
     android:allowParallelSyncs="false"
     android:isAlwaysSyncable="true" />

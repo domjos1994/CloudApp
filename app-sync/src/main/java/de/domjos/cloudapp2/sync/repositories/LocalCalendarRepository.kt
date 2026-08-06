@@ -283,7 +283,7 @@ class LocalCalendarRepository @Inject constructor(
      * @param group the Group (Calendar)
      * @param authentication the Authentication (account)
      *
-     * @return  list of Lcal-Events
+     * @return  list of Local-Events
      */
     private fun getLocalCalendarEvents(group: Group, authentication: Authentication): List<CalendarEvent> {
         val events = mutableListOf<CalendarEvent>()
@@ -382,7 +382,7 @@ class LocalCalendarRepository @Inject constructor(
                 val ts = result[1]
 
                 // nothing changed
-                if(ts >= (event.lastUpdatedEventApp ?: -1)) {
+                if(ts >= (event.lastUpdatedEventApp ?: -1) && id != 0L) {
                     return
                 }
 
