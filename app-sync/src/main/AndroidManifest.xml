@@ -6,6 +6,9 @@
 
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
     <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
+
+    <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
     <uses-permission android:name="android.permission.AUTHENTICATE_ACCOUNTS" />
     <uses-permission android:name="android.permission.GET_ACCOUNTS" />
     <uses-permission
@@ -16,6 +19,18 @@
     <uses-permission android:name="android.permission.WRITE_CONTACTS"/>
 
     <application>
+        <service
+            android:name=".services.LocalContactService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.content.SyncAdapter" />
+            </intent-filter>
+
+            <!-- Metadaten-Datei, die den Sync-Adapter an ContactsContract bindet -->
+            <meta-data
+                android:name="android.content.SyncAdapter"
+                android:resource="@xml/sync_contacts" />
+        </service>
         <service
             android:name="de.domjos.cloudapp2.sync.services.AuthenticatorService"
             android:exported="false">
@@ -28,9 +43,6 @@
         </service>
         <service
             android:name=".services.LocalCalendarService"
-            android:exported="false" />
-        <service
-            android:name=".services.LocalContactService"
             android:exported="false" />
     </application>
 </manifest>
