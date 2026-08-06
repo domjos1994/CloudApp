@@ -148,8 +148,8 @@ sealed class Screen(
     object TasksScreen : Screen(
         id = TASKS,
         title = R.string.services,
-        selectedPainter = AppR.drawable.baseline_sync_24,
-        unselectedPainter = AppR.drawable.baseline_sync_24,
+        selectedPainter = AppR.drawable.baseline_electrical_services_24,
+        unselectedPainter = AppR.drawable.baseline_electrical_services_24,
         visibleInFooter = false
     )
 
