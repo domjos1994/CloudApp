@@ -206,6 +206,70 @@ class DefaultCalendarRepository @Inject constructor(
         return tmp
     }
 
+    fun getAllData(calendar: Long): List<CalendarEvent> {
+        val groups = groupDAO.getGroups(this.authentication?.id!!, Type.Calendar.toString())
+        var events = calendarEventDAO.getAll(this.authentication?.id!!)
+            .filter { i -> groups.map { it.id }.contains(i.groupId) }
+            .filter { i -> i.groupId == calendar }
+        events = events.map {
+            try {
+                if(it.attachmentPathLocal?.isNotEmpty() == true) {
+                    it.data = it.attachmentPathLocal?.readPath()
+                }
+            } catch (_: Exception) {}
+            it
+        }
+        val filteredEvents = mutableListOf<CalendarEvent>()
+        filteredEvents.addAll(events)
+        val allEvents = mutableListOf<CalendarEvent>()
+        filteredEvents.forEach { event ->
+            allEvents.addAll(addRecurrences(event))
+        }
+
+        val sequencedFiltered = mutableListOf<CalendarEvent>()
+        val uids = allEvents.map { it.uid }.toSet()
+        uids.forEach { uid ->
+            val events = allEvents.filter { it.uid == uid }
+            val root = filteredEvents.find { it.recurrence.isNotBlank() && it.uid == uid }
+            if(root != null) {
+                if(events.size > 1) {
+                    val map = mutableMapOf<Long, MutableList<CalendarEvent>>()
+                    events.sortedBy { it.recurrenceId?.time ?: it.from.time }.forEach { ev ->
+                        if(map.contains(ev.recurrenceId?.time ?: ev.from.time)) {
+                            map[ev.recurrenceId?.time ?: ev.from.time]!!.add(ev)
+                        } else {
+                            map[ev.recurrenceId?.time ?: ev.from.time] = mutableListOf(ev)
+                        }
+                    }
+
+
+                    map.forEach { (_, events) ->
+                        if(events.size == 1) {
+                            if(!this.isExcludedEvent(root, events.first())) {
+                                sequencedFiltered.add(events.first())
+                            }
+                        } else {
+                            val item = events
+                                .filter { it.recurrence.isEmpty() }.maxByOrNull { it.sequence }
+                            if(item != null) {
+                                if(!this.isExcludedEvent(root, item)) {
+                                    sequencedFiltered.add(item)
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if(!this.isExcludedEvent(root, events.first())) {
+                        sequencedFiltered.add(events.first())
+                    }
+                }
+            } else {
+                sequencedFiltered.addAll(events.filter { it.recurrenceId == null })
+            }
+        }
+        return sequencedFiltered
+    }
+
     private fun getAllData(calendar: Int, startTime: Long, endTime: Long): List<CalendarEvent> {
         val startCal = this.start(startTime)
         val endCal = this.end(endTime)
@@ -360,6 +424,226 @@ class DefaultCalendarRepository @Inject constructor(
         return isExcluded
     }
 
+    private fun addRecurrences(event: CalendarEvent): List<CalendarEvent> {
+        val recurrences = mutableListOf<CalendarEvent>()
+        if(event.recurrence.isEmpty()) {
+            recurrences.add(event)
+        } else {
+            try {
+                val req = event.recurrence
+                val type = req.split("(")[0].lowercase()
+                val items = req.split("),")[1]
+                val index = req.indexOf("(") + 1
+                val length = req.indexOf(")")
+                val recurItems = req.substring(index, length)
+
+                var interval = items.split(",")[0].trim().toInt()
+                val repeats = items.split(",")[1].trim().toInt()
+                var until = items.split(",")[2].trim().toLong()
+                val lst = try {
+                    recurItems.split(",").toList().map { it.trim().toInt() }
+                } catch (_: Exception) {
+                    listOf()
+                }
+
+
+
+                val last = Calendar.getInstance()
+                last.set(Calendar.YEAR, last.get(Calendar.YEAR) + 10)
+
+                interval = if(interval == -1) 1 else interval
+                until = if(until == 0L) last.timeInMillis else until
+                val calStart = Calendar.getInstance()
+
+                val calFrom = Calendar.getInstance()
+                calFrom.time = event.from
+                val calTo = Calendar.getInstance()
+                calTo.time = event.to
+                var currentFrom: Calendar = calFrom.clone() as Calendar
+
+                var count = 0
+                when(type) {
+                    "yearly" -> {
+                        while(currentFrom.time.before(Date(until))) {
+                            val currentTo = calTo.clone() as Calendar
+                            currentFrom = calFrom.clone() as Calendar
+                            currentTo.add(Calendar.YEAR, interval * count)
+                            currentFrom.add(Calendar.YEAR, interval * count)
+
+                            if(!currentFrom.time.before(Date(until))) {
+                                break
+                            }
+
+                            if (lst.isEmpty()) {
+                                val tmpEvent = event.copy()
+                                tmpEvent.from = currentFrom.time
+                                tmpEvent.to = currentTo.time
+
+                                if(currentFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                    !this.isExcludedEvent(event, tmpEvent)) {
+                                    recurrences.add(tmpEvent)
+                                }
+                                count++
+                            } else {
+                                lst.forEach { month ->
+                                    val tmpTo = currentTo.clone() as Calendar
+                                    val tmpFrom = currentFrom.clone() as Calendar
+                                    tmpTo.set(Calendar.MONTH, month)
+                                    tmpFrom.set(Calendar.MONTH, month)
+                                    val tmpEvent = event.copy()
+                                    tmpEvent.from = currentFrom.time
+                                    tmpEvent.to = currentTo.time
+
+                                    if(tmpFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                        !this.isExcludedEvent(event, tmpEvent)) {
+                                        recurrences.add(tmpEvent)
+                                    }
+
+                                }
+                                count++
+                            }
+                            if(repeats != -1 && repeats <= count) {
+                                break
+                            }
+                        }
+                    }
+                    "monthly" -> {
+                        while(currentFrom.time.before(Date(until))) {
+                            val currentTo = calTo.clone() as Calendar
+                            currentFrom = calFrom.clone() as Calendar
+                            currentTo.add(Calendar.MONTH, interval * count)
+                            currentFrom.add(Calendar.MONTH, interval * count)
+
+                            if(!currentFrom.time.before(Date(until))) {
+                                break
+                            }
+
+                            if (lst.isEmpty()) {
+                                val tmpEvent = event.copy()
+                                tmpEvent.from = currentFrom.time
+                                tmpEvent.to = currentTo.time
+
+                                if(currentFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                    !this.isExcludedEvent(event, tmpEvent)) {
+                                    recurrences.add(tmpEvent)
+                                }
+                                count++
+                            } else {
+                                lst.forEach { day ->
+                                    val tmpTo = currentTo.clone() as Calendar
+                                    val tmpFrom = currentFrom.clone() as Calendar
+                                    tmpTo.set(Calendar.DAY_OF_MONTH, day)
+                                    tmpFrom.set(Calendar.DAY_OF_MONTH, day)
+                                    val tmpEvent = event.copy()
+                                    tmpEvent.from = currentFrom.time
+                                    tmpEvent.to = currentTo.time
+
+                                    if(tmpFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                        !this.isExcludedEvent(event, tmpEvent)) {
+                                        recurrences.add(tmpEvent)
+                                    }
+                                }
+                                count++
+                            }
+                            if(repeats != -1 && repeats <= count) {
+                                break
+                            }
+                        }
+                    }
+                    "weekly" -> {
+                        while(currentFrom.time.before(Date(until))) {
+                            val currentTo = calTo.clone() as Calendar
+                            currentFrom = calFrom.clone() as Calendar
+                            currentTo.add(Calendar.DAY_OF_MONTH, interval * count * 7)
+                            currentFrom.add(Calendar.DAY_OF_MONTH, interval * count * 7)
+
+                            if(!currentFrom.time.before(Date(until))) {
+                                break
+                            }
+
+                            if (lst.isEmpty()) {
+                                val tmpEvent = event.copy()
+                                tmpEvent.from = currentFrom.time
+                                tmpEvent.to = currentTo.time
+
+                                if(currentFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                    !this.isExcludedEvent(event, tmpEvent)) {
+                                    recurrences.add(tmpEvent)
+                                }
+                                count++
+                            } else {
+                                lst.forEach { day ->
+                                    val tmpTo = currentTo.clone() as Calendar
+                                    val tmpFrom = currentFrom.clone() as Calendar
+                                    tmpTo.set(Calendar.DAY_OF_WEEK, day)
+                                    tmpFrom.set(Calendar.DAY_OF_WEEK, day)
+                                    val tmpEvent = event.copy()
+                                    tmpEvent.from = currentFrom.time
+                                    tmpEvent.to = currentTo.time
+
+                                    if(tmpFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                        !this.isExcludedEvent(event, tmpEvent)) {
+                                        recurrences.add(tmpEvent)
+                                    }
+                                }
+                                count++
+                            }
+                            if(repeats != -1 && repeats <= count) {
+                                break
+                            }
+                        }
+                    }
+                    "daily" -> {
+                        while(currentFrom.time.before(Date(until))) {
+                            val currentTo = calTo.clone() as Calendar
+                            currentFrom = calFrom.clone() as Calendar
+                            currentTo.add(Calendar.DAY_OF_MONTH, interval * count)
+                            currentFrom.add(Calendar.DAY_OF_MONTH, interval * count)
+
+                            if(!currentFrom.time.before(Date(until))) {
+                                break
+                            }
+
+                            if (lst.isEmpty()) {
+                                val tmpEvent = event.copy()
+                                tmpEvent.from = currentFrom.time
+                                tmpEvent.to = currentTo.time
+
+                                if(currentFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                    !this.isExcludedEvent(event, tmpEvent)) {
+                                    recurrences.add(tmpEvent)
+                                }
+                                count++
+                            } else {
+                                lst.forEach { day ->
+                                    val tmpTo = currentTo.clone() as Calendar
+                                    val tmpFrom = currentFrom.clone() as Calendar
+                                    tmpTo.set(Calendar.DAY_OF_WEEK, day)
+                                    tmpFrom.set(Calendar.DAY_OF_WEEK, day)
+                                    val tmpEvent = event.copy()
+                                    tmpEvent.from = currentFrom.time
+                                    tmpEvent.to = currentTo.time
+
+                                    if(tmpFrom.get(Calendar.YEAR) == calStart.get(Calendar.YEAR) &&
+                                        !this.isExcludedEvent(event, tmpEvent)) {
+                                        recurrences.add(tmpEvent)
+                                    }
+                                }
+                                count++
+                            }
+                            if(repeats != -1 && repeats <= count) {
+                                break
+                            }
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                recurrences.add(event)
+            }
+        }
+        return recurrences
+    }
+
     private fun addRecurrences(event: CalendarEvent, startTime: Long, endTime: Long): List<CalendarEvent> {
         val recurrences = mutableListOf<CalendarEvent>()
         if(event.recurrence.isEmpty()) {
@@ -403,6 +687,11 @@ class DefaultCalendarRepository @Inject constructor(
                             currentFrom = calFrom.clone() as Calendar
                             currentTo.add(Calendar.YEAR, interval * count)
                             currentFrom.add(Calendar.YEAR, interval * count)
+
+                            if(!currentFrom.time.before(Date(until))) {
+                                break
+                            }
+
                             if (lst.isEmpty()) {
                                 val tmpEvent = event.copy()
                                 tmpEvent.from = currentFrom.time
@@ -442,6 +731,11 @@ class DefaultCalendarRepository @Inject constructor(
                             currentFrom = calFrom.clone() as Calendar
                             currentTo.add(Calendar.MONTH, interval * count)
                             currentFrom.add(Calendar.MONTH, interval * count)
+
+                            if(!currentFrom.time.before(Date(until))) {
+                                break
+                            }
+
                             if (lst.isEmpty()) {
                                 val tmpEvent = event.copy()
                                 tmpEvent.from = currentFrom.time
@@ -480,6 +774,11 @@ class DefaultCalendarRepository @Inject constructor(
                             currentFrom = calFrom.clone() as Calendar
                             currentTo.add(Calendar.DAY_OF_MONTH, interval * count * 7)
                             currentFrom.add(Calendar.DAY_OF_MONTH, interval * count * 7)
+
+                            if(!currentFrom.time.before(Date(until))) {
+                                break
+                            }
+
                             if (lst.isEmpty()) {
                                 val tmpEvent = event.copy()
                                 tmpEvent.from = currentFrom.time
@@ -518,6 +817,11 @@ class DefaultCalendarRepository @Inject constructor(
                             currentFrom = calFrom.clone() as Calendar
                             currentTo.add(Calendar.DAY_OF_MONTH, interval * count)
                             currentFrom.add(Calendar.DAY_OF_MONTH, interval * count)
+
+                            if(!currentFrom.time.before(Date(until))) {
+                                break
+                            }
+
                             if (lst.isEmpty()) {
                                 val tmpEvent = event.copy()
                                 tmpEvent.from = currentFrom.time

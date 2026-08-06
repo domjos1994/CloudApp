@@ -221,7 +221,7 @@ class MainActivity : ComponentActivity() {
                     viewModel.cancelLocalCalendarAlarmManager(context)
                     viewModel.initLocalCalendarAlarmManager(context)
                 } else {
-                    viewModel.initLocalCalendarAlarmManager(context)
+                    viewModel.cancelLocalCalendarAlarmManager(context)
                 }
             }
 
