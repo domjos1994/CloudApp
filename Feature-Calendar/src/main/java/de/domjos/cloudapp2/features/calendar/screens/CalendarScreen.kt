@@ -476,7 +476,7 @@ fun PortraitScreen(
                                 },
                                 loading = loading,
                                 onLoadDetails = { element ->
-                                    calendarEvents.find { it.id == element.id.toLong() }!!
+                                    calendarEvents.find { it.id == element.id.toLong() }
                                 },
                                 onLoadList = {},
                                 detailsPane = { event -> DetailsPane(event, groups, colorForeground) },

@@ -91,7 +91,7 @@ import kotlin.time.Duration.Companion.milliseconds
 fun <T> CAListView(
     items: List<CAListItem>,
     onLoadList: () -> Unit,
-    onLoadDetails: (CAListItem) -> T,
+    onLoadDetails: (CAListItem) -> T?,
     colorForeground: Color,
     colorBackground: Color,
     modifier: Modifier = Modifier,
@@ -226,8 +226,18 @@ fun <T> CAListView(
                         }
                         HorizontalDivider(thickness = 1.dp, color = colorForeground)
                         Row {
-                            if(selectedItem.value != null) {
-                                detailsPane(onLoadDetails(selectedItem.value!!))
+                            val value = selectedItem.value
+                            if(value != null) {
+                                val item = onLoadDetails(value)
+                                if(item != null) {
+                                    detailsPane(item)
+                                } else {
+                                    LaunchedEffect(true) {
+                                        co.launch {
+                                            navigator.navigateBack()
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
