@@ -9,10 +9,12 @@ package de.domjos.cloudapp2.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -36,6 +38,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -84,7 +87,7 @@ fun ServiceScreen(
         .verticalScroll(rememberScrollState())) {
 
         Row(Modifier.background(colorBackground).fillMaxWidth()) {
-            Column(Modifier.padding(1.dp)) {
+            Column(Modifier.padding(5.dp)) {
                 Row {
                     Text(
                         text = stringResource(R.string.settings_regularity_header),
@@ -92,8 +95,8 @@ fun ServiceScreen(
                         fontWeight = FontWeight.Bold
                     )
                 }
-                Row(Modifier.padding(1.dp)) {
-                    Column(Modifier.weight(7f)) {
+                Row(Modifier.padding(1.dp).height(50.dp)) {
+                    Column(Modifier.padding(start = 3.dp).weight(7f).height(50.dp)) {
                         Slider(
                             value = time,
                             onValueChange = {
@@ -104,7 +107,11 @@ fun ServiceScreen(
                             steps = 46
                         )
                     }
-                    Column(Modifier.weight(2f)) {
+                    Column(
+                        modifier = Modifier.weight(2f).height(50.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         val rounded = time.roundToInt()
                         Text("$rounded min", color = colorForeground)
                     }

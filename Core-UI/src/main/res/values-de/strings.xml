@@ -22,7 +22,7 @@
     <string name="settings_theme_cloud_header">Cloud-Design anzeigen</string>
     <string name="settings_theme_cloud_mobile_title">Cloud-Design bei mobilen Daten</string>
     <string name="settings_theme_cloud_mobile_header">Cloud-Design anzeigen, wenn mbile Daten aktiviert sind</string>
-    <string name="settings_regularity_header">Zeitspanne der Server-Synchronisation (in Minuten)!</string>
+    <string name="settings_regularity_header">Zeitspanne der Synchronisation (in Minuten)!</string>
     <string name="settings_calendar_attachment_title">Pfad zu den Anhängen</string>
     <string name="settings_calendar_attachment_header">Pfad zum Ordner der Anhänge</string>
     <string name="settings_data_show_internal_title">Dateien in interner Anzeige</string>
