@@ -103,13 +103,11 @@ fun PermissionScreen(
                     arrayOf(android.Manifest.permission.POST_NOTIFICATIONS)
                 )
             }
-//            PermissionItem(
-//                stringResource(R.string.permissions_contacts_title),
-//                stringResource(R.string.permissions_contacts_summary),
-//                arrayOf(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.WRITE_CONTACTS)
-//            ) {
-//                viewModel.initContactSync(context, viewModel.getContactRegularitySetting())
-//            }
+            PermissionItem(
+                stringResource(R.string.permissions_contacts_title),
+                stringResource(R.string.permissions_contacts_summary),
+                arrayOf(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.WRITE_CONTACTS)
+            ) {}
             PermissionItem(
                 stringResource(R.string.permissions_calendar_title),
                 stringResource(R.string.permissions_calendar_summary),

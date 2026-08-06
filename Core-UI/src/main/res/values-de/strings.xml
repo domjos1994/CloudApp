@@ -306,6 +306,8 @@
     <string name="permissions_phone_summary">Um Nummern direkt zu wählen, werden dazu Berechtigungen benötigt</string>
     <string name="permissions_calendar_title">Optional: Kalender</string>
     <string name="permissions_calendar_summary">Um Kalender lokal zu synchronisieren, werden Berechtigungen benötigt!</string>
+    <string name="permissions_contacts_title">Optional: Kontakte</string>
+    <string name="permissions_contacts_summary">Um Kontakte lokal zu synchronisieren, werden Berechtigungen benötigt!</string>
 
     <string name="services">Hintergrund-Dienste</string>
 

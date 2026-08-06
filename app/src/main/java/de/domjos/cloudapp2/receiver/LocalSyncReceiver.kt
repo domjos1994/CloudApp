@@ -11,17 +11,21 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import de.domjos.cloudapp2.sync.services.LocalCalendarService
+import de.domjos.cloudapp2.sync.services.LocalContactService
 
-class LocalCalendarServiceReceiver : BroadcastReceiver() {
+class LocalSyncReceiver : BroadcastReceiver() {
     override fun onReceive(p0: Context?, p1: Intent?) {
         if(p1?.action != null && p1.action != "android.intent.action.BOOT_COMPLETED") {
             return
         }
 
         if(p0 != null) {
-            val serviceIntent = Intent(p0, LocalCalendarService::class.java)
 
-            ContextCompat.startForegroundService(p0, serviceIntent)
+            val calendarIntent = Intent(p0, LocalCalendarService::class.java)
+            ContextCompat.startForegroundService(p0, calendarIntent)
+
+            val contactsIntent = Intent(p0, LocalContactService::class.java)
+            ContextCompat.startForegroundService(p0, contactsIntent)
         }
     }
 }

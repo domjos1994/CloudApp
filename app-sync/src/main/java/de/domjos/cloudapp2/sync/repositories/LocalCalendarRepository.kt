@@ -47,7 +47,7 @@ import kotlin.math.abs
  * @param groupDAO the GroupDao
  * @param calendarEventDAO the CalendarEvent-Dao
  */
-class LocalCalendarRepository@Inject constructor(
+class LocalCalendarRepository @Inject constructor(
     private val context: Context,
     private val authenticationDAO: AuthenticationDAO,
     private val groupDAO: GroupDAO,

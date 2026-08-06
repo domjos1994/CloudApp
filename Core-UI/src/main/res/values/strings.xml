@@ -313,6 +313,8 @@
     <string name="permissions_phone_summary">To call contact from the widget you need to grant Phone-Permissions!</string>
     <string name="permissions_calendar_title">Optional: Calendar</string>
     <string name="permissions_calendar_summary">To synchronize your app-calendar with the local calendar!</string>
+    <string name="permissions_contacts_title">Optional: Contacts</string>
+    <string name="permissions_contacts_summary">To synchronize your app-contacts with the local contacts!</string>
 
     <string name="services">Background-Tasks</string>
 

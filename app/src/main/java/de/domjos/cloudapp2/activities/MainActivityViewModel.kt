@@ -20,7 +20,7 @@ import de.domjos.cloudapp2.core.data.repository.RoomRepository
 import de.domjos.cloudapp2.core.data.repository.ToDoRepository
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
-import de.domjos.cloudapp2.receiver.LocalCalendarServiceReceiver
+import de.domjos.cloudapp2.receiver.LocalSyncReceiver
 import de.domjos.cloudapp2.receiver.ServerSyncReceiver
 import de.domjos.cloudapp2.sync.repositories.LocalAccountRepository
 import kotlinx.coroutines.Dispatchers
@@ -192,7 +192,7 @@ class MainActivityViewModel @Inject constructor(
             try {
                 val millis = (settings.getSetting(Settings.serverSyncTime, 5.0f) * 60 * 1000).toLong()
                 val alarmManager = getAlarmManager(context)
-                val intent = Intent(context, LocalCalendarServiceReceiver::class.java)
+                val intent = Intent(context, LocalSyncReceiver::class.java)
                 val pIntent = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or FLAG_MUTABLE)
 
                 if(millis == 0L) {
@@ -211,7 +211,7 @@ class MainActivityViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val alarmManager = getAlarmManager(context)
-                val intent = Intent(context, LocalCalendarServiceReceiver::class.java)
+                val intent = Intent(context, LocalSyncReceiver::class.java)
                 val pIntent = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or FLAG_MUTABLE)
                 alarmManager.cancel(pIntent)
             } catch(ex: Exception) {
