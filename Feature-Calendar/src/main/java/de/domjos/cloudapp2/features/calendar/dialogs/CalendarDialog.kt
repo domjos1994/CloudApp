@@ -6,10 +6,8 @@
 
 package de.domjos.cloudapp2.features.calendar.dialogs
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
@@ -19,8 +17,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,7 +28,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.PreviewFontScale
-import androidx.compose.ui.unit.dp
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.components.CADatePickerDocked
 import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
@@ -40,6 +35,7 @@ import de.domjos.cloudapp2.core.ui.helper.Validator
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
+import de.domjos.cloudapp2.core.ui.components.CASwitch
 import de.domjos.cloudapp2.features.calendar.components.CAAttachmentItem
 import de.domjos.cloudapp2.features.calendar.screens.fakeEvent
 import java.io.File
@@ -59,7 +55,8 @@ fun EditDialog(
     onCreateFile: (CalendarEvent) -> String,
     canSelectCalendar: Boolean,
     colorForeground: Color,
-    colorBackground: Color) {
+    colorBackground: Color
+) {
 
     val id = event?.id ?: 0L
     val uid = event?.uid ?: ""
@@ -258,32 +255,15 @@ fun EditDialog(
                 isToValid = true
             }
         }
-        Row {
-            Column(
-                Modifier
-                    .weight(8f)
-                    .padding(5.dp)) {
-                Text(stringResource(R.string.calendar_whole_day), color = colorForeground)
-            }
-            Column(
-                Modifier
-                    .weight(2f)
-                    .padding(5.dp)
-            ) {
-                Switch(
-                    checked = wholeDay,
-                    onCheckedChange = {wholeDay = it},
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = colorForeground,
-                        uncheckedThumbColor = colorForeground,
-                        checkedBorderColor = colorForeground,
-                        uncheckedBorderColor = colorForeground,
-                        checkedTrackColor = colorBackground,
-                        uncheckedTrackColor = colorBackground
-                    )
-                )
-            }
-        }
+        CASwitch(
+            text = stringResource(R.string.calendar_whole_day),
+            value = wholeDay,
+            onValueChange = {
+                wholeDay = it
+            },
+            colorForeground = colorForeground,
+            colorBackground = colorBackground
+        )
         Row {
             OutlinedTextField(
                 value = description,
