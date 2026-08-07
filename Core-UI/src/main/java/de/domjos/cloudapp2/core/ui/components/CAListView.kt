@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.datasource.LoremIpsum
@@ -474,6 +475,7 @@ private fun ListItem(
                     text = element.title,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
+                    textDecoration = if(element.selected) TextDecoration.Underline else TextDecoration.None,
                     color = colorForeground,
                     modifier = Modifier.basicMarquee()
                 )

@@ -222,13 +222,18 @@ fun DataDialog(
         Column(modifier = Modifier
             .padding(5.dp)) {
 
+            var selected by remember { mutableStateOf<Item?>(null) }
+
             val dataItems = items.map { item ->
                 dataItem(
                     item = item,
                     parentItem = parentItem,
                     colorBackground = colorBackground,
                     colorForeground = colorForeground,
-                    onClick = onClick,
+                    onClick = { a, b ->
+                        selected = a
+                        onClick(a, b)
+                    },
                     onExists = {true},
                     onDelete = {},
                     onInsertShare = {_,_->},
@@ -239,7 +244,8 @@ fun DataDialog(
                     onSetCopyOrMove = {_,_->},
                     onReload = {
                         onClick(parentItem) {}
-                    }
+                    },
+                    selected = item.path == (selected?.path ?: "")
                 )
             }
             CAListView(
@@ -554,7 +560,8 @@ fun dataItem(
     onShowFolderDialog: (Item) -> Unit,
     getImage: (String) -> Bitmap?,
     copyStringToClipBoard: (String) -> Unit,
-    readOnly: Boolean = false
+    readOnly: Boolean = false,
+    selected: Boolean = false
 ): CAListItem {
     val showDeleteDialog = remember { mutableStateOf(false) }
     val showShareDialog = remember { mutableStateOf(false) }
@@ -578,7 +585,7 @@ fun dataItem(
         )
     }
 
-    val action = {
+    val action: () -> Unit = {
         onClick(item) {
             if (!item.directory && onExists(item)) {
                 downloaded = true
@@ -694,6 +701,7 @@ fun dataItem(
         painter = painterResource(id),
         icons = icons
     )
+    listItem.selected = selected
     if(item.name != "..") {
         listItem.customDescription = {
             Text(text = it, color = colorForeground, fontSize = 12.sp, fontStyle = FontStyle.Italic, modifier = Modifier.basicMarquee())
