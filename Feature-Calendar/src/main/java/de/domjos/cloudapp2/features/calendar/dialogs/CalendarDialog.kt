@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.features.calendar.dialogs
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.PreviewFontScale
@@ -35,8 +37,10 @@ import de.domjos.cloudapp2.core.ui.helper.Validator
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
+import de.domjos.cloudapp2.core.ui.components.CADropDown
 import de.domjos.cloudapp2.core.ui.components.CASwitch
 import de.domjos.cloudapp2.features.calendar.components.CAAttachmentItem
+import de.domjos.cloudapp2.features.calendar.model.STATUS
 import de.domjos.cloudapp2.features.calendar.screens.fakeEvent
 import java.io.File
 import java.util.Calendar
@@ -63,6 +67,13 @@ fun EditDialog(
     val path = event?.path ?: ""
     val recurrence = event?.recurrence ?: ""
 
+    val context = LocalContext.current
+
+    @SuppressLint("LocalContextGetResourceValueCall")
+    val getString: (Int) -> String = {
+        context.getString(it)
+    }
+
     var title by remember { mutableStateOf(TextFieldValue(event?.title ?: "")) }
     var isTitleValid by remember { mutableStateOf(event?.title?.isNotEmpty() == true) }
 
@@ -76,7 +87,7 @@ fun EditDialog(
 
     var description by remember { mutableStateOf(TextFieldValue(event?.description ?: "")) }
     var location by remember { mutableStateOf(TextFieldValue(event?.location ?: "")) }
-    var confirmation by remember { mutableStateOf(TextFieldValue(event?.confirmation ?: "")) }
+    var confirmation by remember { mutableStateOf(event?.confirmation ?: "") }
     var categories by remember { mutableStateOf(TextFieldValue(event?.categories ?: "")) }
     var calendar by remember {
         mutableStateOf(
@@ -119,7 +130,7 @@ fun EditDialog(
                 title = title.text,
                 location = location.text,
                 description = description.text,
-                confirmation = confirmation.text,
+                confirmation = confirmation,
                 categories = categories.text,
                 recurrence = "",
                 attachmentPathServer = if(attachmentPath!=null) File(attachmentPath!!).name else "",
@@ -168,7 +179,7 @@ fun EditDialog(
                         title = title.text,
                         location = location.text,
                         description = description.text,
-                        confirmation = confirmation.text,
+                        confirmation = confirmation,
                         categories = categories.text,
                         recurrence = "",
                         attachmentPathServer = if(attachmentPath!=null) File(attachmentPath!!).name else "",
@@ -301,21 +312,14 @@ fun EditDialog(
             )
         }
         Row {
-            OutlinedTextField(
-                value = confirmation,
-                trailingIcon = {
-                    IconButton(onClick = { confirmation = TextFieldValue("") }) {
-                        Icon(Icons.Default.Clear,
-                            contentDescription = stringResource(R.string.sys_clear_text)
-                        )
-                    }
-                },
-                onValueChange = {
-                    confirmation = it
-                },
-                label = { Text(stringResource(id = R.string.calendar_confirmation)) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = scheme
+            CADropDown(
+                initial = STATUS.getValue(confirmation),
+                items = STATUS.entries.toList(),
+                propertyLabel = {getString(it.resId) },
+                onSelected = { confirmation = it.name },
+                label = stringResource(R.string.calendar_confirmation),
+                colorForeground = colorForeground,
+                colorBackground = colorBackground
             )
         }
         Row {

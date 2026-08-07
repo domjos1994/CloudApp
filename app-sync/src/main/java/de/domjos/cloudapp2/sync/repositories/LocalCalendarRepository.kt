@@ -473,7 +473,7 @@ class LocalCalendarRepository @Inject constructor(
 
                     // convert confirmation to status
                     when(event.confirmation.trim().lowercase()) {
-                        "canceled" ->  put(CalendarContract.Events.STATUS, 2)
+                        "cancelled" ->  put(CalendarContract.Events.STATUS, 2)
                         "confirmed" -> put(CalendarContract.Events.STATUS, 1)
                         else -> put(CalendarContract.Events.STATUS, 0)
                     }

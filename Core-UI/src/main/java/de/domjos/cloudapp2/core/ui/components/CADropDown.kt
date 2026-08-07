@@ -2,18 +2,11 @@
 
 package de.domjos.cloudapp2.core.ui.components
 
+import android.annotation.SuppressLint
 import android.content.res.Configuration
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
@@ -28,14 +21,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 
@@ -114,77 +105,58 @@ fun <T> CADropDown(
 ) {
     var expanded by remember { mutableStateOf(false) }
     var selectedItem by remember { mutableStateOf(initial) }
+    var strSelectedItem by remember { mutableStateOf(propertyLabel(initial)) }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .wrapContentSize(Alignment.TopEnd)
-            .padding(1.dp)
-            .height(50.dp)
             .background(colorBackground)
     ) {
-        Row {
-            Column(
-                Modifier
-                    .weight(4f)
-                    .padding(start = 5.dp)
-                    .height(50.dp),
-                verticalArrangement = Arrangement.Center) {
-                Text(
-                    label,
-                    fontWeight = FontWeight.Normal,
-                    color = colorForeground
-                )
-            }
-
-            Column(
-                Modifier
-                    .weight(7f)
-                    .height(50.dp)
-                    .border(1.dp, colorForeground, shape = RoundedCornerShape(8f))) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(
-                        Modifier.weight(8f),
-                        horizontalAlignment = Alignment.End) {
-                        Text(
-                            selectedItem.toString(),
-                            fontWeight = FontWeight.Normal,
-                            color = colorForeground
-                        )
-                    }
-                    Column(
-                        Modifier.weight(2f),
-                        horizontalAlignment = Alignment.End) {
-
-                        IconButton(
-                            onClick = { expanded = !expanded },
-                            modifier = Modifier.testTag("DropDownIcon")) {
-                            Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = "More",
-                                Modifier
-                                    .height(50.dp)
-                                    .width(50.dp),
-                                colorForeground
-                            )
-                        }
-                    }
+        OutlinedTextField(
+            value = strSelectedItem,
+            onValueChange = {
+                strSelectedItem = it
+            },
+            label = {Text(label, color = colorForeground)},
+            trailingIcon = {
+                IconButton(
+                    onClick = { expanded = !expanded },
+                    modifier = Modifier.testTag("DropDownIcon")
+                ) {
+                    Icon(
+                        Icons.Default.ArrowDropDown,
+                        stringResource(R.string.sys_dropdown_open),
+                        tint = colorForeground
+                    )
                 }
-            }
-        }
-
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = colorForeground,
+                unfocusedTextColor = colorForeground,
+                focusedSupportingTextColor = colorForeground,
+                unfocusedSupportingTextColor = colorForeground,
+                focusedBorderColor = colorForeground,
+                unfocusedBorderColor = colorForeground
+            ),
+            modifier = Modifier.fillMaxWidth(),
+            readOnly = true
+        )
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
             items.forEach {
                 DropdownMenuItem(
-                    text = { Text(propertyLabel(it)) },
+                    text = {
+                        Text(propertyLabel(it))
+                    },
                     onClick = {
                         onSelected(it)
+                        strSelectedItem = propertyLabel(it)
                         selectedItem = if(it=="") initial else it
                         expanded = !expanded
-                    })
+                    }
+                )
             }
         }
     }
@@ -196,5 +168,45 @@ fun <T> CADropDown(
 private fun CADropDownPreview() {
     CloudAppTheme {
         CADropDown(listOf("Item 1", "Item 2", "Item 3"), initial = "Item 1", {}, label = "Test")
+    }
+}
+
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Composable
+private fun CAGenericDropDownPreview() {
+    val context = LocalContext.current
+    @SuppressLint("LocalContextGetResourceValueCall")
+    val getString: (Int) -> String = {
+        context.getString(it)
+    }
+    var confirmation by remember { mutableStateOf("") }
+
+    CloudAppTheme {
+        CADropDown(
+            initial = TempSTATUS.getValue(confirmation),
+            items = TempSTATUS.entries.toList(),
+            propertyLabel = {getString(it.resId) },
+            onSelected = { confirmation = it.name },
+            label = stringResource(R.string.calendar_confirmation),
+            colorForeground = Color.White,
+            colorBackground = Color.Blue
+        )
+        Text(confirmation)
+    }
+}
+
+enum class TempSTATUS(val resId: Int) {
+    TENTATIVE(R.string.calendar_status_tentative),
+    CONFIRMED(R.string.calendar_status_confirmed),
+    CANCELLED(R.string.calendar_status_cancelled);
+
+    companion object {
+        fun getValue(value: String): TempSTATUS {
+            try {
+                return TempSTATUS.valueOf(value)
+            } catch (_: Exception) {}
+            return TENTATIVE
+        }
     }
 }
