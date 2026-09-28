@@ -6,23 +6,11 @@ volumes:
 networks:
   cloud:
     driver: bridge
-
-x-nextcloud-base: &nextcloud-base
-  restart: unless-stopped
-  networks:
-    - cloud
-  volumes:
-    - ./hooks:/docker-entrypoint-hooks.d
-  environment:
-    - NEXTCLOUD_ADMIN_USER=${USER}
-    - NEXTCLOUD_ADMIN_PASSWORD=${PASSWORD}
-    - OVERWRITEPROTOCOL=https
-    - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
-    - NC_default_phone_region=DE # Replace 'DE' with your 2-letter ISO country code
-
 services:
   nextCloud35:
-    <<: *nextcloud-base
+    restart: unless-stopped
+    networks:
+      - cloud
     image: nextcloud:${N35_VERSION}-apache
     container_name: nextCloud35
     profiles: [- n35, - all]
@@ -40,7 +28,9 @@ services:
       - NC_default_phone_region=DE
 
   nextCloud34:
-    <<: *nextcloud-base
+    restart: unless-stopped
+    networks:
+      - cloud
     image: nextcloud:${N34_VERSION}-apache
     container_name: nextCloud34
     profiles: [- n34, - all]
@@ -58,7 +48,9 @@ services:
       - NC_default_phone_region=DE
 
   nextCloud33:
-    <<: *nextcloud-base
+    restart: unless-stopped
+    networks:
+      - cloud
     image: nextcloud:${N33_VERSION}-apache
     container_name: nextCloud33
     profiles: [- n33, - all]
@@ -76,7 +68,9 @@ services:
       - NC_default_phone_region=DE
 
   nextCloud32:
-    <<: *nextcloud-base
+    restart: unless-stopped
+    networks:
+      - cloud
     image: nextcloud:${N32_VERSION}-apache
     container_name: nextCloud32
     profiles: [- n32, - all]
