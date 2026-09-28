@@ -11,4 +11,3 @@ php /var/www/html/occ app:install spreed
 php /var/www/html/occ app:install polls
 php /var/www/html/occ app:install passwords
 php /var/www/html/occ user:add --display-name="$NEW_USER" --password-from-env --group='users' $NEW_USER_NAME
-php /var/www/html/occ config:system:set trusted_domains 1 --value='10.0.2.2'
