@@ -22,16 +22,16 @@ services:
       - nextCloud_35:/var/www/html
       - ./hooks:/docker-entrypoint-hooks.d
     environment:
-      - NEXTCLOUD_ADMIN_USER=${USER}
-      - NEXTCLOUD_ADMIN_PASSWORD=${PASSWORD}
+      - NEXTCLOUD_ADMIN_USER=${NC_USER}
+      - NEXTCLOUD_ADMIN_PASSWORD=${NC_PASSWORD}
       - SQLITE_DATABASE=nc35.db
-      - NEXTCLOUD_TRUSTED_DOMAINS=n35.${BASE_URL}
+      - NEXTCLOUD_TRUSTED_DOMAINS=n35.${NC_BASE_URL}
       - OVERWRITEPROTOCOL=https
       - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
       - NC_default_phone_region=DE
-      - NEW_USER=${NAME2}
-      - NEW_USER_NAME=${USER2}
-      - NEW_USER_PASSWORD=${PASSWORD2}
+      - NEW_USER=${NC_NAME2}
+      - NEW_USER_NAME=${NC_USER2}
+      - NEW_USER_PASSWORD=${NC_PASSWORD2}
   nextCloud34:
     image: nextcloud:${N34_VERSION}-apache
     container_name: nextCloud34
@@ -47,16 +47,16 @@ services:
       - nextCloud_34:/var/www/html
       - ./hooks:/docker-entrypoint-hooks.d
     environment:
-      - NEXTCLOUD_ADMIN_USER=${USER}
-      - NEXTCLOUD_ADMIN_PASSWORD=${PASSWORD}
+      - NEXTCLOUD_ADMIN_USER=${NC_USER}
+      - NEXTCLOUD_ADMIN_PASSWORD=${NC_PASSWORD}
       - SQLITE_DATABASE=nc34.db
-      - NEXTCLOUD_TRUSTED_DOMAINS=n34.${BASE_URL}
+      - NEXTCLOUD_TRUSTED_DOMAINS=n34.${NC_BASE_URL}
       - OVERWRITEPROTOCOL=https
       - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
       - NC_default_phone_region=DE
-      - NEW_USER=${NAME2}
-      - NEW_USER_NAME=${USER2}
-      - NEW_USER_PASSWORD=${PASSWORD2}
+      - NEW_USER=${NC_NAME2}
+      - NEW_USER_NAME=${NC_USER2}
+      - NEW_USER_PASSWORD=${NC_PASSWORD2}
   nextCloud33:
     image: nextcloud:${N33_VERSION}-apache
     container_name: nextCloud33
@@ -72,16 +72,16 @@ services:
       - nextCloud_33:/var/www/html
       - ./hooks:/docker-entrypoint-hooks.d
     environment:
-      - NEXTCLOUD_ADMIN_USER=${USER}
-      - NEXTCLOUD_ADMIN_PASSWORD=${PASSWORD}
+      - NEXTCLOUD_ADMIN_USER=${NC_USER}
+      - NEXTCLOUD_ADMIN_PASSWORD=${NC_PASSWORD}
       - SQLITE_DATABASE=nc33.db
-      - NEXTCLOUD_TRUSTED_DOMAINS=n33.${BASE_URL}
+      - NEXTCLOUD_TRUSTED_DOMAINS=n33.${NC_BASE_URL}
       - OVERWRITEPROTOCOL=https
       - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
       - NC_default_phone_region=DE
-      - NEW_USER=${NAME2}
-      - NEW_USER_NAME=${USER2}
-      - NEW_USER_PASSWORD=${PASSWORD2}
+      - NEW_USER=${NC_NAME2}
+      - NEW_USER_NAME=${NC_USER2}
+      - NEW_USER_PASSWORD=${NC_PASSWORD2}
   nextCloud32:
     image: nextcloud:${N32_VERSION}-apache
     container_name: nextCloud32
@@ -97,13 +97,13 @@ services:
       - nextCloud_32:/var/www/html
       - ./hooks:/docker-entrypoint-hooks.d
     environment:
-      - NEXTCLOUD_ADMIN_USER=${USER}
-      - NEXTCLOUD_ADMIN_PASSWORD=${PASSWORD}
-      - SQLITE_DATABASE=nc32.db
-      - NEXTCLOUD_TRUSTED_DOMAINS=n32.${BASE_URL}
+      - NEXTCLOUD_ADMIN_USER=${NC_USER}
+      - NEXTCLOUD_ADMIN_PASSWORD=${NC_PASSWORD}
+      - SQLITE_DATABASE=nc32
+      - NEXTCLOUD_TRUSTED_DOMAINS=n32.${NC_BASE_URL}
       - OVERWRITEPROTOCOL=https
       - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
       - NC_default_phone_region=DE
-      - NEW_USER=${NAME2}
-      - NEW_USER_NAME=${USER2}
-      - NEW_USER_PASSWORD=${PASSWORD2}
+      - NEW_USER=${NC_NAME2}
+      - NEW_USER_NAME=${NC_USER2}
+      - NEW_USER_PASSWORD=${NC_PASSWORD2}
