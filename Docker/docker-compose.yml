@@ -9,7 +9,7 @@ networks:
     driver: bridge
 services:
   nextCloud35:
-    image: nextcloud:35.0.1-apache
+    image: nextcloud:${N35_VERSION}-apache
     container_name: nextCloud35
     profiles:
       - n35
@@ -26,8 +26,9 @@ services:
       - NEXTCLOUD_ADMIN_USER=admin
       - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
       - SQLITE_DATABASE=nc35.db
+      - NEXTCLOUD_TRUSTED_DOMAINS=https://n35.${BASE_URL}
   nextCloud34:
-    image: nextcloud:34.0.4-apache
+    image: nextcloud:${N34_VERSION}-apache
     container_name: nextCloud34
     profiles:
       - n34
@@ -44,8 +45,9 @@ services:
       - NEXTCLOUD_ADMIN_USER=admin
       - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
       - SQLITE_DATABASE=nc34.db
+      - NEXTCLOUD_TRUSTED_DOMAINS=https://n34.${BASE_URL}
   nextCloud33:
-    image: nextcloud:33.0.9-apache
+    image: nextcloud:${N33_VERSION}-apache
     container_name: nextCloud33
     profiles:
       - n33
@@ -62,8 +64,9 @@ services:
       - NEXTCLOUD_ADMIN_USER=admin
       - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
       - SQLITE_DATABASE=nc33.db
+      - NEXTCLOUD_TRUSTED_DOMAINS=https://n33.${BASE_URL}
   nextCloud32:
-    image: nextcloud:32.0.15-apache
+    image: nextcloud:${N32_VERSION}-apache
     container_name: nextCloud32
     profiles:
       - n32
@@ -80,8 +83,9 @@ services:
       - NEXTCLOUD_ADMIN_USER=admin
       - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
       - SQLITE_DATABASE=nc32.db
+      - NEXTCLOUD_TRUSTED_DOMAINS=https://n32.${BASE_URL}
   nextCloud31:
-    image: nextcloud:31.0.14-apache
+    image: nextcloud:${N31_VERSION}-apache
     container_name: nextCloud31
     profiles:
       - n31
@@ -98,3 +102,4 @@ services:
       - NEXTCLOUD_ADMIN_USER=admin
       - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
       - SQLITE_DATABASE=nc31.db
+      - NEXTCLOUD_TRUSTED_DOMAINS=https://n31.${BASE_URL}
