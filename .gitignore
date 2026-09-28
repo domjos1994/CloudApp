@@ -24,3 +24,4 @@ Reports/**/Html
 http-client.private.env.json
 credentials.properties
 .idea/httpRequests/**
+.env
