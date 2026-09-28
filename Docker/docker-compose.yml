@@ -3,103 +3,92 @@ volumes:
   nextCloud_34:
   nextCloud_33:
   nextCloud_32:
-  nextCloud_31:
 networks:
   cloud:
     driver: bridge
+
+x-nextcloud-base: &nextcloud-base
+  restart: unless-stopped
+  networks:
+    - cloud
+  volumes:
+    - ./hooks:/docker-entrypoint-hooks.d
+  environment:
+    - NEXTCLOUD_ADMIN_USER=${USER}
+    - NEXTCLOUD_ADMIN_PASSWORD=${PASSWORD}
+    - OVERWRITEPROTOCOL=https
+    - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
+    - NC_default_phone_region=DE # Replace 'DE' with your 2-letter ISO country code
+
 services:
   nextCloud35:
+    <<: *nextcloud-base
     image: nextcloud:${N35_VERSION}-apache
     container_name: nextCloud35
-    profiles:
-      - n35
-      - all
-    restart: unless-stopped
-    networks:
-      - cloud
-    ports:
-      - "8035:80"
+    profiles: [- n35, - all]
+    ports: [- "8035:80"]
     volumes:
       - nextCloud_35:/var/www/html
       - ./hooks:/docker-entrypoint-hooks.d
     environment:
-      - NEXTCLOUD_ADMIN_USER=admin
-      - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
+      - NEXTCLOUD_ADMIN_USER=${USER}
+      - NEXTCLOUD_ADMIN_PASSWORD=${PASSWORD}
       - SQLITE_DATABASE=nc35.db
-      - NEXTCLOUD_TRUSTED_DOMAINS=https://n35.${BASE_URL}
+      - NEXTCLOUD_TRUSTED_DOMAINS=n35.${BASE_URL}
+      - OVERWRITEPROTOCOL=https
+      - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
+      - NC_default_phone_region=DE
+
   nextCloud34:
+    <<: *nextcloud-base
     image: nextcloud:${N34_VERSION}-apache
     container_name: nextCloud34
-    profiles:
-      - n34
-      - all
-    restart: unless-stopped
-    networks:
-      - cloud
-    ports:
-      - "8034:80"
+    profiles: [- n34, - all]
+    ports: [- "8034:80"]
     volumes:
       - nextCloud_34:/var/www/html
       - ./hooks:/docker-entrypoint-hooks.d
     environment:
-      - NEXTCLOUD_ADMIN_USER=admin
-      - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
+      - NEXTCLOUD_ADMIN_USER=${USER}
+      - NEXTCLOUD_ADMIN_PASSWORD=${PASSWORD}
       - SQLITE_DATABASE=nc34.db
-      - NEXTCLOUD_TRUSTED_DOMAINS=https://n34.${BASE_URL}
+      - NEXTCLOUD_TRUSTED_DOMAINS=n34.${BASE_URL}
+      - OVERWRITEPROTOCOL=https
+      - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
+      - NC_default_phone_region=DE
+
   nextCloud33:
+    <<: *nextcloud-base
     image: nextcloud:${N33_VERSION}-apache
     container_name: nextCloud33
-    profiles:
-      - n33
-      - all
-    restart: unless-stopped
-    networks:
-      - cloud
-    ports:
-      - "8033:80"
+    profiles: [- n33, - all]
+    ports: [- "8033:80"]
     volumes:
       - nextCloud_33:/var/www/html
       - ./hooks:/docker-entrypoint-hooks.d
     environment:
-      - NEXTCLOUD_ADMIN_USER=admin
-      - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
+      - NEXTCLOUD_ADMIN_USER=${USER}
+      - NEXTCLOUD_ADMIN_PASSWORD=${PASSWORD}
       - SQLITE_DATABASE=nc33.db
-      - NEXTCLOUD_TRUSTED_DOMAINS=https://n33.${BASE_URL}
+      - NEXTCLOUD_TRUSTED_DOMAINS=n33.${BASE_URL}
+      - OVERWRITEPROTOCOL=https
+      - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
+      - NC_default_phone_region=DE
+
   nextCloud32:
+    <<: *nextcloud-base
     image: nextcloud:${N32_VERSION}-apache
     container_name: nextCloud32
-    profiles:
-      - n32
-      - all
-    restart: unless-stopped
-    networks: 
-      - cloud
-    ports:
-      - "8032:80"
+    profiles: [- n32, - all]
+    ports: [- "8032:80"]
     volumes:
       - nextCloud_32:/var/www/html
       - ./hooks:/docker-entrypoint-hooks.d
     environment:
-      - NEXTCLOUD_ADMIN_USER=admin
-      - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
+      - NEXTCLOUD_ADMIN_USER=${USER}
+      - NEXTCLOUD_ADMIN_PASSWORD=${PASSWORD}
       - SQLITE_DATABASE=nc32.db
-      - NEXTCLOUD_TRUSTED_DOMAINS=https://n32.${BASE_URL}
-  nextCloud31:
-    image: nextcloud:${N31_VERSION}-apache
-    container_name: nextCloud31
-    profiles:
-      - n31
-      - all
-    restart: unless-stopped
-    networks:
-      - cloud
-    ports:
-      - "8031:80"
-    volumes:
-      - nextCloud_31:/var/www/html
-      - ./hooks:/docker-entrypoint-hooks.d
-    environment:
-      - NEXTCLOUD_ADMIN_USER=admin
-      - NEXTCLOUD_ADMIN_PASSWORD=adminadmin1234
-      - SQLITE_DATABASE=nc31.db
-      - NEXTCLOUD_TRUSTED_DOMAINS=https://n31.${BASE_URL}
+      - NEXTCLOUD_TRUSTED_DOMAINS=n32.${BASE_URL}
+      - OVERWRITEPROTOCOL=https
+      - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
+      - NC_default_phone_region=DE
