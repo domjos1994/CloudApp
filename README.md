@@ -7,3 +7,10 @@ Connect Your Nextcloud-Account and control your Data with this App.
 - Contacts
 - Todos
 - Chats
+
+## Build docker images
+```bat
+
+cd Docker
+.\compose.bat
+```

@@ -4,5 +4,4 @@
 # General Public License V3.
 #
 
-cd "Core-Testing/nextcloud-docker"
-docker compose up
+docker compose --profile all --env-file ../.env up -d

@@ -29,6 +29,9 @@ services:
       - OVERWRITEPROTOCOL=https
       - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
       - NC_default_phone_region=DE
+      - NEW_USER=${NAME2}
+      - NEW_USER_NAME=${USER2}
+      - NEW_USER_PASSWORD=${PASSWORD2}
   nextCloud34:
     image: nextcloud:${N34_VERSION}-apache
     container_name: nextCloud34
@@ -51,6 +54,9 @@ services:
       - OVERWRITEPROTOCOL=https
       - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
       - NC_default_phone_region=DE
+      - NEW_USER=${NAME2}
+      - NEW_USER_NAME=${USER2}
+      - NEW_USER_PASSWORD=${PASSWORD2}
   nextCloud33:
     image: nextcloud:${N33_VERSION}-apache
     container_name: nextCloud33
@@ -73,6 +79,9 @@ services:
       - OVERWRITEPROTOCOL=https
       - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
       - NC_default_phone_region=DE
+      - NEW_USER=${NAME2}
+      - NEW_USER_NAME=${USER2}
+      - NEW_USER_PASSWORD=${PASSWORD2}
   nextCloud32:
     image: nextcloud:${N32_VERSION}-apache
     container_name: nextCloud32
@@ -95,3 +104,6 @@ services:
       - OVERWRITEPROTOCOL=https
       - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
       - NC_default_phone_region=DE
+      - NEW_USER=${NAME2}
+      - NEW_USER_NAME=${USER2}
+      - NEW_USER_PASSWORD=${PASSWORD2}

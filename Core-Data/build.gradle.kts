@@ -18,11 +18,11 @@ android {
         val properties = project.readProperties()
         val version = project.findProperty("profile")?.toString() ?: rootProject.extra["default_nc"].toString()
         buildConfigField("String", "url", "\"${properties.getProperty(version)}\"")
-        buildConfigField("String", "username", "\"${properties.getProperty("username")}\"")
-        buildConfigField("String", "password", "\"${properties.getProperty("password")}\"")
-        buildConfigField("String", "username2", "\"${properties.getProperty("username2")}\"")
-        buildConfigField("String", "password2", "\"${properties.getProperty("password2")}\"")
-        buildConfigField("String", "name2", "\"${properties.getProperty("name2")}\"")
+        buildConfigField("String", "username", "\"${properties.getProperty("USER")}\"")
+        buildConfigField("String", "password", "\"${properties.getProperty("PASSWORD")}\"")
+        buildConfigField("String", "username2", "\"${properties.getProperty("USER2")}\"")
+        buildConfigField("String", "password2", "\"${properties.getProperty("PASSWORD2")}\"")
+        buildConfigField("String", "name2", "\"${properties.getProperty("NAME2")}\"")
     }
 
     buildTypes {

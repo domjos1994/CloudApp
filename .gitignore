@@ -22,6 +22,7 @@ Reports/**/Html
 
 # rest-client
 http-client.private.env.json
-credentials.properties
 .idea/httpRequests/**
+
+# conf-file
 .env

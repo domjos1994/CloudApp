@@ -17,19 +17,19 @@ fun Project.registerTasks() {
 
 
     val composeUp = tasks.register<DockerComposeUpTask>("composeUp") {
-        val p = properties["profile"]?.toString() ?: "nextcloud28"
+        val p = if(hasProperty("profile")) property("profile").toString() else "nextCloud32"
         profile.set(p)
     }
     val verifyReady = tasks.register<DockerVerifyReady>("verifyReady") {
-        val p = properties["profile"]?.toString() ?: "nextcloud28"
+        val p = if(hasProperty("profile")) property("profile").toString() else "nextCloud32"
         profile.set(p)
     }
     val composeDown = tasks.register<DockerComposeDownTask>("composeDown") {
-        val p = properties["profile"]?.toString() ?: "nextcloud28"
+        val p = if(hasProperty("profile")) property("profile").toString() else "nextCloud32"
         profile.set(p)
     }
     val jacoco = tasks.register<JacocoCoverageTask>("jacocoCoverage") {
-        val p = properties["profile"]?.toString() ?: "nextcloud28"
+        val p = if(hasProperty("profile")) property("profile").toString() else "nextCloud32"
         profile.set(p)
     }
 
@@ -52,12 +52,12 @@ fun Project.readProperties(): Properties {
 
         // load credentials from properties
         // username, password, n28-n30
-        val file = File("${project.rootDir.absolutePath}/credentials.properties")
+        val file = File("${project.rootDir.absolutePath}/.env")
         val stream = file.inputStream()
         properties.load(stream)
         stream.close()
     } catch (_: Exception) {
-        throw Exception("Properties-File 'credentials.properties' doesn't exist in Project Core-Testing!")
+        throw Exception("Properties-File '.env' doesn't exist in Project Core-Testing!")
     }
     return properties
 }
