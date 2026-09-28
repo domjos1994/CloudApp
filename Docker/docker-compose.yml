@@ -8,13 +8,16 @@ networks:
     driver: bridge
 services:
   nextCloud35:
+    image: nextcloud:${N35_VERSION}-apache
+    container_name: nextCloud35
+    profiles:
+      - n35
+      - all
     restart: unless-stopped
     networks:
       - cloud
-    image: nextcloud:${N35_VERSION}-apache
-    container_name: nextCloud35
-    profiles: [- n35, - all]
-    ports: [- "8035:80"]
+    ports:
+      - "8035:80"
     volumes:
       - nextCloud_35:/var/www/html
       - ./hooks:/docker-entrypoint-hooks.d
@@ -26,15 +29,17 @@ services:
       - OVERWRITEPROTOCOL=https
       - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
       - NC_default_phone_region=DE
-
   nextCloud34:
+    image: nextcloud:${N34_VERSION}-apache
+    container_name: nextCloud34
+    profiles:
+      - n34
+      - all
     restart: unless-stopped
     networks:
       - cloud
-    image: nextcloud:${N34_VERSION}-apache
-    container_name: nextCloud34
-    profiles: [- n34, - all]
-    ports: [- "8034:80"]
+    ports:
+      - "8034:80"
     volumes:
       - nextCloud_34:/var/www/html
       - ./hooks:/docker-entrypoint-hooks.d
@@ -46,15 +51,17 @@ services:
       - OVERWRITEPROTOCOL=https
       - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
       - NC_default_phone_region=DE
-
   nextCloud33:
+    image: nextcloud:${N33_VERSION}-apache
+    container_name: nextCloud33
+    profiles:
+      - n33
+      - all
     restart: unless-stopped
     networks:
       - cloud
-    image: nextcloud:${N33_VERSION}-apache
-    container_name: nextCloud33
-    profiles: [- n33, - all]
-    ports: [- "8033:80"]
+    ports:
+      - "8033:80"
     volumes:
       - nextCloud_33:/var/www/html
       - ./hooks:/docker-entrypoint-hooks.d
@@ -66,15 +73,17 @@ services:
       - OVERWRITEPROTOCOL=https
       - TRUSTED_PROXIES=172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
       - NC_default_phone_region=DE
-
   nextCloud32:
+    image: nextcloud:${N32_VERSION}-apache
+    container_name: nextCloud32
+    profiles:
+      - n32
+      - all
     restart: unless-stopped
     networks:
       - cloud
-    image: nextcloud:${N32_VERSION}-apache
-    container_name: nextCloud32
-    profiles: [- n32, - all]
-    ports: [- "8032:80"]
+    ports:
+      - "8032:80"
     volumes:
       - nextCloud_32:/var/www/html
       - ./hooks:/docker-entrypoint-hooks.d
