@@ -1,5 +1,7 @@
 package de.domjos.cloudapp2.core.data.repository
 
+import android.os.Build
+import de.domjos.cloudapp2.core.data.BuildConfig
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.BookmarkDAO
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
@@ -34,6 +36,8 @@ interface AuthenticationRepository {
     suspend fun checkConnection(authentication: Authentication): User?
     suspend fun getCapabilities(authentication: Authentication?): Data?
     fun hasAuthentications(): Boolean
+
+    suspend fun createDebugAccountsIfInEmulatorAndNotExists()
 }
 
 class DefaultAuthenticationRepository @Inject constructor(
@@ -60,6 +64,61 @@ class DefaultAuthenticationRepository @Inject constructor(
 
     override fun hasAuthentications(): Boolean {
         return authenticationDAO.selected() != 0L
+    }
+
+    private fun isEmulator(): Boolean {
+        return (Build.FINGERPRINT.startsWith("generic")
+                || Build.FINGERPRINT.startsWith("unknown")
+                || Build.MODEL.contains("google_sdk")
+                || Build.MODEL.contains("Emulator")
+                || Build.MODEL.contains("Android SDK built for x86")
+                || Build.BOARD == "QC_Reference_Phone" // Emulator-spezifisch
+                || Build.MANUFACTURER.contains("Genymotion")
+                || Build.HOST.startsWith("Build") // Häufig bei Google-Emulatoren
+                || (Build.BRAND.startsWith("generic") && Build.DEVICE.startsWith("generic"))
+                || "google_sdk" == Build.PRODUCT
+                || Build.HARDWARE.contains("goldfish")
+                || Build.HARDWARE.contains("ranchu")
+                || Build.PRODUCT.contains("sdk")
+                || Build.PRODUCT.contains("google_sdk")
+                || Build.PRODUCT.contains("sdk_gphone")
+                || Build.PRODUCT.contains("emulator")
+                || Build.PRODUCT.contains("simulator"))
+    }
+
+    override suspend fun createDebugAccountsIfInEmulatorAndNotExists() {
+        if(this.isEmulator()) {
+            for(i in 32..35) {
+                val url = BuildConfig.url.replace(BuildConfig.version, "n$i")
+
+                val selectedCloud = BuildConfig.version.replace("n", "").toInt()
+
+                val exists = this.authenticationDAO.getAllWithoutFlow()
+                    .count { it.url == url } != 0
+                if(!exists) {
+                    try {
+                        val tmp = Authentication(
+                            id = 0,
+                            title = "n$i ${BuildConfig.username}",
+                            url = url,
+                            userName = BuildConfig.username,
+                            password = BuildConfig.password,
+                            description = "",
+                            thumbNail = null,
+                            selected = i==selectedCloud
+                        )
+                        this.authenticationDAO.insertAuthentication(tmp)
+
+                        this.authenticationDAO.insertAuthentication(tmp.copy(
+                            title = "n$i ${BuildConfig.username2}",
+                            userName = BuildConfig.username2,
+                            password = BuildConfig.password2,
+                            selected = false
+                        ))
+                    } catch (_: Exception) {}
+                }
+            }
+        }
     }
 
     override suspend fun insert(authentication: Authentication, msg: String): String {

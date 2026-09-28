@@ -6,16 +6,19 @@
 
 package de.domjos.cloudapp2.background
 
+import android.Manifest
 import android.app.Activity
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Binder
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.ResultReceiver
+import androidx.core.content.ContextCompat
 import androidx.room.Room
 import dagger.hilt.android.AndroidEntryPoint
 import de.domjos.cloudapp2.components.AppForegroundState
@@ -134,11 +137,13 @@ abstract class AbstractService : Service() {
         val notification = this.notificationRepository.getNotification(this.getId())
         if (notification != null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                startForeground(
-                    getId(),
-                    notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-                )
+                if(ContextCompat.checkSelfPermission(this, Manifest.permission.FOREGROUND_SERVICE_DATA_SYNC) == PackageManager.PERMISSION_GRANTED) {
+                    startForeground(
+                        getId(),
+                        notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                    )
+                }
             } else {
                 startForeground(getId(), notification)
             }

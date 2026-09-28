@@ -53,11 +53,22 @@ class MainActivityViewModel @Inject constructor(
     private val _authentication = MutableStateFlow<Authentication?>(null)
     val authentication: StateFlow<Authentication?> get() = _authentication
 
+    fun insertIfExists() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+
+                authenticationRepository.createDebugAccountsIfInEmulatorAndNotExists()
+
+            } catch (ex: Exception) {
+                super.printException(ex, _authentication)
+            }
+        }
+    }
+
     override fun init() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val isConnected = super.isConnected()
-
                 _authentication.value = authenticationRepository.getLoggedInUser()
                 val appString = _authentication.value?.apps ?: ""
                 if(_authentication.value != null && appString.isBlank() && isConnected) {

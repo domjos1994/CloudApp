@@ -177,6 +177,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            LaunchedEffect(true) {
+                viewModel.insertIfExists()
+                hasAuthentications = viewModel.hasAuthentications()
+            }
+
             if(!hasAuthentications && showDialog) {
                 AuthenticationDialog(
                     onSelectedChange = {
