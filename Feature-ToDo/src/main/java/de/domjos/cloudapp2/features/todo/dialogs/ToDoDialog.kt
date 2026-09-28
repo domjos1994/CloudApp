@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.features.todo.dialogs
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +22,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -231,12 +234,18 @@ fun ToDoDialog(
                 Modifier.weight(8f).height(40.dp)
             ) {
                 Slider(
-                    value = priority,
+                    state = rememberSliderState(
+                        value = priority,
+                        steps = 10, trackRange = 0f..9f
+                    ),
                     onValueChange = {
                         priority = it
                     },
-                    steps = 10,
-                    valueRange = 0f..9f
+                    modifier = Modifier,
+                    enabled = true,
+                    onValueChangeFinished = null,
+                    colors = SliderDefaults.colors(),
+                    interactionSource = remember { MutableInteractionSource() }
                 )
             }
             Column(
@@ -259,10 +268,16 @@ fun ToDoDialog(
                 Modifier.weight(8f).height(40.dp)
             ) {
                 Slider(
-                    value = completed,
+                    state = rememberSliderState(
+                        value = completed,
+                        steps = 101, trackRange = 0f..100f
+                    ),
                     onValueChange = { completed = it },
-                    steps = 101,
-                    valueRange = 0f..100f
+                    modifier = Modifier,
+                    enabled = true,
+                    onValueChangeFinished = null,
+                    colors = SliderDefaults.colors(),
+                    interactionSource = remember { MutableInteractionSource() }
                 )
             }
             Column(

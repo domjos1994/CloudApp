@@ -83,7 +83,7 @@ open class MigrateStringToDate(start: Int, end: Int) : Migration(start, end) {
                             "attachmentPathLocal, path, deleted, eventId, " +
                             "lastUpdatedEventPhone, lastUpdatedEventServer, lastUpdatedEventApp, authId, groupId" +
                             ") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    arrayOf(
+                    arrayOf<Any?>(
                         id, uid, sdf.parse(stringFrom), sdf.parse(stringTo), title,
                         location, description, confirmation,
                         categories, recurrence, attachmentPathServer, attachmentPathLocal, path,

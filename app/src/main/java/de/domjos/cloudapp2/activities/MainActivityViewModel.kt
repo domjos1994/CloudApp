@@ -41,17 +41,17 @@ class MainActivityViewModel @Inject constructor(
     private val settings: Settings,
     private val localAccountRepository: LocalAccountRepository
 ) : ConnectivityViewModel() {
-    private val _visibilities = MutableStateFlow<Map<String, Boolean>>(mapOf())
-    val visibilities: StateFlow<Map<String, Boolean>> get() = _visibilities
+    val visibilities: StateFlow<Map<String, Boolean>>
+        field = MutableStateFlow<Map<String, Boolean>>(mapOf())
 
-    private val _theme = MutableStateFlow(false)
-    val theme: StateFlow<Boolean> get() = _theme
-    private val _themeMobile = MutableStateFlow(false)
-    val themeMobile: StateFlow<Boolean> get() = _themeMobile
-    private val _firstStart = MutableStateFlow(false)
-    val firstStart: StateFlow<Boolean> get() = _firstStart
-    private val _authentication = MutableStateFlow<Authentication?>(null)
-    val authentication: StateFlow<Authentication?> get() = _authentication
+    val theme: StateFlow<Boolean>
+        field = MutableStateFlow(false)
+    val themeMobile: StateFlow<Boolean>
+        field = MutableStateFlow(false)
+    val firstStart: StateFlow<Boolean>
+        field = MutableStateFlow(false)
+    val authentication: StateFlow<Authentication?>
+        field = MutableStateFlow<Authentication?>(null)
 
     fun insertIfExists() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -60,7 +60,7 @@ class MainActivityViewModel @Inject constructor(
                 authenticationRepository.createDebugAccountsIfInEmulatorAndNotExists()
 
             } catch (ex: Exception) {
-                super.printException(ex, _authentication)
+                super.printException(ex, authentication)
             }
         }
     }
@@ -69,10 +69,10 @@ class MainActivityViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val isConnected = super.isConnected()
-                _authentication.value = authenticationRepository.getLoggedInUser()
-                val appString = _authentication.value?.apps ?: ""
-                if(_authentication.value != null && appString.isBlank() && isConnected) {
-                    authenticationRepository.updateServer(_authentication.value!!, true)
+                authentication.value = authenticationRepository.getLoggedInUser()
+                val appString = authentication.value?.apps ?: ""
+                if(authentication.value != null && appString.isBlank() && isConnected) {
+                    authenticationRepository.updateServer(authentication.value!!, true)
                 }
                 val apps = appString.split(";").toList()
                 val hasApp: (String, Boolean) -> Boolean = { key, isConnected ->
@@ -100,9 +100,9 @@ class MainActivityViewModel @Inject constructor(
                     settings.getSetting(Settings.featureBookmarks, true) && hasApp(Screen.BookmarkScreen.id, isConnected)
                 screenVisibilities[Screen.RoomScreen.id] =
                     settings.getSetting(Settings.featureChats, true) && hasApp("spreed", isConnected)
-                _visibilities.value = screenVisibilities
+                visibilities.value = screenVisibilities
             } catch (ex: Exception) {
-                super.printException(ex, _authentication)
+                super.printException(ex, authentication)
             }
         }
     }
@@ -112,7 +112,7 @@ class MainActivityViewModel @Inject constructor(
             try {
                 settings.setSetting(Settings.refresh, true)
                 val auth = authenticationRepository.getLoggedInUser()
-                _authentication.value = auth
+                authentication.value = auth
                 if (auth != null) {
                     calendarRepository.changeAccount(auth)
                     contactRepository.changeAccount(auth)
@@ -121,7 +121,7 @@ class MainActivityViewModel @Inject constructor(
                     roomRepository.changeAccount(auth)
                 }
             } catch (ex: Exception) {
-                super.printException(ex, _authentication)
+                super.printException(ex, authentication)
             }
         }
     }
@@ -143,7 +143,7 @@ class MainActivityViewModel @Inject constructor(
                     widget.update(context, glanceId)
                 }
             } catch (ex: Exception) {
-                super.printException(ex, _authentication)
+                super.printException(ex, authentication)
             }
         }
     }
@@ -151,14 +151,14 @@ class MainActivityViewModel @Inject constructor(
     fun getSettings() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _firstStart.value = settings.getSetting(Settings.firstStartKey, true)
-                if(_firstStart.value) {
+                firstStart.value = settings.getSetting(Settings.firstStartKey, true)
+                if(firstStart.value) {
                     settings.setSetting(Settings.firstStartKey, false)
                 }
-                _theme.value = settings.getSetting(Settings.themeFromCloudKey, true)
-                _themeMobile.value = settings.getSetting(Settings.themeFromCloudMobileKey, true)
+                theme.value = settings.getSetting(Settings.themeFromCloudKey, true)
+                themeMobile.value = settings.getSetting(Settings.themeFromCloudMobileKey, true)
             } catch (ex: Exception) {
-                super.printException(ex, _authentication)
+                super.printException(ex, authentication)
             }
         }
     }
@@ -181,7 +181,7 @@ class MainActivityViewModel @Inject constructor(
                     alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, System.currentTimeMillis(), millis, pendingIntent)
                 }
             } catch(ex: Exception) {
-                super.printException(ex, _authentication)
+                super.printException(ex, authentication)
             }
         }
     }
@@ -193,7 +193,7 @@ class MainActivityViewModel @Inject constructor(
                 val pendingIntent = getBroadcastIntent(context, receiver)
                 alarmManager.cancel(pendingIntent)
             } catch(ex: Exception) {
-                super.printException(ex, _authentication)
+                super.printException(ex, authentication)
             }
         }
     }
@@ -213,7 +213,7 @@ class MainActivityViewModel @Inject constructor(
                     alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, System.currentTimeMillis(), millis, pIntent)
                 }
             } catch(ex: Exception) {
-                super.printException(ex, _authentication)
+                super.printException(ex, authentication)
             }
         }
     }
@@ -226,7 +226,7 @@ class MainActivityViewModel @Inject constructor(
                 val pIntent = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or FLAG_MUTABLE)
                 alarmManager.cancel(pIntent)
             } catch(ex: Exception) {
-                super.printException(ex, _authentication)
+                super.printException(ex, authentication)
             }
         }
     }

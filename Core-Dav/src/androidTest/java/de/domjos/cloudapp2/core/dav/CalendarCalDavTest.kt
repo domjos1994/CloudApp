@@ -96,7 +96,7 @@ class CalendarCalDavTest {
             // creating new calendar
             val uuid = UUID.randomUUID().toString().lowercase()
             val model = Group(uuid, uuid)
-            calendarCalDav.insertCalendar(model)
+            calendarCalDav.insertGroup(model)
 
             // list calendars
             val tmp = calendarCalDav.getGroups()
@@ -105,7 +105,7 @@ class CalendarCalDavTest {
             assertNotNull(item)
 
             // delete calendar
-            calendarCalDav.deleteCalendar(item!!)
+            calendarCalDav.deleteGroup(item!!)
         }
     }
 
@@ -117,7 +117,7 @@ class CalendarCalDavTest {
             // new uuid and new calendar
             val uuid = UUID.randomUUID().toString().lowercase()
             val cal = Group(uuid, uuid)
-            cal.path = calendarCalDav.insertCalendar(cal)
+            cal.path = calendarCalDav.insertGroup(cal).path
 
             // list calendars
             val lst = calendarCalDav.getGroups()
@@ -130,7 +130,7 @@ class CalendarCalDavTest {
             val old = calendar.label
             val new = "$old 1"
             calendar.label = new
-            calendarCalDav.updateCalendar(calendar)
+            calendarCalDav.updateGroup(calendar)
 
             // find calendar
             var lst2 = calendarCalDav.getGroups()
@@ -139,7 +139,7 @@ class CalendarCalDavTest {
 
             // update back
             item?.label = old
-            calendarCalDav.updateCalendar(item!!)
+            calendarCalDav.updateGroup(item!!)
 
             // find calendar
             lst2 = calendarCalDav.getGroups()
@@ -147,7 +147,7 @@ class CalendarCalDavTest {
             assertNotNull(item)
 
             // delete calendar
-            calendarCalDav.deleteCalendar(newItem)
+            calendarCalDav.deleteGroup(newItem)
             val newList = calendarCalDav.getGroups()
             assertEquals(newList.size, itemsBefore.size)
         }
@@ -160,62 +160,67 @@ class CalendarCalDavTest {
             // new uuid and new calendar
             val uuid = UUID.randomUUID().toString().lowercase()
             val cal = Group(uuid, uuid)
-            cal.path = calendarCalDav.insertCalendar(cal)
+            cal.path = calendarCalDav.insertGroup(cal).path
 
             // list calendars
             val calendars = calendarCalDav.getGroups()
 
 
-            calendarCalDav.reloadCalendarEvents().filter { it.key == uuid }.forEach { (name, events) ->
+            calendars.forEach { group ->
+                calendarCalDav.loadCalendarEvents(group)
+                    .filter { it.name == uuid }.forEach { (name, events) ->
 
-                // create new event with uuid
-                val calName = UUID.randomUUID().toString().lowercase()
+                    // create new event with uuid
+                    val calName = UUID.randomUUID().toString().lowercase()
 
-                // find calendar
-                val calendar = calendars.find { it.name == name }
-                assertNotNull(calendar)
+                    // find calendar
+                    val calendar = calendars.find { it.name == name }
+                    assertNotNull(calendar)
 
-                // create new event
-                val start = Calendar.getInstance().time
-                val endCal = Calendar.getInstance()
-                endCal.add(Calendar.HOUR, 1)
-                val end = endCal.time
+                    // create new event
+                    val start = Calendar.getInstance().time
+                    val endCal = Calendar.getInstance()
+                    endCal.add(Calendar.HOUR, 1)
+                    val end = endCal.time
 
-                val newEvent = CalendarEventModel(
-                    from = start,
-                    to = end,
-                    name = calName,
-                    calendar = name,
-                    uid = "",
-                    description = "",
-                    location = "",
-                    confirmation = "",
-                    color = "",
-                    categories = "",
-                    recurrence = "",
-                    lastUpdated = 0L,
-                    path = ""
-                )
-                calendarCalDav.newCalendarEvent(calendar!!, newEvent)
+                    val newEvent = CalendarEventModel(
+                        from = start,
+                        to = end,
+                        name = calName,
+                        calendar = name,
+                        uid = "",
+                        description = "",
+                        location = "",
+                        confirmation = "",
+                        color = "",
+                        categories = "",
+                        recurrence = "",
+                        lastUpdated = 0L,
+                        path = "",
+                        sequence = 1,
+                        recurrenceId = Date()
+                    )
+                    calendarCalDav.newCalendarEvent(calendar!!, newEvent)
 
-                // load events and compare
-                var newEvents = calendarCalDav.loadCalendarEvents(calendar)
-                assertNotEquals(events.size, newEvents.size)
+                    // load events and compare
+                    var newEvents = calendarCalDav.loadCalendarEvents(calendar)
+                    assertNotEquals(events, newEvents.size)
 
-                // find event
-                val item = newEvents.find { newEvent.name == it.name }
-                assertNotNull(item)
+                    // find event
+                    val item = newEvents.find { newEvent.name == it.name }
+                    assertNotNull(item)
 
-                // delete event
-                calendarCalDav.deleteCalendarEvent(calendar, item!!)
+                    // delete event
+                    calendarCalDav.deleteCalendarEvent(calendar, item!!)
 
-                // load events and compare
-                newEvents = calendarCalDav.loadCalendarEvents(calendar)
-                assertEquals(events.size, newEvents.size)
+                    // load events and compare
+                    newEvents = calendarCalDav.loadCalendarEvents(calendar)
+                    assertEquals(events, newEvents.size)
+                }
             }
 
             // delete calendar
-            calendarCalDav.deleteCalendar(cal)
+            calendarCalDav.deleteGroup(cal)
         }
     }
 
@@ -225,70 +230,76 @@ class CalendarCalDavTest {
             // new uuid and new calendar
             val uuid = UUID.randomUUID().toString().lowercase()
             val cal = Group(uuid, uuid)
-            cal.path = calendarCalDav.insertCalendar(cal)
+            cal.path = calendarCalDav.insertGroup(cal).path
 
             // list calendars
             val calendars = calendarCalDav.getGroups()
 
-            calendarCalDav.reloadCalendarEvents().filter { it.key == uuid }.forEach { (name, events) ->
+            calendars.forEach { calendar ->
+                calendarCalDav.loadCalendarEvents(calendar)
+                    .filter { it.name == uuid }.forEach { (name, events) ->
 
-                // create new events with uuid
-                val oldCalName = UUID.randomUUID().toString().lowercase()
-                val newCalName = UUID.randomUUID().toString().lowercase()
+                    // create new events with uuid
+                    val oldCalName = UUID.randomUUID().toString().lowercase()
+                    val newCalName = UUID.randomUUID().toString().lowercase()
 
-                // find calendar
-                val calendar = calendars.find { it.name == name }
-                assertNotNull(calendar)
+                    // find calendar
+                    val calendar = calendars.find { it.name == name }
+                    assertNotNull(calendar)
 
-                // create new event
-                val start = Calendar.getInstance().time
-                val endCal = Calendar.getInstance()
-                endCal.add(Calendar.HOUR, 1)
-                val end = endCal.time
+                    // create new event
+                    val start = Calendar.getInstance().time
+                    val endCal = Calendar.getInstance()
+                    endCal.add(Calendar.HOUR, 1)
+                    val end = endCal.time
 
-                val newEvent = CalendarEventModel(
-                    from = start,
-                    to = end,
-                    name = oldCalName,
-                    calendar = name,
-                    uid = "",
-                    description = "",
-                    location = "",
-                    confirmation = "",
-                    color = "",
-                    categories = "",
-                    recurrence = "",
-                    lastUpdated = 0L,
-                    path = ""
-                )
-                calendarCalDav.newCalendarEvent(calendar!!, newEvent)
+                    val newEvent = CalendarEventModel(
+                        from = start,
+                        to = end,
+                        name = oldCalName,
+                        calendar = name,
+                        uid = "",
+                        description = "",
+                        location = "",
+                        confirmation = "",
+                        color = "",
+                        categories = "",
+                        recurrence = "",
+                        lastUpdated = 0L,
+                        path = "",
+                        sequence = 1,
+                        recurrenceId = Date()
+                    )
+                    calendarCalDav.newCalendarEvent(calendar!!, newEvent)
 
-                // load events and compare
-                var newEvents = calendarCalDav.loadCalendarEvents(calendar)
-                assertNotEquals(events.size, newEvents.size)
+                    // load events and compare
+                    var newEvents = calendarCalDav.loadCalendarEvents(calendar)
+                    assertNotEquals(events, newEvents.size)
 
-                // find event
-                val item = newEvents.find { newEvent.name == it.name }
-                assertNotNull(item)
+                    // find event
+                    val item = newEvents.find { newEvent.name == it.name }
+                    assertNotNull(item)
 
-                // update event
-                item!!.name = newCalName
-                calendarCalDav.updateCalendarEvent(calendar, item)
+                    // update event
+                    item!!.name = newCalName
+                    calendarCalDav.updateCalendarEvent(calendar, item)
 
-                // find event
-                val foundItem = calendarCalDav.loadCalendarEvents(calendar).find { it.name == newCalName }
-                assertNotNull(foundItem)
+                    // find event
+                    val foundItem = calendarCalDav.loadCalendarEvents(calendar).find { it.name == newCalName }
+                    assertNotNull(foundItem)
 
-                // delete event
-                calendarCalDav.deleteCalendarEvent(calendar, item)
+                    // delete event
+                    calendarCalDav.deleteCalendarEvent(calendar, item)
 
-                // load events and compare
-                newEvents = calendarCalDav.loadCalendarEvents(calendar)
-                assertEquals(events.size, newEvents.size)
+                    // load events and compare
+                    newEvents = calendarCalDav.loadCalendarEvents(calendar)
+                    assertEquals(events, newEvents.size)
+                }
             }
 
+
             // delete calendar
-            calendarCalDav.deleteCalendar(cal)
+            calendarCalDav.deleteGroup(cal)
         }
     }
 
@@ -327,7 +338,9 @@ class CalendarCalDavTest {
                 categories = "",
                 recurrence = "",
                 lastUpdated = 0L,
-                path = ""
+                path = "",
+                sequence = 1,
+                recurrenceId = Date()
             )
             val code = event.hashCode()
             assertNotEquals(-1, code)
@@ -370,7 +383,7 @@ class CalendarCalDavTest {
     fun testFileToModels() {
         val uuid = UUID.randomUUID().toString()
         val group = Group(uuid, uuid).apply { isEvent = true }
-        group.path = calendarCalDav.insertCalendar(group)
+        group.path = calendarCalDav.insertGroup(group).path
 
         val stream = context?.resources?.openRawResource(R.raw.test_ics)
         assertNotNull(stream)
@@ -381,11 +394,11 @@ class CalendarCalDavTest {
 
         events.forEach { event ->
             event.path = "https://test.de"
-            val state = calendarCalDav.checkCalendarEvent(event)
+            val state = calendarCalDav.checkCalendarEvent(event, group)
             assertFalse(state)
         }
 
-        calendarCalDav.deleteCalendar(group)
+        calendarCalDav.deleteGroup(group)
     }
 
     @Test
@@ -393,7 +406,7 @@ class CalendarCalDavTest {
         val uuid = UUID.randomUUID().toString()
 
         val group = Group(uuid, uuid).apply { isEvent = true }
-        group.path = calendarCalDav.insertCalendar(group)
+        group.path = calendarCalDav.insertGroup(group).path
         group.writeContent = true
 
         val data = Date()
@@ -410,7 +423,9 @@ class CalendarCalDavTest {
             categories = "",
             recurrence = "",
             lastUpdated = 0L,
-            path = ""
+            path = "",
+            sequence = 1,
+            recurrenceId = Date()
         )
         val stream = context?.resources?.openRawResource(R.raw.unknown)
         val file = File(context?.cacheDir, "${UUID.randomUUID()}.png")
@@ -422,6 +437,6 @@ class CalendarCalDavTest {
         val state = calendarCalDav.newCalendarEvent(group, event)
         assertNotNull(state)
 
-        calendarCalDav.deleteCalendar(group)
+        calendarCalDav.deleteGroup(group)
     }
 }

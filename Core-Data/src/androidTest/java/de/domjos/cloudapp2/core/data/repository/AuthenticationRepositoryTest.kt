@@ -123,11 +123,11 @@ class AuthenticationRepositoryTest {
         val item = getList(authenticationRepository).find { it.title == authentication.title }
         assertNotEquals(selectedBefore?.id, item?.id)
         assertEquals("this is a test", item?.description)
-        val itemWithTheme = authenticationRepository.updateTheme(item!!, true)
+        val itemWithTheme = authenticationRepository.updateServer(item!!, true)
         assertNotEquals("", itemWithTheme.colorForeground)
 
 
-        val contacts = authenticationRepository.hasApp(APP.CONTACTS, true)
+        val contacts = authenticationRepository.getLoggedInUser()?.apps?.contains("contacts;") ?: false
         assertTrue(contacts)
 
         if(selectedBefore != null) {

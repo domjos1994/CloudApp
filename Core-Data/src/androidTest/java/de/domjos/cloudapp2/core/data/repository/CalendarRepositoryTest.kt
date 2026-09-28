@@ -85,7 +85,7 @@ class CalendarRepositoryTest {
         assertNotNull(events2)
         assertNotEquals(events.size, events2.size)
 
-        calendarRepository.delete(event)
+        calendarRepository.delete(event, true)
 
         events2 = calendarRepository.loadData(find?.id?.toInt() ?: 0, 0, Date().time)
         assertNotNull(events2)
@@ -108,7 +108,7 @@ class CalendarRepositoryTest {
         event.id = calendarRepository.insert(event)
 
         event.title = "Event-2"
-        calendarRepository.update(event)
+        calendarRepository.update(event, true)
         val counted = calendarRepository.countData()
         assertNotNull(counted)
 
@@ -116,7 +116,7 @@ class CalendarRepositoryTest {
         assertNotNull(events2)
         assertNotEquals(events.size, events2.size)
 
-        calendarRepository.delete(event)
+        calendarRepository.delete(event, true)
 
         events2 = calendarRepository.loadData(find?.id?.toInt() ?: 0, 0, Date().time)
         assertNotNull(events2)
@@ -147,55 +147,55 @@ class CalendarRepositoryTest {
         assertNotEquals(events.size, events2.size)
 
         event.recurrence = "DAILY(), 1,2000000,$time,"
-        calendarRepository.update(event)
+        calendarRepository.update(event, true)
 
         events2 = calendarRepository.loadData(find?.id?.toInt() ?: 0, Date().time, time)
         assertNotNull(events2)
         assertNotEquals(events.size, events2.size)
 
         event.recurrence = "WEEKLY(1,4), 1,20000,$time,"
-        calendarRepository.update(event)
+        calendarRepository.update(event, true)
 
         events2 = calendarRepository.loadData(find?.id?.toInt() ?: 0, Date().time, time)
         assertNotNull(events2)
         assertNotEquals(events.size, events2.size)
 
         event.recurrence = "WEEKLY(), 1,20000,$time,"
-        calendarRepository.update(event)
+        calendarRepository.update(event, true)
 
         events2 = calendarRepository.loadData(find?.id?.toInt() ?: 0, Date().time, time)
         assertNotNull(events2)
         assertNotEquals(events.size, events2.size)
 
         event.recurrence = "MONTHLY(3,10), 1,2000,$time,"
-        calendarRepository.update(event)
+        calendarRepository.update(event, true)
 
         events2 = calendarRepository.loadData(find?.id?.toInt() ?: 0, Date().time, time)
         assertNotNull(events2)
         assertNotEquals(events.size, events2.size)
 
         event.recurrence = "MONTHLY(), 1,2000,$time,"
-        calendarRepository.update(event)
+        calendarRepository.update(event, true)
 
         events2 = calendarRepository.loadData(find?.id?.toInt() ?: 0, Date().time, time)
         assertNotNull(events2)
         assertNotEquals(events.size, events2.size)
 
         event.recurrence = "YEARLY(), 1,200,$time,"
-        calendarRepository.update(event)
+        calendarRepository.update(event, true)
 
         events2 = calendarRepository.loadData(find?.id?.toInt() ?: 0, Date().time, time)
         assertNotNull(events2)
         assertEquals(events.size, events2.size)
 
         event.recurrence = "YEARLY(2,8), 1,200,$time,"
-        calendarRepository.update(event)
+        calendarRepository.update(event, true)
 
         events2 = calendarRepository.loadData(find?.id?.toInt() ?: 0, Date().time, time)
         assertNotNull(events2)
         assertEquals(events.size, events2.size)
 
-        calendarRepository.delete(event)
+        calendarRepository.delete(event, true)
 
         events2 = calendarRepository.loadData(find?.id?.toInt() ?: 0, 0, Date().time)
         assertNotNull(events2)

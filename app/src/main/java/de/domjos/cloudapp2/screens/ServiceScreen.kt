@@ -9,6 +9,7 @@ package de.domjos.cloudapp2.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +30,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -98,13 +101,21 @@ fun ServiceScreen(
                 Row(Modifier.padding(1.dp).height(50.dp)) {
                     Column(Modifier.padding(start = 3.dp).weight(7f).height(50.dp)) {
                         Slider(
-                            value = time,
+                            state =
+                                rememberSliderState(
+                                    value = time,
+                                    steps = 46,
+                                    trackRange = 5f..240f
+                                ),
                             onValueChange = {
                                 time = it
                                 viewModel.setServerSyncTime(time, context)
                             },
-                            valueRange = 5f..240f,
-                            steps = 46
+                            modifier = Modifier,
+                            enabled = true,
+                            onValueChangeFinished = null,
+                            colors = SliderDefaults.colors(),
+                            interactionSource = remember { MutableInteractionSource() }
                         )
                     }
                     Column(
