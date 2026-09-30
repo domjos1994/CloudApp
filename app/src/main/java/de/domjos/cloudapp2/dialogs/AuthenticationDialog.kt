@@ -9,6 +9,7 @@ package de.domjos.cloudapp2.dialogs
 import android.annotation.SuppressLint
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -201,6 +203,7 @@ private fun AuthenticationDialog(
             )
         )
     }
+    var localSync by remember { mutableStateOf(authentication?.localSync == 1) }
     var description by remember(authentication) {
         mutableStateOf(
             TextFieldValue(
@@ -306,7 +309,8 @@ private fun AuthenticationDialog(
             pwd.text,
             false,
             description.text,
-            null
+            null,
+            localSync = if(localSync) 1 else 0
         )
 
         if (auth.id == 0L) {
@@ -501,6 +505,27 @@ private fun AuthenticationDialog(
                 colorForeground = colorForeground,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+        Row(
+            modifier = Modifier.height(30.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Checkbox(
+                    checked = localSync,
+                    onCheckedChange = { localSync = it }
+                )
+            }
+            Column(
+                modifier = Modifier.weight(9f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(stringResource(R.string.auth_local_sync), color = colorForeground)
+            }
         }
         Row {
             CATextBox(

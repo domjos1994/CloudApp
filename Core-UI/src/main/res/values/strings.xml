@@ -16,6 +16,7 @@
     <string name="auth_wrong">Username or password wrong! If 2-Factor-Authentication is enabled, create an App-Password!</string>
     <string name="auth_recheck">Read Server-Properties again</string>
     <string name="auth_select">Select Server</string>
+    <string name="auth_local_sync">Local Synchronisation</string>
 
     <string name="settings">Settings</string>
     <string name="settings_features">Features</string>

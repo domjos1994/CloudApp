@@ -47,7 +47,9 @@ data class Authentication(
     @ColumnInfo("apps", defaultValue = "")
     var apps: String? = "",
     @ColumnInfo("deleted", defaultValue = "0")
-    var deleted: Int = 0
+    var deleted: Int = 0,
+    @ColumnInfo("local_syn", defaultValue = "1")
+    var localSync: Int = 1
 ) {
 
     @Ignore
@@ -83,6 +85,10 @@ data class Authentication(
         if (spreed != other.spreed) return false
         if (notes != other.notes) return false
         if (thUrl != other.thUrl) return false
+        if(type != other.type) return false
+        if(apps != other.apps) return false
+        if(deleted != other.deleted) return false
+        if(localSync != other.localSync) return false
 
         return true
     }
@@ -101,6 +107,11 @@ data class Authentication(
         result = 31 * result + spreed.hashCode()
         result = 31 * result + notes.hashCode()
         result = 31 * result + thUrl.hashCode()
+        result = 31 * result + type.hashCode()
+        result = 31 * result + apps.hashCode()
+        result = 31 * result + deleted.hashCode()
+        result = 31 * result + localSync.hashCode()
+
         return result
     }
 }

@@ -13,6 +13,7 @@
     <string name="auth_wrong">Benutzername oder Passwort ist falsch! Falls Sie 2-Faktor-Authentifizierung aktiviert haben, benötigen Sie ein App-Passwort.</string>
     <string name="auth_recheck">Server-Eigenschaften erneut einlesen</string>
     <string name="auth_select">Server auswählen</string>
+    <string name="auth_local_sync">Lokale Synchronisation</string>
 
     <string name="settings">Einstellungen</string>
     <string name="settings_features">Features</string>

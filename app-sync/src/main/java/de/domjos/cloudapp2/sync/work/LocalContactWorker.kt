@@ -7,23 +7,25 @@
 package de.domjos.cloudapp2.sync.work
 
 import android.content.Context
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import androidx.work.workDataOf
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import de.domjos.cloudapp2.core.data.Settings
 import de.domjos.cloudapp2.sync.repositories.LocalContactsRepository
 
 @HiltWorker
 class LocalContactWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParameters: WorkerParameters,
-    private val localContactsRepository: LocalContactsRepository
+    private val localContactsRepository: LocalContactsRepository,
+    private val settings: Settings
 ) : CoroutineWorker(context, workerParameters) {
 
     override suspend fun doWork(): Result {
-        setProgress(workDataOf("ts" to System.currentTimeMillis()))
+        settings.setSetting(longPreferencesKey("ts4301"), System.currentTimeMillis())
 
         return this.localContactsRepository.sync { data ->
             setProgress(data)

@@ -64,6 +64,7 @@ fun WorkerScreen(
     val calDavToDoWorker by workerScreenViewModel.caldavToDoWorker.collectAsStateWithLifecycle()
     val carDavWorker by workerScreenViewModel.carDavWorker.collectAsStateWithLifecycle()
     val noteWorker by workerScreenViewModel.noteWorker.collectAsStateWithLifecycle()
+    val localSync by workerScreenViewModel.localSync.collectAsStateWithLifecycle()
     val owner = LocalLifecycleOwner.current
     val context = LocalContext.current
 
@@ -78,6 +79,7 @@ fun WorkerScreen(
         calDavToDoWorker = calDavToDoWorker,
         carDavWorker = carDavWorker,
         noteWorker = noteWorker,
+        localSync = localSync,
         onCancel = {workerScreenViewModel.cancel(it)},
         onRestart = {workerScreenViewModel.restart(it)},
         colorForeground = colorForeground,
@@ -93,6 +95,7 @@ fun WorkerScreen(
     calDavToDoWorker: WorkerService?,
     carDavWorker: WorkerService?,
     noteWorker: WorkerService?,
+    localSync: Boolean,
     onCancel: (WorkerService) -> Unit,
     onRestart: (WorkerService) -> Unit,
     colorForeground: Color,
@@ -181,47 +184,49 @@ fun WorkerScreen(
         }
 
 
-        Row {
-            Text(
-                text = stringResource(R.string.local_sync),
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = colorForeground,
-                modifier = Modifier.padding(top = 5.dp)
-            )
-        }
-        HorizontalDivider(color = colorForeground, thickness = 2.dp)
-        if(contactWorker != null) {
-            Row(
-                modifier = Modifier
-                    .padding(2.dp)
-                    .height(70.dp)
-            ) {
-                WorkerItem(
-                    workerService = contactWorker,
-                    onCancel = { onCancel(contactWorker) },
-                    onRestart = { onRestart(contactWorker) },
-                    colorForeground = colorForeground,
-                    icon = Icons.Default.Person
+        if(localSync) {
+            Row {
+                Text(
+                    text = stringResource(R.string.local_sync),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = colorForeground,
+                    modifier = Modifier.padding(top = 5.dp)
                 )
             }
-            HorizontalDivider(color = colorForeground)
-        }
-        if(calendarWorker != null) {
-            Row(
-                modifier = Modifier
-                    .padding(2.dp)
-                    .height(70.dp)
-            ) {
-                WorkerItem(
-                    workerService = calendarWorker,
-                    onCancel = { onCancel(calendarWorker) },
-                    onRestart = { onRestart(calendarWorker) },
-                    colorForeground = colorForeground,
-                    icon = Icons.Default.DateRange
-                )
+            HorizontalDivider(color = colorForeground, thickness = 2.dp)
+            if (contactWorker != null) {
+                Row(
+                    modifier = Modifier
+                        .padding(2.dp)
+                        .height(70.dp)
+                ) {
+                    WorkerItem(
+                        workerService = contactWorker,
+                        onCancel = { onCancel(contactWorker) },
+                        onRestart = { onRestart(contactWorker) },
+                        colorForeground = colorForeground,
+                        icon = Icons.Default.Person
+                    )
+                }
+                HorizontalDivider(color = colorForeground)
             }
-            HorizontalDivider(color = colorForeground)
+            if (calendarWorker != null) {
+                Row(
+                    modifier = Modifier
+                        .padding(2.dp)
+                        .height(70.dp)
+                ) {
+                    WorkerItem(
+                        workerService = calendarWorker,
+                        onCancel = { onCancel(calendarWorker) },
+                        onRestart = { onRestart(calendarWorker) },
+                        colorForeground = colorForeground,
+                        icon = Icons.Default.DateRange
+                    )
+                }
+                HorizontalDivider(color = colorForeground)
+            }
         }
     }
 }

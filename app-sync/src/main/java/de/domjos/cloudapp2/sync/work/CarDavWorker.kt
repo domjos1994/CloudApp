@@ -8,12 +8,14 @@ package de.domjos.cloudapp2.sync.work
 
 import android.content.Context
 import android.util.Log
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import de.domjos.cloudapp2.core.data.Settings
 import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncState
 import de.domjos.cloudapp2.core.data.sync.ContactSyncRepository
 import de.domjos.cloudapp2.core.ui.R
@@ -24,7 +26,8 @@ class CarDavWorker @AssistedInject constructor(
     private val context: Context,
     @Assisted
     workerParameters: WorkerParameters,
-    private val contactSyncRepository: ContactSyncRepository
+    private val contactSyncRepository: ContactSyncRepository,
+    private val settings: Settings
 ) : CoroutineWorker(context, workerParameters) {
 
     override suspend fun doWork(): Result {
@@ -37,7 +40,7 @@ class CarDavWorker @AssistedInject constructor(
         val delete = context.getString(R.string.services_delete)
         val finish = context.getString(R.string.services_finish)
 
-        setProgress(workDataOf("ts" to System.currentTimeMillis()))
+        settings.setSetting(longPreferencesKey("ts4201"), System.currentTimeMillis())
 
         this.contactSyncRepository.loadDatabase(
             onStart = { progress(message = String.format(load, app)) },

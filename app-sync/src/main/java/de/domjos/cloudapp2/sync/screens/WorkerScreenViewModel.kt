@@ -10,12 +10,14 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.ListenableWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.domjos.cloudapp2.core.data.Settings
+import de.domjos.cloudapp2.core.data.repository.AuthenticationRepository
 import de.domjos.cloudapp2.sync.R
 import de.domjos.cloudapp2.sync.model.WorkerService
 import de.domjos.cloudapp2.sync.repositories.WorkManagerRepository
@@ -35,6 +37,7 @@ import javax.inject.Inject
 @HiltViewModel
 class WorkerScreenViewModel @Inject constructor(
     private val settings: Settings,
+    private val authenticationRepository: AuthenticationRepository,
     private val workManagerRepository: WorkManagerRepository
 ) : ViewModel() {
     val contactWorker: StateFlow<WorkerService?>
@@ -49,6 +52,8 @@ class WorkerScreenViewModel @Inject constructor(
         field = MutableStateFlow<WorkerService?>(null)
     val noteWorker: StateFlow<WorkerService?>
         field = MutableStateFlow<WorkerService?>(null)
+    val localSync: StateFlow<Boolean>
+        field = MutableStateFlow(true)
 
     private var initialized = false
 
@@ -57,6 +62,8 @@ class WorkerScreenViewModel @Inject constructor(
         initialized = true
 
         viewModelScope.launch {
+            localSync.value = authenticationRepository.getLoggedInUser()?.localSync == 1
+
             val millis = (settings.getSetting(Settings.serverSyncTime, 5.0f) * 60 * 1000).toLong()
             workManagerRepository.init()
 
@@ -66,7 +73,7 @@ class WorkerScreenViewModel @Inject constructor(
                 name = LocalContactWorker.NAME,
                 title = context.getString(R.string.local_contact_name),
                 millis = millis, owner = owner,
-                hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED
+                hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED && localSync.value
             )
             initWorker(
                 worker = calendarWorker,
@@ -74,7 +81,7 @@ class WorkerScreenViewModel @Inject constructor(
                 name = LocalCalendarWorker.NAME,
                 title = context.getString(R.string.local_calendar_name),
                 millis = millis, owner = owner,
-                hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED
+                hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED && localSync.value
             )
             initWorker(
                 worker = caldavCalendarWorker,
@@ -107,7 +114,7 @@ class WorkerScreenViewModel @Inject constructor(
         }
     }
 
-    private fun initWorker(
+    private suspend fun initWorker(
         worker: MutableStateFlow<WorkerService?>,
         workerClass: Class<out ListenableWorker>,
         name: String,
@@ -117,12 +124,16 @@ class WorkerScreenViewModel @Inject constructor(
         needsInternet: Boolean = false,
         hasPermission: Boolean = true
     ) {
+        val lastSynced = settings.getSetting(
+            longPreferencesKey(
+                "ts" + name.replace("de.domjos.cloudapp2.sync.", "")
+            ),
+            -1L
+        )
 
         worker.value = if(hasPermission) {
             WorkerService(
-                name,
-                title,
-                "", 0, false
+                name, title, "", 0, false, lastSynced
             )
         } else { null }
 
@@ -138,17 +149,22 @@ class WorkerScreenViewModel @Inject constructor(
             owner = owner,
             onProgress = { message, progress ->
                 worker.update { item ->
-                    item?.copy(message = message, progress = progress)
+                    val lastRun = settings.getSetting(
+                        longPreferencesKey(
+                            "ts" + name.replace("de.domjos.cloudapp2.sync.", "")
+                        ),
+                        -1L
+                    )
+                    item?.copy(
+                        message = message,
+                        progress = progress,
+                        lastRun = lastRun
+                    )
                 }
             },
             onStateChanged = {
                 worker.update { item ->
                     item?.copy(isFinished = it)
-                }
-            },
-            onLastRunChanged = {
-                worker.update { item ->
-                    item?.copy(lastRun = it)
                 }
             }
         )

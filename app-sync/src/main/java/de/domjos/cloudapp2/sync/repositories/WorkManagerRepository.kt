@@ -18,6 +18,9 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -79,7 +82,8 @@ class WorkManagerRepository
         }
     }
 
-    fun onProgressChanged(name: String, owner: LifecycleOwner, onProgress: (String, Int) -> Unit, onStateChanged: (Boolean) -> Unit, onLastRunChanged: (Long) -> Unit) {
+    @OptIn(DelicateCoroutinesApi::class)
+    fun onProgressChanged(name: String, owner: LifecycleOwner, onProgress: suspend (String, Int) -> Unit, onStateChanged: (Boolean) -> Unit) {
         val liveData = this.workManager.getWorkInfosForUniqueWorkLiveData(name)
         if(!liveData.hasActiveObservers()) {
             liveData.observe(owner) { infos ->
@@ -90,9 +94,7 @@ class WorkManagerRepository
 
                         val data = info.progress.keyValueMap
                         if(data.isNotEmpty()) {
-                            if(data.containsKey("ts")) {
-                                onLastRunChanged(data["ts"] as Long)
-                            } else {
+                            GlobalScope.launch {
                                 onProgress(data.keys.first(), data.values.first() as Int)
                             }
                         }
