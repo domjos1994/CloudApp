@@ -30,7 +30,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="de.domjos.cloudapp2"
-            android:data="cloudapp://dojodev.de/calendars/-1" />
+            android:data="cloudapp://dojodev.de/calendar/-1" />
     </shortcut>
     <shortcut
         android:shortcutId="new_event"
@@ -41,7 +41,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="de.domjos.cloudapp2"
-            android:data="cloudapp://dojodev.de/calendars/0" />
+            android:data="cloudapp://dojodev.de/calendar/0" />
     </shortcut>
     <!--<shortcut
         android:shortcutId="todos"
