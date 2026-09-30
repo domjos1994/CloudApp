@@ -59,6 +59,7 @@ dependencies {
     implementation(libs.androidx.media3.common)
     implementation(libs.compose.preference)
     implementation(libs.androidx.preference)
+    implementation(kotlin("reflect"))
 
     // hilt
     ksp(libs.hilt.android.compiler)

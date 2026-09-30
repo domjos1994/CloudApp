@@ -396,6 +396,19 @@
             </AndroidTestResultsTableState>
           </value>
         </entry>
+        <entry key="-196609609">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Small_Phone" value="120" />
+                  <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="-184488688">
           <value>
             <AndroidTestResultsTableState>

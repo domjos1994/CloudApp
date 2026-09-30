@@ -172,7 +172,8 @@ class AuthenticationRepositoryTest {
             val current = items.find { it.title == authentication.title }
             if(current != null) {
                 authenticationRepository.delete(current)
-                authenticationRepository.check(selectedBefore!!)
+                if(selectedBefore != null)
+                    authenticationRepository.check(selectedBefore!!)
             }
         }
 
