@@ -128,6 +128,7 @@ dependencies {
     // hilt
     ksp(libs.hilt.android.compiler)
     implementation(libs.hilt.android)
+    implementation(libs.hilt.work)
     implementation(libs.hilt.navigation.compose)
 
     // debug

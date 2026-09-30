@@ -6,4 +6,32 @@
 
 <resources>
     <string name="account_name">CloudApp-Konto</string>
+
+    <string name="local_contact_name">Mit lokalen Kontakten synchronisieren</string>
+    <string name="contact_message_start">Synchronisiere App-Kontakte mit lokalen Kontakten!</string>
+    <string name="contact_message_permission">Sind Berechtigungen vorhanden?…</string>
+    <string name="contact_message_accounts">Alle App-Konten abrufen…</string>
+    <string name="contact_message_account_load" formatted="true">Konto %s laden!</string>
+    <string name="contact_message_account_create">Nicht existierende Konten erstellen!</string>
+    <string name="contact_message_account_update">Aktualisieren oder erstellen einet Kontakt-Liste %s!</string>
+    <string name="contact_message_account_delete">Lösche Kontakt-Liste %s!</string>
+    <string name="contact_message_account_refresh">Aktualisiere Kontakt-Liste!</string>
+    <string name="contact_message_contact_sync" formatted="true">Synchronisiere Kontakte von %s!</string>
+    <string name="contact_message_contact_update" formatted="true">Aktualisiere %s von lokalen Kontakten!</string>
+    <string name="contact_message_contact_delete" formatted="true">Lösche %s von lokalen Kontakten!</string>
+    <string name="contact_message_finish">Synchronisierung der Kontakte beendet!</string>
+
+    <string name="local_calendar_name">Mit lokalen Kalendern synchronisieren</string>
+    <string name="calendar_message_start">Synchronisiere App-Kalender mit lokalen Kalendern!</string>
+    <string name="calendar_message_permission">Sind Berechtigungen vorhanden?…</string>
+    <string name="calendar_message_accounts">All App-Konten abrufen…</string>
+    <string name="calendar_message_account_load" formatted="true">Konto %s laden!</string>
+    <string name="calendar_message_account_create">Nicht existierende Konten erstellen!</string>
+    <string name="calendar_message_account_update">Aktualisieren oder erstellen eines Kalenders %s!</string>
+    <string name="calendar_message_account_delete">Lösche Kalender %s!</string>
+    <string name="calendar_message_account_refresh">Aktualisiere Kalender!</string>
+    <string name="calendar_message_contact_sync" formatted="true">Synchronisiere Kalender von %s!</string>
+    <string name="calendar_message_contact_update" formatted="true">Aktualisiere %s von lokalen Kalender!</string>
+    <string name="calendar_message_contact_delete" formatted="true">Lösche %s von lokalen Kalender!</string>
+    <string name="calendar_message_finish">Synchronisierung der Kalender beendet!</string>
 </resources>

@@ -13,9 +13,9 @@ import de.domjos.cloudapp2.core.db.dao.GroupDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.dav.model.Group as DavGroup
-import de.domjos.cloudapp2.core.data.sync.SyncRepository.SyncState
-import de.domjos.cloudapp2.core.data.sync.SyncRepository.SyncItem
-import de.domjos.cloudapp2.core.data.sync.SyncRepository.StateSyncItem
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncState
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncItem
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository.StateSyncItem
 import de.domjos.cloudapp2.core.dav.CarDav
 import de.domjos.cloudapp2.core.dav.model.car.EmailAddress
 import de.domjos.cloudapp2.core.dav.model.car.Person
@@ -36,7 +36,7 @@ class ContactSyncRepository @Inject constructor(
     private val authenticationDAO: AuthenticationDAO,
     private val groupDAO: GroupDAO,
     private val contactDAO: ContactDAO
-): SyncRepository {
+): ASyncRepository {
     private var auth: Authentication? = null
     private var groups: MutableList<Group> = mutableListOf()
     private val contacts: MutableList<Contact> = mutableListOf()
@@ -46,12 +46,11 @@ class ContactSyncRepository @Inject constructor(
 
     private lateinit var carDav: CarDav
 
-
-    override fun getId(): Int {
-        return 4201
-    }
-
-    override fun loadDatabase(onStart: ()->Unit, onEnd: ()->Unit, onError: (Exception)->Unit) {
+    override suspend fun loadDatabase(
+        onStart: suspend () -> Unit,
+        onEnd: suspend () -> Unit,
+        onError: suspend (Exception) -> Unit
+    ) {
         try {
             onStart()
 
@@ -97,11 +96,12 @@ class ContactSyncRepository @Inject constructor(
         }
     }
 
-    override fun loadServer(
-        onStart: ()->Unit,
-        onEnd: ()->Unit,
-        onUpdate: (Int, Int, String) -> Unit,
-        onError: (Exception)->Unit) {
+    override suspend  fun loadServer(
+        onStart: suspend () -> Unit,
+        onEnd: suspend () -> Unit,
+        onUpdate: suspend (Int, Int, String) -> Unit,
+        onError: suspend (Exception) -> Unit
+    ) {
         try {
             onStart()
 
@@ -151,12 +151,11 @@ class ContactSyncRepository @Inject constructor(
         }
     }
 
-    override fun sync(
-        onStart: () -> Unit,
-        onEnd: () -> Unit,
-        onState: (SyncState, StateSyncItem, Long) -> Unit,
-        onError: (Exception) -> Unit,
-        onCancel: () -> Boolean
+    override suspend fun sync(
+        onStart: suspend () -> Unit,
+        onEnd: suspend () -> Unit,
+        onState: suspend (SyncState, StateSyncItem, Long) -> Unit,
+        onError: suspend (Exception) -> Unit
     ) {
         try {
             onStart()
@@ -171,9 +170,6 @@ class ContactSyncRepository @Inject constructor(
             // analyse data
             val items: MutableMap<SyncState, MutableList<SyncItem<Contact, Person>>> = mutableMapOf()
             this.contacts.forEach { contact ->
-                if(onCancel()) {
-                    return@forEach
-                }
 
                 val name = this.groups.find { it.id == contact.groupId }?.name ?: ""
                 val list = this.davGroups.find { it.name == name }
@@ -224,9 +220,6 @@ class ContactSyncRepository @Inject constructor(
 
             // insert item if not exists
             this.people.forEach { person ->
-                if(onCancel()) {
-                    return@forEach
-                }
                 if(person.uid != "") {
                     val contact = this.contacts.find { contact -> person.uid == contact.uid }
                     if(contact == null && this.deletedContacts.find { it.uid == person.uid }==null) {
@@ -237,9 +230,6 @@ class ContactSyncRepository @Inject constructor(
 
             // delete on server
             this.deletedContacts.forEach { deletedContact ->
-                if(onCancel()) {
-                    return@forEach
-                }
                 val name = this.groups.find { it.id == deletedContact.groupId }?.name ?: ""
                 val list = this.davGroups.find { it.name == name }
                 if(list != null) {
@@ -273,9 +263,6 @@ class ContactSyncRepository @Inject constructor(
             items.forEach { (key, entries) ->
                 entries.forEach { entry ->
                     try {
-                        if(onCancel()) {
-                            return@forEach
-                        }
                         onState(
                             key,
                             StateSyncItem(
@@ -557,6 +544,6 @@ class ContactSyncRepository @Inject constructor(
     }
 
     private fun printLog(text: String) {
-        Log.d("de.domjos.cloudapp2.sync.${getId()}", text)
+        Log.d("de.domjos.cloudapp2.sync.4201", text)
     }
 }

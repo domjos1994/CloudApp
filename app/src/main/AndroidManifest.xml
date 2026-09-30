@@ -89,38 +89,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
         </provider>
-        <service
-            android:name=".background.CalDavCalendarService"
-            android:foregroundServiceType="dataSync"
-            android:exported="false" />
-        <service
-            android:name=".background.CalDavToDoService"
-            android:foregroundServiceType="dataSync"
-            android:exported="false" />
-        <service
-            android:name=".background.CarDavService"
-            android:foregroundServiceType="dataSync"
-            android:exported="false" />
-        <service
-            android:name=".background.RESTNoteService"
-            android:foregroundServiceType="dataSync"
-            android:exported="false" />
-
-        <receiver
-            android:name=".receiver.ServerSyncReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
-            </intent-filter>
-        </receiver>
-
-        <receiver
-            android:name=".receiver.LocalSyncReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
-            </intent-filter>
-        </receiver>
 
         <receiver
             android:name=".receiver.NewsWidgetReceiver"
@@ -173,6 +141,16 @@
             <meta-data
                 android:name="android.content.PROVIDER_PATHS"
                 android:resource="@xml/sync_paths" />
+        </provider>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
         </provider>
     </application>
 </manifest>

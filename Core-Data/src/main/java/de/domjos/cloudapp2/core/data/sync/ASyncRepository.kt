@@ -6,13 +6,11 @@
 
 package de.domjos.cloudapp2.core.data.sync
 
-interface SyncRepository {
+interface ASyncRepository {
+    suspend fun loadDatabase(onStart: suspend () -> Unit, onEnd: suspend () -> Unit, onError: suspend (Exception) -> Unit)
+    suspend fun loadServer(onStart: suspend () -> Unit, onEnd: suspend () -> Unit, onUpdate: suspend (Int, Int, String) -> Unit, onError: suspend (Exception) -> Unit)
 
-    fun getId(): Int
-    fun loadDatabase(onStart: () -> Unit, onEnd: () -> Unit, onError: (Exception) -> Unit)
-    fun loadServer(onStart: () -> Unit, onEnd: () -> Unit, onUpdate: (Int, Int, String) -> Unit, onError: (Exception) -> Unit)
-
-    fun sync(onStart: () -> Unit, onEnd: () -> Unit, onState: (SyncState, StateSyncItem, Long) -> Unit, onError: (Exception) -> Unit, onCancel: () -> Boolean)
+    suspend fun sync(onStart: suspend () -> Unit, onEnd: suspend () -> Unit, onState: suspend (SyncState, StateSyncItem, Long) -> Unit, onError: suspend (Exception) -> Unit)
 
     enum class SyncState {
         NothingToChange,

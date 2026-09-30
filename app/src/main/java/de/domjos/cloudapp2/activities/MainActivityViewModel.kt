@@ -1,13 +1,12 @@
 package de.domjos.cloudapp2.activities
 
-import android.app.AlarmManager
-import android.app.PendingIntent
-import android.app.PendingIntent.FLAG_MUTABLE
+import android.Manifest
 import android.content.Context
-import android.content.Intent
-import android.os.ResultReceiver
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.domjos.cloudapp2.components.Screen
@@ -20,9 +19,14 @@ import de.domjos.cloudapp2.core.data.repository.RoomRepository
 import de.domjos.cloudapp2.core.data.repository.ToDoRepository
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
-import de.domjos.cloudapp2.receiver.LocalSyncReceiver
-import de.domjos.cloudapp2.receiver.ServerSyncReceiver
 import de.domjos.cloudapp2.sync.repositories.LocalAccountRepository
+import de.domjos.cloudapp2.sync.repositories.WorkManagerRepository
+import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
+import de.domjos.cloudapp2.sync.work.CalDavToDoWorker
+import de.domjos.cloudapp2.sync.work.CarDavWorker
+import de.domjos.cloudapp2.sync.work.LocalCalendarWorker
+import de.domjos.cloudapp2.sync.work.LocalContactWorker
+import de.domjos.cloudapp2.sync.work.NoteWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +43,7 @@ class MainActivityViewModel @Inject constructor(
     private val toDoRepository: ToDoRepository,
     private val roomRepository: RoomRepository,
     private val settings: Settings,
+    private val workManagerRepository: WorkManagerRepository,
     private val localAccountRepository: LocalAccountRepository
 ) : ConnectivityViewModel() {
     val visibilities: StateFlow<Map<String, Boolean>>
@@ -62,6 +67,72 @@ class MainActivityViewModel @Inject constructor(
             } catch (ex: Exception) {
                 super.printException(ex, authentication)
             }
+        }
+    }
+
+    private var initialized = false
+
+    fun initWorkers(context: Context) {
+        if (initialized) return
+        initialized = true
+
+        viewModelScope.launch {
+            val millis = (settings.getSetting(Settings.serverSyncTime, 5.0f) * 60 * 1000).toLong()
+            workManagerRepository.init()
+
+            workManagerRepository.addPeriodicalRequest(
+                worker = CalDavCalendarWorker::class.java,
+                interval = millis, name = CalDavCalendarWorker.NAME, needsInternet = true
+            )
+            workManagerRepository.addPeriodicalRequest(
+                worker = CalDavToDoWorker::class.java,
+                interval = millis, name = CalDavToDoWorker.NAME, needsInternet = true
+            )
+            workManagerRepository.addPeriodicalRequest(
+                worker = CarDavWorker::class.java,
+                interval = millis, name = CarDavWorker.NAME, needsInternet = true
+            )
+            workManagerRepository.addPeriodicalRequest(
+                worker = NoteWorker::class.java,
+                interval = millis, name = NoteWorker.NAME, needsInternet = true
+            )
+
+            if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
+                workManagerRepository.addPeriodicalRequest(
+                    worker = LocalContactWorker::class.java,
+                    interval = millis, name = LocalContactWorker.NAME, needsInternet = true
+                )
+            }
+            if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED) {
+                workManagerRepository.addPeriodicalRequest(
+                    worker = LocalCalendarWorker::class.java,
+                    interval = millis, name = LocalCalendarWorker.NAME, needsInternet = true
+                )
+            }
+        }
+    }
+
+    fun checkWorking(name: String?, owner: LifecycleOwner, onWorking: () -> Unit, onFinish: () -> Unit) {
+        if(name != null) {
+            workManagerRepository.onProgressChanged(
+                name,
+                owner,
+                onProgress = {_,_->},
+                onStateChanged = {
+                    if(it) {
+                        onFinish()
+                    } else {
+                        onWorking()
+                    }
+                },
+                onLastRunChanged = {}
+            )
+        }
+    }
+
+    fun startWorker(name: String?) {
+        if(name != null) {
+            workManagerRepository.restartRequest(name)
         }
     }
 
@@ -165,86 +236,5 @@ class MainActivityViewModel @Inject constructor(
 
     fun hasAuthentications(): Boolean {
         return authenticationRepository.hasAuthentications()
-    }
-
-    fun initAlarmManager(context: Context, receiver: ResultReceiver) {
-        viewModelScope.launch {
-            try {
-                val millis = (settings.getSetting(Settings.serverSyncTime, 5.0f) * 60 * 1000).toLong()
-                val alarmManager = getAlarmManager(context)
-                val pendingIntent = getBroadcastIntent(context, receiver)
-
-                if(millis == 0L) {
-                    alarmManager.cancel(pendingIntent)
-                } else {
-                    alarmManager.cancel(pendingIntent)
-                    alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, System.currentTimeMillis(), millis, pendingIntent)
-                }
-            } catch(ex: Exception) {
-                super.printException(ex, authentication)
-            }
-        }
-    }
-
-    fun cancelAlarmManager(context: Context, receiver: ResultReceiver) {
-        viewModelScope.launch {
-            try {
-                val alarmManager = getAlarmManager(context)
-                val pendingIntent = getBroadcastIntent(context, receiver)
-                alarmManager.cancel(pendingIntent)
-            } catch(ex: Exception) {
-                super.printException(ex, authentication)
-            }
-        }
-    }
-
-    fun initLocalCalendarAlarmManager(context: Context) {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val millis = (settings.getSetting(Settings.serverSyncTime, 5.0f) * 60 * 1000).toLong()
-                val alarmManager = getAlarmManager(context)
-                val intent = Intent(context, LocalSyncReceiver::class.java)
-                val pIntent = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or FLAG_MUTABLE)
-
-                if(millis == 0L) {
-                    alarmManager.cancel(pIntent)
-                } else {
-                    alarmManager.cancel(pIntent)
-                    alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, System.currentTimeMillis(), millis, pIntent)
-                }
-            } catch(ex: Exception) {
-                super.printException(ex, authentication)
-            }
-        }
-    }
-
-    fun cancelLocalCalendarAlarmManager(context: Context) {
-        viewModelScope.launch {
-            try {
-                val alarmManager = getAlarmManager(context)
-                val intent = Intent(context, LocalSyncReceiver::class.java)
-                val pIntent = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or FLAG_MUTABLE)
-                alarmManager.cancel(pIntent)
-            } catch(ex: Exception) {
-                super.printException(ex, authentication)
-            }
-        }
-    }
-
-    private fun getAlarmManager(context: Context): AlarmManager {
-        return context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-    }
-
-    private fun getBroadcastIntent(context: Context, receiver: ResultReceiver? = null): PendingIntent {
-        val intent = Intent(context, ServerSyncReceiver::class.java)
-        if(receiver != null) {
-            intent.putExtra("receiver", receiver)
-        }
-        return PendingIntent.getBroadcast(
-            context,
-            0,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or FLAG_MUTABLE
-        )
     }
 }

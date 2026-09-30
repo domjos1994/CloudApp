@@ -21,6 +21,9 @@ import androidx.core.database.getFloatOrNull
 import androidx.core.database.getIntOrNull
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
+import androidx.work.Data
+import androidx.work.ListenableWorker
+import androidx.work.workDataOf
 import de.domjos.cloudapp2.core.data.repository.DefaultContactRepository
 import de.domjos.cloudapp2.core.data.repository.Type
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
@@ -31,6 +34,8 @@ import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.contacts.AddressType
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.db.model.contacts.PhoneType
+import de.domjos.cloudapp2.sync.R
+import de.domjos.cloudapp2.sync.work.LocalContactWorker
 import kotlinx.coroutines.flow.firstOrNull
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -51,19 +56,28 @@ class LocalContactsRepository @Inject constructor(
     private val contactDAO: ContactDAO
 ) {
 
+    private lateinit var onProgress: suspend (Data) -> Unit
+    private var progress: Int = 0
+
+
     /**
      * Sync App-Contacts with Local Contacts
      */
-    suspend fun sync() {
-
+    suspend fun sync(onProgress: suspend (Data) -> Unit): ListenableWorker.Result {
         try {
-            printMessage("Start syncing App-Contacts with local contacts!")
+            this.onProgress = onProgress
 
-            printMessage("Check Contact-Permission...")
-            if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_DENIED) return
+            this.progress = 0
+            printMessage(context.getString(R.string.contact_message_start))
 
-            printMessage("Get all App-Accounts...")
+            printMessage(context.getString(R.string.contact_message_permission))
+            if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_DENIED)
+                return ListenableWorker.Result.failure()
+
+            printMessage(context.getString(R.string.contact_message_accounts))
+
             authenticationDAO.getAll().firstOrNull()?.forEach { auth ->
+                this.progress += 1
 
                 var account = LocalAccountRepository.getAccount(auth.id, context)
                 if(account == null) {
@@ -71,15 +85,15 @@ class LocalContactsRepository @Inject constructor(
                     item.insertLocalAccount(auth)
                     account = LocalAccountRepository.getAccount(auth.id, context) ?: return@forEach
                 }
-                printMessage("Load Account ${account.name}!")
+                printMessage(context.getString(R.string.contact_message_account_load, account.name))
 
-                printMessage("Create non-existing contact-Lists!")
+                printMessage(context.getString(R.string.contact_message_account_create))
                 val dbGroups = groupDAO.getGroups(auth.id, Type.Contact.name)
                 var localContactLists = this.getContactListsFromAccount(account)
 
                 dbGroups.forEach { group ->
 
-                    printMessage("Update or create contact-list ${group.name}!")
+                    printMessage(context.getString(R.string.contact_message_account_update, group.name))
                     this.insertOrUpdateContactList(group, account)
                 }
 
@@ -87,36 +101,49 @@ class LocalContactsRepository @Inject constructor(
                     val find = dbGroups.find { localContactList.id == it.id }
                     if(find == null) {
 
-                        printMessage("Delete local contact-list ${localContactList.name}!")
+                        printMessage(context.getString(R.string.contact_message_account_delete, localContactList.name))
                         this.deleteContactList(localContactList, account)
                     }
                 }
 
-                printMessage("Refresh Contact-Lists!")
+                printMessage(context.getString(R.string.contact_message_account_refresh))
                 localContactLists = this.getContactListsFromAccount(account)
 
 
                 localContactLists.forEach { localContactList ->
-                    printMessage("Sync Contacts of ${localContactList.name}")
+                    printMessage(context.getString(R.string.contact_message_contact_sync, localContactList.name))
 
                     val contacts = this.getAppContacts(localContactList, auth)
                     contacts.forEach { contact ->
                         this.insertOrUpdateLocalContacts(contact, localContactList, auth)
+                        printMessage(
+                            context.getString(
+                                R.string.contact_message_contact_update,
+                                "${contact.givenName} ${contact.familyName}(${contact.id})"
+                            )
+                        )
                     }
 
                     val localEvents = this.getLocalContacts(localContactList, auth)
                     localEvents
                         .filter { !contacts.map { i -> i.id }.contains(it.id) }
                         .forEach { e ->
-                            printMessage("Delete ${e.givenName} ${e.familyName}(${e.id}) from local Contact!")
+                            printMessage(
+                                context.getString(
+                                    R.string.contact_message_contact_delete,
+                                    "${e.givenName} ${e.familyName}(${e.id})"
+                                )
+                            )
                             this.deleteLocalContacts(e, auth)
                         }
                 }
             }
 
-            printMessage("Stop syncing App-Contacts with local contacts!")
+            printMessage(context.getString(R.string.contact_message_finish))
+            return ListenableWorker.Result.success()
         } catch (ex: Exception) {
             this.printMessage(ex)
+            return ListenableWorker.Result.failure()
         }
     }
 
@@ -128,7 +155,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @return id of local Calendar
      */
-    private fun getId(group: Group, account: Account): Long {
+    private suspend fun getId(group: Group, account: Account): Long {
         var cId = 0L
 
         try {
@@ -161,7 +188,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @return List of groups
      */
-    private fun getContactListsFromAccount(account: Account): List<Group> {
+    private suspend fun getContactListsFromAccount(account: Account): List<Group> {
         val groups = mutableListOf<Group>()
 
         try {
@@ -198,7 +225,7 @@ class LocalContactsRepository @Inject constructor(
      * @param group the Group (contact-list)
      * @param account the Account
      */
-    private fun insertOrUpdateContactList(group: Group, account: Account) {
+    private suspend fun insertOrUpdateContactList(group: Group, account: Account) {
 
         try {
 
@@ -245,7 +272,7 @@ class LocalContactsRepository @Inject constructor(
      * @param group the group (contact-list)
      * @param account the Account
      */
-    private fun deleteContactList(group: Group, account: Account) {
+    private suspend fun deleteContactList(group: Group, account: Account) {
 
         try {
 
@@ -292,7 +319,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @return  list of Local-Contacts
      */
-    private fun getLocalContacts(group: Group, authentication: Authentication): List<Contact> {
+    private suspend fun getLocalContacts(group: Group, authentication: Authentication): List<Contact> {
         val contacts = mutableListOf<Contact>()
 
         try {
@@ -322,7 +349,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @return list of raw-contact ids
      */
-    private fun getRawContactIdsFromGroup(groupId: Long): Map<Long, Long> {
+    private suspend fun getRawContactIdsFromGroup(groupId: Long): Map<Long, Long> {
         val items = mutableMapOf<Long, Long>()
 
         try {
@@ -357,7 +384,7 @@ class LocalContactsRepository @Inject constructor(
      * @param rawContactId id of the raw-contact
      * @param groupId id of the local group
      */
-    private fun insertGroupMembership(rawContactId: Long, groupId: Long) {
+    private suspend fun insertGroupMembership(rawContactId: Long, groupId: Long) {
 
         try {
 
@@ -381,7 +408,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @param rawContactId id of the raw-contact
      */
-    private fun deleteGroupMembership(rawContactId: Long) {
+    private suspend fun deleteGroupMembership(rawContactId: Long) {
 
         try {
             // prepare query
@@ -403,7 +430,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @return the contact
      */
-    private fun getContactNameFromRawContactId(rawContactId: Long, contactId: Long): Contact? {
+    private suspend fun getContactNameFromRawContactId(rawContactId: Long, contactId: Long): Contact? {
         var contact: Contact? = null
 
         try {
@@ -446,7 +473,7 @@ class LocalContactsRepository @Inject constructor(
      * @param contact the App-Contact
      * @param rawContactId  ID of the raw-contact
      */
-    private fun insertOrUpdateContactName(contact: Contact, rawContactId: Long, account: Account) {
+    private suspend fun insertOrUpdateContactName(contact: Contact, rawContactId: Long, account: Account) {
         try {
             // prepare data
             val uri = this.createContactUri(account).build()
@@ -489,7 +516,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @param rawContactId  ID of the raw-contact
      */
-    private fun deleteContactName(rawContactId: Long) {
+    private suspend fun deleteContactName(rawContactId: Long) {
 
         try {
 
@@ -510,7 +537,7 @@ class LocalContactsRepository @Inject constructor(
      * @param contact the App-Contact
      * @param rawContactId  ID of the raw-contact
      */
-    private fun insertOrUpdatePhoto(contact: Contact, rawContactId: Long, account: Account) {
+    private suspend fun insertOrUpdatePhoto(contact: Contact, rawContactId: Long, account: Account) {
         try {
             if(contact.photo == null) return
 
@@ -546,7 +573,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @param rawContactId  ID of the raw-contact
      */
-    private fun deletePhoto(rawContactId: Long) {
+    private suspend fun deletePhoto(rawContactId: Long) {
 
         try {
 
@@ -567,7 +594,7 @@ class LocalContactsRepository @Inject constructor(
      * @param contact the App-Contact
      * @param rawContactId  ID of the raw-contact
      */
-    private fun insertOrUpdatePhone(contact: Contact, rawContactId: Long, account: Account) {
+    private suspend fun insertOrUpdatePhone(contact: Contact, rawContactId: Long, account: Account) {
         try {
             if(contact.phoneNumbers.isEmpty()) return
 
@@ -604,7 +631,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @param rawContactId  ID of the raw-contact
      */
-    private fun deletePhone(rawContactId: Long) {
+    private suspend fun deletePhone(rawContactId: Long) {
 
         try {
 
@@ -625,7 +652,7 @@ class LocalContactsRepository @Inject constructor(
      * @param contact the App-Contact
      * @param rawContactId  ID of the raw-contact
      */
-    private fun insertOrUpdateEmail(contact: Contact, rawContactId: Long, account: Account) {
+    private suspend fun insertOrUpdateEmail(contact: Contact, rawContactId: Long, account: Account) {
         try {
             if(contact.emailAddresses.isEmpty()) return
 
@@ -653,7 +680,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @param rawContactId  ID of the raw-contact
      */
-    private fun deleteEmail(rawContactId: Long) {
+    private suspend fun deleteEmail(rawContactId: Long) {
 
         try {
 
@@ -674,7 +701,7 @@ class LocalContactsRepository @Inject constructor(
      * @param contact the App-Contact
      * @param rawContactId  ID of the raw-contact
      */
-    private fun insertOrUpdateAddress(contact: Contact, rawContactId: Long, account: Account) {
+    private suspend fun insertOrUpdateAddress(contact: Contact, rawContactId: Long, account: Account) {
         try {
             if(contact.addresses.isEmpty()) return
 
@@ -715,7 +742,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @param rawContactId  ID of the raw-contact
      */
-    private fun deleteAddress(rawContactId: Long) {
+    private suspend fun deleteAddress(rawContactId: Long) {
 
         try {
 
@@ -736,7 +763,7 @@ class LocalContactsRepository @Inject constructor(
      * @param contact the App-Contact
      * @param rawContactId  ID of the raw-contact
      */
-    private fun insertOrUpdateBirthday(contact: Contact, rawContactId: Long, account: Account) {
+    private suspend fun insertOrUpdateBirthday(contact: Contact, rawContactId: Long, account: Account) {
         try {
             if(contact.birthDay == null) return
 
@@ -766,7 +793,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @param rawContactId  ID of the raw-contact
      */
-    private fun deleteBirthdate(rawContactId: Long) {
+    private suspend fun deleteBirthdate(rawContactId: Long) {
 
         try {
 
@@ -789,7 +816,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @return 0: id 1:ts
      */
-    private fun getRawContactId(contactId: Long, account: Account): Array<Long> {
+    private suspend fun getRawContactId(contactId: Long, account: Account): Array<Long> {
         var result = arrayOf(0L, 0L)
 
         try {
@@ -825,7 +852,7 @@ class LocalContactsRepository @Inject constructor(
      *
      * @return 0: id 1: ts
      */
-    private fun insertRawContact(contact: Contact, account: Account): Array<Long> {
+    private suspend fun insertRawContact(contact: Contact, account: Account): Array<Long> {
         var result = arrayOf(0L, 0L)
 
         try {
@@ -857,7 +884,7 @@ class LocalContactsRepository @Inject constructor(
      * @param contactId id of the app-contact
      * @param account the Account
      */
-    private fun deleteRawContact(contactId: Long, account: Account) {
+    private suspend fun deleteRawContact(contactId: Long, account: Account) {
 
         try {
 
@@ -880,7 +907,7 @@ class LocalContactsRepository @Inject constructor(
      * @param rawContactId ID of raw contact
      * @param account the account
      */
-    private fun reaggregateRawContact(rawContactId: Long, account: Account) {
+    private suspend fun reaggregateRawContact(rawContactId: Long, account: Account) {
         try {
             val rawContactUri = createRawContactUri(account).build()
             val where = "${ContactsContract.RawContacts._ID} = ?"
@@ -914,7 +941,7 @@ class LocalContactsRepository @Inject constructor(
      * @param group the Group (Calendar)
      * @param authentication the Authentication (account)
      */
-    private fun insertOrUpdateLocalContacts(contact: Contact, group: Group, authentication: Authentication) {
+    private suspend fun insertOrUpdateLocalContacts(contact: Contact, group: Group, authentication: Authentication) {
         try {
 
             // find account by authentication
@@ -964,7 +991,7 @@ class LocalContactsRepository @Inject constructor(
      * @param contact the Contact to Delete
      * @param authentication the Authentication (account)
      */
-    private fun deleteLocalContacts(contact: Contact, authentication: Authentication) {
+    private suspend fun deleteLocalContacts(contact: Contact, authentication: Authentication) {
 
         try {
             // find account by authentication
@@ -1038,7 +1065,7 @@ class LocalContactsRepository @Inject constructor(
      * @return the Value
      */
     @Suppress("UNCHECKED_CAST")
-    private fun <T> getData(name: String, default: T, cursor: Cursor): T {
+    private suspend fun <T> getData(name: String, default: T, cursor: Cursor): T {
         try {
             val index = cursor.getColumnIndex(name)
             if(index != -1) {
@@ -1063,15 +1090,17 @@ class LocalContactsRepository @Inject constructor(
      * @param message the Message or exception
      * @param mode 1 for error, 2 for info anything else for debug
      */
-    private fun printMessage(message: Any, mode: Int = 0) {
+    private suspend fun printMessage(message: Any, mode: Int = 0) {
         if(message is String) {
             when(mode) {
-                1 -> Log.e("de.domjos.cloudapp2.sync.4302", message)
-                2 -> Log.i("de.domjos.cloudapp2.sync.4302", message)
-                else -> Log.d("de.domjos.cloudapp2.sync.4302", message)
+                1 -> Log.e(LocalContactWorker.NAME, message)
+                2 -> Log.i(LocalContactWorker.NAME, message)
+                else -> Log.d(LocalContactWorker.NAME, message)
             }
+            this.onProgress(workDataOf(message to progress))
         } else if(message is Exception) {
-            Log.e("de.domjos.cloudapp2.sync.4302", message.message, message)
+            Log.e(LocalContactWorker.NAME, message.message, message)
+            this.onProgress(workDataOf((message.message ?: "") to progress))
         }
     }
 

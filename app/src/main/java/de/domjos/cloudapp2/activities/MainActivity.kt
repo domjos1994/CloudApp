@@ -3,11 +3,7 @@ package de.domjos.cloudapp2.activities
 import de.domjos.cloudapp2.R as AppR
 import de.domjos.cloudapp2.core.ui.R
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.os.ResultReceiver
 import androidx.compose.animation.core.*
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -82,8 +78,6 @@ import androidx.core.graphics.toColorInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberPermissionState
 import de.domjos.cloudapp2.components.AppForegroundState
 import de.domjos.cloudapp2.components.CloudAppMenu
 import de.domjos.cloudapp2.components.CloudAppNavHost
@@ -117,8 +111,6 @@ class MainActivity : ComponentActivity() {
             val themeMobile by viewModel.themeMobile.collectAsStateWithLifecycle()
             val authentication by viewModel.authentication.collectAsStateWithLifecycle()
 
-            val calendarPermission = rememberPermissionState(android.Manifest.permission.WRITE_CALENDAR)
-
             ConnectivityViewModel.Init(viewModel)
 
             // creating our navController
@@ -128,7 +120,7 @@ class MainActivity : ComponentActivity() {
             val screens = Screen.screens
             var header by rememberSaveable { mutableStateOf("") }
             var refreshVisible by rememberSaveable { mutableStateOf(false) }
-            var progress by remember { mutableStateOf<Intent?>(null) }
+            var progress by remember { mutableStateOf<String?>(null) }
             val context = LocalContext.current
             val import = String.format(stringResource(R.string.import_loading), "").trim()
             val tmpBackground = MaterialTheme.colorScheme.primaryContainer
@@ -166,20 +158,25 @@ class MainActivity : ComponentActivity() {
             }
 
             var onSyncFinish by remember { mutableStateOf({}) }
-            val receiver = object :
-                ResultReceiver(Handler(Looper.getMainLooper())) {
-                override fun onReceiveResult(
-                    resultCode: Int,
-                    resultData: Bundle?
-                ) {
-                    isRotating = false
-                    onSyncFinish()
-                }
-            }
-
             LaunchedEffect(true) {
                 viewModel.insertIfExists()
+                viewModel.initWorkers(context)
                 hasAuthentications = viewModel.hasAuthentications()
+            }
+
+            val owner = LocalLifecycleOwner.current
+            LaunchedEffect(progress, isRotating) {
+                viewModel.checkWorking(
+                    name = progress,
+                    owner = owner,
+                    onWorking = {
+                        isRotating = true
+                    },
+                    onFinish = {
+                        isRotating = false
+                        onSyncFinish()
+                    }
+                )
             }
 
             if(!hasAuthentications && showDialog) {
@@ -188,8 +185,6 @@ class MainActivity : ComponentActivity() {
                         viewModel.changeConnection()
                         hasAuthentications = viewModel.hasAuthentications()
                         viewModel.init()
-                        viewModel.cancelAlarmManager(context, receiver)
-                        viewModel.initAlarmManager(context, receiver)
                     },
                     authentication = null,
                     setShowDialog = {
@@ -217,17 +212,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(true) {
                 viewModel.changeConnection()
                 viewModel.createAccountsIfNotExists()
-                viewModel.initAlarmManager(context, receiver)
                 viewModel.getSettings()
-            }
-
-            LaunchedEffect(calendarPermission.status.isGranted) {
-                if(calendarPermission.status.isGranted) {
-                    viewModel.cancelLocalCalendarAlarmManager(context)
-                    viewModel.initLocalCalendarAlarmManager(context)
-                } else {
-                    viewModel.cancelLocalCalendarAlarmManager(context)
-                }
             }
 
             LaunchedEffect(connection) {
@@ -365,16 +350,8 @@ class MainActivity : ComponentActivity() {
 
                                         if (refreshVisible && isConnected && hasAuthentications) {
                                             IconButton(onClick = {
-                                                if(progress != null) {
-                                                    if(isRotating) {
-                                                        context.stopService(progress!!)
-                                                        isRotating = false
-                                                        onSyncFinish()
-                                                    } else {
-                                                        context.startService(progress!!)
-                                                        isRotating = true
-                                                    }
-                                                }
+                                                viewModel.startWorker(progress)
+                                                isRotating = true
                                             }) {
                                                 Icon(
                                                     imageVector = Icons.Outlined.Refresh,
@@ -464,14 +441,11 @@ class MainActivity : ComponentActivity() {
                                 onSyncFinish = { onSyncFinish = it },
                                 updateTheme = {
                                     viewModel.changeConnection()
-                                    viewModel.cancelAlarmManager(context, receiver)
-                                    viewModel.initAlarmManager(context, receiver)
                                     viewModel.getSettings()
                                 },
                                 colorForeground = colorForeground,
                                 colorBackground = colorBackground,
-                                search = search,
-                                receiver = receiver
+                                search = search
                             )
                         }
                     }

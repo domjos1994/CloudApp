@@ -1,0 +1,104 @@
+/*
+ * Copyright (c) 2026 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.sync.repositories
+
+import android.content.Context
+import androidx.lifecycle.LifecycleOwner
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.ListenableWorker
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequest
+import androidx.work.PeriodicWorkRequest
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.WorkRequest
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+
+class WorkManagerRepository
+    @Inject
+    constructor(private val context: Context) {
+
+        private lateinit var workManager: WorkManager
+        private val requests = mutableMapOf<String, WorkRequest>()
+
+    fun init() {
+        this.workManager = WorkManager.getInstance(context)
+    }
+
+    fun addPeriodicalRequest(worker: Class<out ListenableWorker>, interval: Long, name: String, needsInternet: Boolean = false) {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(if(!needsInternet) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED)
+            .build()
+
+        val checkedInterval = if(PeriodicWorkRequest.MIN_PERIODIC_INTERVAL_MILLIS > interval)
+            PeriodicWorkRequest.MIN_PERIODIC_INTERVAL_MILLIS else interval
+
+        val request = PeriodicWorkRequest.Builder(worker, checkedInterval, TimeUnit.MILLISECONDS)
+            .setConstraints(constraints)
+            .setInitialDelay(0, TimeUnit.MILLISECONDS)
+            .build()
+
+        this.requests[name] = request
+
+        this.workManager.enqueueUniquePeriodicWork(
+            name,
+            ExistingPeriodicWorkPolicy.KEEP,
+            request
+        )
+    }
+
+    fun cancelRequest(name: String) {
+        this.workManager.cancelUniqueWork(name)
+    }
+
+    fun restartRequest(name: String) {
+        if (this.requests.containsKey(name)) {
+            val request = this.requests[name] ?: return
+            this.workManager.cancelUniqueWork(name)
+
+            if (request is PeriodicWorkRequest) {
+                this.workManager.enqueueUniquePeriodicWork(
+                    name,
+                    ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+                    request
+                )
+            } else if (request is OneTimeWorkRequest) {
+                this.workManager.enqueueUniqueWork(
+                    name,
+                    ExistingWorkPolicy.REPLACE,
+                    request
+                )
+            }
+        }
+    }
+
+    fun onProgressChanged(name: String, owner: LifecycleOwner, onProgress: (String, Int) -> Unit, onStateChanged: (Boolean) -> Unit, onLastRunChanged: (Long) -> Unit) {
+        val liveData = this.workManager.getWorkInfosForUniqueWorkLiveData(name)
+        if(!liveData.hasActiveObservers()) {
+            liveData.observe(owner) { infos ->
+                if(infos.isNotEmpty()) {
+                    val info = infos.firstOrNull()
+                    if(info != null) {
+                        onStateChanged(info.state != WorkInfo.State.RUNNING)
+
+                        val data = info.progress.keyValueMap
+                        if(data.isNotEmpty()) {
+                            if(data.containsKey("ts")) {
+                                onLastRunChanged(data["ts"] as Long)
+                            } else {
+                                onProgress(data.keys.first(), data.values.first() as Int)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

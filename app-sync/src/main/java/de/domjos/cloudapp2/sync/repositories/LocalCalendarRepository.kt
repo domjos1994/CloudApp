@@ -21,6 +21,9 @@ import androidx.core.database.getFloatOrNull
 import androidx.core.database.getIntOrNull
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
+import androidx.work.Data
+import androidx.work.ListenableWorker
+import androidx.work.workDataOf
 import de.domjos.cloudapp2.core.data.repository.DefaultCalendarRepository
 import de.domjos.cloudapp2.core.data.repository.Type
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
@@ -29,6 +32,8 @@ import de.domjos.cloudapp2.core.db.dao.GroupDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
+import de.domjos.cloudapp2.sync.R
+import de.domjos.cloudapp2.sync.work.LocalCalendarWorker
 import kotlinx.coroutines.flow.firstOrNull
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -53,19 +58,25 @@ class LocalCalendarRepository @Inject constructor(
     private val groupDAO: GroupDAO,
     private val calendarEventDAO: CalendarEventDAO
 ) {
+    private lateinit var onProgress: suspend (Data) -> Unit
+    private var progress: Int = 0
+
 
     /**
      * Sync App-Events with Local Calendar
      */
-    suspend fun sync() {
-
+    suspend fun sync(onProgress: suspend (Data) -> Unit): ListenableWorker.Result {
         try {
-            printMessage("Start syncing App-Calendars with local calendars!")
+            this.onProgress = onProgress
 
-            printMessage("Check Calendar-Permission...")
-            if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_DENIED) return
+            this.progress = 0
+            printMessage(context.getString(R.string.calendar_message_start))
 
-            printMessage("Get all App-Accounts...")
+            printMessage(context.getString(R.string.calendar_message_permission))
+            if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_DENIED)
+                return ListenableWorker.Result.failure()
+
+            printMessage(context.getString(R.string.calendar_message_accounts))
             authenticationDAO.getAll().firstOrNull()?.forEach { auth ->
 
                 var account = LocalAccountRepository.getAccount(auth.id, context)
@@ -74,15 +85,15 @@ class LocalCalendarRepository @Inject constructor(
                     item.insertLocalAccount(auth)
                     account = LocalAccountRepository.getAccount(auth.id, context) ?: return@forEach
                 }
-                printMessage("Load Account ${account.name}!")
+                printMessage(context.getString(R.string.calendar_message_account_load, account.name))
 
-                printMessage("Create non-existing calendars!")
+                printMessage(context.getString(R.string.calendar_message_account_create))
                 val dbGroups = groupDAO.getGroups(auth.id, Type.Calendar.name)
                 var localCalendars = this.getCalendarsFromAccount(account)
 
                 dbGroups.forEach { group ->
 
-                    printMessage("Update or create calendar ${group.name}!")
+                    printMessage(context.getString(R.string.calendar_message_account_update, group.name))
                     this.insertOrUpdateCalendar(group, account)
                 }
 
@@ -90,17 +101,17 @@ class LocalCalendarRepository @Inject constructor(
                     val find = dbGroups.find { localCalendar.id == it.id }
                     if(find == null) {
 
-                        printMessage("Delete local calendar ${localCalendar.name}!")
+                        printMessage(context.getString(R.string.calendar_message_account_delete, localCalendar.name))
                         this.deleteCalendar(localCalendar, account)
                     }
                 }
 
-                printMessage("Refresh Calendar-List!")
+                printMessage(context.getString(R.string.calendar_message_account_refresh))
                 localCalendars = this.getCalendarsFromAccount(account)
 
 
                 localCalendars.forEach { localCalendar ->
-                    printMessage("Sync Events of ${localCalendar.name}")
+                    printMessage(context.getString(R.string.calendar_message_contact_sync, localCalendar.name))
 
                     val events = this.getAppCalendarEvents(localCalendar, auth)
                     events.forEach { event ->
@@ -110,20 +121,23 @@ class LocalCalendarRepository @Inject constructor(
                         } else { null }
 
                         this.insertOrUpdateLocalCalendarEvents(event, root, localCalendar, auth)
+                        printMessage(context.getString(R.string.calendar_message_contact_update, event.title))
                     }
 
                     val localEvents = this.getLocalCalendarEvents(localCalendar, auth)
                     localEvents
                         .filter { !events.map { i -> i.id }.contains(it.id) }
                         .forEach { e ->
-                            printMessage("Delete ${e.title}(${e.id}) from local Calendar!")
+                            printMessage(context.getString(R.string.calendar_message_contact_delete, e.title))
                             this.deleteLocalCalendarEvents(e, localCalendar, auth)
                         }
                 }
             }
-            printMessage("Stop syncing App-Calendars with local calendars!")
+            printMessage(context.getString(R.string.calendar_message_finish))
+            return ListenableWorker.Result.success()
         } catch (ex: Exception) {
             printMessage(ex)
+            return ListenableWorker.Result.failure()
         }
     }
 
@@ -135,7 +149,7 @@ class LocalCalendarRepository @Inject constructor(
      *
      * @return id of local Calendar
      */
-    private fun getId(group: Group, account: Account): Long {
+    private suspend fun getId(group: Group, account: Account): Long {
         var cId = 0L
 
         try {
@@ -169,7 +183,7 @@ class LocalCalendarRepository @Inject constructor(
      *
      * @return List of Calendars (Groups)
      */
-    private fun getCalendarsFromAccount(account: Account): List<Group> {
+    private suspend fun getCalendarsFromAccount(account: Account): List<Group> {
         val groups = mutableListOf<Group>()
 
         try {
@@ -208,7 +222,7 @@ class LocalCalendarRepository @Inject constructor(
      * @param group the Group (calendar)
      * @param account the Account
      */
-    private fun insertOrUpdateCalendar(group: Group, account: Account) {
+    private suspend fun insertOrUpdateCalendar(group: Group, account: Account) {
 
         try {
 
@@ -261,7 +275,7 @@ class LocalCalendarRepository @Inject constructor(
      * @param group the group (calendar)
      * @param account the Account
      */
-    private fun deleteCalendar(group: Group, account: Account) {
+    private suspend fun deleteCalendar(group: Group, account: Account) {
 
         try {
 
@@ -285,7 +299,7 @@ class LocalCalendarRepository @Inject constructor(
      *
      * @return  list of Local-Events
      */
-    private fun getLocalCalendarEvents(group: Group, authentication: Authentication): List<CalendarEvent> {
+    private suspend fun getLocalCalendarEvents(group: Group, authentication: Authentication): List<CalendarEvent> {
         val events = mutableListOf<CalendarEvent>()
 
         try {
@@ -365,7 +379,7 @@ class LocalCalendarRepository @Inject constructor(
      * @param group the Group (Calendar)
      * @param authentication the Authentication (account)
      */
-    private fun insertOrUpdateLocalCalendarEvents(event: CalendarEvent, root: CalendarEvent?, group: Group, authentication: Authentication) {
+    private suspend fun insertOrUpdateLocalCalendarEvents(event: CalendarEvent, root: CalendarEvent?, group: Group, authentication: Authentication) {
         try {
 
             // find account by authentication
@@ -588,7 +602,7 @@ class LocalCalendarRepository @Inject constructor(
      * @param account the current Android-App-Account
      * @return index 0: id, index 1: ts
      */
-    private fun findLocalEventData(appEventId: Long, calendarId: Long, account: Account): Array<Long> {
+    private suspend fun findLocalEventData(appEventId: Long, calendarId: Long, account: Account): Array<Long> {
         val result = arrayOf(0L, -1L)
 
         try {
@@ -627,7 +641,7 @@ class LocalCalendarRepository @Inject constructor(
      *
      * @return is whole day
      */
-    private fun isWholeDay(start: Date, end: Date): Boolean {
+    private suspend fun isWholeDay(start: Date, end: Date): Boolean {
 
         try {
 
@@ -680,7 +694,7 @@ class LocalCalendarRepository @Inject constructor(
      *
      * @return the local calendar rule
      */
-    private fun buildRecurrence(rule: String): String? {
+    private suspend fun buildRecurrence(rule: String): String? {
 
         try {
 
@@ -750,7 +764,7 @@ class LocalCalendarRepository @Inject constructor(
      * @param group the Group of the Event (calendar)
      * @param authentication the Authentication (account)
      */
-    private fun deleteLocalCalendarEvents(event: CalendarEvent, group: Group, authentication: Authentication) {
+    private suspend fun deleteLocalCalendarEvents(event: CalendarEvent, group: Group, authentication: Authentication) {
 
         try {
             // find account by authentication
@@ -816,7 +830,7 @@ class LocalCalendarRepository @Inject constructor(
      * @return the Value
      */
     @Suppress("UNCHECKED_CAST")
-    private fun <T> getData(name: String, default: T, cursor: Cursor): T {
+    private suspend fun <T> getData(name: String, default: T, cursor: Cursor): T {
         try {
             val index = cursor.getColumnIndex(name)
             if(index != -1) {
@@ -841,15 +855,17 @@ class LocalCalendarRepository @Inject constructor(
      * @param message the Message or exception
      * @param mode 1 for error, 2 for info anything else for debug
      */
-    private fun printMessage(message: Any, mode: Int = 0) {
+    private suspend fun printMessage(message: Any, mode: Int = 0) {
         if(message is String) {
             when(mode) {
-                1 -> Log.e("de.domjos.cloudapp2.sync.4301", message)
-                2 -> Log.i("de.domjos.cloudapp2.sync.4301", message)
-                else -> Log.d("de.domjos.cloudapp2.sync.4301", message)
+                1 -> Log.e(LocalCalendarWorker.NAME, message)
+                2 -> Log.i(LocalCalendarWorker.NAME, message)
+                else -> Log.d(LocalCalendarWorker.NAME, message)
             }
+            this.onProgress(workDataOf(message to progress))
         } else if(message is Exception) {
-            Log.e("de.domjos.cloudapp2.sync.4301", message.message, message)
+            Log.e(LocalCalendarWorker.NAME, message.message, message)
+            this.onProgress(workDataOf((message.message ?: "") to progress))
         }
     }
 }

@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.hiltLibrary)
     alias(libs.plugins.kaptLibrary)
+    alias(libs.plugins.compose.compiler)
 }
 
 android {
@@ -36,15 +37,33 @@ android {
 dependencies {
     implementation(project(":Core-Data"))
     implementation(project(":Core-DB"))
+    implementation(project(":Core-UI"))
 
     // general
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.compose.preference)
+    implementation(libs.androidx.preference)
+
+    // compose
+    implementation(libs.androidx.activity.compose)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.ui)
+    implementation(libs.androidx.ui.graphics)
+    implementation(libs.androidx.ui.tooling.preview)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.material3.icons)
+    implementation(libs.androidx.ui.navigation)
 
     // hilt
     ksp(libs.hilt.android.compiler)
+    ksp(libs.hilt.compiler)
     implementation(libs.hilt.android)
+    implementation(libs.hilt.navigation.compose)
+    implementation(libs.hilt.common)
+    implementation(libs.hilt.work)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

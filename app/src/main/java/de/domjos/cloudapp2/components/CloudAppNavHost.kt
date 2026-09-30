@@ -6,23 +6,15 @@
 
 package de.domjos.cloudapp2.components
 
-import android.content.Intent
-import android.os.ResultReceiver
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import de.domjos.cloudapp2.background.AbstractService
-import de.domjos.cloudapp2.background.CalDavCalendarService
-import de.domjos.cloudapp2.background.CalDavToDoService
-import de.domjos.cloudapp2.background.CarDavService
-import de.domjos.cloudapp2.background.RESTNoteService
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.features.bookmark.screens.BookmarkScreen
 import de.domjos.cloudapp2.features.calendar.screens.CalendarScreen
@@ -38,8 +30,12 @@ import de.domjos.cloudapp2.screens.AuthenticationScreen
 import de.domjos.cloudapp2.screens.GroupScreen
 import de.domjos.cloudapp2.screens.LogScreen
 import de.domjos.cloudapp2.screens.PermissionScreen
-import de.domjos.cloudapp2.screens.ServiceScreen
 import de.domjos.cloudapp2.screens.SettingsScreen
+import de.domjos.cloudapp2.sync.screens.WorkerScreen
+import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
+import de.domjos.cloudapp2.sync.work.CalDavToDoWorker
+import de.domjos.cloudapp2.sync.work.CarDavWorker
+import de.domjos.cloudapp2.sync.work.NoteWorker
 
 private const val dlBase = "cloudapp://dojodev.de/"
 
@@ -49,13 +45,12 @@ fun CloudAppNavHost(
     breadCrumbChange: (String) -> Unit,
     headerChange: @Composable (Int) -> Unit,
     refreshVisibleChange: (Boolean) -> Unit,
-    progressChange: (Intent?) -> Unit,
+    progressChange: (String) -> Unit,
     onSyncFinish: (() -> Unit) -> Unit,
     updateTheme: (Authentication?) -> Unit,
     colorForeground: Color,
     colorBackground: Color,
-    search: String,
-    receiver: ResultReceiver
+    search: String
 ) {
 
 
@@ -115,13 +110,8 @@ fun CloudAppNavHost(
             breadCrumbChange("")
             refreshVisibleChange(true)
 
-            val context = LocalContext.current
-            LaunchedEffect(id, receiver) {
-                val intent = Intent(context, RESTNoteService::class.java).apply {
-                    putExtra("receiver", receiver)
-                    putExtra(AbstractService.START_TASK, true)
-                }
-                progressChange(intent)
+            LaunchedEffect(id) {
+                progressChange(NoteWorker.NAME)
             }
         }
 
@@ -154,13 +144,8 @@ fun CloudAppNavHost(
             breadCrumbChange("")
             refreshVisibleChange(true)
 
-            val context = LocalContext.current
-            LaunchedEffect(id, receiver) {
-                val intent = Intent(context, CalDavCalendarService::class.java).apply {
-                    putExtra("receiver", receiver)
-                    putExtra(AbstractService.START_TASK, true)
-                }
-                progressChange(intent)
+            LaunchedEffect(id) {
+                progressChange(CalDavCalendarWorker.NAME)
             }
         }
 
@@ -178,13 +163,8 @@ fun CloudAppNavHost(
             breadCrumbChange("")
             refreshVisibleChange(true)
 
-            val context = LocalContext.current
-            LaunchedEffect(id, receiver) {
-                val intent = Intent(context, CarDavService::class.java).apply {
-                    putExtra("receiver", receiver)
-                    putExtra(AbstractService.START_TASK, true)
-                }
-                progressChange(intent)
+            LaunchedEffect(id) {
+                progressChange(CarDavWorker.NAME)
             }
         }
 
@@ -200,13 +180,8 @@ fun CloudAppNavHost(
             breadCrumbChange("")
             refreshVisibleChange(true)
 
-            val context = LocalContext.current
-            LaunchedEffect(id, receiver) {
-                val intent = Intent(context, CalDavToDoService::class.java).apply {
-                    putExtra("receiver", receiver)
-                    putExtra(AbstractService.START_TASK, true)
-                }
-                progressChange(intent)
+            LaunchedEffect(id) {
+                progressChange(CalDavToDoWorker.NAME)
             }
         }
 
@@ -315,7 +290,7 @@ fun CloudAppNavHost(
         }
 
         composable(Screen.TasksScreen.id) {
-            ServiceScreen(
+            WorkerScreen(
                 colorForeground = colorForeground,
                 colorBackground = colorBackground
             )

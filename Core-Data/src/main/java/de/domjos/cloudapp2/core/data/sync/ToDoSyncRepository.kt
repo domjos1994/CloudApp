@@ -17,9 +17,9 @@ import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
 import de.domjos.cloudapp2.core.dav.model.Group as DavGroup
-import de.domjos.cloudapp2.core.data.sync.SyncRepository.SyncState
-import de.domjos.cloudapp2.core.data.sync.SyncRepository.SyncItem
-import de.domjos.cloudapp2.core.data.sync.SyncRepository.StateSyncItem
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncState
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncItem
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository.StateSyncItem
 import de.domjos.cloudapp2.core.db.converters.ToDoStatusConverter
 import javax.inject.Inject
 
@@ -27,7 +27,7 @@ class ToDoSyncRepository @Inject constructor(
     private val authenticationDAO: AuthenticationDAO,
     private val groupDAO: GroupDAO,
     private val toDoItemDAO: ToDoItemDAO
-): SyncRepository {
+): ASyncRepository {
     private var groups: MutableList<Group> = mutableListOf()
     private val toDoItems: MutableList<ToDoItem> = mutableListOf()
     private val deletedToDoItems: MutableList<ToDoItem> = mutableListOf()
@@ -37,14 +37,10 @@ class ToDoSyncRepository @Inject constructor(
     private lateinit var toDoCalDav: ToDoCalDav
     private var auth: Authentication? = null
 
-    override fun getId(): Int {
-        return 4204
-    }
-
-    override fun loadDatabase(
-        onStart: () -> Unit,
-        onEnd: () -> Unit,
-        onError: (Exception) -> Unit
+    override suspend fun loadDatabase(
+        onStart: suspend () -> Unit,
+        onEnd: suspend () -> Unit,
+        onError: suspend (Exception) -> Unit
     ) {
         try {
             onStart()
@@ -91,11 +87,11 @@ class ToDoSyncRepository @Inject constructor(
         }
     }
 
-    override fun loadServer(
-        onStart: () -> Unit,
-        onEnd: () -> Unit,
-        onUpdate: (Int, Int, String) -> Unit,
-        onError: (Exception) -> Unit
+    override suspend fun loadServer(
+        onStart: suspend () -> Unit,
+        onEnd: suspend () -> Unit,
+        onUpdate: suspend (Int, Int, String) -> Unit,
+        onError: suspend (Exception) -> Unit
     ) {
         try {
             onStart()
@@ -142,12 +138,11 @@ class ToDoSyncRepository @Inject constructor(
         }
     }
 
-    override fun sync(
-        onStart: () -> Unit,
-        onEnd: () -> Unit,
-        onState: (SyncState, StateSyncItem, Long) -> Unit,
-        onError: (Exception) -> Unit,
-        onCancel: () -> Boolean
+    override suspend fun sync(
+        onStart: suspend () -> Unit,
+        onEnd: suspend () -> Unit,
+        onState: suspend (SyncState, StateSyncItem, Long) -> Unit,
+        onError: suspend (Exception) -> Unit
     ) {
         try {
             onStart()
@@ -163,9 +158,6 @@ class ToDoSyncRepository @Inject constructor(
             // analyse data
             val items: MutableMap<SyncState, MutableList<SyncItem<ToDoItem, Todo>>> = mutableMapOf()
             this.toDoItems.forEach { toDoItem ->
-                if(onCancel()) {
-                    return@forEach
-                }
                 val name = this.groups.find { it.id == toDoItem.groupId }?.name ?: ""
                 val list = this.davGroups.find { it.name == name }
                 if(list == null) {
@@ -212,9 +204,6 @@ class ToDoSyncRepository @Inject constructor(
 
             // insert item if not exists
             this.toDos.forEach { todo ->
-                if(onCancel()) {
-                    return@forEach
-                }
                 val contact = this.toDoItems.find { toDoItem -> todo.uid == toDoItem.uid }
                 if(contact == null && this.deletedToDoItems.find { it.uid == todo.uid }==null) {
                     this.addOrAppend(items, SyncState.InsertOnPhone, SyncItem(server = todo))
@@ -223,9 +212,6 @@ class ToDoSyncRepository @Inject constructor(
 
             // delete on server
             this.deletedToDoItems.forEach { deletedToDoItem ->
-                if(onCancel()) {
-                    return@forEach
-                }
                 val name = this.groups.find { it.id == deletedToDoItem.groupId }?.name ?: ""
                 val list = this.davGroups.find { it.name == name }
                 if(list != null) {
@@ -259,9 +245,6 @@ class ToDoSyncRepository @Inject constructor(
             items.forEach { (key, entries) ->
                 entries.forEach { entry ->
                     try {
-                        if(onCancel()) {
-                            return@forEach
-                        }
                         onState(
                             key,
                             StateSyncItem(
@@ -397,6 +380,6 @@ class ToDoSyncRepository @Inject constructor(
     }
 
     private fun printLog(text: String) {
-        Log.d("de.domjos.cloudapp2.sync.${getId()}", text)
+        Log.d("de.domjos.cloudapp2.sync.4204", text)
     }
 }

@@ -6,4 +6,35 @@
 
 <resources>
     <string name="account_name">CloudApp-Account</string>
+
+    <string name="cloud_sync" translatable="false">App -> Cloud</string>
+    <string name="local_sync" translatable="false">App -> Phone</string>
+
+    <string name="local_contact_name">Sync with local Contacts</string>
+    <string name="contact_message_start">Start syncing App-Contacts with local contacts!</string>
+    <string name="contact_message_permission">Check Contact-Permission…</string>
+    <string name="contact_message_accounts">Get all App-Accounts…</string>
+    <string name="contact_message_account_load" formatted="true">Load Account %s!</string>
+    <string name="contact_message_account_create">Create non-existing contact-Lists!</string>
+    <string name="contact_message_account_update">Update or create contact-list %s!</string>
+    <string name="contact_message_account_delete">Delete local contact-list %s!</string>
+    <string name="contact_message_account_refresh">Refresh Contact-Lists!</string>
+    <string name="contact_message_contact_sync" formatted="true">Sync Contacts of %s!</string>
+    <string name="contact_message_contact_update" formatted="true">Update %s from local Contact!</string>
+    <string name="contact_message_contact_delete" formatted="true">Delete %s from local Contact!</string>
+    <string name="contact_message_finish">Finish syncing App-Contacts with local contacts!</string>
+
+    <string name="local_calendar_name">Sync with local Calendars</string>
+    <string name="calendar_message_start">Start syncing App-Calendars with local calendars!</string>
+    <string name="calendar_message_permission">Check Calendars-Permission…</string>
+    <string name="calendar_message_accounts">Get all App-Accounts…</string>
+    <string name="calendar_message_account_load" formatted="true">Load Account %s!</string>
+    <string name="calendar_message_account_create">Create non-existing calendars!</string>
+    <string name="calendar_message_account_update">Update or create calendar %s!</string>
+    <string name="calendar_message_account_delete">Delete local calendar %s!</string>
+    <string name="calendar_message_account_refresh">Refresh calendars!</string>
+    <string name="calendar_message_contact_sync" formatted="true">Sync Calendars of %s!</string>
+    <string name="calendar_message_contact_update" formatted="true">Update %s from local Calendar!</string>
+    <string name="calendar_message_contact_delete" formatted="true">Delete %s from local Calendar!</string>
+    <string name="calendar_message_finish">Finish syncing App-Calendars with local calendars!</string>
 </resources>

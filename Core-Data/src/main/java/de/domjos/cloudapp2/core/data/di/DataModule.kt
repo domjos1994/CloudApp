@@ -38,8 +38,8 @@ import de.domjos.cloudapp2.core.data.sync.NoteSyncRepository
 import de.domjos.cloudapp2.core.data.repository.NotificationRepository
 import de.domjos.cloudapp2.core.data.repository.NotificationsRepository
 import de.domjos.cloudapp2.core.data.repository.RoomRepository
-import de.domjos.cloudapp2.core.data.sync.SyncRepository
 import de.domjos.cloudapp2.core.data.repository.ToDoRepository
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository
 import de.domjos.cloudapp2.core.data.sync.ToDoSyncRepository
 import javax.inject.Singleton
 
@@ -123,25 +123,25 @@ interface DataModule {
     @Binds
     fun bindsContactSyncRepository(
         contactSyncRepository: ContactSyncRepository
-    ): SyncRepository
+    ): ASyncRepository
 
     @Singleton
     @Binds
     fun bindsToDoSyncRepository(
         toDoSyncRepository: ToDoSyncRepository
-    ): SyncRepository
+    ): ASyncRepository
 
     @Singleton
     @Binds
     fun bindsCalendarSyncRepository(
         calendarSyncRepository: CalendarSyncRepository
-    ): SyncRepository
+    ): ASyncRepository
 
     @Singleton
     @Binds
     fun bindsNoteSyncRepository(
         noteSyncRepository: NoteSyncRepository
-    ): SyncRepository
+    ): ASyncRepository
 
     @Singleton
     @Binds

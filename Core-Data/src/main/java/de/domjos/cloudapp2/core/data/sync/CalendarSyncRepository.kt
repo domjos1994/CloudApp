@@ -14,9 +14,9 @@ import de.domjos.cloudapp2.core.db.dao.GroupDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.dav.model.Group as DavGroup
-import de.domjos.cloudapp2.core.data.sync.SyncRepository.SyncState
-import de.domjos.cloudapp2.core.data.sync.SyncRepository.SyncItem
-import de.domjos.cloudapp2.core.data.sync.SyncRepository.StateSyncItem
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncState
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncItem
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository.StateSyncItem
 import de.domjos.cloudapp2.core.dav.CalendarCalDav
 import de.domjos.cloudapp2.core.dav.model.cal.CalendarEventModel
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
@@ -31,7 +31,7 @@ class CalendarSyncRepository @Inject constructor(
     private val authenticationDAO: AuthenticationDAO,
     private val groupDAO: GroupDAO,
     private val calendarEventDAO: CalendarEventDAO
-) : SyncRepository {
+) : ASyncRepository {
     private var groups: MutableList<Group> = mutableListOf()
     private val events: MutableList<CalendarEvent> = mutableListOf()
     private val deletedEvents: MutableList<CalendarEvent> = mutableListOf()
@@ -43,14 +43,10 @@ class CalendarSyncRepository @Inject constructor(
     @Inject
     lateinit var fileSystemRepository: FileSystemRepository
 
-    override fun getId(): Int {
-        return 4202
-    }
-
-    override fun loadDatabase(
-        onStart: () -> Unit,
-        onEnd: () -> Unit,
-        onError: (Exception) -> Unit
+    override suspend fun loadDatabase(
+        onStart: suspend () -> Unit,
+        onEnd: suspend () -> Unit,
+        onError: suspend (Exception) -> Unit
     ) {
 
         try {
@@ -93,11 +89,11 @@ class CalendarSyncRepository @Inject constructor(
 
     }
 
-    override fun loadServer(
-        onStart: () -> Unit,
-        onEnd: () -> Unit,
-        onUpdate: (Int, Int, String) -> Unit,
-        onError: (Exception) -> Unit) {
+    override suspend fun loadServer(
+        onStart: suspend () -> Unit,
+        onEnd: suspend () -> Unit,
+        onUpdate: suspend (Int, Int, String) -> Unit,
+        onError: suspend (Exception) -> Unit) {
 
         try {
             onStart()
@@ -172,12 +168,11 @@ class CalendarSyncRepository @Inject constructor(
 
     }
 
-    override fun sync(
-        onStart: () -> Unit,
-        onEnd: () -> Unit,
-        onState: (SyncState, StateSyncItem, Long) -> Unit,
-        onError: (Exception) -> Unit,
-        onCancel: () -> Boolean
+    override suspend fun sync(
+        onStart: suspend () -> Unit,
+        onEnd: suspend () -> Unit,
+        onState: suspend (SyncState, StateSyncItem, Long) -> Unit,
+        onError: suspend (Exception) -> Unit
     ) {
 
         try {
@@ -196,9 +191,6 @@ class CalendarSyncRepository @Inject constructor(
             // analyse data
             val items: MutableMap<SyncState, MutableList<SyncItem<CalendarEvent, CalendarEventModel>>> = mutableMapOf()
             this.events.forEach { event ->
-                if(onCancel()) {
-                    return@forEach
-                }
                 val group = this.groups.find { it.id == event.groupId }
                 val list = this.davGroups.find { it.name == (group?.name ?: "") }
                 if(list == null) {
@@ -294,9 +286,6 @@ class CalendarSyncRepository @Inject constructor(
 
             // insert item if not exists
             this.eventModels.forEach { model ->
-                if(onCancel()) {
-                    return@forEach
-                }
 
                 val groupName: (CalendarEvent) -> String? = { event -> this.groups.find { i-> i.id == event.groupId  }?.name}
 
@@ -312,9 +301,6 @@ class CalendarSyncRepository @Inject constructor(
 
             // delete on server
             this.deletedEvents.forEach { deletedEvent ->
-                if(onCancel()) {
-                    return@forEach
-                }
                 val group = this.groups.find { it.id == deletedEvent.groupId }
                 val list = this.davGroups.find { it.name == (group?.name ?: "") }
                 if(list != null) {
@@ -348,9 +334,6 @@ class CalendarSyncRepository @Inject constructor(
             items.forEach { (key, entries) ->
                 entries.forEach { entry ->
                     try {
-                        if(onCancel()) {
-                            return@forEach
-                        }
                         onState(
                             key,
                             StateSyncItem(
@@ -545,6 +528,6 @@ class CalendarSyncRepository @Inject constructor(
     }
 
     private fun printLog(text: String) {
-        Log.d("de.domjos.cloudapp2.sync.${getId()}", text)
+        Log.d("de.domjos.cloudapp2.sync.4202", text)
     }
 }

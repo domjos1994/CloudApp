@@ -11,20 +11,19 @@ import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.model.notes.Note as ServerNote
 import de.domjos.cloudapp2.core.db.model.notes.Note as DBNote
-import de.domjos.cloudapp2.core.data.sync.SyncRepository.SyncState
-import de.domjos.cloudapp2.core.data.sync.SyncRepository.SyncItem
-import de.domjos.cloudapp2.core.data.sync.SyncRepository.StateSyncItem
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncState
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncItem
+import de.domjos.cloudapp2.core.data.sync.ASyncRepository.StateSyncItem
 import de.domjos.cloudapp2.core.db.dao.NoteDAO
 import de.domjos.cloudapp2.core.rest.requests.NoteRequest
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import java.util.Date
 import javax.inject.Inject
 
 class NoteSyncRepository @Inject constructor(
     private val authenticationDAO: AuthenticationDAO,
     private val noteDAO: NoteDAO
-): SyncRepository {
+): ASyncRepository {
     private var auth: Authentication? = null
     private val dbNotes: MutableList<DBNote> = mutableListOf()
     private val deletedDBNotes: MutableList<DBNote> = mutableListOf()
@@ -32,14 +31,10 @@ class NoteSyncRepository @Inject constructor(
 
     private lateinit var noteRequest: NoteRequest
 
-    override fun getId(): Int {
-        return 4203
-    }
-
-    override fun loadDatabase(
-        onStart: () -> Unit,
-        onEnd: () -> Unit,
-        onError: (Exception) -> Unit
+    override suspend fun loadDatabase(
+        onStart: suspend () -> Unit,
+        onEnd: suspend () -> Unit,
+        onError: suspend (Exception) -> Unit
     ) {
         try {
             onStart()
@@ -63,11 +58,11 @@ class NoteSyncRepository @Inject constructor(
         }
     }
 
-    override fun loadServer(
-        onStart: () -> Unit,
-        onEnd: () -> Unit,
-        onUpdate: (Int, Int, String) -> Unit,
-        onError: (Exception) -> Unit
+    override suspend fun loadServer(
+        onStart: suspend () -> Unit,
+        onEnd: suspend () -> Unit,
+        onUpdate: suspend (Int, Int, String) -> Unit,
+        onError: suspend (Exception) -> Unit
     ) {
         try {
             onStart()
@@ -76,9 +71,7 @@ class NoteSyncRepository @Inject constructor(
                 this.noteRequest = NoteRequest(this.auth)
 
                 this.serverNotes.clear()
-                runBlocking {
-                   serverNotes.addAll(noteRequest.getNotes().first())
-                }
+                serverNotes.addAll(noteRequest.getNotes().first())
             }
 
             onEnd()
@@ -87,12 +80,11 @@ class NoteSyncRepository @Inject constructor(
         }
     }
 
-    override fun sync(
-        onStart: () -> Unit,
-        onEnd: () -> Unit,
-        onState: (SyncState, StateSyncItem, Long) -> Unit,
-        onError: (Exception) -> Unit,
-        onCancel: () -> Boolean
+    override suspend fun sync(
+        onStart: suspend () -> Unit,
+        onEnd: suspend () -> Unit,
+        onState: suspend (SyncState, StateSyncItem, Long) -> Unit,
+        onError: suspend (Exception) -> Unit
     ) {
         try {
             onStart()
@@ -107,9 +99,6 @@ class NoteSyncRepository @Inject constructor(
             // analyse data
             val items: MutableMap<SyncState, MutableList<SyncItem<DBNote, ServerNote>>> = mutableMapOf()
             this.dbNotes.forEach { dbNote ->
-                if(onCancel()) {
-                    return@forEach
-                }
                 val serverNote = this.serverNotes.find { it.id.toLong() == dbNote.noteId }
 
                 if(serverNote==null) {
@@ -141,9 +130,6 @@ class NoteSyncRepository @Inject constructor(
 
             // insert item if not exists
             this.serverNotes.forEach { serverNote ->
-                if(onCancel()) {
-                    return@forEach
-                }
                 if(serverNote.id != 0) {
                     val contact = this.dbNotes.find { dbNote -> serverNote.id.toLong() == dbNote.noteId }
                     if(contact == null && this.deletedDBNotes.find { dbNote -> serverNote.id.toLong() == dbNote.noteId }==null) {
@@ -154,9 +140,6 @@ class NoteSyncRepository @Inject constructor(
 
             // delete on server
             this.deletedDBNotes.forEach { deletedContact ->
-                if(onCancel()) {
-                    return@forEach
-                }
                 this.addOrAppend(items, SyncState.DeleteOnServer, SyncItem(deletedContact))
             }
 
@@ -181,9 +164,6 @@ class NoteSyncRepository @Inject constructor(
             items.forEach { (key, entries) ->
                 entries.forEach { entry ->
                     try {
-                        if(onCancel()) {
-                            return@forEach
-                        }
                         onState(
                             key,
                             StateSyncItem(
@@ -287,6 +267,6 @@ class NoteSyncRepository @Inject constructor(
     }
 
     private fun printLog(text: String) {
-        Log.d("de.domjos.cloudapp2.sync.${getId()}", text)
+        Log.d("de.domjos.cloudapp2.sync.4203", text)
     }
 }
