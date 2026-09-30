@@ -95,7 +95,7 @@ fun WorkerScreen(
     calDavToDoWorker: WorkerService?,
     carDavWorker: WorkerService?,
     noteWorker: WorkerService?,
-    localSync: Boolean,
+    localSync: Int,
     onCancel: (WorkerService) -> Unit,
     onRestart: (WorkerService) -> Unit,
     colorForeground: Color,
@@ -184,7 +184,7 @@ fun WorkerScreen(
         }
 
 
-        if(localSync) {
+        if(localSync != 0) {
             Row {
                 Text(
                     text = stringResource(R.string.local_sync),

@@ -97,13 +97,14 @@ class MainActivityViewModel @Inject constructor(
                 interval = millis, name = NoteWorker.NAME, needsInternet = true
             )
 
-            if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED && authentication.value?.localSync == 1) {
+            val sync = authentication.value?.localSync
+            if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED && (sync == 1 || sync == 2)) {
                 workManagerRepository.addPeriodicalRequest(
                     worker = LocalContactWorker::class.java,
                     interval = millis, name = LocalContactWorker.NAME, needsInternet = true
                 )
             }
-            if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED && authentication.value?.localSync == 1) {
+            if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED && (sync == 1 || sync == 3)) {
                 workManagerRepository.addPeriodicalRequest(
                     worker = LocalCalendarWorker::class.java,
                     interval = millis, name = LocalCalendarWorker.NAME, needsInternet = true

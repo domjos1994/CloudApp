@@ -203,7 +203,10 @@ private fun AuthenticationDialog(
             )
         )
     }
-    var localSync by remember { mutableStateOf(authentication?.localSync == 1) }
+    var localSync by remember { mutableStateOf(authentication?.localSync != 0) }
+    var syncContact by remember { mutableStateOf(authentication?.localSync == 1 || authentication?.localSync == 2) }
+    var syncCalendar by remember { mutableStateOf(authentication?.localSync == 1 || authentication?.localSync == 3) }
+
     var description by remember(authentication) {
         mutableStateOf(
             TextFieldValue(
@@ -301,6 +304,14 @@ private fun AuthenticationDialog(
         var link = url.text
         link = if(link.endsWith("/")) link.substring(0, link.length - 1) else link
 
+        val tmp = if(localSync && syncCalendar && syncContact) {
+            1
+        } else if(syncCalendar) {
+            3
+        } else if(syncContact) {
+            2
+        } else { 0 }
+
         val auth = Authentication(
             id,
             title.text,
@@ -310,7 +321,7 @@ private fun AuthenticationDialog(
             false,
             description.text,
             null,
-            localSync = if(localSync) 1 else 0
+            localSync = tmp
         )
 
         if (auth.id == 0L) {
@@ -525,6 +536,45 @@ private fun AuthenticationDialog(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(stringResource(R.string.auth_local_sync), color = colorForeground)
+            }
+        }
+        Row(
+            modifier = Modifier.height(30.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Checkbox(
+                    checked = syncContact,
+                    onCheckedChange = { syncContact = it },
+                    enabled = localSync
+                )
+            }
+            Column(
+                modifier = Modifier.weight(4f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(stringResource(R.string.contacts), color = colorForeground)
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Checkbox(
+                    checked = syncCalendar,
+                    onCheckedChange = { syncCalendar = it },
+                    enabled = localSync
+                )
+            }
+            Column(
+                modifier = Modifier.weight(4f),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(stringResource(R.string.calendars), color = colorForeground)
             }
         }
         Row {

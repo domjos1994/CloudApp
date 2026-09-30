@@ -52,8 +52,8 @@ class WorkerScreenViewModel @Inject constructor(
         field = MutableStateFlow<WorkerService?>(null)
     val noteWorker: StateFlow<WorkerService?>
         field = MutableStateFlow<WorkerService?>(null)
-    val localSync: StateFlow<Boolean>
-        field = MutableStateFlow(true)
+    val localSync: StateFlow<Int>
+        field = MutableStateFlow(1)
 
     private var initialized = false
 
@@ -62,7 +62,7 @@ class WorkerScreenViewModel @Inject constructor(
         initialized = true
 
         viewModelScope.launch {
-            localSync.value = authenticationRepository.getLoggedInUser()?.localSync == 1
+            localSync.value = authenticationRepository.getLoggedInUser()?.localSync ?: 1
 
             val millis = (settings.getSetting(Settings.serverSyncTime, 5.0f) * 60 * 1000).toLong()
             workManagerRepository.init()
@@ -73,7 +73,7 @@ class WorkerScreenViewModel @Inject constructor(
                 name = LocalContactWorker.NAME,
                 title = context.getString(R.string.local_contact_name),
                 millis = millis, owner = owner,
-                hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED && localSync.value
+                hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED && (localSync.value == 1 || localSync.value == 2)
             )
             initWorker(
                 worker = calendarWorker,
@@ -81,7 +81,7 @@ class WorkerScreenViewModel @Inject constructor(
                 name = LocalCalendarWorker.NAME,
                 title = context.getString(R.string.local_calendar_name),
                 millis = millis, owner = owner,
-                hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED && localSync.value
+                hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED && (localSync.value == 1 || localSync.value == 3)
             )
             initWorker(
                 worker = caldavCalendarWorker,
