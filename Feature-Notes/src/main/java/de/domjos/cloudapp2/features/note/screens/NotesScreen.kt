@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -116,18 +117,22 @@ fun NotesScreen(
     onDeleteClick: (Note) -> Unit,
     colorBackground: Color,
     colorForeground: Color,
-    id: Int) {
+    id: Int
+) {
 
-    val showDialog =  remember { mutableStateOf(id != -1) }
+    var searchId by remember { mutableIntStateOf(id) }
+    val showDialog =  remember { mutableStateOf(id == 0) }
     val showDeleteDialog = remember { mutableStateOf(false) }
     var selectedItem by remember { mutableStateOf<Note?>(null) }
     val selectedCategory = remember { mutableStateOf<String?>("") }
 
-    if(showDialog.value) {
-        if(id != -1) {
-            selectedItem = notes.find { it.id.toInt() == id }
+    LaunchedEffect(searchId) {
+        if(searchId != -1) {
+            selectedItem = notes.find { it.id.toInt() == searchId }
         }
+    }
 
+    if(showDialog.value) {
         NoteDialog(
             note = selectedItem,
             setShowDialog = { showDialog.value = it },
@@ -196,11 +201,13 @@ fun NotesScreen(
                 },
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
+                selectedId = if(searchId == 0) -1L else searchId.toLong(),
                 contextMenu = listOf(
                     CAActionItem(
                         name = stringResource(R.string.sys_list_edit),
                         icon = Icons.Default.Edit,
                         action = { listItem ->
+                            searchId = 0
                             val note = notes.find { it.id.toString() == listItem.id }
                             if (note != null) {
                                 selectedItem = note
@@ -215,6 +222,7 @@ fun NotesScreen(
                         name = stringResource(R.string.sys_list_delete),
                         icon = Icons.Default.Delete,
                         action = { listItem ->
+                            searchId = 0
                             val note = notes.find { it.id.toString() == listItem.id }
                             if (note != null) {
                                 selectedItem = note
@@ -231,6 +239,7 @@ fun NotesScreen(
                         name = "Add",
                         icon = Icons.Default.Add,
                         action = {
+                            searchId = 0
                             selectedItem = null
                             showDialog.value = true
                             true

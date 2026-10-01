@@ -123,6 +123,11 @@ fun <T> CAListView(
 
     LaunchedEffect(items) {
         onLoadList()
+        val item = items.find { it.id == "$selectedId" }
+        if(item != null) {
+            selectedItem.value = item
+            co.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail) }
+        }
     }
 
     LaunchedEffect(orderState, page, search, filter, items) {
@@ -154,14 +159,6 @@ fun <T> CAListView(
         } else emptyList()
 
         maxSize.intValue = filtered.count { !it.excludedFromPagination }
-    }
-
-    LaunchedEffect(Unit) {
-        val item = items.find { it.id == "$selectedId" }
-        if(item != null) {
-            selectedItem.value = item
-            co.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail) }
-        }
     }
 
     ListDetailPaneScaffold(
