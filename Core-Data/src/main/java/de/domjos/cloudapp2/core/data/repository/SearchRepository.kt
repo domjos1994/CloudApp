@@ -15,6 +15,7 @@ import de.domjos.cloudapp2.core.db.dao.NoteDAO
 import de.domjos.cloudapp2.core.db.dao.NotificationDao
 import de.domjos.cloudapp2.core.db.dao.ToDoItemDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.db.model.bookmark.Bookmark
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.db.model.notes.Note
@@ -63,7 +64,8 @@ class DefaultSearchRepository @Inject constructor(
                 this.searchContacts(search, showDeleted)
             Note::class.simpleName ->
                 this.searchNotes(search, showDeleted)
-
+            Bookmark::class.simpleName ->
+                this.searchBookmarks(search)
             else ->
                 emptyList()
         }
@@ -138,6 +140,54 @@ class DefaultSearchRepository @Inject constructor(
                     isDeleted = it.deleted == 1,
                     title = it.title,
                     description = it.content
+                )
+            }
+    }
+
+    private fun searchBookmarks(search: String): List<SearchableItem> {
+        var folders = this.bookmarkDAO.getFolders(this.authentication?.id ?: -1L)
+        val bookmarks = mutableListOf<Bookmark>()
+        var rootBookmarks = this.bookmarkDAO.getBookmarks(this.authentication?.id ?: -1L)
+        rootBookmarks = rootBookmarks
+            .filter { this.bookmarkDAO.getBookmarkAndFoldersById(it.id)?.folders?.isEmpty() == true }
+
+        folders = if (search.contains("folder:")) {
+            this.search(
+                search
+                    .replace("title:", "tmp:")
+                    .replace("folder:", "title:"),
+                "folder",
+                listOf("folder"),
+                folders
+            )
+        } else {
+            bookmarks.addAll(rootBookmarks)
+            folders
+        }
+
+        folders.forEach { f ->
+            bookmarks.addAll(
+                this.bookmarkDAO.getFolderAndBookmarksById(f.id)
+                    ?.bookmarks
+                    ?.mapNotNull { id ->
+                        this.bookmarkDAO.getBookmarkById(id)
+                    } ?: listOf()
+            )
+        }
+
+        val newSearch = search.split(";").mapNotNull { s ->
+            if(!s.contains("folder:")) {
+                s
+            } else { null }
+        }.joinToString(";")
+        return this.search(newSearch, "title", listOf("title", "url", "description"), bookmarks)
+            .map {
+                SearchableItem(
+                    id = it.id,
+                    type = Bookmark::class.simpleName ?: "",
+                    title = it.title,
+                    description = it.url,
+                    isDeleted = false
                 )
             }
     }

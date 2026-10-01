@@ -8,11 +8,15 @@ package de.domjos.cloudapp2.core.data.repository
 
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import de.domjos.cloudapp2.core.db.dao.BookmarkDAO
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.dao.ContactDAO
 import de.domjos.cloudapp2.core.db.dao.GroupDAO
 import de.domjos.cloudapp2.core.db.dao.NoteDAO
 import de.domjos.cloudapp2.core.db.model.Group
+import de.domjos.cloudapp2.core.db.model.bookmark.Bookmark
+import de.domjos.cloudapp2.core.db.model.bookmark.Folder
+import de.domjos.cloudapp2.core.db.model.bookmark.FolderBookmark
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.db.model.contacts.Address
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
@@ -48,6 +52,9 @@ class SearchRepositoryTest {
 
     @Inject
     lateinit var noteDAO: NoteDAO
+
+    @Inject
+    lateinit var bookmarkDAO: BookmarkDAO
 
     @Inject
     lateinit var searchRepository: SearchRepository
@@ -155,5 +162,41 @@ class SearchRepositoryTest {
         assertEquals(1, result.size)
 
         noteDAO.deleteNote(note.copy(id = id))
+    }
+
+    @Test
+    fun testBookmarkSearch() = runTest(timeout = Duration.INFINITE) {
+        val google = Bookmark(url = "https://google.com", title = "Google-Search", description = "Search of Google", authId = authId)
+        val wikipedia = Bookmark(url = "https://wikipedia.com", title = "Wikipedia", description = "Search of Wikipedia", authId = authId)
+        val yahoo = Bookmark(url = "https://yahoo.com", title = "Yahoo-Search", description = "Search of Yahoo", authId = authId)
+        val folder = Folder(title = "test", authId = authId)
+        google.id = bookmarkDAO.insertBookmark(google)
+        wikipedia.id = bookmarkDAO.insertBookmark(wikipedia)
+        yahoo.id = bookmarkDAO.insertBookmark(yahoo)
+        folder.id = bookmarkDAO.insertFolder(folder)
+
+        val folderGoogle = FolderBookmark(folderId = folder.id, bookmarkId = google.id)
+        val folderYahoo = FolderBookmark(folderId = folder.id, bookmarkId = yahoo.id)
+        folderGoogle.id = bookmarkDAO.insertBookmarkAndFolder(folderGoogle)
+        folderYahoo.id = bookmarkDAO.insertBookmarkAndFolder(folderYahoo)
+
+        var result = searchRepository.search("search", cls = Bookmark::class)
+        assertEquals(2, result.size)
+
+        result = searchRepository.search("folder:test;title:search", cls = Bookmark::class)
+        assertEquals(2, result.size)
+
+        result = searchRepository.search("description:search", cls = Bookmark::class)
+        assertEquals(3, result.size)
+
+        result = searchRepository.search("folder:test;description:search", cls = Bookmark::class)
+        assertEquals(2, result.size)
+
+        bookmarkDAO.deleteBookmarkAndFolder(folderYahoo)
+        bookmarkDAO.deleteBookmarkAndFolder(folderGoogle)
+        bookmarkDAO.deleteBookmark(wikipedia)
+        bookmarkDAO.deleteBookmark(yahoo)
+        bookmarkDAO.deleteBookmark(google)
+        bookmarkDAO.deleteFolder(folder)
     }
 }
