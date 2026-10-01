@@ -56,7 +56,9 @@ import java.util.UUID
 @Composable
 fun NotificationScreen(
     viewModel: NotificationViewModel = hiltViewModel(),
-    colorBackground: Color, colorForeground: Color,
+    colorBackground: Color,
+    colorForeground: Color,
+    searchId: Long,
     toAuths: () -> Unit,
     onChatScreen: (Int, String) -> Unit) {
 
@@ -68,6 +70,7 @@ fun NotificationScreen(
     ConnectivityViewModel.Init(viewModel)
 
     NotificationScreen(
+        searchId = searchId,
         appNotifications = appNotifications,
         serverNotifications = serverNotifications,
         notificationFilter = filter,
@@ -87,6 +90,7 @@ fun NotificationScreen(
 
 @Composable
 fun NotificationScreen(
+    searchId: Long,
     appNotifications: List<NotificationItem>,
     serverNotifications: List<NotificationItem>,
     notificationFilter: NotificationFilter,
@@ -121,7 +125,7 @@ fun NotificationScreen(
                 eye = eye,
                 chatIcon = chatIcon
             )
-        }.toMutableList()
+        }.toMutableList().filter { searchId == -1L || "$searchId" == it.id }
         val serverItems = serverNotifications.map {
             convertNotificationToListItem(
                 notification = it,
@@ -133,7 +137,7 @@ fun NotificationScreen(
                 eye = eye,
                 chatIcon = chatIcon
             )
-        }
+        }.filter { searchId == -1L || "$searchId" == it.id }
 
         LaunchedEffect(notificationFilter, appNotifications, serverNotifications) {
             items = when(notificationFilter) {
@@ -366,6 +370,7 @@ fun NotificationScreenPreview() {
         colorForeground = Color.White,
         toAuths = {},
         onChatScreen = { _, _->},
+        searchId = -1
     )
 }
 
