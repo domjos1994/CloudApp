@@ -17,6 +17,7 @@ import javax.inject.Inject
 interface CalendarRepository {
     suspend fun changeAccount(authentication: Authentication)
     fun loadData(calendar: Int, startTime: Long, endTime:Long): List<CalendarEvent>
+    fun getEvent(id: Long): CalendarEvent?
     fun getGroups(): List<Group>
     fun countData(): LinkedList<Int>
     fun insert(calendarEvent: CalendarEvent): Long
@@ -59,6 +60,11 @@ class DefaultCalendarRepository @Inject constructor(
         } else {
             listOf()
         }
+    }
+
+    override fun getEvent(id: Long): CalendarEvent? {
+        return this.calendarEventDAO.getAll(this.authentication?.id ?: -1L)
+            .find { it.id == id }
     }
 
     override fun getGroups(): List<Group> {

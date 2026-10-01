@@ -140,20 +140,25 @@ fun CalendarScreen(
         end = calEnd.time.time
 
         // reload
-        viewModel.load(selectedCalendar, start, end)
-
-        if(Locale.getDefault() == Locale.GERMANY) {
-            if(mode == Calendar.MONTH) {
-                "MM.yyyy"
-            } else {
-                "dd.MM.yyyy"
-
-            }
+        if(id > 0) {
+            viewModel.load(id.toLong())
+            "MM.yyyy"
         } else {
-            if(mode == Calendar.MONTH) {
-                "yyyy-MM"
+            viewModel.load(selectedCalendar, start, end)
+
+            if (Locale.getDefault() == Locale.GERMANY) {
+                if (mode == Calendar.MONTH) {
+                    "MM.yyyy"
+                } else {
+                    "dd.MM.yyyy"
+
+                }
             } else {
-                "yyyy-MM-dd"
+                if (mode == Calendar.MONTH) {
+                    "yyyy-MM"
+                } else {
+                    "yyyy-MM-dd"
+                }
             }
         }
     }
@@ -235,7 +240,7 @@ fun CalendarScreen(
     format: String) {
 
     // init dialog parameters
-    val showDialog = remember { mutableStateOf(id != -1) }
+    val showDialog = remember { mutableStateOf(id == 0) }
     val showDeleteDialog = remember { mutableStateOf(false) }
     val showUpdateDialog = remember { mutableStateOf(false) }
 

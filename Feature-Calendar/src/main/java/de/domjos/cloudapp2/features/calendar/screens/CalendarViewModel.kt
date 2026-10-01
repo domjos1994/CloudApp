@@ -72,6 +72,50 @@ class CalendarViewModel @Inject constructor(
         }
     }
 
+    fun load(id: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                _loading.value = true
+
+                this@CalendarViewModel.group = null
+                val item = calendarRepository.getEvent(id)
+
+                val start = java.util.Calendar.getInstance()
+                start.time = item?.from ?: Date()
+                start.set(java.util.Calendar.DAY_OF_MONTH, 0)
+
+                val end = java.util.Calendar.getInstance()
+                end.time = item?.to ?: Date()
+                start.set(java.util.Calendar.DAY_OF_MONTH, start.getActualMaximum(java.util.Calendar.DAY_OF_MONTH))
+
+                this@CalendarViewModel.start = start.time.time
+                this@CalendarViewModel.end = end.time.time
+
+                val allEventsInRange = calendarRepository.loadData(0, start.time.time, end.time.time)
+                val groupsList = calendarRepository.getGroups()
+
+                val newGroupMap = mutableMapOf<String, Int>()
+                groupsList.forEach { item ->
+                    newGroupMap[item.label] = allEventsInRange.count { it.groupId == item.id }
+                }
+
+                _groups.value = groupsList
+                _groupMap.value = newGroupMap
+                _events.value = calendarRepository.loadData(group?.id?.toInt() ?: 0, start.time.time, end.time.time)
+
+                _days.value = calendarRepository.countData().toList()
+
+                val moreThanADay = (end.time.time - start.time.time) > (1000 * 60 * 60 * 24)
+                _date.value = if(moreThanADay) Date() else Date(start.time.time)
+
+            } catch (ex: Exception) {
+                printException(ex, this)
+            } finally {
+                _loading.value = false
+            }
+        }
+    }
+
     fun insertCalendar(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
