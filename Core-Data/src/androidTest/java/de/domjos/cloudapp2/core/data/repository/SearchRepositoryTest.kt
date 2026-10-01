@@ -11,6 +11,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.dao.ContactDAO
 import de.domjos.cloudapp2.core.db.dao.GroupDAO
+import de.domjos.cloudapp2.core.db.dao.NoteDAO
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.db.model.contacts.Address
@@ -18,6 +19,7 @@ import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.db.model.contacts.Email
 import de.domjos.cloudapp2.core.db.model.contacts.Phone
 import de.domjos.cloudapp2.core.db.model.contacts.PhoneType
+import de.domjos.cloudapp2.core.db.model.notes.Note
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -43,6 +45,9 @@ class SearchRepositoryTest {
 
     @Inject
     lateinit var contactDAO: ContactDAO
+
+    @Inject
+    lateinit var noteDAO: NoteDAO
 
     @Inject
     lateinit var searchRepository: SearchRepository
@@ -84,22 +89,20 @@ class SearchRepositoryTest {
         val event = CalendarEvent(from = Date(), to = Date(), title = "Test", groupId = groupId, authId = authId)
         val id = calendarEventDao.insertCalendarEvent(event)
 
-        var result = searchRepository.search("tes", CalendarEvent::class)
+        var result = searchRepository.search("tes", cls = CalendarEvent::class)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("title:tes;from:2026", CalendarEvent::class)
+        result = searchRepository.search("title:tes;from:2026", cls = CalendarEvent::class)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("title:tes,g;from:2026", CalendarEvent::class)
+        result = searchRepository.search("title:tes,g;from:2026", cls = CalendarEvent::class)
         assertEquals(0, result.size)
 
-        result = searchRepository.search("title:tes g;from:2026", CalendarEvent::class)
+        result = searchRepository.search("title:tes g;from:2026", cls = CalendarEvent::class)
         assertEquals(1, result.size)
 
         calendarEventDao.deleteCalendarEvent(event.copy(id = id))
     }
-
-
 
     @Test
     fun testContactSearch() = runTest(timeout = Duration.INFINITE) {
@@ -110,24 +113,47 @@ class SearchRepositoryTest {
         contactDAO.insertAddress(Address(street = "Test-Street 12", locality = "Test-city", postalCode = "12345", contactId = id))
         contact.id = id
 
-        var result = searchRepository.search("doe", Contact::class)
+        var result = searchRepository.search("doe", cls = Contact::class)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("name:doe;birthDate:2026", Contact::class)
+        result = searchRepository.search("name:doe;birthDate:2026", cls = Contact::class)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("name:doe,hgg;birthDate:2026", Contact::class)
+        result = searchRepository.search("name:doe,hgg;birthDate:2026", cls = Contact::class)
         assertEquals(0, result.size)
 
-        result = searchRepository.search("name:doe hgg;birthDate:2026", Contact::class)
+        result = searchRepository.search("name:doe hgg;birthDate:2026", cls = Contact::class)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("name:doe hgg;number:1234;birthDate:2026", Contact::class)
+        result = searchRepository.search("name:doe hgg;number:1234;birthDate:2026", cls = Contact::class)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("name:doe hgg;address:1234;birthDate:2026", Contact::class)
+        result = searchRepository.search("name:doe hgg;address:1234;birthDate:2026", cls = Contact::class)
         assertEquals(1, result.size)
 
         contactDAO.deleteContact(contact.copy(id = id))
+    }
+
+    @Test
+    fun testNoteSearch() = runTest(timeout = Duration.INFINITE) {
+        val note = Note(title = "Test-Title", content = "#Test-Title", category = "Test-Category", authId = authId)
+        val id = noteDAO.insertNote(note)
+
+        var result = searchRepository.search("test", cls = Note::class)
+        assertEquals(1, result.size)
+
+        result = searchRepository.search("title:test;content:title", cls = Note::class)
+        assertEquals(1, result.size)
+
+        result = searchRepository.search("title:test,hgg;content:title", cls = Note::class)
+        assertEquals(0, result.size)
+
+        result = searchRepository.search("title:test hgg;content:title", cls = Note::class)
+        assertEquals(1, result.size)
+
+        result = searchRepository.search("title:test hgg;category:category;content:title", cls = Note::class)
+        assertEquals(1, result.size)
+
+        noteDAO.deleteNote(note.copy(id = id))
     }
 }

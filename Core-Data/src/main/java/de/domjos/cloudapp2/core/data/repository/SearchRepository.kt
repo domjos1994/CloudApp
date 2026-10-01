@@ -17,6 +17,7 @@ import de.domjos.cloudapp2.core.db.dao.ToDoItemDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
+import de.domjos.cloudapp2.core.db.model.notes.Note
 import de.domjos.cloudapp2.core.ui.extensions.frontend
 import java.util.Date
 import javax.inject.Inject
@@ -28,7 +29,7 @@ interface SearchRepository {
 
     suspend fun changeAccount(authentication: Authentication)
 
-    suspend fun <R: Any> search(search: String, cls: KClass<R>): List<R>
+    suspend fun <R: Any> search(search: String, showDeleted: Boolean = false, cls: KClass<R>): List<SearchableItem>
 }
 
 class DefaultSearchRepository @Inject constructor(
@@ -52,33 +53,47 @@ class DefaultSearchRepository @Inject constructor(
     }
 
     @Suppress("UNCHECKED_CAST")
-    override suspend fun <R: Any> search(search: String, cls: KClass<R>): List<R> {
+    override suspend fun <R: Any> search(search: String, showDeleted: Boolean, cls: KClass<R>): List<SearchableItem> {
         if(authentication == null) return emptyList()
 
         return when(cls.simpleName) {
             CalendarEvent::class.simpleName ->
-                this.searchEvents(search) as List<R>
-
+                this.searchEvents(search, showDeleted)
             Contact::class.simpleName ->
-                this.searchContacts(search) as List<R>
+                this.searchContacts(search, showDeleted)
+            Note::class.simpleName ->
+                this.searchNotes(search, showDeleted)
 
             else ->
                 emptyList()
         }
     }
 
-    private fun searchEvents(search: String): List<CalendarEvent> {
+    private fun searchEvents(search: String, showDeleted: Boolean): List<SearchableItem> {
         val items = this.calendarEventDAO.getAll(this.authentication?.id ?: -1L)
             .toMutableList()
-        items.addAll(this.calendarEventDAO.getDeletedItems(this.authentication?.id ?: -1L))
+        if(showDeleted) {
+            items.addAll(this.calendarEventDAO.getDeletedItems(this.authentication?.id ?: -1L))
+        }
 
         return this.search(search, "title", listOf("from", "to", "title", "categories", "location", "description"), items)
+            .map {
+                SearchableItem(
+                    id = it.id,
+                    type = CalendarEvent::class.simpleName ?: "",
+                    isDeleted = it.deleted == 1,
+                    title = it.title,
+                    description = it.description
+                )
+            }
     }
 
-    private fun searchContacts(search: String): List<Contact> {
+    private fun searchContacts(search: String, showDeleted: Boolean): List<SearchableItem> {
         val items = this.contactDAO.getAll(this.authentication?.id ?: -1L)
             .toMutableList()
-        items.addAll(this.contactDAO.getDeletedItems(this.authentication?.id ?: -1L))
+        if(showDeleted) {
+            items.addAll(this.contactDAO.getDeletedItems(this.authentication?.id ?: -1L))
+        }
         val tmp = items.map {
             SearchableContact(
                 id = it.id,
@@ -94,12 +109,37 @@ class DefaultSearchRepository @Inject constructor(
             )
         }
 
-        return this.search(
-            search,
-            "name",
-            listOf("name", "birthDate", "address", "numbers", "email"),
-            tmp
-        ).mapNotNull { items.find { i -> i.id == it.id } }
+        return this.search(search, "name", listOf("name", "birthDate", "address", "numbers", "email"), tmp)
+            .mapNotNull { items.find { i -> i.id == it.id } }
+            .map {
+                SearchableItem(
+                    id = it.id,
+                    type = Contact::class.simpleName ?: "",
+                    isDeleted = it.deleted == 1,
+                    title = "${it.prefix} ${it.givenName} ${it.familyName} ${it.suffix}".trim(),
+                    description = it.birthDay?.frontend(context, true) ?: it.additional ?: ""
+                )
+            }
+    }
+
+    private fun searchNotes(search: String, showDeleted: Boolean): List<SearchableItem> {
+        val items = this.noteDAO.getAll(this.authentication?.id ?: -1L)
+            .toMutableList()
+        if(showDeleted) {
+            items.addAll(this.noteDAO.getDeletedNotes(this.authentication?.id ?: -1L))
+        }
+
+
+        return this.search(search, "content", listOf("title", "content", "category"), items)
+            .map {
+                SearchableItem(
+                    id = it.id,
+                    type = Note::class.simpleName ?: "",
+                    isDeleted = it.deleted == 1,
+                    title = it.title,
+                    description = it.content
+                )
+            }
     }
 
     @Suppress("SameParameterValue")
@@ -188,3 +228,11 @@ class DefaultSearchRepository @Inject constructor(
 }
 
 data class SearchableContact(val id: Long, val name: String, val birthDate: Date?, val address: List<String>, val number: List<String>, val email: List<String>)
+
+data class SearchableItem(
+    val id: Long,
+    val type: String,
+    val isDeleted: Boolean,
+    val title: String,
+    val description: String
+)
