@@ -11,12 +11,12 @@ import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.BookmarkDAO
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.dao.ContactDAO
-import de.domjos.cloudapp2.core.db.dao.GroupDAO
 import de.domjos.cloudapp2.core.db.dao.NoteDAO
 import de.domjos.cloudapp2.core.db.dao.NotificationDao
 import de.domjos.cloudapp2.core.db.dao.ToDoItemDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
+import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.ui.extensions.frontend
 import java.util.Date
 import javax.inject.Inject
@@ -37,7 +37,6 @@ class DefaultSearchRepository @Inject constructor(
     private val bookmarkDAO: BookmarkDAO,
     private val calendarEventDAO: CalendarEventDAO,
     private val contactDAO: ContactDAO,
-    private val groupDAO: GroupDAO,
     private val noteDAO: NoteDAO,
     private val notificationDao: NotificationDao,
     private val todoItemDao: ToDoItemDAO
@@ -56,11 +55,15 @@ class DefaultSearchRepository @Inject constructor(
     override suspend fun <R: Any> search(search: String, cls: KClass<R>): List<R> {
         if(authentication == null) return emptyList()
 
-        when(cls.simpleName) {
+        return when(cls.simpleName) {
             CalendarEvent::class.simpleName ->
-                return this.searchEvents(search) as List<R>
+                this.searchEvents(search) as List<R>
+
+            Contact::class.simpleName ->
+                this.searchContacts(search) as List<R>
+
             else ->
-                return emptyList()
+                emptyList()
         }
     }
 
@@ -70,6 +73,33 @@ class DefaultSearchRepository @Inject constructor(
         items.addAll(this.calendarEventDAO.getDeletedItems(this.authentication?.id ?: -1L))
 
         return this.search(search, "title", listOf("from", "to", "title", "categories", "location", "description"), items)
+    }
+
+    private fun searchContacts(search: String): List<Contact> {
+        val items = this.contactDAO.getAll(this.authentication?.id ?: -1L)
+            .toMutableList()
+        items.addAll(this.contactDAO.getDeletedItems(this.authentication?.id ?: -1L))
+        val tmp = items.map {
+            SearchableContact(
+                id = it.id,
+                name = it.givenName + " " + it.familyName,
+                birthDate = it.birthDay,
+                address = this.contactDAO.getAllWithAddresses(this.authentication?.id ?: -1L)
+                    .find { a -> a.contact.id == it.id }?.addresses
+                    ?.map { a -> "${a.street} ${a.postalCode} ${a.locality} ${a.country}" } ?: listOf(),
+                number = this.contactDAO.getAllWithPhones(this.authentication?.id ?: -1L)
+                    .find { a -> a.contact.id == it.id }?.phones?.map { p -> p.value } ?: listOf(),
+                email = this.contactDAO.getAllWithEmails(this.authentication?.id ?: -1L)
+                    .find { a -> a.contact.id == it.id }?.emails?.map { e -> e.value } ?: listOf()
+            )
+        }
+
+        return this.search(
+            search,
+            "name",
+            listOf("name", "birthDate", "address", "numbers", "email"),
+            tmp
+        ).mapNotNull { items.find { i -> i.id == it.id } }
     }
 
     @Suppress("SameParameterValue")
@@ -140,6 +170,15 @@ class DefaultSearchRepository @Inject constructor(
                     val string = propertyValue.frontend(context, false)
                     string.contains(value, ignoreCase = ignoreCase)
                 }
+                is List<*> -> {
+                    var state = false
+                    propertyValue.forEach { v ->
+                        if(v.toString().contains(value, ignoreCase = ignoreCase)) {
+                            state = true
+                        }
+                    }
+                    state
+                }
                 else -> propertyValue.toString().contains(value, ignoreCase = ignoreCase)
             }
         } catch (_: Exception) {
@@ -147,3 +186,5 @@ class DefaultSearchRepository @Inject constructor(
         }
     }
 }
+
+data class SearchableContact(val id: Long, val name: String, val birthDate: Date?, val address: List<String>, val number: List<String>, val email: List<String>)

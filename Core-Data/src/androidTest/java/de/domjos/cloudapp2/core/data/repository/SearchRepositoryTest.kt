@@ -8,9 +8,16 @@ package de.domjos.cloudapp2.core.data.repository
 
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
-import de.domjos.cloudapp2.core.dav.model.Group
-import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
+import de.domjos.cloudapp2.core.db.dao.ContactDAO
+import de.domjos.cloudapp2.core.db.dao.GroupDAO
+import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
+import de.domjos.cloudapp2.core.db.model.contacts.Address
+import de.domjos.cloudapp2.core.db.model.contacts.Contact
+import de.domjos.cloudapp2.core.db.model.contacts.Email
+import de.domjos.cloudapp2.core.db.model.contacts.Phone
+import de.domjos.cloudapp2.core.db.model.contacts.PhoneType
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -32,52 +39,50 @@ class SearchRepositoryTest {
     lateinit var authenticationRepository: AuthenticationRepository
 
     @Inject
-    lateinit var calendarRepository: CalendarRepository
+    lateinit var calendarEventDao: CalendarEventDAO
+
+    @Inject
+    lateinit var contactDAO: ContactDAO
 
     @Inject
     lateinit var searchRepository: SearchRepository
 
     @Inject
-    lateinit var groupRepository: DavGroupRepository
+    lateinit var groupDAO: GroupDAO
 
-    private lateinit var authentication: Authentication
-    private lateinit var group: Group
+    private var groupId: Long = 0L
+    private var authId: Long = 0L
 
     @Before
     fun before() {
         hiltRule.inject()
 
         runTest {
-            authentication = AuthenticationRepositoryTest.createAndSelect(authenticationRepository)
+            val authentication = AuthenticationRepositoryTest.createAndSelect(authenticationRepository)
             searchRepository.changeAccount(authentication)
-            calendarRepository.changeAccount(authentication)
+            authId = authentication.id
 
-            groupRepository.init()
             val uuid = UUID.randomUUID().toString()
-            groupRepository.insertOrUpdateGroup(
-                Group(uuid, uuid).apply {
-                    isEvent = true
-                    isContact = true
-                    isToDo = true
-                }
-            )
-            group = groupRepository.getGroups().first()
+            groupId = groupDAO.insert(Group(name = uuid, label = uuid, type = Type.Calendar.toString(), authId = authId))
         }
     }
 
     @After
     fun after() {
         runTest {
-            groupRepository.deleteGroup(group)
+            val group = groupDAO.getGroups(authId = authId, type = Type.Calendar.toString())
+                .find { it.id == groupId }
+            if(group != null) {
+                groupDAO.delete(group)
+            }
             AuthenticationRepositoryTest.deleteAuthentication(authenticationRepository)
         }
     }
 
     @Test
     fun testCalendarSearch() = runTest(timeout = Duration.INFINITE) {
-        val groupId = calendarRepository.getGroups().first().id
-        val event = CalendarEvent(from = Date(), to = Date(), title = "Test", groupId = groupId)
-        val id = calendarRepository.insert(event)
+        val event = CalendarEvent(from = Date(), to = Date(), title = "Test", groupId = groupId, authId = authId)
+        val id = calendarEventDao.insertCalendarEvent(event)
 
         var result = searchRepository.search("tes", CalendarEvent::class)
         assertEquals(1, result.size)
@@ -91,6 +96,38 @@ class SearchRepositoryTest {
         result = searchRepository.search("title:tes g;from:2026", CalendarEvent::class)
         assertEquals(1, result.size)
 
-        calendarRepository.delete(event.copy(id = id), true)
+        calendarEventDao.deleteCalendarEvent(event.copy(id = id))
+    }
+
+
+
+    @Test
+    fun testContactSearch() = runTest(timeout = Duration.INFINITE) {
+        val contact = Contact(familyName = "Doe", givenName = "John", birthDay = Date(), groupId = groupId, authId = authId)
+        val id = contactDAO.insertContact(contact)
+        contactDAO.insertPhone(Phone(types = mutableListOf(PhoneType.HOME), value = "1234 567890", contactId = id))
+        contactDAO.insertEmail(Email(value = "test@test.de", contactId = id))
+        contactDAO.insertAddress(Address(street = "Test-Street 12", locality = "Test-city", postalCode = "12345", contactId = id))
+        contact.id = id
+
+        var result = searchRepository.search("doe", Contact::class)
+        assertEquals(1, result.size)
+
+        result = searchRepository.search("name:doe;birthDate:2026", Contact::class)
+        assertEquals(1, result.size)
+
+        result = searchRepository.search("name:doe,hgg;birthDate:2026", Contact::class)
+        assertEquals(0, result.size)
+
+        result = searchRepository.search("name:doe hgg;birthDate:2026", Contact::class)
+        assertEquals(1, result.size)
+
+        result = searchRepository.search("name:doe hgg;number:1234;birthDate:2026", Contact::class)
+        assertEquals(1, result.size)
+
+        result = searchRepository.search("name:doe hgg;address:1234;birthDate:2026", Contact::class)
+        assertEquals(1, result.size)
+
+        contactDAO.deleteContact(contact.copy(id = id))
     }
 }
