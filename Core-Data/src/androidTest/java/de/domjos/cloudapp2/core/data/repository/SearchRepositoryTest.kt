@@ -14,6 +14,7 @@ import de.domjos.cloudapp2.core.db.dao.ContactDAO
 import de.domjos.cloudapp2.core.db.dao.GroupDAO
 import de.domjos.cloudapp2.core.db.dao.NoteDAO
 import de.domjos.cloudapp2.core.db.dao.NotificationDao
+import de.domjos.cloudapp2.core.db.dao.ToDoItemDAO
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.bookmark.Bookmark
 import de.domjos.cloudapp2.core.db.model.bookmark.Folder
@@ -26,6 +27,7 @@ import de.domjos.cloudapp2.core.db.model.contacts.Phone
 import de.domjos.cloudapp2.core.db.model.contacts.PhoneType
 import de.domjos.cloudapp2.core.db.model.notes.Note
 import de.domjos.cloudapp2.core.db.model.notifications.Notification
+import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -60,6 +62,9 @@ class SearchRepositoryTest {
 
     @Inject
     lateinit var notificationDao: NotificationDao
+
+    @Inject
+    lateinit var toDoItemDAO: ToDoItemDAO
 
     @Inject
     lateinit var searchRepository: SearchRepository
@@ -218,5 +223,19 @@ class SearchRepositoryTest {
         bookmarkDAO.deleteBookmark(yahoo)
         bookmarkDAO.deleteBookmark(google)
         bookmarkDAO.deleteFolder(folder)
+    }
+
+    @Test
+    fun testTaskSearch() = runTest(timeout = Duration.INFINITE) {
+        val item = ToDoItem(summary = "test", authId = authId, groupId = groupId)
+        item.id = toDoItemDAO.insertToDoItem(item)
+
+        var result = searchRepository.search("test", cls = ToDoItem::class)
+        assertEquals(1, result.size)
+
+        result = searchRepository.search("summary:test", cls = ToDoItem::class)
+        assertEquals(1, result.size)
+
+        toDoItemDAO.deleteAll()
     }
 }

@@ -20,6 +20,7 @@ import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.db.model.notes.Note
 import de.domjos.cloudapp2.core.db.model.notifications.Notification
+import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
 import de.domjos.cloudapp2.core.ui.extensions.frontend
 import java.util.Date
 import javax.inject.Inject
@@ -69,6 +70,10 @@ class DefaultSearchRepository @Inject constructor(
                 this.searchBookmarks(search)
             Notification::class.simpleName ->
                 this.searchNotifications(search)
+            Notification::class.simpleName ->
+                this.searchNotifications(search)
+            ToDoItem::class.simpleName ->
+                this.searchTasks(search, showDeleted)
             else ->
                 emptyList()
         }
@@ -208,6 +213,28 @@ class DefaultSearchRepository @Inject constructor(
                     isDeleted = false
                 )
             }
+    }
+
+    private fun searchTasks(search: String, isDeleted: Boolean): List<SearchableItem> {
+        val items = this.todoItemDao.getAll(this.authentication?.id ?: -1L)
+            .toMutableList()
+        if(isDeleted) {
+            items.addAll(this.todoItemDao.getDeleted(this.authentication?.id ?: -1L))
+        }
+
+        return this.search(
+            search, "summary",
+            listOf("summary", "start", "end", "location", "categories", "completed", "priority"),
+            items
+        ).map {
+            SearchableItem(
+                id = it.id,
+                type = ToDoItem::class.simpleName ?: "",
+                title = it.summary,
+                description = it.categories ?: "",
+                isDeleted = it.deleted == 1,
+            )
+        }
     }
 
     @Suppress("SameParameterValue")
