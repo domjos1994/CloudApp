@@ -183,6 +183,7 @@ fun CloudAppNavHost(
             val id = stack.arguments?.getInt("id", -1) ?: -1
 
             ContactScreen(
+                searchId = id.toLong(),
                 toAuths = navHostController::toAccounts,
                 toPermissions = navHostController::toPermissions,
                 toChat = { m -> navHostController.toChat(0, m) },

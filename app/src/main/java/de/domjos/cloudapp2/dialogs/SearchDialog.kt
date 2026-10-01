@@ -234,12 +234,12 @@ private fun SearchDialog(
                                 onClick = {
                                     selectedClass?.let {
                                         when(selectedClass!!.simpleName) {
-                                            Notification::class.simpleName -> nacController.navigate("${Screen.NotificationScreen.id}?id=$it")
-                                            Note::class.simpleName -> nacController.navigate("${Screen.NoteScreen.id}?id=$it")
-                                            CalendarEvent::class.simpleName -> nacController.navigate("${Screen.CalendarScreen.id}?id=$it")
-                                            Contact::class.simpleName -> nacController.navigate("${Screen.ContactScreen.id}?id=$it")
-                                            Bookmark::class.simpleName -> nacController.navigate("${Screen.BookmarkScreen.id}?id=$it")
-                                            ToDoItem::class.simpleName -> nacController.navigate("${Screen.ToDoScreen.id}?id=$it")
+                                            Notification::class.simpleName -> nacController.navigate("${Screen.NotificationScreen.id}?id=${item.id}")
+                                            Note::class.simpleName -> nacController.navigate("${Screen.NoteScreen.id}?id=${item.id}")
+                                            CalendarEvent::class.simpleName -> nacController.navigate("${Screen.CalendarScreen.id}?id=${item.id}")
+                                            Contact::class.simpleName -> nacController.navigate("${Screen.ContactScreen.id}?id=${item.id}")
+                                            Bookmark::class.simpleName -> nacController.navigate("${Screen.BookmarkScreen.id}?id=${item.id}")
+                                            ToDoItem::class.simpleName -> nacController.navigate("${Screen.ToDoScreen.id}?id=${item.id}")
                                         }
                                     }
                                     onDismiss()

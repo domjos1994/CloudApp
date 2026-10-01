@@ -103,7 +103,8 @@ fun <T> CAListView(
     filters: Map<String, @Composable ((Boolean) -> Unit, (String) -> Unit) -> Unit> = mapOf(),
     initialFilter: String = "",
     config: CAListViewConfig = CAListViewConfig(),
-    loading: Boolean = false
+    loading: Boolean = false,
+    selectedId: Long = -1,
 ) {
     var search by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(initialFilter) }
@@ -153,6 +154,14 @@ fun <T> CAListView(
         } else emptyList()
 
         maxSize.intValue = filtered.count { !it.excludedFromPagination }
+    }
+
+    LaunchedEffect(Unit) {
+        val item = items.find { it.id == "$selectedId" }
+        if(item != null) {
+            selectedItem.value = item
+            co.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail) }
+        }
     }
 
     ListDetailPaneScaffold(

@@ -64,6 +64,7 @@ import kotlin.collections.mutableListOf
 
 @Composable
 fun ContactScreen(
+    searchId: Long,
     viewModel: ContactViewModel = hiltViewModel(),
     colorBackground: Color,
     colorForeground: Color,
@@ -92,6 +93,7 @@ fun ContactScreen(
     }
 
     ContactScreen(
+        searchId = searchId,
         contacts = contacts,
         filter = filter,
         colorBackground = colorBackground,
@@ -126,6 +128,7 @@ fun ContactScreen(
 
 @Composable
 fun ContactScreen(
+    searchId: Long,
     contacts: List<Contact>,
     filter: Map<String, Int>,
     colorBackground: Color,
@@ -299,6 +302,7 @@ fun ContactScreen(
                             onLoadDetails = { element ->
                                 contacts.find { it.id == element.id.toLong() }!!
                             },
+                            selectedId = searchId,
                             detailsPane = {
                                 val locale = LocalLocale.current.platformLocale
                                 ContactSheet(
@@ -485,6 +489,7 @@ fun ContactScreenPreview() {
             groups = mapOf(),
             hasAuths = true,
             toAuths = {},
+            searchId = -1L,
             canInsert = true,
             onSelectedGroup = {},
             onSave = {},
