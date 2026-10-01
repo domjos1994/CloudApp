@@ -19,6 +19,7 @@ import de.domjos.cloudapp2.core.db.model.bookmark.Bookmark
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.db.model.notes.Note
+import de.domjos.cloudapp2.core.db.model.notifications.Notification
 import de.domjos.cloudapp2.core.ui.extensions.frontend
 import java.util.Date
 import javax.inject.Inject
@@ -66,6 +67,8 @@ class DefaultSearchRepository @Inject constructor(
                 this.searchNotes(search, showDeleted)
             Bookmark::class.simpleName ->
                 this.searchBookmarks(search)
+            Notification::class.simpleName ->
+                this.searchNotifications(search)
             else ->
                 emptyList()
         }
@@ -140,6 +143,21 @@ class DefaultSearchRepository @Inject constructor(
                     isDeleted = it.deleted == 1,
                     title = it.title,
                     description = it.content
+                )
+            }
+    }
+
+    private fun searchNotifications(search: String): List<SearchableItem> {
+        val items = this.notificationDao.getAll(this.authentication?.id ?: -1L)
+
+        return this.search(search, "subject", listOf("subject", "message", "app", "datetime", "user"), items)
+            .map {
+                SearchableItem(
+                    id = it.id,
+                    type = Notification::class.simpleName ?: "",
+                    isDeleted = false,
+                    title = it.message,
+                    description = it.subject
                 )
             }
     }

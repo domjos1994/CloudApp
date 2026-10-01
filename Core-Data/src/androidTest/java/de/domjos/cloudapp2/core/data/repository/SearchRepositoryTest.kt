@@ -13,6 +13,7 @@ import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.dao.ContactDAO
 import de.domjos.cloudapp2.core.db.dao.GroupDAO
 import de.domjos.cloudapp2.core.db.dao.NoteDAO
+import de.domjos.cloudapp2.core.db.dao.NotificationDao
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.bookmark.Bookmark
 import de.domjos.cloudapp2.core.db.model.bookmark.Folder
@@ -24,6 +25,7 @@ import de.domjos.cloudapp2.core.db.model.contacts.Email
 import de.domjos.cloudapp2.core.db.model.contacts.Phone
 import de.domjos.cloudapp2.core.db.model.contacts.PhoneType
 import de.domjos.cloudapp2.core.db.model.notes.Note
+import de.domjos.cloudapp2.core.db.model.notifications.Notification
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -55,6 +57,9 @@ class SearchRepositoryTest {
 
     @Inject
     lateinit var bookmarkDAO: BookmarkDAO
+
+    @Inject
+    lateinit var notificationDao: NotificationDao
 
     @Inject
     lateinit var searchRepository: SearchRepository
@@ -162,6 +167,21 @@ class SearchRepositoryTest {
         assertEquals(1, result.size)
 
         noteDAO.deleteNote(note.copy(id = id))
+    }
+
+    @Test
+    fun testNotificationSearch() = runTest(timeout = Duration.INFINITE) {
+        val notification = Notification(id = 1L, app = "contact", user = "test", datetime = "2026", subject = "test", message = "Test", notificationId = 1L, authId = authId)
+        notificationDao.insertNotification(notification)
+
+        var result = searchRepository.search("test", cls = Notification::class)
+        assertEquals(1, result.size)
+
+        result = searchRepository.search("app:test", cls = Notification::class)
+        assertEquals(0, result.size)
+
+
+        notificationDao.deleteNotifications(authId)
     }
 
     @Test
