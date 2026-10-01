@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Menu
 import de.domjos.cloudapp2.components.navigationSuiteItems
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -84,7 +85,9 @@ import de.domjos.cloudapp2.components.CloudAppNavHost
 import de.domjos.cloudapp2.components.Screen
 import de.domjos.cloudapp2.components.toPermissions
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
+import de.domjos.cloudapp2.dialogs.SearchDialog
 import de.domjos.cloudapp2.toast
+import kotlin.reflect.KClass
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -132,6 +135,8 @@ class MainActivity : ComponentActivity() {
 
             // the content of the search
             var search by remember { mutableStateOf("") }
+            var showSearchDialog by remember { mutableStateOf(false) }
+            var searchClass by remember { mutableStateOf<KClass<*>?>(null) }
 
             // items of connections
             // get current connection
@@ -192,6 +197,16 @@ class MainActivity : ComponentActivity() {
                         showDialog = false
                     },
                     canCancel = false,
+                    colorForeground = colorForeground,
+                    colorBackground = colorBackground
+                )
+            }
+
+            if(showSearchDialog && searchClass != null) {
+                SearchDialog(
+                    onDismiss = { showSearchDialog = false },
+                    nacController = navController,
+                    cls = searchClass,
                     colorForeground = colorForeground,
                     colorBackground = colorBackground
                 )
@@ -348,6 +363,18 @@ class MainActivity : ComponentActivity() {
                                             }
                                         }
 
+                                        if (searchClass != null) {
+                                            IconButton(onClick = {
+                                                showSearchDialog = true
+                                            }) {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.Search,
+                                                    contentDescription = "Search",
+                                                    tint = colorForeground
+                                                )
+                                            }
+                                        }
+
                                         if (refreshVisible && isConnected && hasAuthentications) {
                                             IconButton(onClick = {
                                                 viewModel.startWorker(progress)
@@ -445,7 +472,8 @@ class MainActivity : ComponentActivity() {
                                 },
                                 colorForeground = colorForeground,
                                 colorBackground = colorBackground,
-                                search = search
+                                search = search,
+                                searchAllow = {searchClass = it}
                             )
                         }
                     }

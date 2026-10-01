@@ -70,8 +70,6 @@ class DefaultSearchRepository @Inject constructor(
                 this.searchBookmarks(search)
             Notification::class.simpleName ->
                 this.searchNotifications(search)
-            Notification::class.simpleName ->
-                this.searchNotifications(search)
             ToDoItem::class.simpleName ->
                 this.searchTasks(search, showDeleted)
             else ->
