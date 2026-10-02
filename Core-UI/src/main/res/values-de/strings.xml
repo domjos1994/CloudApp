@@ -109,6 +109,7 @@
     <string name="calendar_status_tentative">Vorläufig</string>
     <string name="calendar_status_confirmed">Bestätigt</string>
     <string name="calendar_status_cancelled">Abgesat</string>
+    <string name="calendar_export_ics">Als ICS exportieren</string>
 
 
     <string name="sys_dt_format">Tag.Moant.Jahr Stunde:Minute</string>

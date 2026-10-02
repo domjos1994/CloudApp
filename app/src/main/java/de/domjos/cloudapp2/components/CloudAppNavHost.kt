@@ -9,6 +9,7 @@ package de.domjos.cloudapp2.components
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -42,6 +43,7 @@ import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
 import de.domjos.cloudapp2.sync.work.CalDavToDoWorker
 import de.domjos.cloudapp2.sync.work.CarDavWorker
 import de.domjos.cloudapp2.sync.work.NoteWorker
+import kotlin.math.exp
 import kotlin.reflect.KClass
 
 private const val dlBase = "cloudapp://dojodev.de/"
@@ -160,6 +162,7 @@ fun CloudAppNavHost(
                 colorForeground = colorForeground,
                 onSyncFinished = { action -> onSyncFinish(action) },
                 toGroups = navHostController::toGroups,
+                exportToIcs = { navHostController.export("ics", "calendar") },
                 id = id
             )
             headerChange(Screen.CalendarScreen.title)
@@ -323,10 +326,22 @@ fun CloudAppNavHost(
             searchAllow(null)
         }
 
-        composable(Screen.ExportScreen.id) {
+        composable(
+            route = "${Screen.ExportScreen.id}?extension={extension}&type={type}",
+            arguments = listOf(
+                navArgument("extension") { type = NavType.StringType },
+                navArgument("type") { type = NavType.StringType }
+            )
+        ) { stack ->
+            val extension = stack.arguments?.getString("extension")
+            val type = stack.arguments?.getString("type")
+
+
             ExportScreen(
                 colorForeground = colorForeground,
-                colorBackground = colorBackground
+                colorBackground = colorBackground,
+                extension = extension,
+                type = type
             )
             headerChange(Screen.ExportScreen.title)
             breadCrumbChange("")
@@ -389,6 +404,10 @@ fun NavHostController.toAccounts() {
 
 fun NavHostController.toGroups() {
     this.navigate(Screen.GroupScreen.id)
+}
+
+fun NavHostController.export(extension: String, type: String) {
+    this.navigate("${Screen.ExportScreen.id}?extension=$extension&type=$type")
 }
 
 fun NavHostController.toNotifications() {

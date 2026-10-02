@@ -97,10 +97,12 @@ fun CalendarScreen(
     viewModel: CalendarViewModel = hiltViewModel(),
     colorBackground: Color,
     colorForeground: Color,
-    toAuths: () -> Unit,
     onSyncFinished: (() -> Unit) -> Unit,
-    id: Int,
-    toGroups: () -> Unit) {
+    toAuths: () -> Unit,
+    exportToIcs: () -> Unit,
+    toGroups: () -> Unit,
+    id: Int
+) {
     
     // get data from viewmodel
     val events by viewModel.events.collectAsStateWithLifecycle()
@@ -214,6 +216,7 @@ fun CalendarScreen(
         id = id,
         loading = loading,
         toGroups = toGroups,
+        exportToIcs = exportToIcs,
         format = format
     )
 }
@@ -237,10 +240,9 @@ fun CalendarScreen(
     id: Int,
     loading: Boolean,
     toGroups: () -> Unit,
+    exportToIcs: () -> Unit,
     format: String
 ) {
-
-
     // init dialog parameters
     var searchId by remember { mutableIntStateOf(id) }
     val showDialog = remember { mutableStateOf(id == 0) }
@@ -340,7 +342,8 @@ fun CalendarScreen(
             },
             toGroups = toGroups,
             format = format,
-            id = searchId
+            id = searchId,
+            toExport = exportToIcs
         )
     } else {
         LandScapeScreen(
@@ -371,7 +374,8 @@ fun CalendarScreen(
             },
             toGroups = toGroups,
             format = format,
-            id = searchId
+            id = searchId,
+            toExport = exportToIcs
         )
     }
 }
@@ -393,6 +397,7 @@ fun PortraitScreen(
     colorBackground: Color,
     loading: Boolean,
     toGroups: () -> Unit,
+    toExport: () -> Unit,
     format: String,
     id: Int
 ) {
@@ -454,7 +459,8 @@ fun PortraitScreen(
                     onChange = onChange,
                     colorForeground = colorForeground,
                     colorBackground = colorBackground,
-                    onAdd = {onEdit(null)}
+                    onAdd = {onEdit(null)},
+                    onExport = toExport
                 )
             }
             if(viewMode == 1) {
@@ -534,6 +540,7 @@ fun LandScapeScreen(
     colorBackground: Color,
     loading: Boolean,
     toGroups: () -> Unit,
+    toExport: () -> Unit,
     format: String,
     id: Int
 ) {
@@ -597,7 +604,8 @@ fun LandScapeScreen(
                     onChange = onChange,
                     colorForeground = colorForeground,
                     colorBackground = colorBackground,
-                    onAdd = {onEdit(null)}
+                    onAdd = {onEdit(null)},
+                    onExport = toExport
                 )
             }
             if(viewMode == 1) {
@@ -1038,6 +1046,7 @@ fun DateHeader(
     onModeChange: (Int) -> Unit,
     onChange: (Int, Calendar, Int) -> String,
     onAdd: () -> Unit,
+    onExport: () -> Unit,
     colorForeground: Color,
     colorBackground: Color
 ) {
@@ -1059,7 +1068,19 @@ fun DateHeader(
                 )
             }
         }
-        Column(Modifier.weight(1f)) {}
+        Column(Modifier.weight(1f)) {
+            IconButton(
+                onClick = {
+                    onExport()
+                }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.baseline_import_export_24),
+                    contentDescription = stringResource(R.string.calendar_export_ics),
+                    tint = colorBackground
+                )
+            }
+        }
         Column(
             modifier = Modifier.weight(8f),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -1349,7 +1370,8 @@ private fun ScreenPreview() {
         id = 0,
         loading = false,
         toGroups = {},
-        format = "yyyy-MM"
+        format = "yyyy-MM",
+        exportToIcs = {}
     )
 }
 
@@ -1375,7 +1397,8 @@ private fun LandscapeScreenPreview() {
             loading = false,
             onGroupSelected = {},
             toGroups = {},
-            format = "yyyy-MM"
+            format = "yyyy-MM",
+            toExport = {}
         )
     }
 }
@@ -1402,7 +1425,8 @@ private fun PortraitScreenPreview() {
             loading = false,
             onGroupSelected = {},
             toGroups = {},
-            format = "yyyy-MM"
+            format = "yyyy-MM",
+            toExport = {}
         )
     }
 }
@@ -1411,7 +1435,7 @@ private fun PortraitScreenPreview() {
 @Composable
 private fun DateHeaderPreview() {
     CloudAppTheme {
-        DateHeader(Date(), "MM.yyyy", 1, {_->}, {_,_,_->""}, {}, Color.White, Color.Blue)
+        DateHeader(Date(), "MM.yyyy", 1, {_->}, {_,_,_->""}, {}, {}, Color.White, Color.Blue)
     }
 }
 

@@ -54,7 +54,11 @@ fun ExportScreen(
     viewModel: ExportViewModel = hiltViewModel(),
     colorBackground: Color,
     colorForeground: Color,
-    id: Long? = null) {
+    id: Long? = null,
+    extension: String? = null,
+    type: String? = null
+) {
+
     val context = LocalContext.current
     val extensions by viewModel.extensions.collectAsStateWithLifecycle()
     val types by viewModel.types.collectAsStateWithLifecycle()
@@ -74,13 +78,15 @@ fun ExportScreen(
     }
 
     ExportScreen(
-        extensions,
-        types,
-        {type -> viewModel.getTypes(type)},
-        {type, name, open -> viewModel.doExport(type, name, open, id)},
-        valLabel,
-        colorBackground,
-        colorForeground
+        extensions = extensions,
+        types = types,
+        getTypes = {type -> viewModel.getTypes(type)},
+        doExport = {type, name, open -> viewModel.doExport(type, name, open, id)},
+        label = valLabel,
+        colorBackground = colorBackground,
+        colorForeground = colorForeground,
+        extension = extension,
+        type = type
     )
 }
 
@@ -92,11 +98,14 @@ fun ExportScreen(
     doExport: (String, String, Boolean) -> Unit,
     label: String,
     colorBackground: Color,
-    colorForeground: Color) {
+    colorForeground: Color,
+    extension: String?,
+    type: String?
+) {
 
     ConstraintLayout(
         Modifier.fillMaxSize().background(colorBackground)) {
-        val (nameAndExt, type, open, labelRef, export) = createRefs()
+        val (nameAndExt, rType, open, labelRef, export) = createRefs()
 
         val notSet = stringResource(R.string.export_extensions_not_set)
         val extDescription = stringResource(R.string.export_extensions_description)
@@ -108,6 +117,25 @@ fun ExportScreen(
         var valType by remember { mutableStateOf(TextFieldValue("")) }
         var valOpen by remember { mutableStateOf(false) }
         var isTypeValid by remember { mutableStateOf(false) }
+
+        val calendarType = stringResource(R.string.calendars)
+
+        LaunchedEffect(extension, type) {
+            if(extension != null && type != null) {
+                valExtension = extension
+                getTypes(extension)
+
+                val realType = when(type) {
+                    "calendar" -> calendarType
+                    else -> ""
+                }
+
+                valType = TextFieldValue(realType)
+                valName = TextFieldValue(type)
+                isNameValid = true
+                isTypeValid = true
+            }
+        }
 
         Row(Modifier.constrainAs(nameAndExt) {
             top.linkTo(parent.top)
@@ -168,7 +196,7 @@ fun ExportScreen(
                 }
             }
         }
-        Row(Modifier.constrainAs(type) {
+        Row(Modifier.constrainAs(rType) {
             top.linkTo(nameAndExt.bottom)
             start.linkTo(parent.start)
             end.linkTo(parent.end)
@@ -220,7 +248,7 @@ fun ExportScreen(
             }
         }
         Row(Modifier.constrainAs(open) {
-            top.linkTo(type.bottom)
+            top.linkTo(rType.bottom)
             start.linkTo(parent.start)
             end.linkTo(parent.end)
         }.padding(1.dp).height(40.dp),
@@ -278,7 +306,9 @@ fun ExportScreenPreview() {
             doExport = {_,_,_->},
             label = "",
             colorBackground = Color.Blue,
-            colorForeground = Color.White
+            colorForeground = Color.White,
+            extension = null,
+            type = null
         )
     }
 }

@@ -112,6 +112,7 @@
     <string name="calendar_status_tentative">Tentative</string>
     <string name="calendar_status_confirmed">Confirmed</string>
     <string name="calendar_status_cancelled">Cancelled</string>
+    <string name="calendar_export_ics">Export to ICS</string>
 
     <string name="sys_dt_format">Year-Month-Day Hour:Minute</string>
     <string name="sys_d_format">Year-Month-Day</string>

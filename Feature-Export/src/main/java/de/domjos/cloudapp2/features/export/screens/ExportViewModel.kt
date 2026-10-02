@@ -36,10 +36,10 @@ class ExportViewModel @Inject constructor(
     private val toDoItemDAO: ToDoItemDAO,
     private val authenticationDAO: AuthenticationDAO
 ): LogViewModel() {
-    private val _extensions = MutableStateFlow(listOf<String>())
-    val extensions: StateFlow<List<String>> get() = _extensions
-    private val _types = MutableStateFlow(listOf<String>())
-    val types: StateFlow<List<String>> get() = _types
+    val extensions: StateFlow<List<String>>
+        field = MutableStateFlow(listOf<String>())
+    val types: StateFlow<List<String>>
+        field = MutableStateFlow(listOf<String>())
 
     private var ext: String = ""
     private var type: String = ""
@@ -63,7 +63,7 @@ class ExportViewModel @Inject constructor(
                     extensions.addAll(builder.getExtension())
                     builder.setUpdateLabel { progress.postValue(it) }
                 }
-                _extensions.value = extensions
+                this@ExportViewModel.extensions.value = extensions
             } catch (ex: Exception) {
                 printException(ex, this)
             }
@@ -76,7 +76,7 @@ class ExportViewModel @Inject constructor(
             try {
                 exportBuilder.forEach { builder ->
                     if(builder.getExtension().contains(ext)) {
-                        _types.value = builder.getSupportedTypes()
+                        types.value = builder.getSupportedTypes()
                     }
                 }
             } catch (ex: Exception) {
