@@ -219,7 +219,8 @@ fun CloudAppNavHost(
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
                 onSyncFinished = { action -> onSyncFinish(action) },
-                toGroups = navHostController::toGroups
+                toGroups = navHostController::toGroups,
+                id = id
             )
             headerChange(Screen.ToDoScreen.title)
             breadCrumbChange("")

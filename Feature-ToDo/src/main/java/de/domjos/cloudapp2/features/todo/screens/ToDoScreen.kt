@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -71,7 +72,8 @@ fun ToDoScreen(
     colorForeground: Color,
     toAuths: () -> Unit,
     onSyncFinished: (() -> Unit) -> Unit,
-    toGroups: () -> Unit
+    toGroups: () -> Unit,
+    id: Int
 ) {
 
     val lists by viewModel.groups.collectAsStateWithLifecycle()
@@ -104,7 +106,8 @@ fun ToDoScreen(
         hasNoAuthentications = {viewModel.hasNoAuthentications()},
         toAuths = toAuths,
         toGroups = toGroups,
-        syncFinished = syncFinished
+        syncFinished = syncFinished,
+        id = id
     )
 }
 
@@ -120,7 +123,8 @@ fun ToDoScreen(
     hasNoAuthentications: () -> Boolean,
     toAuths: () -> Unit,
     toGroups: () -> Unit,
-    syncFinished: Boolean
+    syncFinished: Boolean,
+    id: Int
 ) {
 
     val dialog = remember { mutableStateOf(false) }
@@ -145,6 +149,7 @@ fun ToDoScreen(
             ToDoList(
                 items = items,
                 lists = groups,
+                id = id,
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
                 onDelete = onDeleteToDo,
@@ -164,6 +169,7 @@ fun ToDoScreen(
 fun ToDoList(
     items: List<ToDoItem>,
     lists: List<Group>,
+    id: Int,
     colorBackground: Color,
     colorForeground: Color,
     onDelete: (ToDoItem) -> Unit,
@@ -171,20 +177,18 @@ fun ToDoList(
     toGroups: () -> Unit,
     syncFinished: Boolean
 ) {
-    val selectedGroup = remember { mutableStateOf<Group?>(null) }
-    val caItems = remember { mutableStateOf<List<CAListItem>>(listOf()) }
 
-    LaunchedEffect(selectedGroup.value, items, syncFinished) {
-        caItems.value = items.filter {
-            if(selectedGroup.value == null) {
-                true
-            } else {
-                it.groupId == selectedGroup.value?.id
-            }
+    var searchId by remember { mutableLongStateOf(id.toLong()) }
+    var selectedGroup by remember { mutableStateOf<Group?>(null) }
+    var caItems by remember { mutableStateOf<List<CAListItem>>(listOf()) }
+
+    LaunchedEffect(selectedGroup, items, syncFinished) {
+        caItems = items.filter {
+            selectedGroup == null || it.groupId == selectedGroup?.id
         }.map { item ->
             val list = lists.find { it.id == item.groupId }
             CAListItem(
-                id = item.id.toString() + item.groupId.toString(),
+                id = item.id.toString() + ":" + item.groupId.toString(),
                 title = item.summary,
                 description = list?.label ?: item.status.toString(),
                 composeIcon = {
@@ -212,7 +216,7 @@ fun ToDoList(
                                 Text("$value %", color = colorForeground, fontSize = 10.sp)
                             },
                             minPieDiameter = 30.dp,
-                            maxPieDiameter = 30.dp
+                            maxPieDiameter = 35.dp
                         )
                     }
                 )
@@ -228,13 +232,13 @@ fun ToDoList(
 
         filterItems[list.label] = { isFiltered, updateFilter ->
             CAFilterElement(
-                selectedFilter = selectedGroup.value?.label ?: "",
+                selectedFilter = selectedGroup?.label ?: "",
                 title = list.label,
                 count = count,
                 colorForeground = colorForeground,
                 isFiltered = isFiltered,
                 updateFilter = { f ->
-                    selectedGroup.value = lists.find { it.label == f }
+                    selectedGroup = lists.find { it.label == f }
                     updateFilter(f)
                 }
             )
@@ -249,15 +253,15 @@ fun ToDoList(
         }
     }
 
-    key(caItems) {
+    key(caItems, searchId) {
         CAListView(
-            items = caItems.value,
+            items = caItems,
             onLoadList = {},
             onLoadDetails = {
-                items.find { i -> it.id == "${i.id}${i.groupId}" }
+                items.find { i -> it.id == "${i.id}:${i.groupId}" }
             },
             detailsPane = {
-                val ite = items.find { i -> (it?.id ?: 1) == i.id }
+                val ite = items.find { i -> it.id == i.id }
                 if(ite != null) {
                     ToDoItemView(ite, lists, colorForeground, colorBackground)
                 }
@@ -265,13 +269,15 @@ fun ToDoList(
             colorForeground = colorForeground,
             colorBackground = colorBackground,
             config = CAListViewConfig(customFilter = true, defaultActionOnClick = true),
-            initialFilter = selectedGroup.value?.label ?: "",
+            initialFilter = selectedGroup?.label ?: "",
             filters = filterItems,
+            selectedId = if(searchId > 0L) searchId else -1,
             toolbarMenu = listOf(
                 CAToolbarItem(
                     name = "Add",
                     icon = Icons.Default.Add,
                     action = {
+                        searchId = 0
                         onClick(null)
                         true
                     },
@@ -284,6 +290,7 @@ fun ToDoList(
                     icon = Icons.Default.Edit,
                     default = false,
                     action = { l ->
+                        searchId = 0
                         val item = items.find { l.id == "${it.id}${it.groupId}" }
                         if (item != null) {
                             onClick(item)
@@ -296,6 +303,7 @@ fun ToDoList(
                     icon = Icons.Default.Delete,
                     default = false,
                     action = { l ->
+                        searchId = 0
                         val item = items.find { l.id == "${it.id}${it.groupId}" }
                         if (item != null) {
                             onDelete(item)
@@ -373,7 +381,7 @@ fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color
                         Text("$value %", color = colorForeground, fontSize = 12.sp)
                     },
                     minPieDiameter = 60.dp,
-                    maxPieDiameter = 60.dp
+                    maxPieDiameter = 65.dp
                 )
             }
 
@@ -544,7 +552,17 @@ fun ToDoListPreview() {
         toDoLists.add(ToDoItem(2L, "", "", completed = 30))
         toDoLists.add(ToDoItem(3L, "", "", completed = 50))
 
-        ToDoList(toDoLists, listOf(), Color.Blue, Color.White, {}, {}, {}, false)
+        ToDoList(
+            items = toDoLists,
+            lists = listOf(),
+            colorBackground = Color.Blue,
+            colorForeground = Color.White,
+            onClick = {},
+            onDelete = {},
+            toGroups = {},
+            syncFinished = false,
+            id = 0
+        )
     }
 }
 
@@ -561,7 +579,20 @@ fun ToDoScreenPreview() {
         toDoLists.add(ToDoItem(2L, "", "Test 2", completed = 30))
         toDoLists.add(ToDoItem(3L, "", "Test 3", completed = 50))
 
-        ToDoScreen(listTuples, listTuples[0], toDoLists, {}, {}, Color.Blue, Color.White, {false}, {}, {}, false)
+        ToDoScreen(
+            groups = listTuples,
+            selected = listTuples[0],
+            items = toDoLists,
+            onInsertOrUpdateToDo = {},
+            onDeleteToDo = {},
+            colorBackground = Color.Blue,
+            colorForeground = Color.White,
+            hasNoAuthentications = {false},
+            toAuths = {},
+            toGroups = {},
+            syncFinished = false,
+            id = 0
+        )
     }
 }
 

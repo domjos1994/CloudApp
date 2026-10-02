@@ -24,17 +24,17 @@ import javax.inject.Inject
 class ToDoViewModel @Inject constructor(
     private val toDoRepository: ToDoRepository
 ) : LogViewModel() {
-    private val _groups = MutableStateFlow(listOf<Group>())
-    val groups: StateFlow<List<Group>> get() = _groups
-    private val _items = MutableStateFlow(listOf<ToDoItem>())
-    val items: StateFlow<List<ToDoItem>> get() = _items
-    private val _group = MutableStateFlow<Group?>(null)
-    val group: StateFlow<Group?> get() = _group
+    val groups: StateFlow<List<Group>>
+        field = MutableStateFlow(listOf<Group>())
+    val items: StateFlow<List<ToDoItem>>
+        field = MutableStateFlow(listOf<ToDoItem>())
+    val group: StateFlow<Group?>
+        field = MutableStateFlow<Group?>(null)
 
     fun loadGroups() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _groups.value = toDoRepository.getGroups()
+                groups.value = toDoRepository.getGroups()
             } catch (ex: Exception) {
                 printException(ex, this)
             }
@@ -43,11 +43,6 @@ class ToDoViewModel @Inject constructor(
 
     fun hasNoAuthentications(): Boolean {
         return toDoRepository.getAuthId() == 0L
-    }
-
-    fun selectGroup(group: Group?) {
-        _group.value = group
-        loadToDos()
     }
 
     fun loadToDos() {
@@ -61,10 +56,10 @@ class ToDoViewModel @Inject constructor(
     }
 
     private fun getToDos() {
-        if(_group.value == null) {
-            _items.value = toDoRepository.getToDoItems(_group.value?.id ?: 0)
+        if(group.value == null) {
+            items.value = toDoRepository.getToDoItems(group.value?.id ?: 0)
         } else {
-            _items.value = toDoRepository.getToDoItems(_group.value?.id ?: 0)
+            items.value = toDoRepository.getToDoItems(group.value?.id ?: 0)
         }
     }
 

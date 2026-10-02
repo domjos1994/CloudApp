@@ -123,7 +123,13 @@ fun <T> CAListView(
 
     LaunchedEffect(items) {
         onLoadList()
-        val item = items.find { it.id == "$selectedId" }
+        val item = items.find {
+            if(it.id.contains(":")) {
+                it.id.startsWith("$selectedId:")
+            } else {
+                it.id == "$selectedId"
+            }
+        }
         if(item != null) {
             selectedItem.value = item
             co.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail) }
