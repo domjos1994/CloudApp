@@ -31,6 +31,7 @@ interface DataRepository {
     fun setNull()
     suspend fun getList(connected: Boolean): List<Item>
     fun openFolder(item: Item, connected: Boolean, onFinish: () -> Unit = {})
+    fun openFolder(path: String)
 
     fun copyOrMove(item: Item, copy: Boolean)
 
@@ -178,6 +179,10 @@ class DefaultDataRepository @Inject constructor(
             path = item.path
         }
         webDav?.openFolder(item, onFinish)!!
+    }
+
+    override fun openFolder(path: String) {
+        webDav?.openFolder(path)
     }
 
     override fun copyOrMove(item: Item, copy: Boolean) {

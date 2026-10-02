@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import de.domjos.cloudapp2.components.Screen
 import de.domjos.cloudapp2.core.data.repository.SearchableItem
+import de.domjos.cloudapp2.core.dav.model.web.Item
 import de.domjos.cloudapp2.core.db.model.bookmark.Bookmark
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
@@ -56,6 +57,7 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.components.CADropDown
 import de.domjos.cloudapp2.core.ui.components.CATextBox
+import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import kotlin.reflect.KClass
 
 @Composable
@@ -68,6 +70,8 @@ fun SearchDialog(
     viewModel: SearchDialogViewModel = hiltViewModel()
 ) {
     val items by viewModel.items.collectAsStateWithLifecycle()
+
+    ConnectivityViewModel.Init(viewModel)
 
     Dialog(
         onDismissRequest = onDismiss
@@ -102,6 +106,7 @@ private fun SearchDialog(
 
     val supportedTypes = mutableMapOf<String, KClass<*>>()
     supportedTypes[stringResource(R.string.notifications)] = Notification::class
+    supportedTypes[stringResource(R.string.data)] = Item::class
     supportedTypes[stringResource(R.string.notes)] = Note::class
     supportedTypes[stringResource(R.string.calendars)] = CalendarEvent::class
     supportedTypes[stringResource(R.string.contacts)] = Contact::class
@@ -119,6 +124,10 @@ private fun SearchDialog(
             CalendarEvent::class.simpleName -> {
                 defaultField = "title"
                 fields = listOf("from", "to", "title", "categories", "location", "description")
+            }
+            Item::class.simpleName -> {
+                defaultField = "name"
+                fields = listOf("name", "type", "path")
             }
             Contact::class.simpleName -> {
                 defaultField = "name"
@@ -248,6 +257,7 @@ private fun SearchDialog(
                                         Contact::class.simpleName -> R.drawable.baseline_person_24
                                         Bookmark::class.simpleName -> R.drawable.baseline_bookmark_24
                                         ToDoItem::class.simpleName -> R.drawable.baseline_check_24
+                                        Item::class.simpleName -> R.drawable.baseline_insert_drive_file_24
                                         else -> R.drawable.outline_info_24
                                     }
                                 ),
@@ -291,6 +301,7 @@ private fun SearchDialog(
                                             Contact::class.simpleName -> nacController.navigate("${Screen.ContactScreen.id}?id=${item.id}")
                                             Bookmark::class.simpleName -> nacController.navigate("${Screen.BookmarkScreen.id}?id=${item.id}")
                                             ToDoItem::class.simpleName -> nacController.navigate("${Screen.ToDoScreen.id}?id=${item.id}")
+                                            Item::class.simpleName -> nacController.navigate("${Screen.DataScreen.id}?path=${item.description}")
                                         }
                                     }
                                     onDismiss()

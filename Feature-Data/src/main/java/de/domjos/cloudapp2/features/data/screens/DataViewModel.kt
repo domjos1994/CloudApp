@@ -95,6 +95,21 @@ class DataViewModel @Inject constructor(
         return dataRepository.users[user]
     }
 
+    fun openFolder(path: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                _loading.value = true
+                dataRepository.openFolder(path)
+                _items.value = dataRepository.getList(isConnected())
+                _path.value = dataRepository.path
+            } catch (ex: Exception) {
+                printException(ex, this)
+            } finally {
+                _loading.value = false
+            }
+        }
+    }
+
     fun openElement(item: Item, onFinish: (String) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             try {

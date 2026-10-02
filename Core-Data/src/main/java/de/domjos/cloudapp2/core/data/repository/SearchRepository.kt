@@ -7,6 +7,7 @@
 package de.domjos.cloudapp2.core.data.repository
 
 import android.content.Context
+import de.domjos.cloudapp2.core.dav.model.web.Item
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.BookmarkDAO
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
@@ -32,7 +33,7 @@ interface SearchRepository {
 
     suspend fun changeAccount(authentication: Authentication)
 
-    suspend fun <R: Any> search(search: String, showDeleted: Boolean = false, cls: KClass<R>): List<SearchableItem>
+    suspend fun <R: Any> search(search: String, connected: Boolean, showDeleted: Boolean = false, cls: KClass<R>): List<SearchableItem>
 }
 
 class DefaultSearchRepository @Inject constructor(
@@ -43,7 +44,8 @@ class DefaultSearchRepository @Inject constructor(
     private val contactDAO: ContactDAO,
     private val noteDAO: NoteDAO,
     private val notificationDao: NotificationDao,
-    private val todoItemDao: ToDoItemDAO
+    private val todoItemDao: ToDoItemDAO,
+    private val dataRepository: DataRepository
 ) : SearchRepository {
     private var authentication: Authentication? = null
 
@@ -53,10 +55,11 @@ class DefaultSearchRepository @Inject constructor(
 
     override suspend fun changeAccount(authentication: Authentication) {
         this.authentication = authentication
+        this.dataRepository.changeAccount(this.authentication!!)
     }
 
     @Suppress("UNCHECKED_CAST")
-    override suspend fun <R: Any> search(search: String, showDeleted: Boolean, cls: KClass<R>): List<SearchableItem> {
+    override suspend fun <R: Any> search(search: String, connected: Boolean, showDeleted: Boolean, cls: KClass<R>): List<SearchableItem> {
         if(authentication == null) return emptyList()
 
         return when(cls.simpleName) {
@@ -72,6 +75,8 @@ class DefaultSearchRepository @Inject constructor(
                 this.searchNotifications(search)
             ToDoItem::class.simpleName ->
                 this.searchTasks(search, showDeleted)
+            Item::class.simpleName ->
+                this.searchData(search, connected)
             else ->
                 emptyList()
         }
@@ -236,6 +241,45 @@ class DefaultSearchRepository @Inject constructor(
                 isDeleted = it.deleted == 1,
             )
         }
+    }
+
+    private suspend fun searchData(search: String, connected: Boolean): List<SearchableItem> {
+        val items = this.searchRecursive(connected)
+
+
+
+        return this.search(
+            search, "name", listOf("name", "type", "path"), items
+        ).map {
+
+            val path = if(!it.directory) {
+                it.path.replace(it.name, "")
+            } else { it.path }
+
+            SearchableItem(
+                id = 0L,
+                type = Item::class.simpleName ?: "",
+                isDeleted = false,
+                title = it.name,
+                description = path
+            )
+        }
+    }
+
+    private suspend fun searchRecursive(connected: Boolean, item: Item? = null, lst: MutableList<Item> = mutableListOf()): MutableList<Item> {
+        if(item == null) {
+            this.dataRepository.init(connected)
+        } else {
+            this.dataRepository.openFolder(item, connected)
+        }
+
+        val items = this.dataRepository.getList(connected).toTypedArray()
+        lst.addAll(items)
+
+        items.filter { it.directory && it.name != ".." }.forEach {
+            lst.addAll(this.searchRecursive(connected, it, lst))
+        }
+        return lst
     }
 
     @Suppress("SameParameterValue")

@@ -183,6 +183,15 @@ class WebDav(private val url: String, private val userName: String, private val 
         }
     }
 
+    fun openFolder(path: String) {
+        try {
+            this.lastUrls.push(path)
+            this.currentUrl = path
+        } catch (ex: Exception) {
+            throw ex
+        }
+    }
+
     fun back(onFinish: () -> Unit = {}) {
         try {
             this.currentUrl = this.lastUrls.pop()

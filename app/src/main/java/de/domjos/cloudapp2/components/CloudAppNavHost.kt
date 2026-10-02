@@ -16,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import de.domjos.cloudapp2.core.dav.model.web.Item
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.db.model.bookmark.Bookmark
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
@@ -94,16 +95,27 @@ fun CloudAppNavHost(
             searchAllow(Notification::class)
         }
 
-        composable(Screen.DataScreen.id) {
+        composable(
+            route = "${Screen.DataScreen.id}?path={path}",
+            arguments = listOf(
+                navArgument("path") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }
+            ),
+        ) { stack ->
+            val path = stack.arguments?.getString("path")
+
             DataScreen(
                 toAuths = navHostController::toAccounts,
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
-                onBreadCrumbChange = { breadCrumbChange(it) }
+                onBreadCrumbChange = { breadCrumbChange(it) },
+                searchPath = path
             )
             headerChange(Screen.DataScreen.title)
             refreshVisibleChange(false)
-            searchAllow(null)
+            searchAllow(Item::class)
         }
 
         composable(

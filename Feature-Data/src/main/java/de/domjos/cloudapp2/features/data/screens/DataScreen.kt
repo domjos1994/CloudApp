@@ -27,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -94,7 +93,9 @@ fun DataScreen(
     colorBackground: Color,
     colorForeground: Color,
     toAuths: () -> Unit,
-    onBreadCrumbChange: (String) -> Unit) {
+    onBreadCrumbChange: (String) -> Unit,
+    searchPath: String?
+) {
 
     val items by viewModel.items.collectAsStateWithLifecycle()
     val parentItem by viewModel.item.collectAsStateWithLifecycle()
@@ -103,7 +104,10 @@ fun DataScreen(
 
     ConnectivityViewModel.Init(viewModel)
 
-    LaunchedEffect(path) {
+    LaunchedEffect(path, searchPath) {
+        if(searchPath != null) {
+            viewModel.openFolder(searchPath)
+        }
         onBreadCrumbChange(pathToHumanReadableText(path))
     }
 
@@ -823,7 +827,6 @@ fun dataItem(
     return listItem
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShowDirectory(colorForeground: Color, item: Item) {
     Column(
@@ -900,7 +903,6 @@ fun ShowDirectory(colorForeground: Color, item: Item) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShowFile(colorForeground: Color, colorBackground: Color, item: Item, loadUnknownFile: (String) -> Unit, openElement: (Item, (String) -> Unit) -> Unit, getSetting: suspend (Preferences.Key<Boolean>, Boolean) -> Boolean) {
     val loading = remember { mutableStateOf(true) }

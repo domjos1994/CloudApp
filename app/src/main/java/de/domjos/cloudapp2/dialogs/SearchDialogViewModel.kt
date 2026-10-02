@@ -12,6 +12,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.domjos.cloudapp2.core.data.repository.AuthenticationRepository
 import de.domjos.cloudapp2.core.data.repository.SearchRepository
 import de.domjos.cloudapp2.core.data.repository.SearchableItem
+import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +24,7 @@ import kotlin.reflect.KClass
 class SearchDialogViewModel @Inject constructor(
     private val searchRepository: SearchRepository,
     private val authenticationRepository: AuthenticationRepository
-) : ViewModel() {
+) : ConnectivityViewModel() {
     val items: StateFlow<List<SearchableItem>>
         field = MutableStateFlow<List<SearchableItem>>(listOf())
 
@@ -34,11 +35,15 @@ class SearchDialogViewModel @Inject constructor(
                 items.value = listOf()
             } else {
                 if(cls != null) {
-                    items.value = searchRepository.search(search, showDeleted, cls)
+                    items.value = searchRepository.search(search, super.isConnected(), showDeleted, cls)
                 } else {
                     items.value = listOf()
                 }
             }
         }
+    }
+
+    override fun init() {
+
     }
 }
