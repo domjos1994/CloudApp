@@ -8,10 +8,12 @@ package de.domjos.cloudapp2.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -29,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -105,6 +108,43 @@ private fun SearchDialog(
     supportedTypes[stringResource(R.string.bookmarks)] = Bookmark::class
     supportedTypes[stringResource(R.string.todos)] = ToDoItem::class
 
+    val lblInfo = stringResource(R.string.search_info)
+    val lblDefault = stringResource(R.string.search_default)
+
+    val getFields: (String) -> String = { type ->
+        var defaultField = ""
+        var fields = listOf<String>()
+
+        when(type) {
+            CalendarEvent::class.simpleName -> {
+                defaultField = "title"
+                fields = listOf("from", "to", "title", "categories", "location", "description")
+            }
+            Contact::class.simpleName -> {
+                defaultField = "name"
+                fields = listOf("name", "birthDate", "address", "numbers", "email")
+            }
+            Note::class.simpleName -> {
+                defaultField = "content"
+                fields = listOf("title", "content", "category")
+            }
+            Notification::class.simpleName -> {
+                defaultField = "subject"
+                fields = listOf("subject", "message", "app", "datetime", "user")
+            }
+            Bookmark::class.simpleName -> {
+                defaultField = "title"
+                fields = listOf("title", "url", "description", "folder")
+            }
+            ToDoItem::class.simpleName -> {
+                defaultField = "summary"
+                fields = listOf("summary", "start", "end", "location", "categories", "completed", "priority")
+            }
+        }
+
+        "${lblDefault}: $defaultField\n${fields.joinToString(",")}"
+    }
+    var info by remember(selectedClass) { mutableStateOf(lblInfo + "\n\n" + selectedClass?.simpleName?.let { getFields(it) }) }
 
     Column(
         modifier = Modifier
@@ -120,9 +160,10 @@ private fun SearchDialog(
             CATextBox(
                 value = search,
                 onValueChange = { search = it },
-                label = "Search",
+                label = stringResource(R.string.search),
                 colorForeground = colorForeground,
                 colorBackground = colorBackground,
+                info = info,
                 leadingIcon = {
                     IconButton(
                         onClick = {
@@ -131,7 +172,7 @@ private fun SearchDialog(
                     ) {
                         Icon(
                             Icons.Default.Search,
-                            "Search"
+                            stringResource(R.string.search)
                         )
                     }
                 }
@@ -140,11 +181,15 @@ private fun SearchDialog(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .height(30.dp)
                 .padding(2.dp)
         ) {
             Column(
                 modifier = Modifier
                     .weight(1f)
+                    .height(26.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Checkbox(
                     checked = showDeleted,
@@ -154,8 +199,13 @@ private fun SearchDialog(
             Column(
                 modifier = Modifier
                     .weight(9f)
+                    .height(26.dp),
+                verticalArrangement = Arrangement.Center,
             ) {
-                Text("Include deleted Items")
+                Text(
+                    text = stringResource(R.string.search_deleted),
+                    color = colorForeground
+                )
             }
         }
         Row(
@@ -166,9 +216,10 @@ private fun SearchDialog(
             CADropDown(
                 items = supportedTypes.keys.toList(),
                 initial = if(selectedClass == null) supportedTypes.keys.first() else supportedTypes.filter { it.value == selectedClass }.keys.first(),
-                label = "Type",
+                label = stringResource(R.string.search_type),
                 onSelected = {
                     selectedClass = supportedTypes[it]
+                    info = lblInfo + "\n\n" + selectedClass?.simpleName?.let { i -> getFields(i) }
                 },
                 colorBackground = colorBackground,
                 colorForeground = colorForeground

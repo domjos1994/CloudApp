@@ -365,4 +365,10 @@
     <string name="field_max" formatted="true">%d / %d</string>
 
     <string name="nav_all">All Elements</string>
+
+    <string name="search">Search</string>
+    <string name="search_default">Default</string>
+    <string name="search_info">Search by keyword or extended: [field]:[value];[other_field]:[value].... You can add multiple keywords [and] -> , [or] -> [space]</string>
+    <string name="search_deleted">Search in Deleted Files</string>
+    <string name="search_type">Type</string>
 </resources>

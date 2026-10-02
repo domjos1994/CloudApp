@@ -356,4 +356,12 @@
     <string name="field_max" formatted="true">%d / %d</string>
 
     <string name="nav_all">Alle Elemente</string>
+
+
+
+    <string name="search">Suche</string>
+    <string name="search_default">Standard</string>
+    <string name="search_info">Suche durch Schlüsselwort oder erweitert: [feld]:[wert];[anderes_feld]:[wert].... Sie können mehrere Suchbegriffe hinzufügen [und] -> [,] [oder] -> [leer]</string>
+    <string name="search_deleted">Suche in gelöschten Datensätzen</string>
+    <string name="search_type">Typ</string>
 </resources>

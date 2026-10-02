@@ -54,7 +54,7 @@ fun CATextBox(
     enabled: Boolean = true
 ) {
     var error by remember { mutableStateOf(validate(value, validation)) }
-    var infoText by remember { mutableStateOf(info) }
+    var infoText by remember(info) { mutableStateOf(info) }
     var showInfo by remember { mutableStateOf(false) }
 
     Row(modifier.padding(2.dp)) {
