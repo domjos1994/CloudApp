@@ -247,7 +247,8 @@ fun CloudAppNavHost(
                 toAuths = navHostController::toAccounts,
                 onBreadCrumbChange = breadCrumbChange,
                 colorBackground = colorBackground,
-                colorForeground = colorForeground
+                colorForeground = colorForeground,
+                id = id
             )
             headerChange(Screen.BookmarkScreen.title)
             breadCrumbChange("")

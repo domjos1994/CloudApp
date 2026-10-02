@@ -302,7 +302,7 @@ fun ContactScreen(
                             onLoadDetails = { element ->
                                 contacts.find { it.id == element.id.toLong() }!!
                             },
-                            selectedId = searchId,
+                            selectedId = "$searchId",
                             detailsPane = {
                                 val locale = LocalLocale.current.platformLocale
                                 ContactSheet(

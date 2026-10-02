@@ -489,7 +489,7 @@ fun PortraitScreen(
                                         colorBackground = colorBackground
                                     )
                                 },
-                                selectedId = if(id > 0) id.toLong() else -1,
+                                selectedId = if(id > 0) "${id.toLong()}" else "-1",
                                 loading = loading,
                                 onLoadDetails = { element ->
                                     calendarEvents.find { it.id == element.id.toLong() }
@@ -643,7 +643,7 @@ fun LandScapeScreen(
                                         colorBackground = colorBackground
                                     )
                                 },
-                                selectedId = if(id > 0) id.toLong() else -1,
+                                selectedId = if(id > 0) "${id.toLong()}" else "-1",
                                 onLoadDetails = { element ->
                                     calendarEvents.find { it.id == element.id.toLong() }!!
                                 },

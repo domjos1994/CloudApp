@@ -31,32 +31,32 @@ import javax.inject.Inject
 class BookmarkViewModel @Inject constructor(
     private val bookmarkRepository: BookmarkRepository
 ) : ConnectivityViewModel() {
-    private val _folders = MutableStateFlow(listOf<Folder>())
-    val folders: StateFlow<List<Folder>> get() = _folders
-    private val _bookmarks = MutableStateFlow(listOf<Bookmark>())
-    val bookmarks: StateFlow<List<Bookmark>> get() = _bookmarks
-    private val _shares = MutableStateFlow(listOf<Share>())
-    val shares: StateFlow<List<Share>> get() = _shares
-    private val _tags = MutableStateFlow(mutableMapOf<String, Int>())
-    val tags: StateFlow<Map<String, Int>> get() = _tags
-    private val _allTags = MutableStateFlow(mutableListOf<String>())
-    val allTags: StateFlow<List<String>> get() = _allTags
+    val folders: StateFlow<List<Folder>>
+        field = MutableStateFlow(listOf<Folder>())
+    val bookmarks: StateFlow<List<Bookmark>>
+        field = MutableStateFlow(listOf<Bookmark>())
+    val shares: StateFlow<List<Share>>
+        field = MutableStateFlow(listOf<Share>())
+    val tags: StateFlow<Map<String, Int>>
+        field = MutableStateFlow(mutableMapOf<String, Int>())
+    val allTags: StateFlow<List<String>>
+        field = MutableStateFlow(mutableListOf<String>())
     private var lastFolders: Stack<Folder> = Stack()
 
-    private val _users = MutableStateFlow(listOf<String>())
-    val users: StateFlow<List<String>> get() = _users
+    val users: StateFlow<List<String>>
+        field = MutableStateFlow(listOf<String>())
 
-    private val _groups = MutableStateFlow(listOf<String>())
-    val groups: StateFlow<List<String>> get() = _groups
+    val groups: StateFlow<List<String>>
+        field = MutableStateFlow(listOf<String>())
 
-    private val _loading = MutableStateFlow(false)
-    val loading: StateFlow<Boolean> get() = _loading
+    val loading: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
-    private val _token = MutableStateFlow<String?>(null)
-    val token: StateFlow<String?> get() = _token
+    val token: StateFlow<String?>
+        field = MutableStateFlow<String?>(null)
 
-    private val _breadcrumb = MutableStateFlow("/")
-    val breadcrumb: StateFlow<String> get() = _breadcrumb
+    val breadcrumb: StateFlow<String>
+        field = MutableStateFlow("/")
 
     override fun init() {
         getFolders(null)
@@ -89,25 +89,32 @@ class BookmarkViewModel @Inject constructor(
         return lastFolders.isEmpty()
     }
 
+    fun loadBookmarksById(id: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val folder = bookmarkRepository.getFolderByBookmarkId(id)
+            getFolders(folder)
+        }
+    }
+
     fun loadTags() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _allTags.value = bookmarkRepository.getTags().toSet().toMutableList()
+                allTags.value = bookmarkRepository.getTags().toSet().toMutableList()
             } catch (_: Exception) {}
         }
     }
 
     fun getShares(folder: Folder) {
         viewModelScope.launch(Dispatchers.IO) {
-            _shares.value = bookmarkRepository.getShares(folder.restId, isConnected())
+            shares.value = bookmarkRepository.getShares(folder.restId, isConnected())
         }
     }
 
     fun getFolders(folder: Folder? = null, tag: String = "") {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
-                _token.value = null
+                loading.value = true
+                token.value = null
                 if(folder != null) {
                     if(!lastFolders.contains(folder)) {
                         lastFolders.push(folder)
@@ -116,15 +123,15 @@ class BookmarkViewModel @Inject constructor(
                     lastFolders.clear()
                 }
                 if(folder == null) {
-                    _folders.value = bookmarkRepository.getFolders(-1, isConnected())
-                    _bookmarks.value = bookmarkRepository.getBookmarks(-1, isConnected())
+                    folders.value = bookmarkRepository.getFolders(-1, isConnected())
+                    bookmarks.value = bookmarkRepository.getBookmarks(-1, isConnected())
                 } else {
-                    _folders.value = bookmarkRepository.getFolders(folder.restId, isConnected())
-                    _bookmarks.value = bookmarkRepository.getBookmarks(folder.restId, isConnected())
+                    folders.value = bookmarkRepository.getFolders(folder.restId, isConnected())
+                    bookmarks.value = bookmarkRepository.getBookmarks(folder.restId, isConnected())
                 }
                 if(isConnected()) {
-                    _users.value = bookmarkRepository.getUsers()
-                    _groups.value = bookmarkRepository.getGroups()
+                    users.value = bookmarkRepository.getUsers()
+                    groups.value = bookmarkRepository.getGroups()
                     if(folder != null) {
                         getOrCreatePublicToken(folder)
                     }
@@ -133,7 +140,7 @@ class BookmarkViewModel @Inject constructor(
                 bookmarkRepository.getTags().toSet().forEach { bm ->
                     mp[bm] = 0
                 }
-                _bookmarks.value.forEach { bm ->
+                bookmarks.value.forEach { bm ->
                     mp.forEach { entry ->
                         if(bm.tags.contains(entry.key)) {
                             mp[entry.key] = mp[entry.key]!! + 1
@@ -141,23 +148,23 @@ class BookmarkViewModel @Inject constructor(
                     }
                 }
                 if(tag.isNotEmpty()) {
-                    _bookmarks.value = _bookmarks.value.filter { it.tags.contains(tag) }
+                    bookmarks.value = bookmarks.value.filter { it.tags.contains(tag) }
                 }
-                _tags.value = mp
+                tags.value = mp
 
-                _breadcrumb.value = ""
+                breadcrumb.value = ""
                 val it = lastFolders.elements()
                 while(it.hasMoreElements()) {
                     val elem = it.nextElement()
-                    _breadcrumb.value += "/${elem.title}"
+                    breadcrumb.value += "/${elem.title}"
                 }
-                if(_breadcrumb.value.isEmpty()) {
-                    _breadcrumb.value = ""
+                if(breadcrumb.value.isEmpty()) {
+                    breadcrumb.value = ""
                 }
             } catch (ex: Exception) {
-                printException(ex, _folders)
+                printException(ex, folders)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -244,7 +251,7 @@ class BookmarkViewModel @Inject constructor(
     fun getOrCreatePublicToken(folder: Folder, ifNotExistsCreate: Boolean = false) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _token.value = bookmarkRepository.getPublicLink(folder, isConnected(), ifNotExistsCreate)
+                token.value = bookmarkRepository.getPublicLink(folder, isConnected(), ifNotExistsCreate)
             } catch (ex: Exception) {
                 printException(ex, folder)
             }
@@ -255,7 +262,7 @@ class BookmarkViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 bookmarkRepository.deletePublicLink(folder, isConnected())
-                _token.value = null
+                token.value = null
             } catch (ex: Exception) {
                 printException(ex, folder)
             }

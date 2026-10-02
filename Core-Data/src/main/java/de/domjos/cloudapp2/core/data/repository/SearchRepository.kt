@@ -170,7 +170,10 @@ class DefaultSearchRepository @Inject constructor(
         val bookmarks = mutableListOf<Bookmark>()
         var rootBookmarks = this.bookmarkDAO.getBookmarks(this.authentication?.id ?: -1L)
         rootBookmarks = rootBookmarks
-            .filter { this.bookmarkDAO.getBookmarkAndFoldersById(it.id)?.folders?.isEmpty() == true }
+            .filter {
+                this.bookmarkDAO.getBookmarkAndFoldersById(it.id)?.folders?.isEmpty() == true ||
+                this.bookmarkDAO.getBookmarkAndFoldersById(it.id)?.folders?.any { i -> i == 0L} == true
+            }
 
         folders = if (search.contains("folder:")) {
             this.search(
@@ -210,7 +213,7 @@ class DefaultSearchRepository @Inject constructor(
                     description = it.url,
                     isDeleted = false
                 )
-            }
+            }.toSet().toList()
     }
 
     private fun searchTasks(search: String, isDeleted: Boolean): List<SearchableItem> {

@@ -201,7 +201,7 @@ fun NotesScreen(
                 },
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
-                selectedId = if(searchId == 0) -1L else searchId.toLong(),
+                selectedId = if(searchId == 0) "-1L" else "${searchId.toLong()}",
                 contextMenu = listOf(
                     CAActionItem(
                         name = stringResource(R.string.sys_list_edit),

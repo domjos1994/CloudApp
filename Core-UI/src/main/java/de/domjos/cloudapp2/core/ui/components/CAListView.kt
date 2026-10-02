@@ -104,7 +104,7 @@ fun <T> CAListView(
     initialFilter: String = "",
     config: CAListViewConfig = CAListViewConfig(),
     loading: Boolean = false,
-    selectedId: Long = -1,
+    selectedId: String = "-1",
 ) {
     var search by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(initialFilter) }
@@ -125,9 +125,9 @@ fun <T> CAListView(
         onLoadList()
         val item = items.find {
             if(it.id.contains(":")) {
-                it.id.startsWith("$selectedId:")
+                it.id.startsWith(selectedId)
             } else {
-                it.id == "$selectedId"
+                it.id == selectedId
             }
         }
         if(item != null) {

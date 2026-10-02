@@ -271,7 +271,7 @@ fun ToDoList(
             config = CAListViewConfig(customFilter = true, defaultActionOnClick = true),
             initialFilter = selectedGroup?.label ?: "",
             filters = filterItems,
-            selectedId = if(searchId > 0L) searchId else -1,
+            selectedId = if(searchId > 0L) "$searchId:" else "-1:",
             toolbarMenu = listOf(
                 CAToolbarItem(
                     name = "Add",

@@ -48,6 +48,8 @@ interface BookmarkRepository {
     suspend fun getPublicLink(folder: Folder, hasInternet: Boolean, ifNotExistsCreate: Boolean = false): String?
     suspend fun deletePublicLink(folder: Folder, hasInternet: Boolean)
 
+    suspend fun getFolderByBookmarkId(id: Long): Folder?
+
     fun hasAuths(): Boolean
 }
 
@@ -419,6 +421,17 @@ class DefaultBookmarkRepository @Inject constructor(
     override suspend fun deletePublicLink(folder: Folder, hasInternet: Boolean) {
         if(hasInternet) {
             folderRequest.deleteToken(folderToServerFolder(folder))
+        }
+    }
+
+    override suspend fun getFolderByBookmarkId(id: Long): Folder? {
+        val folders = this.bookmarkDAO.getBookmarkAndFoldersById(id)
+        val folder = folders?.folders?.firstOrNull()
+        return if(folder == null) null else {
+            val f = this.bookmarkDAO.getFolderById(folder)
+            if(f != null) {
+                dbFolderToFolder(f)
+            } else { null }
         }
     }
 

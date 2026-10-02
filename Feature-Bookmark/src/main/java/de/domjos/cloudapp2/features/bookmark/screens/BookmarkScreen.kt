@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,8 +36,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -74,7 +75,6 @@ import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 import de.domjos.cloudapp2.features.bookmark.dialogs.BookmarkDialog
 import de.domjos.cloudapp2.features.bookmark.dialogs.FolderDialog
 import de.domjos.cloudapp2.features.bookmark.dialogs.ShareDialog
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 
 @Composable
 fun BookmarkScreen(
@@ -82,7 +82,8 @@ fun BookmarkScreen(
     colorBackground: Color,
     colorForeground: Color,
     onBreadCrumbChange: (String) -> Unit,
-    toAuths: () -> Unit
+    toAuths: () -> Unit,
+    id: Int
 ) {
     // get folders from viewmodel
     val folders by viewModel.folders.collectAsStateWithLifecycle()
@@ -105,6 +106,12 @@ fun BookmarkScreen(
 
     LaunchedEffect(breadcrumb) {
         onBreadCrumbChange(breadcrumb)
+    }
+
+    LaunchedEffect(id) {
+        if(id > 0) {
+            viewModel.loadBookmarksById(id.toLong())
+        }
     }
 
     BookmarkScreen(
@@ -160,11 +167,11 @@ fun BookmarkScreen(
         colorBackground = colorBackground,
         colorForeground = colorForeground,
         toAuths = toAuths,
-        hasAuths = {viewModel.hasAuths()}
+        hasAuths = {viewModel.hasAuths()},
+        id = id
     )
 }
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @Composable
 fun BookmarkScreen(
     folders: List<Folder>,
@@ -193,8 +200,11 @@ fun BookmarkScreen(
     colorBackground: Color,
     colorForeground: Color,
     toAuths: () -> Unit,
-    hasAuths: () -> Boolean
+    hasAuths: () -> Boolean,
+    id: Int
 ) {
+
+    var searchId by remember { mutableIntStateOf(id) }
 
     // Dialogs
     val folderDialog = remember { mutableStateOf(false) }
@@ -274,6 +284,7 @@ fun BookmarkScreen(
                                 name = stringResource(R.string.sys_select),
                                 painter = painterResource(R.drawable.ic_eye),
                                 action = {
+                                    searchId = 0
                                     if (!isEmpty()) {
                                         onBack()
                                     }
@@ -299,6 +310,7 @@ fun BookmarkScreen(
                                 name = stringResource(R.string.sys_select),
                                 painter = painterResource(R.drawable.ic_eye),
                                 action = {
+                                    searchId = 0
                                     currentFolder.value = folder
                                     true
                                 },
@@ -310,6 +322,7 @@ fun BookmarkScreen(
                                 name = stringResource(R.string.sys_list_edit),
                                 icon = Icons.Default.Edit,
                                 action = {
+                                    searchId = 0
                                     selectedFolder.value = folders.find { c ->
                                         c.restId == it.id.removePrefix("folder:").toInt()
                                     }
@@ -323,6 +336,7 @@ fun BookmarkScreen(
                                 name = stringResource(R.string.sys_list_delete),
                                 icon = Icons.Default.Delete,
                                 action = {
+                                    searchId = 0
                                     selectedFolder.value = folders.find { c ->
                                         c.restId == it.id.removePrefix("folder:").toInt()
                                     }
@@ -363,6 +377,7 @@ fun BookmarkScreen(
                                 name = stringResource(R.string.sys_list_edit),
                                 icon = Icons.Default.Edit,
                                 action = {
+                                    searchId = 0
                                     currentBookmark.value = bookmarks.find { c ->
                                         c.restId == it.id.removePrefix("bookmark:").toInt()
                                     }
@@ -376,6 +391,7 @@ fun BookmarkScreen(
                                 name = stringResource(R.string.sys_list_delete),
                                 icon = Icons.Default.Delete,
                                 action = {
+                                    searchId = 0
                                     currentBookmark.value = bookmarks.find { c ->
                                         c.restId == it.id.removePrefix("bookmark:").toInt()
                                     }
@@ -449,6 +465,7 @@ fun BookmarkScreen(
                 },
                 onLoadList = {},
                 onLoadDetails = {it},
+                selectedId = "bookmark:$searchId",
                 modifier = Modifier.fillMaxSize(),
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
@@ -465,6 +482,7 @@ fun BookmarkScreen(
                         name = stringResource(R.string.bookmarks_folder_new),
                         painter = painterResource(R.drawable.baseline_create_new_folder_24),
                         action = {
+                            searchId = 0
                             selectedFolder.value = null
                             folderDialog.value = true
                             true
@@ -474,6 +492,7 @@ fun BookmarkScreen(
                         name = stringResource(R.string.bookmarks_folder_new),
                         painter = painterResource(R.drawable.baseline_bookmark_add_24),
                         action = {
+                            searchId = 0
                             currentBookmark.value = null
                             bookmarkDialog.value = true
                             true
@@ -684,7 +703,6 @@ private fun FolderContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BookmarkContent(
     clickBookmark: (UriHandler, Bookmark) -> Unit,
