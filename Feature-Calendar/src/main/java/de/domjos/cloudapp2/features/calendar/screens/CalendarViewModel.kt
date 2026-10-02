@@ -86,7 +86,7 @@ class CalendarViewModel @Inject constructor(
 
                 val end = java.util.Calendar.getInstance()
                 end.time = item?.to ?: Date()
-                start.set(java.util.Calendar.DAY_OF_MONTH, start.getActualMaximum(java.util.Calendar.DAY_OF_MONTH))
+                end.set(java.util.Calendar.DAY_OF_MONTH, start.getActualMaximum(java.util.Calendar.DAY_OF_MONTH))
 
                 this@CalendarViewModel.start = start.time.time
                 this@CalendarViewModel.end = end.time.time

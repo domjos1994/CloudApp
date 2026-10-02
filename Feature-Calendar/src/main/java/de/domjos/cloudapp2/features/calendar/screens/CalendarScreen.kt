@@ -124,7 +124,7 @@ fun CalendarScreen(
     LogViewModel.Init(viewModel)
 
     // on change function
-    val onChange: (Int, Calendar) -> String = { mode, calendar ->
+    val onChange: (Int, Calendar, Int) -> String = { mode, calendar, id ->
         // create calendars of time span
         val calStart = updateTime(0, 0, 0, calendar.clone() as Calendar)
         val calEnd = updateTime(23, 59, 59, calendar.clone() as Calendar)
@@ -140,12 +140,9 @@ fun CalendarScreen(
         end = calEnd.time.time
 
         // reload
-        if(id > 0) {
-            viewModel.load(id.toLong())
-            "MM.yyyy"
-        } else {
-            viewModel.load(selectedCalendar, start, end)
+        viewModel.load(selectedCalendar, start, end)
 
+        if(id <= 0) {
             if (Locale.getDefault() == Locale.GERMANY) {
                 if (mode == Calendar.MONTH) {
                     "MM.yyyy"
@@ -160,6 +157,9 @@ fun CalendarScreen(
                     "yyyy-MM-dd"
                 }
             }
+        } else {
+            viewModel.load(id.toLong())
+            "MM.yyyy"
         }
     }
 
@@ -185,8 +185,8 @@ fun CalendarScreen(
         result ?: viewModel.createAttachment(event.attachmentPathServer!!, event.data!!)
     }
 
-    LaunchedEffect(true) {
-        format = onChange(Calendar.DAY_OF_MONTH, Calendar.getInstance())
+    LaunchedEffect(id) {
+        format = onChange(Calendar.DAY_OF_MONTH, Calendar.getInstance(), id)
     }
 
     LaunchedEffect(Unit, selectedCalendar, start, end) {
@@ -230,16 +230,19 @@ fun CalendarScreen(
     countDays: List<Int>,
     hasAuths: Boolean,
     toAuths: () -> Unit,
-    onChange: (Int, Calendar) -> String,
+    onChange: (Int, Calendar, Int) -> String,
     onSave: (CalendarEvent, Boolean) -> Unit,
     onDelete: (CalendarEvent, Boolean) -> Unit,
     onCreateFile: (CalendarEvent) -> String,
     id: Int,
     loading: Boolean,
     toGroups: () -> Unit,
-    format: String) {
+    format: String
+) {
+
 
     // init dialog parameters
+    var searchId by remember { mutableIntStateOf(id) }
     val showDialog = remember { mutableStateOf(id == 0) }
     val showDeleteDialog = remember { mutableStateOf(false) }
     val showUpdateDialog = remember { mutableStateOf(false) }
@@ -319,10 +322,12 @@ fun CalendarScreen(
             hasAuths = hasAuths,
             onChange = onChange,
             onEdit = {
+                searchId = 0
                 event = it
                 showDialog.value = true
             },
             onDelete = {
+                searchId = 0
                 event = it
                 showDeleteDialog.value = true
             },
@@ -334,7 +339,8 @@ fun CalendarScreen(
                 onGroupSelected(it)
             },
             toGroups = toGroups,
-            format = format
+            format = format,
+            id = searchId
         )
     } else {
         LandScapeScreen(
@@ -347,10 +353,12 @@ fun CalendarScreen(
             hasAuths = hasAuths,
             onChange = onChange,
             onEdit = {
+                searchId = 0
                 event = it
                 showDialog.value = true
             },
             onDelete = {
+                searchId = 0
                 event = it
                 showDeleteDialog.value = true
             },
@@ -362,7 +370,8 @@ fun CalendarScreen(
                 onGroupSelected(it)
             },
             toGroups = toGroups,
-            format = format
+            format = format,
+            id = searchId
         )
     }
 }
@@ -376,7 +385,7 @@ fun PortraitScreen(
     currentDate: Date,
     toAuths: () -> Unit,
     hasAuths: Boolean,
-    onChange: (Int, Calendar) -> String,
+    onChange: (Int, Calendar, Int) -> String,
     onEdit: (CalendarEvent?) -> Unit,
     onDelete: (CalendarEvent) -> Unit,
     onGroupSelected: (Group?) -> Unit,
@@ -384,12 +393,13 @@ fun PortraitScreen(
     colorBackground: Color,
     loading: Boolean,
     toGroups: () -> Unit,
-    format: String
+    format: String,
+    id: Int
 ) {
-    var dt by remember { mutableStateOf(currentDate) }
-    var viewMode by remember { mutableIntStateOf(1) }
-    val selectedGroup = remember { mutableStateOf("") }
-    var format by remember { mutableStateOf(format) }
+    var dt by remember(format) { mutableStateOf(currentDate) }
+    var viewMode by remember(format) { mutableIntStateOf(1) }
+    val selectedGroup = remember(format) { mutableStateOf("") }
+    var format by remember(format) { mutableStateOf(format) }
 
     LaunchedEffect(selectedGroup.value) {
         if(selectedGroup.value.isEmpty()) {
@@ -479,6 +489,7 @@ fun PortraitScreen(
                                         colorBackground = colorBackground
                                     )
                                 },
+                                selectedId = if(id > 0) id.toLong() else -1,
                                 loading = loading,
                                 onLoadDetails = { element ->
                                     calendarEvents.find { it.id == element.id.toLong() }
@@ -515,7 +526,7 @@ fun LandScapeScreen(
     currentDate: Date,
     toAuths: () -> Unit,
     hasAuths: Boolean,
-    onChange: (Int, Calendar) -> String,
+    onChange: (Int, Calendar, Int) -> String,
     onEdit: (CalendarEvent?) -> Unit,
     onDelete: (CalendarEvent) -> Unit,
     onGroupSelected: (Group?) -> Unit,
@@ -523,12 +534,13 @@ fun LandScapeScreen(
     colorBackground: Color,
     loading: Boolean,
     toGroups: () -> Unit,
-    format: String
+    format: String,
+    id: Int
 ) {
-    var dt by remember { mutableStateOf(currentDate) }
-    var viewMode by remember { mutableIntStateOf(1) }
-    val selectedGroup = remember { mutableStateOf("") }
-    var format by remember { mutableStateOf(format) }
+    var dt by remember(format) { mutableStateOf(currentDate) }
+    var viewMode by remember(format) { mutableIntStateOf(1) }
+    val selectedGroup = remember(format) { mutableStateOf("") }
+    var format by remember(format) { mutableStateOf(format) }
 
     LaunchedEffect(selectedGroup.value) {
         if(selectedGroup.value.isEmpty()) {
@@ -631,6 +643,7 @@ fun LandScapeScreen(
                                         colorBackground = colorBackground
                                     )
                                 },
+                                selectedId = if(id > 0) id.toLong() else -1,
                                 onLoadDetails = { element ->
                                     calendarEvents.find { it.id == element.id.toLong() }!!
                                 },
@@ -927,7 +940,7 @@ fun Calendar(
     currentDate: Date,
     onFormatChange: (String, Date) -> Unit,
     calendar: Calendar = Calendar.getInstance(Locale.getDefault()),
-    onChange: (Int, Calendar) -> String,
+    onChange: (Int, Calendar, Int) -> String,
     countDays: List<Int>,
     onClick: (Date) -> Unit) {
 
@@ -950,7 +963,7 @@ fun Calendar(
                             cal.set(dt.get(Calendar.YEAR), dt.get(Calendar.MONTH), dt.get(Calendar.DAY_OF_MONTH))
                             cal.add(Calendar.MONTH, -1)
                             dt = cal
-                            onFormatChange(onChange(Calendar.MONTH, dt), dt.time)
+                            onFormatChange(onChange(Calendar.MONTH, dt, 0), dt.time)
                             swipeDetected = true
                         }
                         dragAmount < -50 -> {
@@ -958,7 +971,7 @@ fun Calendar(
                             cal.set(dt.get(Calendar.YEAR), dt.get(Calendar.MONTH), dt.get(Calendar.DAY_OF_MONTH))
                             cal.add(Calendar.MONTH, 1)
                             dt = cal
-                            onFormatChange(onChange(Calendar.MONTH, dt), dt.time)
+                            onFormatChange(onChange(Calendar.MONTH, dt, 0), dt.time)
                             swipeDetected = true
                         }
                     }
@@ -1002,7 +1015,7 @@ fun Calendar(
                         Modifier
                             .weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Day(row, col, currentDate, dt, colorBackground, colorForeground, {selected ->
-                            onChange(Calendar.DAY_OF_MONTH, selected)
+                            onChange(Calendar.DAY_OF_MONTH, selected, 0)
                             onFormatChange(if(Locale.getDefault() == Locale.GERMANY) "dd.MM.yyyy" else "yyyy-MM-dd", selected.time)
                         }, countDays, onClick)
                     }
@@ -1023,7 +1036,7 @@ fun DateHeader(
     format: String,
     mode: Int = 1,
     onModeChange: (Int) -> Unit,
-    onChange: (Int, Calendar) -> String,
+    onChange: (Int, Calendar, Int) -> String,
     onAdd: () -> Unit,
     colorForeground: Color,
     colorBackground: Color
@@ -1054,7 +1067,7 @@ fun DateHeader(
             Button(
                 onClick = {
                     val cal = Calendar.getInstance()
-                    val format = onChange(Calendar.MONTH, cal)
+                    val format = onChange(Calendar.MONTH, cal, 0)
                     formatter = SimpleDateFormat(format, Locale.getDefault())
                 },
                 colors = ButtonDefaults.buttonColors(
@@ -1310,7 +1323,7 @@ private fun updateTime(hour: Int, minute: Int, seconds: Int, cal: Calendar) : Ca
 @Composable
 private fun CalendarPreview() {
     CloudAppTheme {
-        Calendar(onChange = {_,_->""}, onFormatChange = {_,_->}, colorBackground = Color.Blue, colorForeground = Color.White, countDays = listOf(), onClick = {}, currentDate = Date())
+        Calendar(onChange = {_,_,_->""}, onFormatChange = {_,_->}, colorBackground = Color.Blue, colorForeground = Color.White, countDays = listOf(), onClick = {}, currentDate = Date())
     }
 }
 
@@ -1328,7 +1341,7 @@ private fun ScreenPreview() {
         groups = listOf(),
         hasAuths = true,
         toAuths = {},
-        onChange = { _: Int, _: Calendar -> ""},
+        onChange = { _,_,_ -> ""},
         onGroupSelected = {},
         onDelete = {_,_->},
         onSave = {_,_->},
@@ -1346,6 +1359,7 @@ private fun LandscapeScreenPreview() {
     CloudAppTheme {
         val lst = mutableListOf(fakeEvent(1), fakeEvent(2), fakeEvent(3))
         LandScapeScreen(
+            id = 0,
             calendarEvents = lst,
             filter = mapOf(),
             groups = listOf(),
@@ -1353,7 +1367,7 @@ private fun LandscapeScreenPreview() {
             currentDate = Date(),
             toAuths = {},
             hasAuths = true,
-            onChange = {_,_->""},
+            onChange = {_,_,_->""},
             onEdit = {},
             onDelete = {},
             colorForeground = Color.White,
@@ -1372,6 +1386,7 @@ private fun PortraitScreenPreview() {
     CloudAppTheme {
         val lst = mutableListOf(fakeEvent(1), fakeEvent(2), fakeEvent(3))
         PortraitScreen(
+            id = 0,
             calendarEvents = lst,
             filter = mapOf(),
             groups = listOf(),
@@ -1379,7 +1394,7 @@ private fun PortraitScreenPreview() {
             currentDate = Date(),
             toAuths = {},
             hasAuths = true,
-            onChange = {_,_->""},
+            onChange = {_,_,_->""},
             onEdit = {},
             onDelete = {},
             colorForeground = Color.White,
@@ -1396,7 +1411,7 @@ private fun PortraitScreenPreview() {
 @Composable
 private fun DateHeaderPreview() {
     CloudAppTheme {
-        DateHeader(Date(), "MM.yyyy", 1, {_->}, {_,_->""}, {}, Color.White, Color.Blue)
+        DateHeader(Date(), "MM.yyyy", 1, {_->}, {_,_,_->""}, {}, Color.White, Color.Blue)
     }
 }
 
