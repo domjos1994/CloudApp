@@ -1,20 +1,16 @@
 package de.domjos.cloudapp2.features.contact.screens
 
 import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,34 +29,28 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.constraintlayout.compose.Dimension
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.views.CANoAuthenticationItem
 import de.domjos.cloudapp2.core.ui.dialogs.CADeleteDialog
 import de.domjos.cloudapp2.core.ui.extensions.hasEmail
 import de.domjos.cloudapp2.core.ui.extensions.hasPhone
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
-import de.domjos.cloudapp2.core.ui.helper.stringToColor
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.Group
-import de.domjos.cloudapp2.core.db.model.contacts.Address
 import de.domjos.cloudapp2.core.db.model.contacts.AddressType
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
-import de.domjos.cloudapp2.core.db.model.contacts.Email
-import de.domjos.cloudapp2.core.db.model.contacts.Phone
 import de.domjos.cloudapp2.core.db.model.contacts.PhoneType
 import de.domjos.cloudapp2.core.ui.model.CAActionItem
 import de.domjos.cloudapp2.core.ui.components.CAFilterElement
 import de.domjos.cloudapp2.core.ui.model.CAListItem
 import de.domjos.cloudapp2.core.ui.components.CAListView
+import de.domjos.cloudapp2.core.ui.extensions.frontend
 import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 import de.domjos.cloudapp2.features.contact.dialogs.ContactDialog
 import de.domjos.cloudapp2.features.contact.sheets.ContactSheet
 import java.util.Calendar
 import kotlin.collections.listOf
-import kotlin.collections.mutableListOf
 
 @Composable
 fun ContactScreen(
@@ -73,7 +63,8 @@ fun ContactScreen(
     toChat: (String) -> Unit,
     toExport: ()-> Unit,
     onSyncFinished: (() -> Unit) -> Unit,
-    toGroups: () -> Unit) {
+    toGroups: () -> Unit
+) {
 
     val context = LocalContext.current
     val contacts by viewModel.contacts.collectAsStateWithLifecycle()
@@ -131,7 +122,7 @@ fun ContactScreen(
 @Composable
 fun ContactScreen(
     searchId: Long,
-    contacts: List<Contact>,
+    contacts: List<CAListItem>,
     filter: Map<String, Int>,
     colorBackground: Color,
     colorForeground: Color,
@@ -190,65 +181,6 @@ fun ContactScreen(
         )
     }
 
-    val items = remember { mutableListOf<CAListItem>() }
-
-    LaunchedEffect(contacts) {
-        items.clear()
-        contacts.forEach { contact ->
-            var group: Group? = null
-            if(groups.containsKey(contact.groupId)) {
-                group = groups[contact.groupId]
-            }
-
-            val color = if(group == null)
-                colorForeground
-            else
-                if(group.color.isNotEmpty())
-                    stringToColor(group.color)
-                else
-                    colorForeground
-
-            val options = BitmapFactory.Options()
-            options.outConfig = Bitmap.Config.ARGB_8888
-            val by = contact.photo
-            val bmp = if(by != null) {
-                BitmapFactory.decodeByteArray(
-                    by,
-                    0,
-                    by.size,
-                    options
-                )
-            } else { null }
-
-            val icon = if(bmp != null) {
-                @Composable {
-                    AsyncImage(
-                        ImageRequest.Builder(LocalContext.current)
-                            .data(by)
-                            .build(),
-                        contentDescription = contact.uid
-                    )
-                }
-            } else {
-                @Composable {
-                    Icon(
-                        imageVector = Icons.Default.AccountCircle,
-                        contentDescription = contact.uid,
-                        tint = color
-                    )
-                }
-            }
-
-            val listItem = CAListItem(
-                contact.id.toString(),
-                "${contact.givenName} ${contact.familyName}".trim(),
-                group?.label ?: "",
-                composeIcon = icon
-            )
-            items.add(listItem)
-        }
-    }
-
     val filters = mutableMapOf<String, @Composable ((Boolean) -> Unit, (String) -> Unit) -> Unit>()
     filter.forEach { (title, count) ->
         if(title.isNotEmpty()) {
@@ -294,9 +226,9 @@ fun ContactScreen(
             Column {
                 val context = LocalContext.current
                 if(hasAuths) {
-                    key(items, contacts, currentGroup) {
+                    key(contacts, currentGroup) {
                         CAListView(
-                            items = items,
+                            items = contacts,
                             colorBackground = colorBackground,
                             colorForeground = colorForeground,
                             onLoadList = {},
@@ -304,13 +236,13 @@ fun ContactScreen(
                             filters = filters,
                             config = CAListViewConfig(customFilter = true),
                             onLoadDetails = { element ->
-                                contacts.find { it.id == element.id.toLong() }!!
+                                contacts.find { it.id == element.id }!!
                             },
                             selectedId = "$searchId",
                             detailsPane = {
                                 val locale = LocalLocale.current.platformLocale
                                 ContactSheet(
-                                    it,
+                                    it.data as Contact,
                                     locale,
                                     openPhone,
                                     openEmail,
@@ -347,15 +279,15 @@ fun ContactScreen(
                                     name = stringResource(R.string.chats),
                                     painter = painterResource(R.drawable.baseline_chat_24),
                                     action = { item ->
-                                        val c = contacts.find { it.id == item.id.toLong() }
+                                        val c = contacts.find { it.id == item.id }
                                         if (c != null) {
-                                            openChat(c)
+                                            openChat(c.data as Contact)
                                         }
                                         false
                                     },
                                     visible = { item ->
-                                        val c = contacts.find { it.id == item.id.toLong() }
-                                        c?.contactToChat == true
+                                        val c = contacts.find { it.id == item.id }
+                                        (c?.data as Contact).contactToChat
                                     }
                                 ),
                                 CAActionItem(
@@ -363,9 +295,9 @@ fun ContactScreen(
                                     painter = painterResource(R.drawable.baseline_phone_24),
                                     action = { item ->
                                         try {
-                                            val c = contacts.find { it.id == item.id.toLong() }
+                                            val c = contacts.find { it.id == item.id }
                                             if (c != null) {
-                                                openPhone(c.phoneNumbers[0].value)
+                                                openPhone((c.data as Contact).phoneNumbers[0].value)
                                                 return@CAActionItem true
                                             }
                                         } catch (_: Exception) {
@@ -373,8 +305,9 @@ fun ContactScreen(
                                         false
                                     },
                                     visible = { item ->
-                                        val c = contacts.find { it.id == item.id.toLong() }
-                                        c != null && c.phoneNumbers.isNotEmpty() && context.hasPhone(c.phoneNumbers[0].value)
+                                        val c = contacts.find { it.id == item.id }
+                                        c != null && (c.data as Contact).phoneNumbers.isNotEmpty() &&
+                                                context.hasPhone((c.data as Contact).phoneNumbers[0].value)
                                     }
                                 ),
                                 CAActionItem(
@@ -382,9 +315,9 @@ fun ContactScreen(
                                     painter = painterResource(R.drawable.baseline_mail_24),
                                     action = { item ->
                                         try {
-                                            val c = contacts.find { it.id == item.id.toLong() }
+                                            val c = contacts.find { it.id == item.id }
                                             if (c != null) {
-                                                openEmail(c.emailAddresses[0].value)
+                                                openEmail((c.data as Contact).emailAddresses[0].value)
                                                 return@CAActionItem true
                                             }
                                         } catch (_: Exception) {
@@ -392,17 +325,18 @@ fun ContactScreen(
                                         false
                                     },
                                     visible = { item ->
-                                        val c = contacts.find { it.id == item.id.toLong() }
-                                        c != null && c.emailAddresses.isNotEmpty() && context.hasEmail(c.emailAddresses[0].value)
+                                        val c = contacts.find { it.id == item.id }
+                                        c != null && (c.data as Contact).emailAddresses.isNotEmpty() &&
+                                                context.hasEmail((c.data as Contact).emailAddresses[0].value)
                                     }
                                 ),
                                 CAActionItem(
                                     name = stringResource(R.string.sys_list_edit),
                                     icon = Icons.Default.Edit,
                                     action = { item ->
-                                        val c = contacts.find { it.id == item.id.toLong() }
+                                        val c = contacts.find { it.id == item.id }
                                         if (c != null) {
-                                            contact = c
+                                            contact = (c.data as Contact)
                                             showDialog.value = true
                                             true
                                         } else {
@@ -410,8 +344,8 @@ fun ContactScreen(
                                         }
                                     },
                                     visible = { item ->
-                                        val c = contacts.find { it.id == item.id.toLong() }
-                                        val book = groups.values.find { it.id == c?.groupId }
+                                        val c = contacts.find { it.id == item.id }
+                                        val book = groups.values.find { it.id == (c?.data as Contact).groupId }
                                         book?.writeContent == 1
                                     }
                                 ),
@@ -419,9 +353,9 @@ fun ContactScreen(
                                     name = stringResource(R.string.sys_list_delete),
                                     icon = Icons.Default.Delete,
                                     action = { item ->
-                                        val c = contacts.find { it.id == item.id.toLong() }
+                                        val c = contacts.find { it.id == item.id }
                                         if (c != null) {
-                                            contact = c
+                                            contact = c.data as Contact
                                             showDeleteDialog.value = true
                                             true
                                         } else {
@@ -429,8 +363,8 @@ fun ContactScreen(
                                         }
                                     },
                                     visible = { item ->
-                                        val c = contacts.find { it.id == item.id.toLong() }
-                                        val book = groups.values.find { it.id == c?.groupId }
+                                        val c = contacts.find { it.id == item.id }
+                                        val book = groups.values.find { it.id == (c?.data as Contact).groupId }
                                         book?.writeContent == 1
                                     }
                                 )
@@ -503,50 +437,10 @@ fun ContactScreenPreview() {
     }
 }
 
-fun fakeContact(id: Int): Contact {
+@Composable
+private fun fakeContact(id: Int): CAListItem {
     val bDate = Calendar.getInstance()
     bDate.set(1960, 1, 1)
     bDate.add(Calendar.DAY_OF_MONTH, id)
-    val contact =
-        Contact(
-            id = 0L,
-            uid = "$id",
-            suffix = "Suffix",
-            prefix = "Prefix",
-            familyName = "Doe",
-            givenName = "John$id",
-            additional = "Additional",
-            birthDay = bDate.time,
-            organization = "Organization",
-            photo = null,
-            path = "",
-            deleted = 0,
-            contactId = "",
-            lastUpdatedContactApp = -1L,
-            lastUpdatedContactServer = -1L,
-            lastUpdatedContactPhone = -1,
-            authId = 0L,
-            groupId = 0L
-        )
-    contact.phoneNumbers = listOf(fakeNumber(0), fakeNumber(1))
-    contact.emailAddresses = listOf(fakeEmail(0), fakeEmail(1))
-    contact.addresses = listOf(fakeAddress(0),fakeAddress(1))
-    return contact
-}
-
-fun fakeNumber(id: Long): Phone {
-    return Phone(id, "$id", 0L, "01234 56789", mutableListOf(PhoneType.CELL, PhoneType.HOME))
-}
-
-fun fakeEmail(id: Long): Email {
-    return Email(id, "$id", 0L, "test@test.de")
-}
-
-fun fakeAddress(id: Long): Address {
-    return Address(
-        id, "$id", id,
-        mutableListOf(AddressType.postal, AddressType.home, AddressType.work),
-        "postOfficeAddress", "extendedAddress", "Street",
-        "Locality", "Region", "postalCode", "Country"
-    )
+    return CAListItem("$id", "John$id Doe", bDate.time.frontend(LocalContext.current))
 }

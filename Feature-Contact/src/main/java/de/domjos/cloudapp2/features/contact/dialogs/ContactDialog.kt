@@ -64,7 +64,7 @@ import de.domjos.cloudapp2.core.db.model.contacts.Email
 import de.domjos.cloudapp2.core.db.model.contacts.Phone
 import de.domjos.cloudapp2.core.db.model.contacts.PhoneType
 import de.domjos.cloudapp2.core.ui.components.CAChipList
-import de.domjos.cloudapp2.features.contact.screens.fakeContact
+import java.util.Calendar
 import java.util.Date
 import java.util.LinkedList
 
@@ -856,4 +856,52 @@ fun TabControlPreview() {
             scheme = TextFieldDefaults.colors()
         )
     }
+}
+
+fun fakeContact(id: Int): Contact {
+    val bDate = Calendar.getInstance()
+    bDate.set(1960, 1, 1)
+    bDate.add(Calendar.DAY_OF_MONTH, id)
+    val contact =
+        Contact(
+            id = 0L,
+            uid = "$id",
+            suffix = "Suffix",
+            prefix = "Prefix",
+            familyName = "Doe",
+            givenName = "John$id",
+            additional = "Additional",
+            birthDay = bDate.time,
+            organization = "Organization",
+            photo = null,
+            path = "",
+            deleted = 0,
+            contactId = "",
+            lastUpdatedContactApp = -1L,
+            lastUpdatedContactServer = -1L,
+            lastUpdatedContactPhone = -1,
+            authId = 0L,
+            groupId = 0L
+        )
+    contact.phoneNumbers = listOf(fakeNumber(0), fakeNumber(1))
+    contact.emailAddresses = listOf(fakeEmail(0), fakeEmail(1))
+    contact.addresses = listOf(fakeAddress(0),fakeAddress(1))
+    return contact
+}
+
+fun fakeNumber(id: Long): Phone {
+    return Phone(id, "$id", 0L, "01234 56789", mutableListOf(PhoneType.CELL, PhoneType.HOME))
+}
+
+fun fakeEmail(id: Long): Email {
+    return Email(id, "$id", 0L, "test@test.de")
+}
+
+fun fakeAddress(id: Long): Address {
+    return Address(
+        id, "$id", id,
+        mutableListOf(AddressType.postal, AddressType.home, AddressType.work),
+        "postOfficeAddress", "extendedAddress", "Street",
+        "Locality", "Region", "postalCode", "Country"
+    )
 }

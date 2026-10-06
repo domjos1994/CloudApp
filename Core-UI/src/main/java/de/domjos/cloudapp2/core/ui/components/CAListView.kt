@@ -7,6 +7,7 @@
 package de.domjos.cloudapp2.core.ui.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
@@ -36,7 +37,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults.ScreenOffset
 import androidx.compose.material3.FloatingToolbarDefaults.floatingToolbarVerticalNestedScroll
 import androidx.compose.material3.HorizontalDivider
@@ -279,7 +279,6 @@ private fun handleAction(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ListView(
     elements: List<CAListItem>,
@@ -651,10 +650,9 @@ private fun Icon(element: CAListItem, colorForeground: Color) {
             tint = colorForeground
         )
     } else if(element.image != null) {
-        Icon(
+        Image(
             bitmap = element.image,
             contentDescription = element.title,
-            tint = colorForeground
         )
     } else if(element.composeIcon != null) {
         element.composeIcon!!()

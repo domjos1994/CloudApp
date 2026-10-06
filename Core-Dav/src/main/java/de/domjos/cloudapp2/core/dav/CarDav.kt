@@ -355,13 +355,13 @@ class CarDav(url: String, private val userName: String, private val password: St
         }
 
         val address = Address(
-            property.poBox ?: "",
-            property.extendedAddress ?: "",
-            property.streetAddress ?: "",
-            property.locality ?: "",
-            property.region ?: "",
-            property.postalCode ?: "",
-            property.country ?: ""
+            postBox = property.poBox ?: "",
+            extended = property.extendedAddress ?: "",
+            street = property.streetAddress ?: "",
+            locality = property.locality ?: "",
+            region = property.region ?: "",
+            postalCode = property.postalCode ?: "",
+            country = property.country ?: ""
         )
         address.addressTypes.addAll(lst)
         return address

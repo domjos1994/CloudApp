@@ -32,4 +32,6 @@ data class CAListItem(
     var customDescription: (@Composable (String) -> Unit)? = null
 
     var config: CAListViewConfig? = null
+
+    var data: Any? = null
 }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,7 +31,6 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,7 +54,7 @@ import de.domjos.cloudapp2.core.ui.extensions.openContact
 import de.domjos.cloudapp2.core.ui.helper.ImageHelper
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
-import de.domjos.cloudapp2.features.contact.screens.fakeContact
+import de.domjos.cloudapp2.features.contact.dialogs.fakeContact
 import de.domjos.cloudapp2.features.contact.screens.getAddressTypeLabel
 import de.domjos.cloudapp2.features.contact.screens.getPhoneTypeLabel
 import java.text.SimpleDateFormat
@@ -64,8 +62,6 @@ import java.util.Date
 import java.util.Locale
 import androidx.compose.ui.platform.LocalLocale
 
-
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ContactSheet(
     contact: Contact,
@@ -74,7 +70,8 @@ fun ContactSheet(
     openEmail: (String) -> Unit,
     hasPhone: () -> Boolean,
     colorForeground: Color,
-    colorBackground: Color) {
+    colorBackground: Color
+) {
 
     val name = contact.toString()
 
@@ -249,7 +246,10 @@ fun ContactSheet(
             }
         }
         HorizontalDivider(thickness = 1.dp, color = colorForeground)
-        contact.phoneNumbers.forEach { number ->
+        contact.phoneNumbers
+            .filter { it.value.isNotBlank() }
+            .forEach { number ->
+
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -290,9 +290,13 @@ fun ContactSheet(
                 }
             }
         }
+        if(contact.phoneNumbers.any { it.value.isNotBlank() }) {
+            HorizontalDivider(thickness = 1.dp, color = colorForeground)
+        }
+        contact.emailAddresses
+            .filter { it.value.isNotBlank() }
+            .forEach { email ->
 
-        HorizontalDivider(thickness = 1.dp, color = colorForeground)
-        contact.emailAddresses.forEach { email ->
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -322,8 +326,10 @@ fun ContactSheet(
                 }
             }
         }
+        if(contact.emailAddresses.any { it.value.isNotBlank() }) {
+            HorizontalDivider(thickness = 1.dp, color = colorForeground)
+        }
 
-        HorizontalDivider(thickness = 1.dp, color = colorForeground)
         contact.addresses.forEach { address ->
             Row(
                 Modifier
@@ -345,7 +351,7 @@ fun ContactSheet(
                     .padding(1.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically) {
-                if(address.postOfficeAddress != null) {
+                if(address.postOfficeAddress?.isNotBlank() == true) {
                     Column(
                         Modifier
                             .weight(1f)
@@ -372,7 +378,7 @@ fun ContactSheet(
                     }
                 }
             }
-            if(address.street != "") {
+            if(address.street.isNotBlank()) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -406,7 +412,7 @@ fun ContactSheet(
                     }
                 }
             }
-            if(address.locality != "") {
+            if(address.locality?.isNotBlank() == true) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -440,7 +446,7 @@ fun ContactSheet(
                     }
                 }
             }
-            if(address.region != null && address.region != "") {
+            if(address.region?.isNotBlank() == true) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -474,7 +480,7 @@ fun ContactSheet(
                     }
                 }
             }
-            if(address.country != null && address.country != "") {
+            if(address.country?.isNotBlank() == true) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -508,7 +514,7 @@ fun ContactSheet(
                     }
                 }
             }
-            if(address.extendedAddress != null && address.extendedAddress != "") {
+            if(address.extendedAddress?.isNotBlank() == true) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -544,8 +550,8 @@ fun ContactSheet(
             }
         }
 
-        HorizontalDivider(thickness = 1.dp, color = colorForeground)
-        if(contact.contactId != "") {
+        if(contact.contactId?.isNotBlank() == true) {
+            HorizontalDivider(thickness = 1.dp, color = colorForeground)
             Row(
                 Modifier
                     .fillMaxWidth()
