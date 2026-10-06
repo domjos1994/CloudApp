@@ -223,8 +223,7 @@ fun DataDialog(
         colorBackground = colorBackground
     ) {
 
-        Column(modifier = Modifier
-            .padding(5.dp)) {
+        Column {
 
             var selected by remember { mutableStateOf<Item?>(null) }
 
@@ -238,6 +237,7 @@ fun DataDialog(
                         selected = a
                         onClick(a, b)
                     },
+                    isDialogItem = true,
                     onExists = {true},
                     onDelete = {},
                     onInsertShare = {_,_->},
@@ -352,6 +352,7 @@ fun DataScreen(
                         colorBackground = colorBackground,
                         colorForeground = colorForeground,
                         onClick = onClick,
+                        isDialogItem = false,
                         onExists = {
                             dwl = onExists(it)
                             dwl
@@ -564,6 +565,7 @@ fun dataItem(
     onShowFolderDialog: (Item) -> Unit,
     getImage: (String) -> Bitmap?,
     copyStringToClipBoard: (String) -> Unit,
+    isDialogItem: Boolean,
     readOnly: Boolean = false,
     selected: Boolean = false
 ): CAListItem {
@@ -672,7 +674,7 @@ fun dataItem(
     }
 
     val icons = mutableListOf<@Composable () -> Unit>()
-    if(downloaded) {
+    if(downloaded && item.name != ".." && !isDialogItem) {
         icons.add {
             Icon(
                 painter = painterResource(R.drawable.outline_download_24),
@@ -681,7 +683,7 @@ fun dataItem(
             )
         }
     }
-    if(item.sharedFromMe != null || item.sharedWithMe != null) {
+    if((item.sharedFromMe != null || item.sharedWithMe != null)  && item.name != ".." && !isDialogItem) {
         icons.add {
             if(image == null) {
                 Icon(
@@ -726,103 +728,106 @@ fun dataItem(
             }
         )
     )
-    if(item.name != "..") {
-        listItem.actions.add(
-            CAActionItem(
-                name = stringResource(R.string.data_copy_shar),
-                icon = Icons.Rounded.Share,
-                visible = { item.sharedFromMe != null && item.sharedFromMe?.url != null },
-                action = {
-                    val url = item.sharedFromMe!!.url
 
-                    copyStringToClipBoard(url)
-                    Toast
-                        .makeText(context, msg, Toast.LENGTH_LONG)
-                        .show()
-                    true
-                }
-            )
-        )
-        listItem.actions.add(
-            CAActionItem(
-                name = stringResource(R.string.data_shared),
-                icon = Icons.Rounded.Share,
-                visible = { item.sharedWithMe != null && item.sharedWithMe?.url != null },
-                action = {
-                    if (share != null) {
-                        if (item.sharedFromMe != null) {
-                            if (item.sharedWithMe!!.url != "") {
-                                val url = item.sharedFromMe!!.url
+    if(!isDialogItem) {
+        if (item.name != "..") {
+            listItem.actions.add(
+                CAActionItem(
+                    name = stringResource(R.string.data_copy_shar),
+                    icon = Icons.Rounded.Share,
+                    visible = { item.sharedFromMe != null && item.sharedFromMe?.url != null },
+                    action = {
+                        val url = item.sharedFromMe!!.url
 
-                                copyStringToClipBoard(url)
-                                Toast
-                                    .makeText(context, msg, Toast.LENGTH_LONG)
-                                    .show()
-                            }
-                        }
-                    } else {
-                        showPublicShareDialog.value = true
+                        copyStringToClipBoard(url)
+                        Toast
+                            .makeText(context, msg, Toast.LENGTH_LONG)
+                            .show()
+                        true
                     }
-                    true
-                }
+                )
             )
-        )
-        listItem.actions.add(
-            CAActionItem(
-                name = stringResource(R.string.data_share),
-                icon = Icons.Rounded.Share,
-                visible = { item.canShare },
-                action = {
-                    share = item.sharedFromMe
-                    showShareDialog.value = true
-                    true
-                }
+            listItem.actions.add(
+                CAActionItem(
+                    name = stringResource(R.string.data_shared),
+                    icon = Icons.Rounded.Share,
+                    visible = { item.sharedWithMe != null && item.sharedWithMe?.url != null },
+                    action = {
+                        if (share != null) {
+                            if (item.sharedFromMe != null) {
+                                if (item.sharedWithMe!!.url != "") {
+                                    val url = item.sharedFromMe!!.url
+
+                                    copyStringToClipBoard(url)
+                                    Toast
+                                        .makeText(context, msg, Toast.LENGTH_LONG)
+                                        .show()
+                                }
+                            }
+                        } else {
+                            showPublicShareDialog.value = true
+                        }
+                        true
+                    }
+                )
             )
-        )
-        listItem.actions.add(
-            CAActionItem(
-                name = stringResource(R.string.data_copy),
-                painter = painterResource(R.drawable.outline_content_copy_24),
-                visible = { item.sharedWithMe == null },
-                action = {
-                    onSetCopyOrMove(true, item)
-                    true
-                }
+            listItem.actions.add(
+                CAActionItem(
+                    name = stringResource(R.string.data_share),
+                    icon = Icons.Rounded.Share,
+                    visible = { item.canShare },
+                    action = {
+                        share = item.sharedFromMe
+                        showShareDialog.value = true
+                        true
+                    }
+                )
             )
-        )
-        listItem.actions.add(
-            CAActionItem(
-                name = stringResource(R.string.data_cut),
-                painter = painterResource(R.drawable.baseline_content_cut_24),
-                visible = { item.sharedWithMe == null && item.canMove },
-                action = {
-                    onSetCopyOrMove(false, item)
-                    true
-                }
+            listItem.actions.add(
+                CAActionItem(
+                    name = stringResource(R.string.data_copy),
+                    painter = painterResource(R.drawable.outline_content_copy_24),
+                    visible = { item.sharedWithMe == null },
+                    action = {
+                        onSetCopyOrMove(true, item)
+                        true
+                    }
+                )
             )
-        )
-        listItem.actions.add(
-            CAActionItem(
-                name = stringResource(R.string.data_folder_rename),
-                icon = Icons.Default.Edit,
-                visible = { item.directory && item.canUpdate },
-                action = {
-                    onShowFolderDialog(item)
-                    true
-                }
+            listItem.actions.add(
+                CAActionItem(
+                    name = stringResource(R.string.data_cut),
+                    painter = painterResource(R.drawable.baseline_content_cut_24),
+                    visible = { item.sharedWithMe == null && item.canMove },
+                    action = {
+                        onSetCopyOrMove(false, item)
+                        true
+                    }
+                )
             )
-        )
-        listItem.actions.add(
-            CAActionItem(
-                name = stringResource(R.string.data_delete),
-                icon = Icons.Rounded.Delete,
-                visible = { canDelete && (item.sharedWithMe == null || (item.sharedWithMe!!.can_delete)) && item.canDelete },
-                action = {
-                    showDeleteDialog.value = true
-                    true
-                }
+            listItem.actions.add(
+                CAActionItem(
+                    name = stringResource(R.string.data_folder_rename),
+                    icon = Icons.Default.Edit,
+                    visible = { item.directory && item.canUpdate },
+                    action = {
+                        onShowFolderDialog(item)
+                        true
+                    }
+                )
             )
-        )
+            listItem.actions.add(
+                CAActionItem(
+                    name = stringResource(R.string.data_delete),
+                    icon = Icons.Rounded.Delete,
+                    visible = { canDelete && (item.sharedWithMe == null || (item.sharedWithMe!!.can_delete)) && item.canDelete },
+                    action = {
+                        showDeleteDialog.value = true
+                        true
+                    }
+                )
+            )
+        }
     }
     return listItem
 }
