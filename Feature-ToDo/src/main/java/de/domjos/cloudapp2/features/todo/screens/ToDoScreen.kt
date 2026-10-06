@@ -213,10 +213,9 @@ fun ToDoList(
                             values = listOf(value, 100.0f - value),
                             holeSize = 0.75F,
                             holeContent = {
-                                Text("$value %", color = colorForeground, fontSize = 10.sp)
+                                Text("${value.toInt()}%", color = colorForeground, fontSize = 10.sp, modifier = Modifier.padding(start = 1.dp))
                             },
-                            minPieDiameter = 30.dp,
-                            maxPieDiameter = 35.dp
+                            minPieDiameter = 1.dp
                         )
                     }
                 )
@@ -378,7 +377,7 @@ fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color
                     values = listOf(value, 100.0f - value),
                     holeSize = 0.75F,
                     holeContent = {
-                        Text("$value %", color = colorForeground, fontSize = 12.sp)
+                        Text("${value.toInt()} %", color = colorForeground, fontSize = 12.sp)
                     },
                     minPieDiameter = 60.dp,
                     maxPieDiameter = 65.dp
