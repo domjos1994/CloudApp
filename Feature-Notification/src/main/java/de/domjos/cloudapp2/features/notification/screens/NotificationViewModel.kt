@@ -10,6 +10,7 @@ import android.graphics.BitmapFactory
 import java.util.Date
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.asImageBitmap
@@ -31,6 +32,7 @@ import java.util.Locale
 import javax.inject.Inject
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.core.data.repository.stringToTimeSpan
+import de.domjos.cloudapp2.core.db.dao.ToDoItemDAO
 import de.domjos.cloudapp2.features.notification.model.NotificationFilter
 import java.io.File
 import java.text.SimpleDateFormat
@@ -41,6 +43,7 @@ class NotificationViewModel @Inject constructor(
     private val authenticationDAO: AuthenticationDAO,
     private val calendarEventDAO: CalendarEventDAO,
     private val contactDAO: ContactDAO,
+    private val toDoItemDAO: ToDoItemDAO,
     private val settings: Settings
 ): ConnectivityViewModel() {
     val serverNotifications: StateFlow<List<NotificationItem>>
@@ -121,6 +124,16 @@ class NotificationViewModel @Inject constructor(
                         }
                     } catch(_: Exception) {}
 
+                    var tasks = toDoItemDAO.getAll(authenticationDAO.getSelectedItem()?.id ?: 0)
+                        .filter { it.start != null }
+                    try {
+                        tasks = tasks.filter {
+                            it.start != null &&
+                            (it.start!!.after(Date(startTime)) || it.start == Date(startTime)) &&
+                            (it.start?.before(Date(endTime)) == true || it.start == Date(endTime))
+                        }
+                    } catch(_: Exception) {}
+
                     var format = "yyyy-MM-dd"
                     if(Locale.getDefault() == Locale.GERMANY) {
                         format = "dd.MM.yyyy"
@@ -137,7 +150,21 @@ class NotificationViewModel @Inject constructor(
                             imageBitmap = null,
                             icon = null,
                             img = {Icon(imageVector = Icons.Filled.AccountCircle, contentDescription = description)},
-                            route = "contact?id=${it.id}"
+                            route = "contacts?id=${it.id}"
+                        ))
+                    }
+
+                    tasks.forEach {
+                        val description = sdf.format(it.start!!)
+                        lst.add(NotificationItem(
+                            type = NotificationItem.Type.App,
+                            date = it.start!!,
+                            title = it.summary.trim(),
+                            description = description,
+                            imageBitmap = null,
+                            icon = null,
+                            img = {Icon(imageVector = Icons.Filled.CheckCircle, contentDescription = description)},
+                            route = "tasks?id=${it.id}"
                         ))
                     }
 
