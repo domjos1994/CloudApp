@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarColors
@@ -118,7 +119,7 @@ fun CAToolbar(expanded: Boolean, item: CAListItem?, actions: List<CAToolbarItem>
                 state = rememberTooltipState()
             ) {
                 IconButton(onClick = {isExpanded.value = !isExpanded.value}) {
-                    Icon(imageVector = Icons.Default.Add, contentDescription = "Add")
+                    Icon(imageVector = Icons.Default.MoreVert, contentDescription = "Add")
                 }
             }
         }

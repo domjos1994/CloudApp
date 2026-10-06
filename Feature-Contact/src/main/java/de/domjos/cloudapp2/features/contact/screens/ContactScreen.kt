@@ -71,6 +71,7 @@ fun ContactScreen(
     toAuths: () -> Unit,
     toPermissions: () -> Unit,
     toChat: (String) -> Unit,
+    toExport: ()-> Unit,
     onSyncFinished: (() -> Unit) -> Unit,
     toGroups: () -> Unit) {
 
@@ -122,7 +123,8 @@ fun ContactScreen(
         }},
         hasPhone = {viewModel.hasPhoneFeature(context)},
         loading = loading,
-        toGroups = toGroups
+        toGroups = toGroups,
+        toExport = toExport
     )
 }
 
@@ -145,7 +147,9 @@ fun ContactScreen(
     openChat: (Contact) -> Unit,
     hasPhone: () -> Boolean,
     loading: Boolean,
-    toGroups: () -> Unit) {
+    toGroups: () -> Unit,
+    toExport: () -> Unit
+) {
 
     val showDialog = remember { mutableStateOf(false) }
     var contact by remember { mutableStateOf<Contact?>(null) }
@@ -318,14 +322,24 @@ fun ContactScreen(
                             loading = loading,
                             toolbarMenu = listOf(
                                 CAToolbarItem(
-                                    name = "Add Contact",
+                                    name = stringResource(R.string.contact_additional),
                                     icon = Icons.Default.Add,
                                     action = {
                                         contact = null
                                         showDialog.value = true
                                         true
                                     },
-                                    default = true
+                                    default = false
+                                ),
+                                CAToolbarItem(
+                                    name = stringResource(R.string.contact_export_vcf),
+                                    painter = painterResource(R.drawable.baseline_import_export_24),
+                                    action = {
+                                        toExport()
+                                        true
+                                    },
+                                    default = false,
+                                    trailing = false
                                 )
                             ),
                             contextMenu = listOf(
@@ -360,15 +374,7 @@ fun ContactScreen(
                                     },
                                     visible = { item ->
                                         val c = contacts.find { it.id == item.id.toLong() }
-                                        if (c != null) {
-                                            if (c.phoneNumbers.isNotEmpty()) {
-                                                context.hasPhone(c.phoneNumbers[0].value)
-                                            } else {
-                                                false
-                                            }
-                                        } else {
-                                            false
-                                        }
+                                        c != null && c.phoneNumbers.isNotEmpty() && context.hasPhone(c.phoneNumbers[0].value)
                                     }
                                 ),
                                 CAActionItem(
@@ -387,15 +393,7 @@ fun ContactScreen(
                                     },
                                     visible = { item ->
                                         val c = contacts.find { it.id == item.id.toLong() }
-                                        if (c != null) {
-                                            if (c.emailAddresses.isNotEmpty()) {
-                                                context.hasEmail(c.emailAddresses[0].value)
-                                            } else {
-                                                false
-                                            }
-                                        } else {
-                                            false
-                                        }
+                                        c != null && c.emailAddresses.isNotEmpty() && context.hasEmail(c.emailAddresses[0].value)
                                     }
                                 ),
                                 CAActionItem(
@@ -499,7 +497,8 @@ fun ContactScreenPreview() {
             openChat = {},
             hasPhone = {true},
             loading = false,
-            toGroups = {}
+            toGroups = {},
+            toExport = {}
         )
     }
 }

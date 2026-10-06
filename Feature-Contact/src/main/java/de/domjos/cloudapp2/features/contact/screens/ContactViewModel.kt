@@ -24,31 +24,31 @@ import javax.inject.Inject
 class ContactViewModel @Inject constructor(
     private val contactRepository: ContactRepository
 ): LogViewModel() {
-    private val _groups = MutableStateFlow(mapOf<Long, Group>())
-    val groups: StateFlow<Map<Long, Group>> get() = _groups
-    private val _filter = MutableStateFlow(mapOf<String, Int>())
-    val filter: StateFlow<Map<String, Int>> get() = _filter
-    private val _contacts = MutableStateFlow(listOf<Contact>())
-    val contacts: StateFlow<List<Contact>> get() = _contacts
+    val groups: StateFlow<Map<Long, Group>>
+        field = MutableStateFlow(mapOf<Long, Group>())
+    val filter: StateFlow<Map<String, Int>>
+        field = MutableStateFlow(mapOf<String, Int>())
+    val contacts: StateFlow<List<Contact>>
+        field = MutableStateFlow(listOf<Contact>())
     private val _group = MutableStateFlow<Group?>(null)
-    private val _canInsert = MutableStateFlow(true)
-    val canInsert: StateFlow<Boolean> get() = _canInsert
-    private val _loading = MutableStateFlow(false)
-    val loading: StateFlow<Boolean> get() = _loading
+    val canInsert: StateFlow<Boolean>
+        field = MutableStateFlow(true)
+    val loading: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
     fun getGroups() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 val lst = LinkedHashMap<Long, Group>()
                 contactRepository.loadGroups().forEach {
                     lst[it.id] = it
                 }
-                _groups.value = lst
+                groups.value = lst
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -56,16 +56,16 @@ class ContactViewModel @Inject constructor(
     fun selectGroup(group: Group?) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 _group.value = group
-                _canInsert.value = _groups.value
+                canInsert.value = groups.value
                     .map { it.value }
                     .find { it.name == group?.name }?.writeContent == 1
                 loadAddresses()
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -73,7 +73,7 @@ class ContactViewModel @Inject constructor(
     fun loadAddresses() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 val list = LinkedList<Contact>()
                 val filterMap = mutableMapOf<String, Int>()
                 contactRepository.loadGroups().forEach { address ->
@@ -86,12 +86,12 @@ class ContactViewModel @Inject constructor(
                     }
                 }
 
-                _contacts.value = list
-                _filter.value = filterMap
+                contacts.value = list
+                filter.value = filterMap
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -99,14 +99,14 @@ class ContactViewModel @Inject constructor(
     fun addOrUpdateAddress(contact: Contact) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 contactRepository.insertOrUpdateContact(contact)
                 contactRepository.loadContacts(_group.value?.id ?: 0)
-                _contacts.value = contactRepository.contacts
+                contacts.value = contactRepository.contacts
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -114,15 +114,15 @@ class ContactViewModel @Inject constructor(
     fun deleteAddress(contact: Contact) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 contact.groupId = _group.value?.id ?: 0L
                 contactRepository.deleteContact(contact)
                 contactRepository.loadContacts(_group.value?.id ?: 0)
-                _contacts.value = contactRepository.contacts
+                contacts.value = contactRepository.contacts
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -134,14 +134,14 @@ class ContactViewModel @Inject constructor(
     fun openPhone(phone: String, toPermissions: () -> Unit, context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 context.openPhone(phone)
             } catch (_: SecurityException) {
                 viewModelScope.launch(Dispatchers.Main) { toPermissions() }
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -153,12 +153,12 @@ class ContactViewModel @Inject constructor(
     fun openEmail(email: String, context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 context.openEvent(email)
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -166,7 +166,7 @@ class ContactViewModel @Inject constructor(
     fun openChat(contact: Contact, onOpen: (String) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 val token = contactRepository.getOrCreateChat(contact)
                 viewModelScope.launch(Dispatchers.Main) {
                     onOpen(token)
@@ -175,7 +175,7 @@ class ContactViewModel @Inject constructor(
                 printException(ex, this)
                 onOpen("")
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }

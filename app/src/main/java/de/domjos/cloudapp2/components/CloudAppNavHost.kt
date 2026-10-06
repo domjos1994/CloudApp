@@ -9,7 +9,6 @@ package de.domjos.cloudapp2.components
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -44,7 +43,6 @@ import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
 import de.domjos.cloudapp2.sync.work.CalDavToDoWorker
 import de.domjos.cloudapp2.sync.work.CarDavWorker
 import de.domjos.cloudapp2.sync.work.NoteWorker
-import kotlin.math.exp
 import kotlin.reflect.KClass
 
 private const val dlBase = "cloudapp://dojodev.de/"
@@ -203,6 +201,7 @@ fun CloudAppNavHost(
                 toAuths = navHostController::toAccounts,
                 toPermissions = navHostController::toPermissions,
                 toChat = { m -> navHostController.toChat(0, m) },
+                toExport = {navHostController.export("vcf", "contact")},
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
                 onSyncFinished = { action -> onSyncFinish(action) },

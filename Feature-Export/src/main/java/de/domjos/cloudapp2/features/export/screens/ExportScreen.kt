@@ -119,6 +119,7 @@ fun ExportScreen(
         var isTypeValid by remember { mutableStateOf(false) }
 
         val calendarType = stringResource(R.string.calendars)
+        val contactType = stringResource(R.string.contacts)
 
         LaunchedEffect(extension, type) {
             if(extension != null && type != null) {
@@ -127,6 +128,7 @@ fun ExportScreen(
 
                 val realType = when(type) {
                     "calendar" -> calendarType
+                    "contact" -> contactType
                     else -> ""
                 }
 
