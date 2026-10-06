@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
@@ -112,7 +111,7 @@ fun ToDoDialog(
         colorForeground = colorForeground,
         enabled = isSummaryValid && isListValid
     ) { scheme ->
-        Row(Modifier.padding(5.dp)) {
+        Row {
             OutlinedTextField(
                 value = summary,
                 onValueChange = {
@@ -136,7 +135,6 @@ fun ToDoDialog(
                     },
                     label = { Text(stringResource(R.string.contacts_book))},
                     modifier = Modifier
-                        .padding(2.dp)
                         .fillMaxWidth(),
                     colors = scheme,
                     trailingIcon = {
@@ -162,7 +160,7 @@ fun ToDoDialog(
                 }
             }
         }
-        Row(Modifier.padding(5.dp)) {
+        Row {
             CADatePickerDocked(
                 date = start,
                 onValueChange = { start = it!! },
@@ -174,7 +172,7 @@ fun ToDoDialog(
                 showTime = false
             )
         }
-        Row(Modifier.padding(5.dp)) {
+        Row {
             CADatePickerDocked(
                 date = end,
                 onValueChange = { end = it!! },
@@ -186,7 +184,7 @@ fun ToDoDialog(
                 showTime = false
             )
         }
-        Row(Modifier.padding(5.dp)) {
+        Row {
             var showStatusDropdown by remember { mutableStateOf(false) }
 
             OutlinedTextField(
@@ -196,7 +194,6 @@ fun ToDoDialog(
                 },
                 label = { Text(stringResource(R.string.todos_status))},
                 modifier = Modifier
-                    .padding(2.dp)
                     .fillMaxWidth(),
                 colors = scheme,
                 trailingIcon = {
@@ -222,14 +219,14 @@ fun ToDoDialog(
                 }
             }
         }
-        Row(Modifier.padding(5.dp)) {
+        Row {
             Text(stringResource(R.string.todos_priority), color = colorForeground)
         }
         HorizontalDivider(
-            Modifier.padding(5.dp).fillMaxWidth(),
+            Modifier.fillMaxWidth(),
             color = colorForeground
         )
-        Row(Modifier.padding(5.dp)) {
+        Row {
             Column(
                 Modifier.weight(8f).height(40.dp)
             ) {
@@ -256,14 +253,14 @@ fun ToDoDialog(
                 Text("%.0f".format(priority), color = colorForeground)
             }
         }
-        Row(Modifier.padding(5.dp)) {
+        Row {
             Text(stringResource(R.string.todos_completed), color = colorForeground)
         }
         HorizontalDivider(
-            Modifier.padding(5.dp).fillMaxWidth(),
+            Modifier.fillMaxWidth(),
             color = colorForeground
         )
-        Row(Modifier.padding(5.dp)) {
+        Row {
             Column(
                 Modifier.weight(8f).height(40.dp)
             ) {
@@ -288,7 +285,7 @@ fun ToDoDialog(
                 Text("%.0f".format(completed) + "%", color = colorForeground)
             }
         }
-        Row(Modifier.padding(5.dp)) {
+        Row {
             OutlinedTextField(
                 value = location,
                 onValueChange = { location = it },
@@ -299,7 +296,7 @@ fun ToDoDialog(
                 colors = scheme
             )
         }
-        Row(Modifier.padding(5.dp)) {
+        Row {
             OutlinedTextField(
                 value = url,
                 onValueChange = { url = it },
@@ -310,7 +307,7 @@ fun ToDoDialog(
                 colors = scheme
             )
         }
-        Row(Modifier.padding(5.dp)) {
+        Row {
             OutlinedTextField(
                 value = categories,
                 onValueChange = { categories = it },

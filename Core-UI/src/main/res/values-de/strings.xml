@@ -250,7 +250,7 @@
     <string name="todos">Todos</string>
     <string name="todos_summary">Zusammenfassung</string>
     <string name="todos_start">Start</string>
-    <string name="todos_end">Endef</string>
+    <string name="todos_end">Ende</string>
     <string name="todos_status">Status</string>
     <string name="todos_status_tentative">vorläufig</string>
     <string name="todos_status_confirmed">bestätigt</string>
