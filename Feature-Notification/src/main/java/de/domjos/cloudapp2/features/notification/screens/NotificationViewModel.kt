@@ -136,7 +136,8 @@ class NotificationViewModel @Inject constructor(
                             description = description,
                             imageBitmap = null,
                             icon = null,
-                            img = {Icon(imageVector = Icons.Filled.AccountCircle, contentDescription = description)}
+                            img = {Icon(imageVector = Icons.Filled.AccountCircle, contentDescription = description)},
+                            route = "contact?id=${it.id}"
                         ))
                     }
 
