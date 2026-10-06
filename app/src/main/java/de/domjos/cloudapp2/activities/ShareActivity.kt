@@ -34,7 +34,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -74,6 +74,8 @@ import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.data.model.bookmarks.Folder
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.dav.model.web.Item
+import de.domjos.cloudapp2.core.ui.extensions.convertImageToByte
+import de.domjos.cloudapp2.core.ui.extensions.isValidWebUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -96,21 +98,30 @@ class ShareActivity : ComponentActivity() {
             val clipData = intent.clipData
             val files = mutableListOf<FileObject>()
 
+            val url = intent.getStringExtra(Intent.EXTRA_TEXT)
+            val isBookmark = url.isValidWebUrl()
+
             // data for files, contacts and calendar
-            if(clipData != null) {
-                for(i in 0..<clipData.itemCount) {
-                    val obj = this.getFileMetaData(clipData.getItemAt(i).uri)
-                    if(obj != null) {
-                        files.add(obj)
+            if(!isBookmark) {
+                if(clipData != null) {
+                    for(i in 0..<clipData.itemCount) {
+                        val obj = this.getFileMetaData(clipData.getItemAt(i).uri)
+                        if(obj != null) {
+                            files.add(obj)
+                        }
                     }
                 }
             }
 
             // intent could be a bookmark
             if(files.isEmpty()) {
+                val context = LocalContext.current
                 val url = intent.getStringExtra(Intent.EXTRA_TEXT)
                 val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)
                 val title = intent.getStringExtra(Intent.EXTRA_TITLE)
+                val data = if(clipData?.itemCount != 0) {
+                    context.convertImageToByte(clipData?.getItemAt(0)?.uri)
+                } else { null }
 
                 files.add(
                     FileObject(
@@ -118,7 +129,8 @@ class ShareActivity : ComponentActivity() {
                         size = 0L,
                         mimeType = bmMimeType,
                         path = url ?: "",
-                        description = subject
+                        description = subject,
+                        data = data
                     )
                 )
             }
@@ -170,7 +182,6 @@ class ShareActivity : ComponentActivity() {
         )
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun Content(
         files: List<FileObject>,
@@ -644,7 +655,7 @@ class ShareActivity : ComponentActivity() {
             e.printStackTrace()
         }
 
-        // Fallback für den Dateinamen, falls der Cursor nix geliefert hat
+        // Fallback für den Dateinamen, falls der Cursor nichts geliefert hat
         if (fileName.isNullOrEmpty()) {
             fileName = uri.lastPathSegment ?: "shared_file"
         }

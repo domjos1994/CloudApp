@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.ByteArrayInputStream
+import java.util.Stack
 import javax.inject.Inject
 
 @HiltViewModel
@@ -41,32 +42,34 @@ class ShareActivityViewModel @Inject constructor(
 ) : ConnectivityViewModel() {
 
     // calendars
-    private val _calendars = MutableStateFlow<List<String>>(listOf())
-    val calendars: StateFlow<List<String>> get() = _calendars
+    val calendars: StateFlow<List<String>>
+        field = MutableStateFlow<List<String>>(listOf())
 
     // contacts
-    private val _contactLists = MutableStateFlow<List<String>>(listOf())
-    val contactLists: StateFlow<List<String>> get() = _contactLists
+    val contactLists: StateFlow<List<String>>
+        field = MutableStateFlow<List<String>>(listOf())
 
     // files
-    private val _dataItems = MutableStateFlow<List<Item>>(listOf())
-    val dataItems: StateFlow<List<Item>> get() = _dataItems
+    val dataItems: StateFlow<List<Item>>
+        field = MutableStateFlow<List<Item>>(listOf())
 
     // bookmarks
-    private val _folders = MutableStateFlow<List<Folder>>(listOf())
-    val folders: StateFlow<List<Folder>> get() = _folders
+    val folders: StateFlow<List<Folder>>
+        field = MutableStateFlow<List<Folder>>(listOf())
+    val historyBookmarks: StateFlow<Stack<Folder>>
+        field = MutableStateFlow<Stack<Folder>>(Stack())
 
     // colors from selected account
-    private val _colorBackground = MutableStateFlow(Color.Blue)
-    private val _colorForeground = MutableStateFlow(Color.White)
-    val colorBackground: StateFlow<Color> get() = _colorBackground
-    val colorForeground: StateFlow<Color> get() = _colorForeground
+    val colorBackground: StateFlow<Color>
+        field = MutableStateFlow(Color.Blue)
+    val colorForeground: StateFlow<Color>
+        field = MutableStateFlow(Color.White)
 
     // account-data to switch account
-    private val _accounts = MutableStateFlow(listOf<Authentication>())
-    val accounts: StateFlow<List<Authentication>> get() = _accounts
-    private val _selectedAccount = MutableStateFlow<Authentication?>(null)
-    val selectedAccount: StateFlow<Authentication?> get() = _selectedAccount
+    val accounts: StateFlow<List<Authentication>>
+        field = MutableStateFlow(listOf<Authentication>())
+    val selectedAccount: StateFlow<Authentication?>
+        field = MutableStateFlow<Authentication?>(null)
 
     override fun init() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -74,16 +77,16 @@ class ShareActivityViewModel @Inject constructor(
                 val accounts = authenticationRepository.authentications.first()
                 val auth = accounts.firstOrNull { it.selected }
                 if(auth != null) {
-                    _colorForeground.value = Color(auth.colorForeground?.toColorInt() ?: 0)
-                    _colorBackground.value = Color(auth.colorBackground?.toColorInt() ?: 0)
-                    _accounts.value = accounts
-                    if(_selectedAccount.value == null) {
-                        _selectedAccount.value = auth
+                    colorForeground.value = Color(auth.colorForeground?.toColorInt() ?: 0)
+                    colorBackground.value = Color(auth.colorBackground?.toColorInt() ?: 0)
+                    this@ShareActivityViewModel.accounts.value = accounts
+                    if(selectedAccount.value == null) {
+                        selectedAccount.value = auth
                     }
                 }
             } catch (_: Exception) {
-                _colorForeground.value = Color.White
-                _colorBackground.value = Color.Blue
+                colorForeground.value = Color.White
+                colorBackground.value = Color.Blue
             }
         }
     }
@@ -96,7 +99,7 @@ class ShareActivityViewModel @Inject constructor(
                 contactRepository.changeAccount(authentication)
                 bookmarkRepository.changeAccount(authentication)
             }
-            _selectedAccount.value = authentication
+            selectedAccount.value = authentication
             init()
         }
     }
@@ -108,9 +111,9 @@ class ShareActivityViewModel @Inject constructor(
                 calendarRepository.getGroups().forEach { calendar ->
                     calendars.add(calendar.label)
                 }
-                _calendars.value = calendars
+                this@ShareActivityViewModel.calendars.value = calendars
             } catch (ex: Exception) {
-                printException(ex, _calendars)
+                printException(ex, calendars)
             }
         }
     }
@@ -119,9 +122,9 @@ class ShareActivityViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val contactLists = contactRepository.loadGroups()
-                _contactLists.value = contactLists.map { it.label }
+                this@ShareActivityViewModel.contactLists.value = contactLists.map { it.label }
             } catch (ex: Exception) {
-                printException(ex, _contactLists)
+                printException(ex, contactLists)
             }
         }
     }
@@ -130,9 +133,9 @@ class ShareActivityViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 dataRepository.init(true)
-                _dataItems.value = dataRepository.getList(true)
+                dataItems.value = dataRepository.getList(true)
             } catch (ex: Exception) {
-                printException(ex, _dataItems)
+                printException(ex, dataItems)
             }
         }
     }
@@ -140,13 +143,32 @@ class ShareActivityViewModel @Inject constructor(
     fun loadBookmarkFolders(folder: Folder?) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _folders.value =
-                    bookmarkRepository.getFolders(
-                        hasInternet = isConnected(),
-                        folderId = folder?.restId ?: -1
-                    )
+                if(folder?.title == "..") {
+                    historyBookmarks.value.pop()
+
+                    if(historyBookmarks.value.empty()) {
+                        folder.restId = -1
+                    } else {
+                        folder.restId = historyBookmarks.value.peek().restId
+                    }
+                } else {
+                    if (folder != null) {
+                        historyBookmarks.value.add(folder)
+                    }
+                }
+
+                val items = bookmarkRepository.getFolders(
+                    hasInternet = isConnected(),
+                    folderId = folder?.restId ?: -1
+                ).toMutableList()
+                if(!historyBookmarks.value.empty()) {
+                    items.add(0, Folder(-1L, "..", 0))
+                }
+
+                folders.value = items
+
             } catch (ex: Exception) {
-                printException(ex, _dataItems)
+                printException(ex, dataItems)
             }
         }
     }
@@ -159,9 +181,9 @@ class ShareActivityViewModel @Inject constructor(
                 } else {
                     dataRepository.openFolder(item, isConnected())
                 }
-                _dataItems.value = dataRepository.getList(true)
+                dataItems.value = dataRepository.getList(true)
             } catch (ex: Exception) {
-                printException(ex, _dataItems)
+                printException(ex, dataItems)
             }
         }
     }

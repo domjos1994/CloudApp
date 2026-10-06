@@ -7,6 +7,7 @@
 package de.domjos.cloudapp2.core.ui.extensions
 
 import android.graphics.BitmapFactory
+import android.util.Patterns
 import androidx.compose.foundation.Image
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -58,4 +59,21 @@ fun String.readPath(): ByteArray? {
         return byteArray
     }
     return null
+}
+
+
+
+fun String?.isValidWebUrl(): Boolean {
+    if (this.isNullOrBlank()) return false
+
+    val trimmed = this.trim()
+
+    // 1. Syntaktische Prüfung über Android Patterns
+    val matchesPattern = Patterns.WEB_URL.matcher(trimmed).matches()
+
+    // 2. Absichern, dass es wirklich mit http:// oder https:// beginnt
+    val hasValidScheme = trimmed.startsWith("http://", ignoreCase = true) ||
+            trimmed.startsWith("https://", ignoreCase = true)
+
+    return matchesPattern && hasValidScheme
 }
