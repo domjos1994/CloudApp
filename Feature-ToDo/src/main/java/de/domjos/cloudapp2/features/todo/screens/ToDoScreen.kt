@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,6 +65,7 @@ import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 import io.github.koalaplot.core.pie.PieChart
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import java.util.Date
 
 @Composable
 fun ToDoScreen(
@@ -213,7 +215,13 @@ fun ToDoList(
                             values = listOf(value, 100.0f - value),
                             holeSize = 0.75F,
                             holeContent = {
-                                Text("${value.toInt()}%", color = colorForeground, fontSize = 10.sp, modifier = Modifier.padding(start = 1.dp))
+                                Text(
+                                    text = "${value.toInt()}%",
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.align(Alignment.Center),
+                                    color = colorForeground,
+                                    fontSize = 10.sp
+                                )
                             },
                             minPieDiameter = 1.dp
                         )
@@ -377,10 +385,17 @@ fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color
                     values = listOf(value, 100.0f - value),
                     holeSize = 0.75F,
                     holeContent = {
-                        Text("${value.toInt()} %", color = colorForeground, fontSize = 12.sp)
+                        Text(
+                            text = "${value.toInt()}%",
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.align(Alignment.Center),
+                            color = colorForeground,
+                            fontSize = 12.sp
+                        )
                     },
                     minPieDiameter = 60.dp,
-                    maxPieDiameter = 65.dp
+                    maxPieDiameter = 65.dp,
+                    forceCenteredPie = true
                 )
             }
 
@@ -394,7 +409,7 @@ fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color
                     color = colorForeground,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(4f)
+                    modifier = Modifier.weight(4f).basicMarquee()
                 )
 
                 val c = when(toDoItem.priority) {
@@ -422,7 +437,7 @@ fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color
                     color = colorForeground,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(4f)
+                    modifier = Modifier.weight(4f).basicMarquee()
                 )
 
                 Text(
@@ -445,7 +460,7 @@ fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color
                         color = colorForeground,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(4f)
+                        modifier = Modifier.weight(4f).basicMarquee()
                     )
 
                     Text(
@@ -469,7 +484,7 @@ fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color
                         color = colorForeground,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(4f)
+                        modifier = Modifier.weight(4f).basicMarquee()
                     )
 
                     Text(
@@ -494,7 +509,7 @@ fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color
                             color = colorForeground,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.weight(4f)
+                            modifier = Modifier.weight(4f).basicMarquee()
                         )
 
                         Text(
@@ -520,7 +535,7 @@ fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color
                             color = colorForeground,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.weight(4f)
+                            modifier = Modifier.weight(4f).basicMarquee()
                         )
 
                         Text(
@@ -607,12 +622,12 @@ fun ToDoItemViewPreview() {
             id = 1L,
             uid = "",
             summary = "This is a Test!",
-            start = null,
-            end = null,
+            start = Date(),
+            end = Date(),
             status = Status.IN_PROCESS,
             completed = 30,
             priority = 5,
-            location = "",
+            location = "Somewhere",
             url = "https://google.com",
             categories = "test1, test2",
             path = "",
