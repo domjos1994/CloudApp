@@ -21,7 +21,9 @@ data class NotificationItem(
     val description: String = "",
     val icon: ImageVector?,
     val imageBitmap: ImageBitmap?,
-    val img: @Composable (Color) -> Unit = {}) {
+    val img: @Composable (Color) -> Unit = {},
+    val route: String = ""
+) {
 
     enum class Type {
         App,

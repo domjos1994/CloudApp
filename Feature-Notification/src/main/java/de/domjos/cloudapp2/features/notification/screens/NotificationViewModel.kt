@@ -43,15 +43,15 @@ class NotificationViewModel @Inject constructor(
     private val contactDAO: ContactDAO,
     private val settings: Settings
 ): ConnectivityViewModel() {
-    private val _serverNotifications = MutableStateFlow(listOf<NotificationItem>())
-    val serverNotifications: StateFlow<List<NotificationItem>> get() = _serverNotifications
-    private val _appNotifications = MutableStateFlow(listOf<NotificationItem>())
-    val appNotifications: StateFlow<List<NotificationItem>> get() = _appNotifications
-    private val _filter = MutableStateFlow(NotificationFilter.ALL)
-    val filter: StateFlow<NotificationFilter> get() = _filter
+    val serverNotifications: StateFlow<List<NotificationItem>>
+        field = MutableStateFlow(listOf<NotificationItem>())
+    val appNotifications: StateFlow<List<NotificationItem>>
+        field = MutableStateFlow(listOf<NotificationItem>())
+    val filter: StateFlow<NotificationFilter>
+        field = MutableStateFlow(NotificationFilter.ALL)
 
-    private val _loading = MutableStateFlow(false)
-    val loading: StateFlow<Boolean> get() = _loading
+    val loading: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
 
     override fun init() {
@@ -62,11 +62,11 @@ class NotificationViewModel @Inject constructor(
     fun loadSettings() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _filter.value = NotificationFilter
+                filter.value = NotificationFilter
                     .valueOf(
                         settings.getSetting(Settings.notificationSettingsKey, NotificationFilter.ALL.name)
                     )
-            } catch (_: Exception) { _filter.value = NotificationFilter.NONE }
+            } catch (_: Exception) { filter.value = NotificationFilter.NONE }
         }
     }
 
@@ -80,9 +80,9 @@ class NotificationViewModel @Inject constructor(
     fun reload() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
 
-                if(_filter.value == NotificationFilter.ALL || _filter.value == NotificationFilter.SERVER) {
+                if(filter.value == NotificationFilter.ALL || filter.value == NotificationFilter.SERVER) {
                     val lst = mutableListOf<NotificationItem>()
                     notificationsRepository.reload(super.isConnected()).forEach { item ->
                         lst.add(
@@ -95,11 +95,11 @@ class NotificationViewModel @Inject constructor(
                             )
                         )
                     }
-                    _serverNotifications.value = lst
+                    serverNotifications.value = lst
                 } else {
-                    _serverNotifications.value = listOf()
+                    serverNotifications.value = listOf()
                 }
-                if(_filter.value == NotificationFilter.ALL || _filter.value == NotificationFilter.APP) {
+                if(filter.value == NotificationFilter.ALL || filter.value == NotificationFilter.APP) {
                     val lst = mutableListOf<NotificationItem>()
                     val days = settings.getSetting(Settings.notificationTimeKey, 7.0f)
                     val calendar = Calendar.getInstance()
@@ -112,7 +112,7 @@ class NotificationViewModel @Inject constructor(
                     val endTime = calendar.time.time
 
                     var contacts = contactDAO.getAll(authenticationDAO.getSelectedItem()?.id ?: 0)
-                    contacts = contacts.filter { if(it.birthDay != null) it.birthDay?.time!! in startTime..endTime else false}
+                    contacts = contacts.filter { it.birthDay != null && it.birthDay?.time!! in startTime..endTime }
                     var events = calendarEventDAO.getAll(authenticationDAO.getSelectedItem()?.id ?: 0)
                     try {
                         events = events.filter {
@@ -166,17 +166,18 @@ class NotificationViewModel @Inject constructor(
                             description = description,
                             icon = if(it.attachmentPathLocal?.isNotEmpty() == true) { Icons.Filled.DateRange } else {null},
                             imageBitmap = imageBitmap,
-                            img = {color -> Icon(imageVector = Icons.Filled.DateRange, contentDescription = description, tint = color)}
+                            img = {color -> Icon(imageVector = Icons.Filled.DateRange, contentDescription = description, tint = color)},
+                            route = "calendar?id=${it.id}"
                         ))
                     }
-                    _appNotifications.value = lst
+                    appNotifications.value = lst
                 } else {
-                    _appNotifications.value = listOf()
+                    appNotifications.value = listOf()
                 }
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }

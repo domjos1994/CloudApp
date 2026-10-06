@@ -85,7 +85,8 @@ fun CloudAppNavHost(
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
                 onChatScreen = { x, y -> navHostController.toChat(x, y) },
-                searchId = id.toLong()
+                searchId = id.toLong(),
+                toRoute = {navHostController.navigate(it)}
             )
             headerChange(Screen.NotificationScreen.title)
             breadCrumbChange("")
