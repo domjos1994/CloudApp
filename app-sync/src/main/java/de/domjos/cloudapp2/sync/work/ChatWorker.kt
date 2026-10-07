@@ -19,6 +19,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import de.domjos.cloudapp2.sync.R
 import de.domjos.cloudapp2.core.data.Settings
 import de.domjos.cloudapp2.core.data.repository.NotificationRepository
 import de.domjos.cloudapp2.core.data.repository.RoomRepository
@@ -56,7 +57,10 @@ class ChatWorker @AssistedInject constructor(
                 .filter { it.unreadMessages != 0 }.associateWith { it.lastMessage }
 
             if(messages.isNotEmpty()) {
-                this.notificationRepository.updateOrCreateChannel("4400", "Chat-Channel")
+                this.notificationRepository.updateOrCreateChannel(
+                    "4400",
+                    context.getString(R.string.chat_channel)
+                )
 
                 var messagesIndex = 1f
                 messages.forEach { pair ->
@@ -72,7 +76,18 @@ class ChatWorker @AssistedInject constructor(
                         header = message.actorDisplayName,
                         content = message.getParameterizedMessage()
                     )
-                    this.notificationRepository.addDeepLinkAction(message.id, 4400, "To Chat", "cloudapp://dojodev.de/chat/0/${room.token}")
+                    this.notificationRepository.addReplyAction(
+                        id = message.id,
+                        callbackId = 4400,
+                        title = room.name ?: room.displayName ?: "",
+                        remoteKey = room.token
+                    )
+                    this.notificationRepository.addDeepLinkAction(
+                        id = message.id,
+                        callbackId = 4400,
+                        title = context.getString(R.string.chat_to_chat),
+                        url = "cloudapp://dojodev.de/chat/0/${room.token}"
+                    )
                     this.notificationRepository.showNotification(message.id)
 
                     messagesIndex++

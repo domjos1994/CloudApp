@@ -37,4 +37,9 @@
     <string name="calendar_message_contact_update" formatted="true">Update %s from local Calendar!</string>
     <string name="calendar_message_contact_delete" formatted="true">Delete %s from local Calendar!</string>
     <string name="calendar_message_finish">Finish syncing App-Calendars with local calendars!</string>
+
+    <string name="chat_name">Receive Chat-Messages automatically!</string>
+    <string name="chat_to_chat">To Chat-Room</string>
+    <string name="chat_reply">Reply</string>
+    <string name="chat_channel">Chat-Channel</string>
 </resources>

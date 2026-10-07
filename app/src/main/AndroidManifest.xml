@@ -152,5 +152,6 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
+        <receiver android:name="de.domjos.cloudapp2.core.data.repository.ReplyReceiver" android:exported="false" />
     </application>
 </manifest>
