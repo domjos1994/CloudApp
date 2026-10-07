@@ -15,10 +15,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,8 +42,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
+import androidx.emoji2.emojipicker.EmojiPickerView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -104,7 +109,8 @@ fun ChatScreen(
     onEdit: (Message) -> Unit) {
 
     var msg by remember { mutableStateOf(TextFieldValue("")) }
-    val showShareDialog = remember { mutableStateOf(false) }
+    var showShareDialog by remember { mutableStateOf(false) }
+    var showEmojiPicker by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
     LaunchedEffect(messages) {
@@ -124,9 +130,9 @@ fun ChatScreen(
         }
     }
 
-    if(showShareDialog.value) {
+    if(showShareDialog) {
         DataDialog(
-            onShowDialog = { showShareDialog.value = it },
+            onShowDialog = { showShareDialog = it },
             onFinish = { path ->
                 onShare(path, msg.text)
                 msg = TextFieldValue("")
@@ -134,6 +140,26 @@ fun ChatScreen(
             colorForeground = colorForeground,
             colorBackground = colorBackground
         )
+    }
+
+    if(showEmojiPicker) {
+        Dialog(
+            onDismissRequest = {showEmojiPicker = false}
+        ) {
+            Surface {
+                AndroidView(
+                    factory = { context ->
+                        EmojiPickerView(context).apply {
+                            setOnEmojiPickedListener { emojiViewItem ->
+                                msg = TextFieldValue(msg.text + emojiViewItem.emoji)
+                                showEmojiPicker = false
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
     }
 
     ConstraintLayout(Modifier.fillMaxSize()) {
@@ -187,15 +213,31 @@ fun ChatScreen(
                             .fillMaxWidth(),
                     colors = txtDefaults(colorForeground),
                     leadingIcon = {
-                        IconButton(
-                            onClick = {
-                                showShareDialog.value = true
+                        Row {
+                            Column {
+                                IconButton(
+                                    onClick = {
+                                        showShareDialog = true
+                                    }
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.outline_attach_file_24),
+                                        contentDescription = "Attach File"
+                                    )
+                                }
                             }
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.outline_attach_file_24),
-                                contentDescription = "Attach File"
-                            )
+                            Column {
+                                IconButton(
+                                    onClick = {
+                                        showEmojiPicker = true
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Face,
+                                        contentDescription = "Emoji-Menu"
+                                    )
+                                }
+                            }
                         }
                     },
                     trailingIcon = {

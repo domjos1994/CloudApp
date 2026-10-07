@@ -117,7 +117,7 @@ dependencies {
     implementation(libs.material)
 
     // splash
-    implementation(libs.splash.screen)
+    implementation(libs.androidx.splash.screen)
 
     // glance
     implementation(libs.glance.appwidget)

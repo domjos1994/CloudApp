@@ -60,7 +60,6 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons)
     implementation(libs.androidx.runtime.android)
-    debugImplementation(libs.ui.tooling)
 
     // hilt
     ksp(libs.hilt.android.compiler)

@@ -66,6 +66,9 @@ dependencies {
     implementation(libs.androidx.material3.icons)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
+    // emojis
+    implementation(libs.androidx.emoji.picker)
+
     // hilt
     ksp(libs.hilt.android.compiler)
     implementation(libs.hilt.android)
