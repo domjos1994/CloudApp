@@ -18,6 +18,7 @@ import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.core.data.repository.NotificationRepository
 import de.domjos.cloudapp2.core.data.repository.RoomRepository
 import java.util.Locale
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class ChatViewModel @Inject constructor(
@@ -25,8 +26,10 @@ class ChatViewModel @Inject constructor(
     private val roomRepository: RoomRepository,
     private val notificationRepository: NotificationRepository
 ) : LogViewModel() {
-    private val _messages = MutableStateFlow(listOf<Message>())
-    val messages: StateFlow<List<Message>> get() = _messages
+    val messages: StateFlow<List<Message>>
+        field = MutableStateFlow(listOf<Message>())
+    val users: StateFlow<List<String>>
+        field  = MutableStateFlow(listOf())
 
     fun initChats(lookIntoFuture: Int, token: String) {
         chatRepository.lookIntoFuture = lookIntoFuture
@@ -34,11 +37,13 @@ class ChatViewModel @Inject constructor(
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                users.value = roomRepository.getUsers()
+
                 while (true) {
-                    _messages.value = chatRepository.initChats()
+                    messages.value = chatRepository.initChats()
 
                     val timeSpan = (5 * 1000L)
-                    delay(timeSpan)
+                    delay(timeSpan.milliseconds)
 
                     roomRepository.rooms.collect {
                         it.forEach { room ->
@@ -57,7 +62,7 @@ class ChatViewModel @Inject constructor(
     fun sendMessage(msg: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _messages.value = chatRepository.postChat(msg)
+                messages.value = chatRepository.postChat(msg)
             } catch (ex: Exception) {
                 printException(ex, this)
             }
@@ -67,7 +72,7 @@ class ChatViewModel @Inject constructor(
     fun updateMessage(id: String, msg: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _messages.value = chatRepository.updateChat(id, msg)
+                messages.value = chatRepository.updateChat(id, msg)
             } catch (ex: Exception) {
                 if(ex.message == "Not Editable") {
                     printMessage(R.string.chats_msg_edit_error, msg)

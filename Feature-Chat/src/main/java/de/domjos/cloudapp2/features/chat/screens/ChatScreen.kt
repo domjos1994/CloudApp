@@ -16,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Face
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,6 +72,7 @@ fun ChatScreen(
     colorForeground: Color
 ) {
     val messages by viewModel.messages.collectAsStateWithLifecycle()
+    val users by viewModel.users.collectAsStateWithLifecycle()
 
     LogViewModel.Init(viewModel)
 
@@ -82,6 +85,7 @@ fun ChatScreen(
 
     ChatScreen(
         messages = messages,
+        users = users,
         search = search,
         userName = userName,
         colorBackground = colorBackground,
@@ -99,6 +103,7 @@ fun ChatScreen(
 @Composable
 fun ChatScreen(
     messages: List<Message>,
+    users: List<String>,
     search: String,
     userName: String,
     colorBackground: Color,
@@ -109,6 +114,7 @@ fun ChatScreen(
     onEdit: (Message) -> Unit) {
 
     var msg by remember { mutableStateOf(TextFieldValue("")) }
+    var showUsersDropdown by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
     var showEmojiPicker by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
@@ -201,7 +207,12 @@ fun ChatScreen(
                     .padding(5.dp)) {
                 OutlinedTextField(
                     value = msg,
-                    onValueChange = {msg = it},
+                    onValueChange = {
+                        if(it.text.endsWith("@")) {
+                            showUsersDropdown = true
+                        }
+                        msg = it
+                    },
                     label = {
                         Text(stringResource(R.string.chats_msg),
                             fontSize = 12.sp,
@@ -249,6 +260,26 @@ fun ChatScreen(
                         }
                     }
                 )
+
+                DropdownMenu(
+                    expanded = showUsersDropdown,
+                    onDismissRequest = { showUsersDropdown = false }
+                ) {
+                    val index = msg.text.lastIndexOf("@")
+
+                    users.filter {
+                        val subst = msg.text.substring(index + 1)
+                        it.startsWith(subst)
+                    }.forEach {
+                        DropdownMenuItem(
+                            onClick = {
+                                msg = TextFieldValue(msg.text.substring(0, index + 1) + it)
+                                showUsersDropdown = false
+                            },
+                            text = {Text(it)}
+                        )
+                    }
+                }
             }
         }
     }
@@ -364,7 +395,8 @@ fun MsgItem(message: Message, search: String, colorForeground: Color, onDate: (L
 fun ChatScreenPreview() {
     val list = mutableListOf(fakeMessage(1), fakeMessage(2), fakeMessage(3, true))
     ChatScreen(
-        list,
+        messages = list,
+        users = listOf(""),
         "",
         "",
         Color.Blue,
