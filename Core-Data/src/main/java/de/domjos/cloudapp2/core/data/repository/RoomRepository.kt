@@ -10,6 +10,7 @@ import de.domjos.cloudapp2.core.rest.requests.chat.RoomRequest
 import de.domjos.cloudapp2.core.rest.requests.UserRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOf
 import javax.inject.Inject
 
 interface RoomRepository {
@@ -53,7 +54,7 @@ class DefaultRoomRepository @Inject constructor(
         if(items == null) {
             items = this.request.getRooms()
         }
-        return items ?: this.request.getRooms()
+        return items?: flowOf()
     }
 
     override fun hasAuthentications(): Boolean {

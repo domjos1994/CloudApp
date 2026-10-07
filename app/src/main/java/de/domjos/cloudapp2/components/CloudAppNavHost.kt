@@ -23,6 +23,7 @@ import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.db.model.notes.Note
 import de.domjos.cloudapp2.core.db.model.notifications.Notification
 import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
+import de.domjos.cloudapp2.core.rest.model.room.Room
 import de.domjos.cloudapp2.features.bookmark.screens.BookmarkScreen
 import de.domjos.cloudapp2.features.calendar.screens.CalendarScreen
 import de.domjos.cloudapp2.features.chat.screens.ChatScreen
@@ -53,13 +54,12 @@ fun CloudAppNavHost(
     breadCrumbChange: (String) -> Unit,
     headerChange: @Composable (Int) -> Unit,
     refreshVisibleChange: (Boolean) -> Unit,
-    searchAllow: (KClass<*>?) -> Unit,
+    searchAllow: (KClass<*>?, String?) -> Unit,
     progressChange: (String) -> Unit,
     onSyncFinish: (() -> Unit) -> Unit,
     updateTheme: (Authentication?) -> Unit,
     colorForeground: Color,
-    colorBackground: Color,
-    search: String
+    colorBackground: Color
 ) {
 
 
@@ -91,7 +91,7 @@ fun CloudAppNavHost(
             headerChange(Screen.NotificationScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(false)
-            searchAllow(Notification::class)
+            searchAllow(Notification::class, null)
         }
 
         composable(
@@ -114,7 +114,7 @@ fun CloudAppNavHost(
             )
             headerChange(Screen.DataScreen.title)
             refreshVisibleChange(false)
-            searchAllow(Item::class)
+            searchAllow(Item::class, null)
         }
 
         composable(
@@ -143,7 +143,7 @@ fun CloudAppNavHost(
             headerChange(Screen.NoteScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(true)
-            searchAllow(Note::class)
+            searchAllow(Note::class, null)
 
             LaunchedEffect(id) {
                 progressChange(NoteWorker.NAME)
@@ -179,7 +179,7 @@ fun CloudAppNavHost(
             headerChange(Screen.CalendarScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(true)
-            searchAllow(CalendarEvent::class)
+            searchAllow(CalendarEvent::class, null)
 
             LaunchedEffect(id) {
                 progressChange(CalDavCalendarWorker.NAME)
@@ -211,7 +211,7 @@ fun CloudAppNavHost(
             headerChange(Screen.ContactScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(true)
-            searchAllow(Contact::class)
+            searchAllow(Contact::class, null)
 
             LaunchedEffect(id) {
                 progressChange(CarDavWorker.NAME)
@@ -240,7 +240,7 @@ fun CloudAppNavHost(
             headerChange(Screen.ToDoScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(true)
-            searchAllow(ToDoItem::class)
+            searchAllow(ToDoItem::class, null)
 
             LaunchedEffect(id) {
                 progressChange(CalDavToDoWorker.NAME)
@@ -268,7 +268,7 @@ fun CloudAppNavHost(
             headerChange(Screen.BookmarkScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(false)
-            searchAllow(Bookmark::class)
+            searchAllow(Bookmark::class, null)
         }
 
         composable(Screen.RoomScreen.id) {
@@ -281,25 +281,28 @@ fun CloudAppNavHost(
             headerChange(Screen.RoomScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(false)
-            searchAllow(null)
+            searchAllow(Room::class, null)
         }
         composable(
-            route = "${Screen.ChatScreen.id}/{lookIntoFuture}/{token}",
+            route = "${Screen.ChatScreen.id}/{lookIntoFuture}/{token}?search={search}",
             arguments = listOf(
-                navArgument("lookIntoFuture") {
-                    type = NavType.IntType
-                },
-                navArgument("token") { type = NavType.StringType }
+                navArgument("lookIntoFuture") { type = NavType.IntType },
+                navArgument("token") { type = NavType.StringType },
+                navArgument("search") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }
             ),
             deepLinks = listOf(
                 navDeepLink {
                     uriPattern =
-                        "${dlBase}chat/{lookIntoFuture}/{token}"
+                        "${dlBase}chat/{lookIntoFuture}/{token}?search={search}"
                 }
             )
         ) { stack ->
             val x = stack.arguments?.getInt("lookIntoFuture")!!
             val y = stack.arguments?.getString("token")!!
+            val search = stack.arguments?.getString("search") ?: ""
             ChatScreen(
                 lookIntoFuture = x,
                 token = y,
@@ -310,7 +313,7 @@ fun CloudAppNavHost(
             headerChange(Screen.ChatScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(false)
-            searchAllow(null)
+            searchAllow(String::class, y)
         }
 
         composable(Screen.AuthenticationScreen.id) {
@@ -324,7 +327,7 @@ fun CloudAppNavHost(
             headerChange(Screen.AuthenticationScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(false)
-            searchAllow(null)
+            searchAllow(null, null)
         }
 
         composable(Screen.SettingsScreen.id) {
@@ -335,7 +338,7 @@ fun CloudAppNavHost(
             headerChange(Screen.SettingsScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(false)
-            searchAllow(null)
+            searchAllow(null, null)
         }
 
         composable(
@@ -358,7 +361,7 @@ fun CloudAppNavHost(
             headerChange(Screen.ExportScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(false)
-            searchAllow(null)
+            searchAllow(null, null)
         }
 
         composable(Screen.PermissionScreen.id) {
@@ -368,7 +371,7 @@ fun CloudAppNavHost(
             headerChange(Screen.PermissionScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(false)
-            searchAllow(null)
+            searchAllow(null, null)
         }
 
         composable(Screen.LogScreen.id) {
@@ -379,7 +382,7 @@ fun CloudAppNavHost(
             headerChange(Screen.LogScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(false)
-            searchAllow(null)
+            searchAllow(null, null)
         }
 
         composable(Screen.TasksScreen.id) {
@@ -390,7 +393,7 @@ fun CloudAppNavHost(
             headerChange(Screen.TasksScreen.title)
             breadCrumbChange("")
             refreshVisibleChange(false)
-            searchAllow(null)
+            searchAllow(null, null)
         }
 
         composable(Screen.GroupScreen.id) {
@@ -401,7 +404,7 @@ fun CloudAppNavHost(
             breadCrumbChange("")
             headerChange(Screen.GroupScreen.title)
             refreshVisibleChange(false)
-            searchAllow(null)
+            searchAllow(null, null)
         }
     }
 }

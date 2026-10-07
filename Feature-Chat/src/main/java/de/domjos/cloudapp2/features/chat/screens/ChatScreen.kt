@@ -62,7 +62,8 @@ fun ChatScreen(
     token: String,
     search: String,
     colorBackground: Color,
-    colorForeground: Color) {
+    colorForeground: Color
+) {
     val messages by viewModel.messages.collectAsStateWithLifecycle()
 
     LogViewModel.Init(viewModel)

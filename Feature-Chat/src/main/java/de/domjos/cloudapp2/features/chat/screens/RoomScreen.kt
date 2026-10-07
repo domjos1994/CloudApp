@@ -47,7 +47,8 @@ fun RoomScreen(
     colorBackground: Color,
     colorForeground: Color,
     toAuths: () -> Unit,
-    onChatScreen: (Int, String) -> Unit) {
+    onChatScreen: (Int, String) -> Unit
+) {
 
     val rooms by viewModel.rooms.collectAsStateWithLifecycle()
     val users by viewModel.users.collectAsStateWithLifecycle()
@@ -136,15 +137,10 @@ fun RoomScreen(
         readCount.intValue = rooms.count { it.unreadMessages == 0 }
         unReadCount.intValue = rooms.count { it.unreadMessages != 0 }
         rooms.filter {
-            if(selectedFilter.value.isEmpty()) {
-                true
+            selectedFilter.value.isEmpty() || if(selectedFilter.value == read) {
+                it.unreadMessages == 0
             } else {
-                if(selectedFilter.value == read) {
-                    it.unreadMessages == 0
-                } else {
-                    it.unreadMessages != 0
-                }
-
+                it.unreadMessages != 0
             }
         }.forEach {
             var icon: ImageVector? = null

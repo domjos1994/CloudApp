@@ -22,7 +22,9 @@ import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.db.model.notes.Note
 import de.domjos.cloudapp2.core.db.model.notifications.Notification
 import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
+import de.domjos.cloudapp2.core.rest.model.room.Room
 import de.domjos.cloudapp2.core.ui.extensions.frontend
+import kotlinx.coroutines.flow.firstOrNull
 import java.util.Date
 import javax.inject.Inject
 import kotlin.reflect.KClass
@@ -45,7 +47,8 @@ class DefaultSearchRepository @Inject constructor(
     private val noteDAO: NoteDAO,
     private val notificationDao: NotificationDao,
     private val todoItemDao: ToDoItemDAO,
-    private val dataRepository: DataRepository
+    private val dataRepository: DataRepository,
+    private val roomRepository: RoomRepository
 ) : SearchRepository {
     private var authentication: Authentication? = null
 
@@ -77,6 +80,8 @@ class DefaultSearchRepository @Inject constructor(
                 this.searchTasks(search, showDeleted)
             Item::class.simpleName ->
                 this.searchData(search, connected)
+            Room::class.simpleName ->
+                this.searchRooms(search, connected)
             else ->
                 emptyList()
         }
@@ -282,6 +287,26 @@ class DefaultSearchRepository @Inject constructor(
         return lst
     }
 
+    private suspend fun searchRooms(search: String, connected: Boolean): List<SearchableItem> {
+        if(!connected) return emptyList()
+        val rooms = this.roomRepository.reload().firstOrNull() ?: return emptyList()
+
+        return this.search(
+            search = search,
+            defaultField = "displayName",
+            searchableFields = listOf("displayName", "name", "description"),
+            items = rooms
+        ).map {
+            SearchableItem(
+                id = it.id,
+                type = Room::class.simpleName ?: "",
+                isDeleted = false,
+                title = it.name ?: it.displayName ?: "",
+                description = it.description ?: ""
+            ).apply { data = it.token }
+        }
+    }
+
     @Suppress("SameParameterValue")
     private fun <T> search(search: String, defaultField: String, searchableFields: List<String>, items: List<T>): List<T> {
         if(!search.contains(":")) {
@@ -375,4 +400,6 @@ data class SearchableItem(
     val isDeleted: Boolean,
     val title: String,
     val description: String
-)
+) {
+    var data: Any? = null
+}

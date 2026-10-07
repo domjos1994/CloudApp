@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.flow
  */
 class RoomRequest(private val authentication: Authentication?) : BasicRequest(authentication, "/ocs/v2.php/apps/spreed/api/v4/") {
     private val unauthorized = "Unauthorized"
-    private val requestProblem = "RequestProblem"
 
     /**
      * Returns a Flow with a list of Rooms
@@ -38,28 +37,23 @@ class RoomRequest(private val authentication: Authentication?) : BasicRequest(au
         return flow {
             if (request != null) {
                 client.newCall(request).execute().use { response ->
-                    try {
+                    // body to object
+                    val content = response.body.string()
+                    val ocs = super.json.decodeFromString<OCSObject>(content)
 
-                        // body to object
-                        val content = response.body.string()
-                        val ocs = super.json.decodeFromString<OCSObject>(content)
+                    // check status
+                    if (ocs.ocs.meta.statuscode == 200) {
 
-                        // check status
-                        if (ocs.ocs.meta.statuscode == 200) {
-
-                            // get avatar
-                            val req = AvatarRequest(authentication)
-                            val lst = ocs.ocs.data.toList()
-                            for (i in 0..<lst.count()) {
-                                lst[i].icon = req.getAvatar(lst[i].token)
-                            }
-                            emit(ocs.ocs.data.toList())
-
-                        } else {
-                            throw RESTException(ocs.ocs.meta.message, 401, unauthorized)
+                        // get avatar
+                        val req = AvatarRequest(authentication)
+                        val lst = ocs.ocs.data.toList()
+                        for (i in 0..<lst.count()) {
+                            lst[i].icon = req.getAvatar(lst[i].token)
                         }
-                    } catch (ex: Exception) {
-                        throw RESTException(ex.message ?: "", 600, requestProblem)
+                        emit(ocs.ocs.data.toList())
+
+                    } else {
+                        throw RESTException(ocs.ocs.meta.message, 401, unauthorized)
                     }
                 }
             }

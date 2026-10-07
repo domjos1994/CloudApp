@@ -19,14 +19,14 @@ import javax.inject.Inject
 class RoomViewModel @Inject constructor(
     private val roomRepository: RoomRepository
 ) : ConnectivityViewModel() {
-    private val _rooms = MutableStateFlow(listOf<Room>())
-    val rooms: StateFlow<List<Room>> get() = _rooms
-    private val _users = MutableStateFlow(listOf<String>())
-    val users: StateFlow<List<String>> get() = _users
-    private val _groups = MutableStateFlow(listOf<String>())
-    val groups: StateFlow<List<String>> get() = _groups
-    private val _loading = MutableStateFlow(false)
-    val loading: StateFlow<Boolean> get() = _loading
+    val rooms: StateFlow<List<Room>>
+        field = MutableStateFlow(listOf<Room>())
+    val users: StateFlow<List<String>>
+        field = MutableStateFlow(listOf<String>())
+    val groups: StateFlow<List<String>>
+        field = MutableStateFlow(listOf<String>())
+    val loading: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
     override fun init() {
         loadUsers()
@@ -36,13 +36,13 @@ class RoomViewModel @Inject constructor(
     fun reload() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 if(isConnected()) {
                     roomRepository.reload().collect {
-                        _rooms.value = it
+                        rooms.value = it
                     }
                 } else {
-                    _rooms.value = listOf()
+                    rooms.value = listOf()
                 }
             } catch (ex: RESTException) {
                 when(ex.status) {
@@ -51,7 +51,7 @@ class RoomViewModel @Inject constructor(
                     601 -> printException(ex, R.string.msg_requestNull, this)
                 }
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -59,7 +59,7 @@ class RoomViewModel @Inject constructor(
     fun insertRoom(roomInput: RoomInput) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 val version = roomRepository.getRoomVersion()
                 val major = try {version.split(".")[0]} catch(_: Exception) {""}
                 val input = if(major.isEmpty() || major.toInt()<18) {
@@ -86,7 +86,7 @@ class RoomViewModel @Inject constructor(
                     else -> printException(ex, this)
                 }
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -94,7 +94,7 @@ class RoomViewModel @Inject constructor(
     fun updateRoom(token: String, roomInput: RoomInput) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 roomRepository.updateRoom(
                     token,
                     roomInput.roomName,
@@ -117,7 +117,7 @@ class RoomViewModel @Inject constructor(
                     601 -> printException(ex, R.string.msg_requestNull, this)
                 }
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -125,7 +125,7 @@ class RoomViewModel @Inject constructor(
     fun deleteRoom(room: Room) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 roomRepository.deleteRoom(room)
                 reload()
             } catch (ex: RESTException) {
@@ -137,7 +137,7 @@ class RoomViewModel @Inject constructor(
                     601 -> printException(ex, R.string.msg_requestNull, this)
                 }
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -153,14 +153,11 @@ class RoomViewModel @Inject constructor(
     private fun loadUsers() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
                 if(isConnected()) {
-                    _users.value = roomRepository.getUsers()
+                    users.value = roomRepository.getUsers()
                 }
             } catch (ex: Exception) {
                 printException(ex, this)
-            } finally {
-                _loading.value = false
             }
         }
     }
@@ -168,14 +165,11 @@ class RoomViewModel @Inject constructor(
     private fun loadGroups() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
                 if(isConnected()) {
-                    _groups.value = roomRepository.getGroups()
+                    groups.value = roomRepository.getGroups()
                 }
             } catch (ex: Exception) {
                 printException(ex, this)
-            } finally {
-                _loading.value = false
             }
         }
     }

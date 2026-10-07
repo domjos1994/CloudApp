@@ -27,18 +27,26 @@ class SearchDialogViewModel @Inject constructor(
 ) : ConnectivityViewModel() {
     val items: StateFlow<List<SearchableItem>>
         field = MutableStateFlow<List<SearchableItem>>(listOf())
+    val loading: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
     fun search(search: String, showDeleted: Boolean, cls: KClass<*>?) {
         viewModelScope.launch(Dispatchers.IO) {
-            val acc = authenticationRepository.getLoggedInUser()
-            if(acc == null) {
-                items.value = listOf()
-            } else {
-                if(cls != null) {
-                    items.value = searchRepository.search(search, super.isConnected(), showDeleted, cls)
-                } else {
+            loading.value = true
+
+            try {
+                val acc = authenticationRepository.getLoggedInUser()
+                if(acc == null) {
                     items.value = listOf()
+                } else {
+                    if(cls != null) {
+                        items.value = searchRepository.search(search, super.isConnected(), showDeleted, cls)
+                    } else {
+                        items.value = listOf()
+                    }
                 }
+            } finally {
+                loading.value = false
             }
         }
     }

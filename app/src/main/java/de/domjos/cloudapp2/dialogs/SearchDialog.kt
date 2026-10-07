@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
@@ -54,9 +55,11 @@ import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.db.model.notes.Note
 import de.domjos.cloudapp2.core.db.model.notifications.Notification
 import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
+import de.domjos.cloudapp2.core.rest.model.room.Room
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.components.CADropDown
 import de.domjos.cloudapp2.core.ui.components.CATextBox
+import de.domjos.cloudapp2.core.ui.effects.caTurnAround
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import kotlin.reflect.KClass
 
@@ -64,12 +67,14 @@ import kotlin.reflect.KClass
 fun SearchDialog(
     onDismiss: () -> Unit,
     cls: KClass<*>? = null,
+    id: String? = null,
     nacController: NavController,
     colorForeground: Color,
     colorBackground: Color,
     viewModel: SearchDialogViewModel = hiltViewModel()
 ) {
     val items by viewModel.items.collectAsStateWithLifecycle()
+    val loading by viewModel.loading.collectAsStateWithLifecycle()
 
     ConnectivityViewModel.Init(viewModel)
 
@@ -79,8 +84,10 @@ fun SearchDialog(
         Surface {
             SearchDialog(
                 onDismiss = onDismiss,
+                loading = loading,
                 items = items,
                 cls = cls,
+                id = id,
                 onSearch = viewModel::search,
                 nacController = nacController,
                 colorBackground = colorBackground,
@@ -94,7 +101,9 @@ fun SearchDialog(
 private fun SearchDialog(
     onDismiss: () -> Unit,
     items: List<SearchableItem>,
+    loading: Boolean,
     cls: KClass<*>?,
+    id: String? = null,
     onSearch: (String, Boolean, KClass<*>?) -> Unit,
     nacController: NavController,
     colorForeground: Color,
@@ -112,6 +121,7 @@ private fun SearchDialog(
     supportedTypes[stringResource(R.string.contacts)] = Contact::class
     supportedTypes[stringResource(R.string.bookmarks)] = Bookmark::class
     supportedTypes[stringResource(R.string.todos)] = ToDoItem::class
+    supportedTypes[stringResource(R.string.chats_room)] = Room::class
 
     val lblInfo = stringResource(R.string.search_info)
     val lblDefault = stringResource(R.string.search_default)
@@ -149,6 +159,10 @@ private fun SearchDialog(
                 defaultField = "summary"
                 fields = listOf("summary", "start", "end", "location", "categories", "completed", "priority")
             }
+            Room::class.simpleName -> {
+                defaultField = "displayName"
+                fields = listOf("displayName", "name", "description")
+            }
         }
 
         "${lblDefault}: $defaultField\n${fields.joinToString(",")}"
@@ -176,13 +190,27 @@ private fun SearchDialog(
                 leadingIcon = {
                     IconButton(
                         onClick = {
-                            onSearch(search.text, showDeleted, selectedClass)
-                        }
+                            if(selectedClass == String::class) {
+                                nacController.navigate("${Screen.ChatScreen.id}/0/$id?search=${search.text}")
+                                onDismiss()
+                            } else {
+                                onSearch(search.text, showDeleted, selectedClass)
+                            }
+                        },
+                        enabled = !loading
                     ) {
-                        Icon(
-                            Icons.Default.Search,
-                            stringResource(R.string.search)
-                        )
+                        if(loading) {
+                            Icon(
+                                Icons.Default.Refresh,
+                                stringResource(R.string.search),
+                                modifier = Modifier.caTurnAround()
+                            )
+                        } else {
+                            Icon(
+                                Icons.Default.Search,
+                                stringResource(R.string.search)
+                            )
+                        }
                     }
                 }
             )
@@ -224,7 +252,7 @@ private fun SearchDialog(
         ) {
             CADropDown(
                 items = supportedTypes.keys.toList(),
-                initial = if(selectedClass == null) supportedTypes.keys.first() else supportedTypes.filter { it.value == selectedClass }.keys.first(),
+                initial = if(selectedClass == null) supportedTypes.keys.first() else supportedTypes.filter { it.value == selectedClass }.keys.firstOrNull() ?: "",
                 label = stringResource(R.string.search_type),
                 onSelected = {
                     selectedClass = supportedTypes[it]
@@ -258,6 +286,7 @@ private fun SearchDialog(
                                         Bookmark::class.simpleName -> R.drawable.baseline_bookmark_24
                                         ToDoItem::class.simpleName -> R.drawable.baseline_check_24
                                         Item::class.simpleName -> R.drawable.baseline_insert_drive_file_24
+                                        Room::class.simpleName -> de.domjos.cloudapp2.R.drawable.outline_chat_24
                                         else -> R.drawable.outline_info_24
                                     }
                                 ),
@@ -302,6 +331,7 @@ private fun SearchDialog(
                                             Bookmark::class.simpleName -> nacController.navigate("${Screen.BookmarkScreen.id}?id=${item.id}")
                                             ToDoItem::class.simpleName -> nacController.navigate("${Screen.ToDoScreen.id}?id=${item.id}")
                                             Item::class.simpleName -> nacController.navigate("${Screen.DataScreen.id}?path=${item.description}")
+                                            Room::class.simpleName -> nacController.navigate("${Screen.ChatScreen.id}/0/${item.data}")
                                         }
                                     }
                                     onDismiss()

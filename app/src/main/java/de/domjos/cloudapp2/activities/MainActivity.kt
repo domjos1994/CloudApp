@@ -26,7 +26,6 @@ import de.domjos.cloudapp2.components.navigationSuiteItems
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -78,7 +77,6 @@ import kotlinx.coroutines.withContext
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import de.domjos.cloudapp2.components.AppForegroundState
 import de.domjos.cloudapp2.components.CloudAppMenu
 import de.domjos.cloudapp2.components.CloudAppNavHost
@@ -92,11 +90,7 @@ import kotlin.reflect.KClass
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    @OptIn(
-        ExperimentalMaterial3Api::class,
-        ExperimentalCoroutinesApi::class,
-        ExperimentalPermissionsApi::class
-    )
+    @OptIn(ExperimentalCoroutinesApi::class)
     @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -134,9 +128,9 @@ class MainActivity : ComponentActivity() {
             var isRotating by remember { mutableStateOf(false) }
 
             // the content of the search
-            var search by remember { mutableStateOf("") }
             var showSearchDialog by remember { mutableStateOf(false) }
             var searchClass by remember { mutableStateOf<KClass<*>?>(null) }
+            var chatToken by remember { mutableStateOf<String?>(null) }
 
             // items of connections
             // get current connection
@@ -208,7 +202,8 @@ class MainActivity : ComponentActivity() {
                     nacController = navController,
                     cls = searchClass,
                     colorForeground = colorForeground,
-                    colorBackground = colorBackground
+                    colorBackground = colorBackground,
+                    id = chatToken
                 )
             }
 
@@ -472,8 +467,10 @@ class MainActivity : ComponentActivity() {
                                 },
                                 colorForeground = colorForeground,
                                 colorBackground = colorBackground,
-                                search = search,
-                                searchAllow = {searchClass = it}
+                                searchAllow = { cls, token ->
+                                    searchClass = cls
+                                    chatToken = token
+                                }
                             )
                         }
                     }
