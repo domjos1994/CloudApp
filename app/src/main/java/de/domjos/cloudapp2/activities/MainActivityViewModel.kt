@@ -24,6 +24,7 @@ import de.domjos.cloudapp2.sync.repositories.WorkManagerRepository
 import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
 import de.domjos.cloudapp2.sync.work.CalDavToDoWorker
 import de.domjos.cloudapp2.sync.work.CarDavWorker
+import de.domjos.cloudapp2.sync.work.ChatWorker
 import de.domjos.cloudapp2.sync.work.LocalCalendarWorker
 import de.domjos.cloudapp2.sync.work.LocalContactWorker
 import de.domjos.cloudapp2.sync.work.NoteWorker
@@ -110,6 +111,15 @@ class MainActivityViewModel @Inject constructor(
                     interval = millis, name = LocalCalendarWorker.NAME, needsInternet = true
                 )
             }
+
+            if(ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                workManagerRepository.addPeriodicalRequest(
+                    worker = ChatWorker::class.java,
+                    interval = millis,
+                    name = ChatWorker.NAME,
+                    needsInternet = true
+                )
+            }
         }
     }
 
@@ -147,11 +157,7 @@ class MainActivityViewModel @Inject constructor(
                 }
                 val apps = appString.split(";").toList()
                 val hasApp: (String, Boolean) -> Boolean = { key, isConnected ->
-                    if(isConnected || apps.isNotEmpty()) {
-                        apps.contains(key)
-                    } else {
-                        false
-                    }
+                    (isConnected || apps.isNotEmpty()) && apps.contains(key)
                 }
 
                 val screenVisibilities = mutableMapOf<String, Boolean>()

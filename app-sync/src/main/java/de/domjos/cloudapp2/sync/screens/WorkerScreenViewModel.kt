@@ -9,6 +9,7 @@ package de.domjos.cloudapp2.sync.screens
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.lifecycle.LifecycleOwner
@@ -24,6 +25,7 @@ import de.domjos.cloudapp2.sync.repositories.WorkManagerRepository
 import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
 import de.domjos.cloudapp2.sync.work.CalDavToDoWorker
 import de.domjos.cloudapp2.sync.work.CarDavWorker
+import de.domjos.cloudapp2.sync.work.ChatWorker
 import de.domjos.cloudapp2.sync.work.LocalCalendarWorker
 import de.domjos.cloudapp2.sync.work.LocalContactWorker
 import de.domjos.cloudapp2.sync.work.NoteWorker
@@ -51,6 +53,8 @@ class WorkerScreenViewModel @Inject constructor(
     val carDavWorker: StateFlow<WorkerService?>
         field = MutableStateFlow<WorkerService?>(null)
     val noteWorker: StateFlow<WorkerService?>
+        field = MutableStateFlow<WorkerService?>(null)
+    val chatWorker: StateFlow<WorkerService?>
         field = MutableStateFlow<WorkerService?>(null)
     val localSync: StateFlow<Int>
         field = MutableStateFlow(1)
@@ -110,6 +114,17 @@ class WorkerScreenViewModel @Inject constructor(
                 name = NoteWorker.NAME,
                 title = context.getString(de.domjos.cloudapp2.core.ui.R.string.services_rest_notes_title),
                 millis = millis, owner = owner, needsInternet = true
+            )
+            initWorker(
+                worker = chatWorker,
+                workerClass = ChatWorker::class.java,
+                name = ChatWorker.NAME,
+                title = context.getString(de.domjos.cloudapp2.core.ui.R.string.chats),
+                millis = millis,
+                owner = owner,
+                needsInternet = true,
+                hasPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
             )
         }
     }

@@ -38,6 +38,7 @@ dependencies {
     implementation(project(":Core-Data"))
     implementation(project(":Core-DB"))
     implementation(project(":Core-UI"))
+    implementation(project(":Core-REST"))
 
     // general
     implementation(libs.androidx.core.ktx)

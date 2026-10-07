@@ -1,0 +1,105 @@
+/*
+ * Copyright (c) 2026 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.sync.work
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.hilt.work.HiltWorker
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import de.domjos.cloudapp2.core.data.Settings
+import de.domjos.cloudapp2.core.data.repository.NotificationRepository
+import de.domjos.cloudapp2.core.data.repository.RoomRepository
+import kotlinx.coroutines.flow.firstOrNull
+
+@HiltWorker
+class ChatWorker @AssistedInject constructor(
+    @Assisted
+    private val context: Context,
+    @Assisted
+    workerParameters: WorkerParameters,
+    private val roomRepository: RoomRepository,
+    private val notificationRepository: NotificationRepository,
+    private val settings: Settings
+) : CoroutineWorker(context, workerParameters) {
+    private val lastIds = mutableListOf<Int>()
+
+    override suspend fun doWork(): Result {
+        var result = Result.success()
+        this.settings.setSetting(longPreferencesKey("ts4400"), System.currentTimeMillis())
+
+        val notifications =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+        if(!notifications) {
+            return result
+        }
+
+        try {
+            lastIds.forEach { this.notificationRepository.stopNotification(it) }
+            lastIds.clear()
+
+            val messages = (roomRepository.reload().firstOrNull() ?: listOf())
+                .filter { it.unreadMessages != 0 }.associateWith { it.lastMessage }
+
+            if(messages.isNotEmpty()) {
+                this.notificationRepository.updateOrCreateChannel("4400", "Chat-Channel")
+
+                var messagesIndex = 1f
+                messages.forEach { pair ->
+                    val room = pair.key
+                    val message = pair.value
+                    lastIds.add(message.id)
+                    progress(messagesIndex, messages.size.toFloat(), room.name ?: room.displayName ?: "")
+
+                    this.notificationRepository.createNotification(
+                        id = message.id,
+                        channelId = "4400",
+                        title = room.name ?: room.displayName ?: "",
+                        header = message.actorDisplayName,
+                        content = message.getParameterizedMessage()
+                    )
+                    this.notificationRepository.addDeepLinkAction(message.id, 4400, "To Chat", "cloudapp://dojodev.de/chat/0/${room.token}")
+                    this.notificationRepository.showNotification(message.id)
+
+                    messagesIndex++
+                }
+            }
+        } catch (ex: Exception) {
+            progress(message = ex.message)
+            result = Result.failure()
+        }
+
+        return result
+    }
+
+    suspend fun progress(current: Float = -1.0f, max: Float = -1.0f, message: String? = null) {
+        val msg = message ?: ""
+        var progress = 0.0f
+        try {
+            if(current != -1.0f && max != -1.0f) {
+                progress = (if(max==0.0f) 1.0f else max)
+            }
+            this.setProgress(workDataOf(msg to progress.toInt()))
+            Log.d(NAME, msg)
+        } catch (_: Exception) {}
+    }
+
+    companion object {
+        const val NAME = "de.domjos.cloudapp2.sync.4400"
+    }
+
+}
