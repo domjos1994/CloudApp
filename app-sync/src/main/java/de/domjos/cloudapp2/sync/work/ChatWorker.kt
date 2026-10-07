@@ -7,6 +7,7 @@
 package de.domjos.cloudapp2.sync.work
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -23,7 +24,9 @@ import de.domjos.cloudapp2.sync.R
 import de.domjos.cloudapp2.core.data.Settings
 import de.domjos.cloudapp2.core.data.repository.NotificationRepository
 import de.domjos.cloudapp2.core.data.repository.RoomRepository
+import de.domjos.cloudapp2.sync.activities.ConversationActivity
 import kotlinx.coroutines.flow.firstOrNull
+import kotlin.reflect.KClass
 
 @HiltWorker
 class ChatWorker @AssistedInject constructor(
@@ -69,26 +72,29 @@ class ChatWorker @AssistedInject constructor(
                     lastIds.add(message.id)
                     progress(messagesIndex, messages.size.toFloat(), room.name ?: room.displayName ?: "")
 
-                    this.notificationRepository.createNotification(
-                        id = message.id,
+                    @Suppress("UNCHECKED_CAST")
+                    this.notificationRepository.createBubbleNotification(
+                        id = room.id.toInt(),
                         channelId = "4400",
-                        title = room.name ?: room.displayName ?: "",
-                        header = message.actorDisplayName,
-                        content = message.getParameterizedMessage()
+                        chatId = room.token,
+                        senderName = room.name ?: room.displayName ?: "",
+                        senderIcon = room.icon,
+                        messageText = message.message,
+                        resultActivity = ConversationActivity::class as KClass<Activity>
                     )
                     this.notificationRepository.addReplyAction(
-                        id = message.id,
+                        id = room.id.toInt(),
                         callbackId = 4400,
                         title = room.name ?: room.displayName ?: "",
                         remoteKey = room.token
                     )
                     this.notificationRepository.addDeepLinkAction(
-                        id = message.id,
+                        id = room.id.toInt(),
                         callbackId = 4400,
                         title = context.getString(R.string.chat_to_chat),
                         url = "cloudapp://dojodev.de/chat/0/${room.token}"
                     )
-                    this.notificationRepository.showNotification(message.id)
+                    this.notificationRepository.showNotification(room.id.toInt())
 
                     messagesIndex++
                 }

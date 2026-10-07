@@ -7,6 +7,7 @@
 package de.domjos.cloudapp2.core.data.repository
 
 import android.Manifest
+import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -16,14 +17,21 @@ import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+import android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
+import androidx.core.app.Person
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
+import androidx.core.content.LocusIdCompat
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.core.net.toUri
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -34,17 +42,21 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
+import kotlin.reflect.KClass
 
 interface NotificationRepository {
-    fun updateOrCreateChannel(id: String, name: String, description: String? = null, importance: Int = NotificationManager.IMPORTANCE_HIGH)
+    fun updateOrCreateChannel(id: String, name: String, description: String? = null, bubbles: Boolean = false, importance: Int = NotificationManager.IMPORTANCE_HIGH)
     fun deleteChannel(id: String)
     fun createNotification(id: Int, channelId: String, title: String, header: String?, content: String, max: Int = -1)
+    fun createBubbleNotification(id: Int, channelId: String, chatId: String, senderName: String, senderIcon: Bitmap? = null, messageText: String, resultActivity: KClass<Activity>)
     fun addDeepLinkAction(id: Int, callbackId: Int, title: String, url: String)
     fun addReplyAction(id: Int, callbackId: Int, title: String, remoteKey: String)
     fun updateNotification(id: Int, progress: Int, max: Int, message: String?)
     fun showNotification(id: Int)
     fun stopNotification(id: Int)
     fun getNotification(id: Int): Notification?
+
+    fun createConversationShortcut(personId: String, personName: String, icon: Bitmap? = null, resultActivity: KClass<Activity>): ShortcutInfoCompat
 
     fun hasPerm(): Boolean
 }
@@ -61,14 +73,15 @@ class DefaultNotificationRepository @Inject constructor(
         id: String,
         name: String,
         description: String?,
+        bubbles: Boolean,
         importance: Int
     ) {
         try {
             val channel = this.notificationManager.getNotificationChannel(id)
             if (channel != null) {
-                this.updateNotificationChannel(id, name, description, importance)
+                this.updateNotificationChannel(id, name, description, bubbles = bubbles, importance = importance)
             } else {
-                this.createNotificationChannel(id, name, description, importance)
+                this.createNotificationChannel(id, name, description, bubbles = bubbles, importance = importance)
             }
         } catch (ex: Exception) {
             this.createMessage(ex)
@@ -110,6 +123,48 @@ class DefaultNotificationRepository @Inject constructor(
         } catch (ex: Exception) {
             this.createMessage(ex)
         }
+    }
+
+    override fun createBubbleNotification(
+        id: Int,
+        channelId: String,
+        chatId: String,
+        senderName: String,
+        senderIcon: Bitmap?,
+        messageText: String,
+        resultActivity: KClass<Activity>
+    ) {
+        val shortcut = createConversationShortcut(chatId, senderName, senderIcon, resultActivity)
+
+        val targetIntent = Intent(context, resultActivity.java)
+        targetIntent.putExtra("id", chatId)
+        val bubbleIntent = PendingIntent.getActivity(
+            context, 0, targetIntent,
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        // 3. BubbleMetadata konfigurieren
+        val bubbleData = NotificationCompat.BubbleMetadata.Builder(
+            bubbleIntent,
+            IconCompat.createWithResource(context, de.domjos.cloudapp2.core.ui.R.drawable.baseline_person_24)
+        ).setDesiredHeight(600).setAutoExpandBubble(true).setSuppressNotification(true)
+            .build()
+
+        val user = Person.Builder().setName(senderName).setKey(chatId).build()
+        val messagingStyle = NotificationCompat.MessagingStyle(user)
+            .addMessage(messageText, System.currentTimeMillis(), user)
+
+        val builder = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(R.drawable.ic_notifications)
+            .setStyle(messagingStyle)
+            .setBubbleMetadata(bubbleData)
+            .setShortcutInfo(shortcut)
+            .setShortcutId(chatId)
+            .setLocusId(LocusIdCompat(chatId))
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+
+        this.builders[id] = builder
     }
 
     override fun addDeepLinkAction(id: Int, callbackId: Int, title: String, url: String) {
@@ -206,6 +261,37 @@ class DefaultNotificationRepository @Inject constructor(
         return this.builders[id]?.build()
     }
 
+    override fun createConversationShortcut(personId: String, personName: String, icon: Bitmap?, resultActivity: KClass<Activity>): ShortcutInfoCompat {
+        val person = Person.Builder()
+            .setName(personName)
+            .setKey(personId)
+            .build()
+
+        val shortcut = ShortcutInfoCompat.Builder(context, personId)
+            .setLocusId(LocusIdCompat(personId))
+            .setShortLabel(personName)
+            .setLongLived(true)
+            .setPerson(person)
+            .setIntent(Intent(context, resultActivity.java).apply {
+                action = Intent.ACTION_VIEW
+                putExtra("id", personId)
+                addFlags(FLAG_ACTIVITY_NEW_TASK or FLAG_ACTIVITY_SINGLE_TOP)
+            })
+        if(icon != null) {
+            shortcut.setIcon(IconCompat.createWithAdaptiveBitmap(icon))
+        } else {
+            shortcut.setIcon(
+                IconCompat.createWithResource(
+                    context,
+                    de.domjos.cloudapp2.core.ui.R.drawable.baseline_person_24
+                )
+            )
+        }
+
+        ShortcutManagerCompat.pushDynamicShortcut(context, shortcut.build())
+        return shortcut.build()
+    }
+
     override fun hasPerm(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val text = Manifest.permission.POST_NOTIFICATIONS
@@ -219,12 +305,16 @@ class DefaultNotificationRepository @Inject constructor(
         channelId: String,
         name: String,
         description: String? = null,
-        importance: Int = NotificationManager.IMPORTANCE_HIGH
+        importance: Int = NotificationManager.IMPORTANCE_HIGH,
+        bubbles: Boolean = false
     ) {
         try {
             val channel = NotificationChannel(channelId, name, importance)
             if (description != null) {
                 channel.description = description
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                channel.setAllowBubbles(bubbles)
             }
             this.notificationManager.createNotificationChannel(channel)
         } catch (ex: Exception) {
@@ -236,13 +326,17 @@ class DefaultNotificationRepository @Inject constructor(
         channelId: String,
         name: String,
         description: String? = null,
-        importance: Int = NotificationManager.IMPORTANCE_HIGH
+        importance: Int = NotificationManager.IMPORTANCE_HIGH,
+        bubbles: Boolean = false
     ) {
         try {
             val channel = this.notificationManager.getNotificationChannel(channelId)
             channel.name = name
             channel.description = description
             channel.importance = importance
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                channel.setAllowBubbles(bubbles)
+            }
             this.notificationManager.createNotificationChannel(channel)
         } catch (ex: Exception) {
             this.createMessage(ex)

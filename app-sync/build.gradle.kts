@@ -39,6 +39,7 @@ dependencies {
     implementation(project(":Core-DB"))
     implementation(project(":Core-UI"))
     implementation(project(":Core-REST"))
+    implementation(project(":Feature-Chat"))
 
     // general
     implementation(libs.androidx.core.ktx)
