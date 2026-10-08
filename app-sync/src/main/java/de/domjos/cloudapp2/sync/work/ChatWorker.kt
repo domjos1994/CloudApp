@@ -82,7 +82,7 @@ class ChatWorker @AssistedInject constructor(
                         messageText = message.message,
                         resultActivity = ConversationActivity::class as KClass<Activity>
                     )
-                    if(room.readOnly != 0) {
+                    if(room.readOnly != 1) {
                         this.notificationRepository.addReplyAction(
                             id = room.id.toInt(),
                             callbackId = 4400,

@@ -114,7 +114,11 @@ class ChatRequest(private var authentication: Authentication?) : BasicRequest(au
 
             // check status
             if(response.code == 201) {
-                return getChats(token, limit, lastKnownMessageId)
+                val chats = getChats(token, limit, lastKnownMessageId)
+
+                // build request
+                this.readChats(token, chats.last().id)
+                return chats
             }
             return listOf()
         }
@@ -134,7 +138,11 @@ class ChatRequest(private var authentication: Authentication?) : BasicRequest(au
 
             // check status
             if(response.code == 200) {
-                return getChats(token, limit, lastKnownMessageId)
+                val chats = getChats(token, limit, lastKnownMessageId)
+
+                // build request
+                this.readChats(token, chats.last().id)
+                return chats
             }
             return listOf()
         }
