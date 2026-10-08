@@ -190,11 +190,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             uid = calendarEvent.uid,
             name = group.name
         )
-        return if(serverEvent == null) {
-            false
-        } else {
-            serverEvent == calendarEvent
-        }
+        return serverEvent != null && serverEvent == calendarEvent
     }
 
     private fun getCalendarEventByPath(path: String, name: String, uid: String): CalendarEventModel? {
@@ -230,16 +226,20 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
                         val confirmation = Helper.readPropertyToString<Status>(component)
                         val color = Helper.readPropertyToString<Color>(component)
                         val lastModified = buildLastModified(component, modified)
-                        val from = Helper.readPropertyToDate<DtStart>(component)!!
-                        val to = Helper.readPropertyToDate<DtEnd>(component)!!
+                        val from = Helper.readPropertyToDate<DtStart>(component)
+                        val to = Helper.readPropertyToDate<DtEnd>(component)
                         val recurrence = buildRecurrence(component)
                         val sequence = Helper.readPropertyToInt<Sequence>(component)
                         val recurrenceId = Helper.readPropertyToDate<RecurrenceId>(component, "RECURRENCE-ID")
 
+                        if(from == null && to == null) {
+                            return@forEach
+                        }
+
                         val event = CalendarEventModel(
                             uid = uid,
-                            from = from,
-                            to = to,
+                            from = from ?: to ?: Date(),
+                            to = to ?: from ?: Date(),
                             name = eventName,
                             location = location,
                             description = description,
