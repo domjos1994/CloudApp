@@ -82,12 +82,14 @@ class ChatWorker @AssistedInject constructor(
                         messageText = message.message,
                         resultActivity = ConversationActivity::class as KClass<Activity>
                     )
-                    this.notificationRepository.addReplyAction(
-                        id = room.id.toInt(),
-                        callbackId = 4400,
-                        title = room.name ?: room.displayName ?: "",
-                        remoteKey = room.token
-                    )
+                    if(room.readOnly != 0) {
+                        this.notificationRepository.addReplyAction(
+                            id = room.id.toInt(),
+                            callbackId = 4400,
+                            title = room.name ?: room.displayName ?: "",
+                            remoteKey = room.token
+                        )
+                    }
                     this.notificationRepository.addDeepLinkAction(
                         id = room.id.toInt(),
                         callbackId = 4400,
