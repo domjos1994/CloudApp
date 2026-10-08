@@ -24,14 +24,13 @@ class ChatRequest(private var authentication: Authentication?) : BasicRequest(au
 
     /**
      * Gets a list of chats
-     * @param lookIntoFuture 1 Poll and wait for new message or 0 get history of a conversation
      * @return List of chats
      */
     @Throws(Exception::class)
-    fun getChats(lookIntoFuture: Int = 0, token: String, limit: Int = 100, lastKnownMessageId: Int? = null): List<Message> {
+    fun getChats(token: String, limit: Int = 100, lastKnownMessageId: Int? = null): List<Message> {
         val msgId = if(lastKnownMessageId != null) "&lastKnownMessageId=$lastKnownMessageId" else ""
 
-        val request = buildRequest("chat/$token?lookIntoFuture=$lookIntoFuture&limit=$limit&format=json$msgId", "get", null)
+        val request = buildRequest("chat/$token?lookIntoFuture=1&limit=$limit&format=json$msgId", "get", null)
 
         client.newCall(request!!).execute().use { response ->
 
@@ -64,7 +63,7 @@ class ChatRequest(private var authentication: Authentication?) : BasicRequest(au
                         }
                     } catch (_: Exception) {}
                     msg
-                }.reversed()
+                }
 
 
                 if(chats.isNotEmpty()) {
@@ -115,7 +114,7 @@ class ChatRequest(private var authentication: Authentication?) : BasicRequest(au
 
             // check status
             if(response.code == 201) {
-                return getChats(1, token, limit, lastKnownMessageId)
+                return getChats(token, limit, lastKnownMessageId)
             }
             return listOf()
         }
@@ -135,7 +134,7 @@ class ChatRequest(private var authentication: Authentication?) : BasicRequest(au
 
             // check status
             if(response.code == 200) {
-                return getChats(1, token, limit, lastKnownMessageId)
+                return getChats(token, limit, lastKnownMessageId)
             }
             return listOf()
         }

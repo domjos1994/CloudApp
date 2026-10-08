@@ -11,7 +11,6 @@ import javax.inject.Inject
 interface ChatRepository {
     val request: ChatRequest
     val shareRequest: ShareRequest
-    var lookIntoFuture: Int
     var token: String
 
     fun initChats(): List<Message>
@@ -29,11 +28,10 @@ class DefaultChatRepository @Inject constructor(
     override val shareRequest: ShareRequest
         get() = ShareRequest(authenticationDAO.getSelectedItem())
 
-    override var lookIntoFuture: Int = 0
     override var token: String = ""
 
     override fun initChats(): List<Message> {
-        return request.getChats(lookIntoFuture, token)
+        return request.getChats(token)
     }
 
     override fun postChat(msg: String): List<Message> {

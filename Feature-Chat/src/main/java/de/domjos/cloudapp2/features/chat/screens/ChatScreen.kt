@@ -65,7 +65,6 @@ import de.domjos.cloudapp2.core.rest.model.msg.Message
 @Composable
 fun ChatScreen(
     viewModel: ChatViewModel = hiltViewModel(),
-    lookIntoFuture: Int,
     token: String,
     search: String,
     colorBackground: Color,
@@ -77,8 +76,8 @@ fun ChatScreen(
 
     LogViewModel.Init(viewModel)
 
-    LaunchedEffect(true, lookIntoFuture, token) {
-        viewModel.initChats(lookIntoFuture, token)
+    LaunchedEffect(token) {
+        viewModel.initChats(token)
     }
 
     val context = LocalContext.current

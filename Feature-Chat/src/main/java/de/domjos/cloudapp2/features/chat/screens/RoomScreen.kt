@@ -47,7 +47,7 @@ fun RoomScreen(
     colorBackground: Color,
     colorForeground: Color,
     toAuths: () -> Unit,
-    onChatScreen: (Int, String) -> Unit
+    onChatScreen: (String) -> Unit
 ) {
 
     val rooms by viewModel.rooms.collectAsStateWithLifecycle()
@@ -97,7 +97,7 @@ fun RoomScreen(
     isConnected: Boolean,
     hasAuths: Boolean,
     toAuths: () -> Unit,
-    onChatScreen: (Int, String) -> Unit,
+    onChatScreen: (String) -> Unit,
     colorBackground: Color,
     colorForeground: Color,
     user: String
@@ -244,7 +244,7 @@ fun RoomScreen(
                                         val room = rooms.find { item.id.toLong() == it.id }
                                         if(room != null) {
                                             selectedItem.value = room
-                                            onChatScreen(0, room.token)
+                                            onChatScreen(room.token)
                                             true
                                         } else { false }
                                     }
@@ -290,7 +290,7 @@ fun RoomScreenPreview() {
         isConnected = true,
         hasAuths = true,
         toAuths = {},
-        onChatScreen = { _, _->},
+        onChatScreen = {},
         colorBackground = Color.Blue,
         colorForeground = Color.White,
         user =""

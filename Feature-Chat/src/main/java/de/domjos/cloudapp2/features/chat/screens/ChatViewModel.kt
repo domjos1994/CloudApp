@@ -38,8 +38,7 @@ class ChatViewModel @Inject constructor(
     val readOnly: StateFlow<Boolean>
         field  = MutableStateFlow(false)
 
-    fun initChats(lookIntoFuture: Int, token: String) {
-        chatRepository.lookIntoFuture = lookIntoFuture
+    fun initChats(token: String) {
         chatRepository.token = token
 
 

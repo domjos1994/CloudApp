@@ -84,7 +84,7 @@ fun CloudAppNavHost(
                 toAuths = navHostController::toAccounts,
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
-                onChatScreen = { x, y -> navHostController.toChat(x, y) },
+                onChatScreen = { y -> navHostController.toChat(y) },
                 searchId = id.toLong(),
                 toRoute = {navHostController.navigate(it)}
             )
@@ -201,7 +201,7 @@ fun CloudAppNavHost(
                 searchId = id.toLong(),
                 toAuths = navHostController::toAccounts,
                 toPermissions = navHostController::toPermissions,
-                toChat = { m -> navHostController.toChat(0, m) },
+                toChat = { m -> navHostController.toChat(m) },
                 toExport = {navHostController.export("vcf", "contact")},
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
@@ -273,7 +273,7 @@ fun CloudAppNavHost(
 
         composable(Screen.RoomScreen.id) {
             RoomScreen(
-                onChatScreen = { x, y -> navHostController.toChat(x, y) },
+                onChatScreen = { y -> navHostController.toChat(y) },
                 toAuths = navHostController::toAccounts,
                 colorBackground = colorBackground,
                 colorForeground = colorForeground
@@ -284,9 +284,8 @@ fun CloudAppNavHost(
             searchAllow(Room::class, null)
         }
         composable(
-            route = "${Screen.ChatScreen.id}/{lookIntoFuture}/{token}?search={search}",
+            route = "${Screen.ChatScreen.id}/{token}?search={search}",
             arguments = listOf(
-                navArgument("lookIntoFuture") { type = NavType.IntType },
                 navArgument("token") { type = NavType.StringType },
                 navArgument("search") {
                     type = NavType.StringType
@@ -296,15 +295,13 @@ fun CloudAppNavHost(
             deepLinks = listOf(
                 navDeepLink {
                     uriPattern =
-                        "${dlBase}chat/{lookIntoFuture}/{token}?search={search}"
+                        "${dlBase}chat/{token}?search={search}"
                 }
             )
         ) { stack ->
-            val x = stack.arguments?.getInt("lookIntoFuture")!!
             val y = stack.arguments?.getString("token")!!
             val search = stack.arguments?.getString("search") ?: ""
             ChatScreen(
-                lookIntoFuture = x,
                 token = y,
                 search = search,
                 colorBackground = colorBackground,
@@ -429,6 +426,6 @@ fun NavHostController.toNotifications() {
     this.navigate(Screen.NotificationScreen.id)
 }
 
-fun NavHostController.toChat(mode: Int, id: String) {
-    this.navigate("${Screen.ChatScreen.id}/$mode/$id")
+fun NavHostController.toChat(id: String) {
+    this.navigate("${Screen.ChatScreen.id}/$id")
 }

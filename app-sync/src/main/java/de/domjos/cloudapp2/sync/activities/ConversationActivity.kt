@@ -32,7 +32,6 @@ class ConversationActivity: ComponentActivity() {
                 chatIdState = intent.getStringExtra("id") ?: ""
 
                 ChatScreen(
-                    lookIntoFuture = 0,
                     token = chatIdState,
                     search = "",
                     colorForeground = Color.White,

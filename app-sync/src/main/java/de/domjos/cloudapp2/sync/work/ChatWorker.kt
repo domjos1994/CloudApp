@@ -94,7 +94,7 @@ class ChatWorker @AssistedInject constructor(
                         id = room.id.toInt(),
                         callbackId = 4400,
                         title = context.getString(R.string.chat_to_chat),
-                        url = "cloudapp://dojodev.de/chat/0/${room.token}"
+                        url = "cloudapp://dojodev.de/chat/${room.token}"
                     )
                     this.notificationRepository.showNotification(room.id.toInt())
 

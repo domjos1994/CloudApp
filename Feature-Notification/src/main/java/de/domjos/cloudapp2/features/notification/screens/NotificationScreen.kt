@@ -61,7 +61,7 @@ fun NotificationScreen(
     colorForeground: Color,
     searchId: Long,
     toAuths: () -> Unit,
-    onChatScreen: (Int, String) -> Unit,
+    onChatScreen: (String) -> Unit,
     toRoute: (String) -> Unit
 ) {
 
@@ -105,7 +105,7 @@ fun NotificationScreen(
     colorBackground: Color,
     colorForeground: Color,
     toAuths: () -> Unit,
-    onChatScreen: (Int, String) -> Unit,
+    onChatScreen: (String) -> Unit,
     toRoute: (String) -> Unit
 ) {
     Column(modifier = Modifier
@@ -285,7 +285,7 @@ fun convertNotificationToListItem(
     context: Context,
     colorForeground: Color,
     uriHandler: UriHandler,
-    onChatScreen: (Int, String) -> Unit,
+    onChatScreen: (String) -> Unit,
     eye: Painter,
     chatIcon: Painter,
     toRoute: (String) -> Unit
@@ -355,7 +355,7 @@ fun convertNotificationToListItem(
                     painter = chatIcon,
                     action = {
                         val id = notification.notification.objectId
-                        onChatScreen(1, if(id.contains("/")) id.split("/")[0] else id)
+                        onChatScreen(if(id.contains("/")) id.split("/")[0] else id)
                         true
                     }
                 )
@@ -404,7 +404,7 @@ fun NotificationScreenPreview() {
         colorBackground = Color.Blue,
         colorForeground = Color.White,
         toAuths = {},
-        onChatScreen = { _, _->},
+        onChatScreen = {},
         searchId = -1,
         toRoute = {}
     )
