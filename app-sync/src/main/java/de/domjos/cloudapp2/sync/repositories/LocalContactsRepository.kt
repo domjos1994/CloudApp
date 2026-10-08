@@ -300,7 +300,7 @@ class LocalContactsRepository @Inject constructor(
 
         try {
             // initialize repository
-            val repository = DefaultContactRepository(authenticationDAO, groupDAO, contactDAO)
+            val repository = DefaultContactRepository(authenticationDAO, context, groupDAO, contactDAO)
             repository.changeAccount(authentication)
 
             // get all event data of group

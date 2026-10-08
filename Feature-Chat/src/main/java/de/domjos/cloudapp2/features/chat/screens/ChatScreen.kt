@@ -73,6 +73,7 @@ fun ChatScreen(
 ) {
     val messages by viewModel.messages.collectAsStateWithLifecycle()
     val users by viewModel.users.collectAsStateWithLifecycle()
+    val readOnly by viewModel.readOnly.collectAsStateWithLifecycle()
 
     LogViewModel.Init(viewModel)
 
@@ -86,6 +87,7 @@ fun ChatScreen(
     ChatScreen(
         messages = messages,
         users = users,
+        readOnly = readOnly,
         search = search,
         userName = userName,
         colorBackground = colorBackground,
@@ -104,6 +106,7 @@ fun ChatScreen(
 fun ChatScreen(
     messages: List<Message>,
     users: List<String>,
+    readOnly: Boolean,
     search: String,
     userName: String,
     colorBackground: Color,
@@ -111,7 +114,8 @@ fun ChatScreen(
     onDate: (Long) -> String,
     onSend: (String) -> Unit,
     onShare: (String, String) -> Unit,
-    onEdit: (Message) -> Unit) {
+    onEdit: (Message) -> Unit
+) {
 
     var msg by remember { mutableStateOf(TextFieldValue("")) }
     var showUsersDropdown by remember { mutableStateOf(false) }
@@ -207,6 +211,7 @@ fun ChatScreen(
                     .padding(5.dp)) {
                 OutlinedTextField(
                     value = msg,
+                    enabled = !readOnly,
                     onValueChange = {
                         if(it.text.endsWith("@")) {
                             showUsersDropdown = true
@@ -229,11 +234,13 @@ fun ChatScreen(
                                 IconButton(
                                     onClick = {
                                         showShareDialog = true
-                                    }
+                                    },
+                                    enabled = !readOnly
                                 ) {
                                     Icon(
                                         painter = painterResource(R.drawable.outline_attach_file_24),
-                                        contentDescription = "Attach File"
+                                        contentDescription = "Attach File",
+                                        tint = colorForeground
                                     )
                                 }
                             }
@@ -241,21 +248,26 @@ fun ChatScreen(
                                 IconButton(
                                     onClick = {
                                         showEmojiPicker = true
-                                    }
+                                    },
+                                    enabled = !readOnly
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Face,
-                                        contentDescription = "Emoji-Menu"
+                                        contentDescription = "Emoji-Menu",
+                                        tint = colorForeground
                                     )
                                 }
                             }
                         }
                     },
                     trailingIcon = {
-                        IconButton(onClick = {
-                            onSend(msg.text)
-                            msg = TextFieldValue("")
-                        }) {
+                        IconButton(
+                            onClick = {
+                                onSend(msg.text)
+                                msg = TextFieldValue("")
+                            },
+                            enabled = !readOnly
+                        ) {
                             Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.chats_send), tint = colorForeground)
                         }
                     }
@@ -397,6 +409,7 @@ fun ChatScreenPreview() {
     ChatScreen(
         messages = list,
         users = listOf(""),
+        readOnly = false,
         "",
         "",
         Color.Blue,

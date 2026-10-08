@@ -1,5 +1,7 @@
 package de.domjos.cloudapp2.core.data.repository
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.RESTException
@@ -29,6 +31,8 @@ interface RoomRepository {
 }
 
 class DefaultRoomRepository @Inject constructor(
+    @ApplicationContext
+    private val context: Context,
     private val authenticationDAO: AuthenticationDAO
 ) : RoomRepository {
     private lateinit var request: RoomRequest
@@ -40,14 +44,14 @@ class DefaultRoomRepository @Inject constructor(
 
     override fun changeAccount(authentication: Authentication) {
         items = null
-        request = RoomRequest(authentication)
+        request = RoomRequest(context, authentication)
         autocompleteRequest = AutocompleteRequest(authentication)
         userRequest = UserRequest(authentication)
     }
 
     @Throws(RESTException::class)
     override fun reload(): Flow<List<Room>> {
-        request = RoomRequest(authenticationDAO.getSelectedItem())
+        request = RoomRequest(context, authenticationDAO.getSelectedItem())
         autocompleteRequest = AutocompleteRequest(authenticationDAO.getSelectedItem())
         userRequest = UserRequest(authenticationDAO.getSelectedItem())
 

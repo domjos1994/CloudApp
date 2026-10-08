@@ -120,9 +120,9 @@ abstract class BaseExportBuilder(private val context: Context) : ExportBuilder {
         this.toDoItemDAO = toDoItemDAO
         this.noteRequest = NoteRequest(auth)
         this.notificationRequest = NotificationRequest(auth)
-        this.roomRequest = RoomRequest(auth)
+        this.roomRequest = RoomRequest(context, auth)
         this.chatRequest = ChatRequest(auth)
-        this.avatarRequest = AvatarRequest(auth)
+        this.avatarRequest = AvatarRequest(context, auth)
         this.webDav = WebDav(auth?.url!!, auth.userName, auth.password)
         this.bookmarkRequest = BookmarkRequest(auth)
         this.folderRequest = FolderRequest(auth)

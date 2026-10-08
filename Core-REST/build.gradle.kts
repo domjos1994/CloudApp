@@ -59,6 +59,8 @@ dependencies {
     implementation(libs.kotlin.serialization)
     implementation(libs.kotlin.serialization.json)
     implementation(libs.lombok)
+    implementation(libs.coil)
+    implementation(libs.coil.svg)
 
     // testing
     androidTestImplementation(libs.androidx.rules)

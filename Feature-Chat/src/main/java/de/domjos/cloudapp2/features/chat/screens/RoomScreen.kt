@@ -100,7 +100,8 @@ fun RoomScreen(
     onChatScreen: (Int, String) -> Unit,
     colorBackground: Color,
     colorForeground: Color,
-    user: String) {
+    user: String
+) {
 
     val showDialog =  remember { mutableStateOf(false) }
     val showDeleteDialog = remember { mutableStateOf(false) }
@@ -133,16 +134,15 @@ fun RoomScreen(
     val unReadCount = remember { mutableIntStateOf(0) }
 
     LaunchedEffect(selectedFilter.value, rooms) {
-        val items = mutableListOf<CAListItem>()
         readCount.intValue = rooms.count { it.unreadMessages == 0 }
         unReadCount.intValue = rooms.count { it.unreadMessages != 0 }
-        rooms.filter {
+        listItems.value = rooms.filter {
             selectedFilter.value.isEmpty() || if(selectedFilter.value == read) {
                 it.unreadMessages == 0
             } else {
                 it.unreadMessages != 0
             }
-        }.forEach {
+        }.map {
             var icon: ImageVector? = null
             var image: ImageBitmap? = null
             if(it.icon != null) {
@@ -151,18 +151,16 @@ fun RoomScreen(
                 icon = Icons.Default.AccountBox
             }
 
-            val msg = it.lastMessage
-            val description = if(msg.actorDisplayName.isEmpty()) {
-                msg.getParameterizedMessage()
-            } else {
-                "${msg.actorDisplayName}: ${msg.getParameterizedMessage()}"
+            CAListItem(
+                id = it.id.toString(),
+                title = it.getLabel(),
+                description = it.getLastMessageText(),
+                icon = icon,
+                image = image
+            ).apply {
+                descriptionBold = it.unreadMessages != 0
             }
-
-            val item = CAListItem(it.id.toString(), it.name ?: "", description, icon = icon, image = image)
-            item.descriptionBold = it.unreadMessages != 0
-            items.add(item)
         }
-        listItems.value = items
     }
 
     val mp = mutableMapOf<String, @Composable ((Boolean) -> Unit, (String) -> Unit) -> Unit>()

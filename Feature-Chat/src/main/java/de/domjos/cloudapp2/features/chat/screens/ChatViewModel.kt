@@ -15,47 +15,58 @@ import java.util.Date
 import javax.inject.Inject
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
-import de.domjos.cloudapp2.core.data.repository.NotificationRepository
 import de.domjos.cloudapp2.core.data.repository.RoomRepository
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.isActive
 import java.util.Locale
-import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel
 class ChatViewModel @Inject constructor(
     private val chatRepository: ChatRepository,
-    private val roomRepository: RoomRepository,
-    private val notificationRepository: NotificationRepository
+    private val roomRepository: RoomRepository
 ) : LogViewModel() {
     val messages: StateFlow<List<Message>>
         field = MutableStateFlow(listOf<Message>())
     val users: StateFlow<List<String>>
         field  = MutableStateFlow(listOf())
+    val readOnly: StateFlow<Boolean>
+        field  = MutableStateFlow(false)
 
     fun initChats(lookIntoFuture: Int, token: String) {
         chatRepository.lookIntoFuture = lookIntoFuture
         chatRepository.token = token
 
+
+
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 users.value = roomRepository.getUsers()
+                readOnly.value = roomRepository.reload()
+                    .firstOrNull()
+                    ?.find { it.token == token }
+                    ?.readOnly == 1
 
-                while (true) {
-                    messages.value = chatRepository.initChats()
-
-                    val timeSpan = (5 * 1000L)
-                    delay(timeSpan.milliseconds)
-
-                    roomRepository.rooms.collect {
-                        it.forEach { room ->
-                            if(room.token == chatRepository.token) {
-                                notificationRepository.stopNotification(room.id.toInt())
-                            }
-                        }
-                    }
-                }
+                getChatsStream()
+                    .onEach { msg ->
+                        messages.value = msg
+                    }.launchIn(this)
             } catch (ex: Exception) {
                 printException(ex, this)
             }
+        }
+    }
+
+    fun getChatsStream(): Flow<List<Message>> = flow {
+        while (currentCoroutineContext().isActive) {
+            val chats = chatRepository.initChats()
+            emit(chats)
+            delay(5.seconds)
         }
     }
 

@@ -6,17 +6,24 @@
 
 package de.domjos.cloudapp2.core.rest.requests.chat
 
+import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
+import coil.ImageLoader
+import coil.decode.SvgDecoder
+import coil.request.ImageRequest
+import coil.request.SuccessResult
 import de.domjos.cloudapp2.core.rest.base.BasicRequest
 import de.domjos.cloudapp2.core.db.model.Authentication
-import java.io.BufferedInputStream
 
 /**
  * Get Avatars from Rooms by Token
  * @author Dominic Joas
  */
-class AvatarRequest(authentication: Authentication?) : BasicRequest(authentication, "/ocs/v2.php/apps/spreed/api/v1/") {
+class AvatarRequest(
+    private val context: Context,
+    authentication: Authentication?
+) : BasicRequest(authentication, "/ocs/v2.php/apps/spreed/api/v1/") {
 
     /**
      * Get The avatar by a room-token
@@ -24,19 +31,33 @@ class AvatarRequest(authentication: Authentication?) : BasicRequest(authenticati
      * @return the Bitmap of Avatar
      */
     @Throws(Exception::class)
-    fun getAvatar(token: String): Bitmap? {
+    suspend fun getAvatar(token: String): Bitmap? {
 
         // send request
         val request = buildRequest("room/$token/avatar", "get", null)
 
-        client.newCall(request!!).execute().use { response ->
-            if(response.code == 200) {
-                val input = response.body
-                val inputStream = input.byteStream()
-                val bufferedInputStream = BufferedInputStream(inputStream)
-                return BitmapFactory.decodeStream(bufferedInputStream)
+        if(request != null) {
+            val url = request.url.toString()
+
+            val loader = ImageLoader.Builder(context)
+                .okHttpClient(client)
+                .components {
+                    add(SvgDecoder.Factory())
+                }
+                .build()
+
+            val request = ImageRequest.Builder(context)
+                .data(url)
+                .allowHardware(true)
+                .build()
+
+            val result = loader.execute(request)
+            if(result is SuccessResult) {
+                if(result.drawable is BitmapDrawable) {
+                    return (result.drawable as BitmapDrawable).bitmap
+                }
             }
-            return null
         }
+        return null
     }
 }

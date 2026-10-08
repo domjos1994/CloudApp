@@ -1,5 +1,7 @@
 package de.domjos.cloudapp2.core.data.repository
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.ContactDAO
 import de.domjos.cloudapp2.core.db.dao.GroupDAO
@@ -30,6 +32,8 @@ interface ContactRepository {
 
 class DefaultContactRepository @Inject constructor(
     authenticationDAO: AuthenticationDAO,
+    @ApplicationContext
+    private val context: Context,
     private val groupDAO: GroupDAO,
     private val contactDAO: ContactDAO
 ) : ContactRepository {
@@ -51,9 +55,8 @@ class DefaultContactRepository @Inject constructor(
         private var groups: List<Group>? = null
 
         fun getGroups(authentication: Authentication?, groupDAO: GroupDAO): List<Group> {
-            val auth = authentication
-            if(auth != null) {
-                groups = groupDAO.getGroups(auth.id, GroupType.Contact.toString())
+            if(authentication != null) {
+                groups = groupDAO.getGroups(authentication.id, GroupType.Contact.toString())
                 return groups!!
             }
             return listOf()
@@ -116,7 +119,7 @@ class DefaultContactRepository @Inject constructor(
 
     override suspend fun getOrCreateChat(contact: Contact): String {
         try {
-            val request = RoomRequest(this.authentication)
+            val request = RoomRequest(context, this.authentication)
             val rooms = request.getRooms().first()
             var fRooms = rooms.filter {
                 it.type == Type.OneToOne.value &&
@@ -172,15 +175,15 @@ class DefaultContactRepository @Inject constructor(
         } else {
             id = this.contactDAO.insertContact(contact)
         }
-        for(i in 0..<contact.addresses.size) {
+        for(i in contact.addresses.indices) {
             contact.addresses[i].contactId = id
             contact.addresses[i].id = contactDAO.insertAddress(contact.addresses[i])
         }
-        for(i in 0..<contact.phoneNumbers.size) {
+        for(i in contact.phoneNumbers.indices) {
             contact.phoneNumbers[i].contactId = id
             contact.phoneNumbers[i].id = contactDAO.insertPhone(contact.phoneNumbers[i])
         }
-        for(i in 0..<contact.emailAddresses.size) {
+        for(i in contact.emailAddresses.indices) {
             contact.emailAddresses[i].contactId = id
             contact.emailAddresses[i].id = contactDAO.insertEmail(contact.emailAddresses[i])
         }

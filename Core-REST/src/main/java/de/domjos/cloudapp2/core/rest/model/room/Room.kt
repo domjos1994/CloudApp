@@ -24,8 +24,23 @@ data class Room(
     var readOnly: Int,
     var unreadMessages: Int,
     var avatarVersion: String?,
-    var lastMessage: Message,
-    @Transient var icon: Bitmap? = null)  {
+    var lastMessage: Message
+)  {
+    @Transient
+    var icon: Bitmap? = null
+
+    fun getLabel(): String {
+        return this.displayName ?: this.name ?: ""
+    }
+
+    fun getLastMessageText(): String {
+        val msg = this.lastMessage
+        return if(msg.actorDisplayName.isEmpty()) {
+            msg.getParameterizedMessage()
+        } else {
+            "${msg.actorDisplayName}: ${msg.getParameterizedMessage()}"
+        }
+    }
 
     @Generated
     override fun equals(other: Any?): Boolean {
@@ -55,12 +70,12 @@ data class Room(
         result = 31 * result + token.hashCode()
         result = 31 * result + type
         result = 31 * result + invite.hashCode()
-        result = 31 * result + (name?.hashCode() ?: 0)
+        result = 31 * result + name.hashCode()
         result = 31 * result + displayName.hashCode()
-        result = 31 * result + (description?.hashCode() ?: 0)
+        result = 31 * result + description.hashCode()
         result = 31 * result + readOnly
         result = 31 * result + unreadMessages
-        result = 31 * result + (avatarVersion?.hashCode() ?: 0)
+        result = 31 * result + avatarVersion.hashCode()
         result = 31 * result + lastMessage.hashCode()
         return result
     }

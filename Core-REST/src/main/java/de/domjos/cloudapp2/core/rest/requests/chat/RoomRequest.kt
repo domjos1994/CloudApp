@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.core.rest.requests.chat
 
+import android.content.Context
 import de.domjos.cloudapp2.core.rest.RESTException
 import de.domjos.cloudapp2.core.rest.model.room.OCSObject
 import de.domjos.cloudapp2.core.rest.model.room.Room
@@ -21,7 +22,10 @@ import kotlinx.coroutines.flow.flow
  * @param authentication The Authentication-Item
  * @author Dominic Joas
  */
-class RoomRequest(private val authentication: Authentication?) : BasicRequest(authentication, "/ocs/v2.php/apps/spreed/api/v4/") {
+class RoomRequest(
+    private val context: Context,
+    private val authentication: Authentication?
+) : BasicRequest(authentication, "/ocs/v2.php/apps/spreed/api/v4/") {
     private val unauthorized = "Unauthorized"
 
     /**
@@ -45,7 +49,7 @@ class RoomRequest(private val authentication: Authentication?) : BasicRequest(au
                     if (ocs.ocs.meta.statuscode == 200) {
 
                         // get avatar
-                        val req = AvatarRequest(authentication)
+                        val req = AvatarRequest(context, authentication)
                         val lst = ocs.ocs.data.toList()
                         for (i in 0..<lst.count()) {
                             lst[i].icon = req.getAvatar(lst[i].token)
