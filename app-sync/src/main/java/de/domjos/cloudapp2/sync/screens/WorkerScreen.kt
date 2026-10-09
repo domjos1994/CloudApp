@@ -254,8 +254,7 @@ fun WorkerScreen(
 @Composable
 fun RowScope.WorkerItem(workerService: WorkerService, onCancel: () -> Unit, onRestart: () -> Unit, colorForeground: Color, icon: ImageVector) {
     Column(
-        modifier = Modifier.weight(1f)
-            .height(66.dp),
+        modifier = Modifier.weight(1f).height(66.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -275,17 +274,37 @@ fun RowScope.WorkerItem(workerService: WorkerService, onCancel: () -> Unit, onRe
         }
     }
     Column(
-        modifier = Modifier.weight(8f)
+        modifier = Modifier.weight(8f).height(66.dp),
+        verticalArrangement = Arrangement.Center
     ) {
         Row {
-            Text(workerService.label, fontWeight = FontWeight.Bold, color = colorForeground)
+            Text(
+                text = workerService.label,
+                maxLines = 1,
+                fontWeight = FontWeight.Bold,
+                color = colorForeground,
+                modifier = Modifier.basicMarquee()
+            )
         }
-        Row {
-            Column(Modifier.weight(3f)) {
+        Row(
+            modifier = Modifier.height(20.dp)
+        ) {
+            Column(
+                modifier = Modifier.weight(4f).height(20.dp)
+            ) {
                 val context = LocalContext.current
-                Text(Date(workerService.lastRun).frontend(context, false), fontSize = 10.sp, color = colorForeground)
+                Text(
+                    text = Date(workerService.lastRun).frontend(context, false),
+                    fontSize = 10.sp,
+                    color = colorForeground,
+                    maxLines = 1,
+                    modifier = Modifier.basicMarquee()
+                )
             }
-            Column(Modifier.weight(7f)) {
+            Column(
+                Modifier.weight(6f).height(20.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
                 if(!workerService.isFinished) {
                     LinearProgressIndicator(
                         progress = { workerService.progress / 100.0f },
@@ -302,7 +321,9 @@ fun RowScope.WorkerItem(workerService: WorkerService, onCancel: () -> Unit, onRe
         }
     }
     Column(
-        modifier = Modifier.weight(1f)
+        modifier = Modifier.weight(1f).height(66.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if(workerService.isFinished) {
             IconButton(

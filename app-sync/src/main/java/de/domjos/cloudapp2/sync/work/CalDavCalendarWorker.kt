@@ -43,7 +43,9 @@ class CalDavCalendarWorker @AssistedInject constructor(
         settings.setSetting(longPreferencesKey("ts4202"), System.currentTimeMillis())
 
         this.calendarSyncRepository.loadDatabase(
-            onStart = { progress(message = String.format(load, app)) },
+            onStart = {
+                progress(message = String.format(load, app))
+            },
             onEnd = {},
             onError = {ex -> progress(message = ex.message)}
         )
