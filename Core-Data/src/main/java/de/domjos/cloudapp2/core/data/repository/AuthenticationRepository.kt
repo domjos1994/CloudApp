@@ -30,7 +30,7 @@ interface AuthenticationRepository {
     suspend fun insert(authentication: Authentication, msg: String): String
     suspend fun update(authentication: Authentication, msg: String): String
     suspend fun delete(authentication: Authentication)
-
+    fun isEmulator(): Boolean
     suspend fun getLoggedInUser(): Authentication?
     suspend fun updateServer(authentication: Authentication, force: Boolean): Authentication
     suspend fun checkConnection(authentication: Authentication): User?
@@ -66,7 +66,7 @@ class DefaultAuthenticationRepository @Inject constructor(
         return authenticationDAO.selected() != 0L
     }
 
-    private fun isEmulator(): Boolean {
+    override fun isEmulator(): Boolean {
         return (Build.FINGERPRINT.startsWith("generic")
                 || Build.FINGERPRINT.startsWith("unknown")
                 || Build.MODEL.contains("google_sdk")

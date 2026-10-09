@@ -107,6 +107,7 @@ class MainActivity : ComponentActivity() {
             val theme by viewModel.theme.collectAsStateWithLifecycle()
             val themeMobile by viewModel.themeMobile.collectAsStateWithLifecycle()
             val authentication by viewModel.authentication.collectAsStateWithLifecycle()
+            val isEmulator by viewModel.isEmulator.collectAsStateWithLifecycle()
 
             ConnectivityViewModel.Init(viewModel)
 
@@ -178,7 +179,7 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            if(!hasAuthentications && showDialog) {
+            if(!hasAuthentications && showDialog && !isEmulator) {
                 AuthenticationDialog(
                     onSelectedChange = {
                         viewModel.changeConnection()

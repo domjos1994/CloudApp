@@ -44,6 +44,10 @@ class WebDav(private val url: String, private val userName: String, private val 
     }
 
     fun getList(): List<Item> {
+        if(this.currentUrl.isEmpty()) {
+            return listOf()
+        }
+
         val items = mutableListOf<Item>()
         // build request
         val factory = DocumentBuilderFactory.newInstance()

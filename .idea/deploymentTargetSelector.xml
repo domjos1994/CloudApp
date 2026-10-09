@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-10-08T12:55:15.250842900Z">
+        <DropdownSelection timestamp="2026-10-09T04:58:10.871927400Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\JoasD\.android\avd\Small_Phone_4.avd" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\JoasD\.android\avd\Xiaomi_15T.avd" />
             </handle>
           </Target>
         </DropdownSelection>

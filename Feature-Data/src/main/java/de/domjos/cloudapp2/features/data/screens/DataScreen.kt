@@ -105,7 +105,7 @@ fun DataScreen(
     ConnectivityViewModel.Init(viewModel)
 
     LaunchedEffect(path, searchPath) {
-        if(searchPath != null) {
+        if(searchPath != null && searchPath != "") {
             viewModel.openFolder(searchPath)
         }
         onBreadCrumbChange(pathToHumanReadableText(path))

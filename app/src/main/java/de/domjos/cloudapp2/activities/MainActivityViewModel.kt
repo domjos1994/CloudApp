@@ -58,6 +58,8 @@ class MainActivityViewModel @Inject constructor(
         field = MutableStateFlow(false)
     val authentication: StateFlow<Authentication?>
         field = MutableStateFlow<Authentication?>(null)
+    val isEmulator: StateFlow<Boolean>
+        field = MutableStateFlow(authenticationRepository.isEmulator())
 
     fun insertIfExists() {
         viewModelScope.launch(Dispatchers.IO) {
