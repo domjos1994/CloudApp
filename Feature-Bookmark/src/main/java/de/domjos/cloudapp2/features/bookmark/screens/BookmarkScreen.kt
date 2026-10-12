@@ -129,7 +129,7 @@ fun BookmarkScreen(
         },
         isEmpty = {viewModel.isEmpty()},
         onBack = {
-            viewModel.back()
+            viewModel.back(it)
         },
         onSaveFolder = { folder: Folder ->
             viewModel.insertOrUpdateFolder(folder)
@@ -184,7 +184,7 @@ fun BookmarkScreen(
     groups: List<String>,
     onSelect: (Folder?, String) -> Unit,
     isEmpty: () -> Boolean,
-    onBack: () -> Unit,
+    onBack: (selectFolder: (Folder?) -> Unit) -> Unit,
     onSaveFolder: (Folder) -> Unit,
     onDeleteFolder: (Folder) -> Unit,
     onSaveBookmark: (Bookmark) -> Unit,
@@ -255,7 +255,9 @@ fun BookmarkScreen(
                     onDeleteBookmark(currentBookmark.value!!)
                 } else {
                     onDeleteFolder(selectedFolder.value!!)
-                    onBack()
+                    onBack {
+                        currentFolder.value = it
+                    }
                 }
             },
             foregroundColor = colorForeground,
@@ -286,7 +288,9 @@ fun BookmarkScreen(
                                 action = {
                                     searchId = 0
                                     if (!isEmpty()) {
-                                        onBack()
+                                        onBack {
+                                            currentFolder.value = it
+                                        }
                                     }
                                     true
                                 },

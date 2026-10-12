@@ -74,13 +74,16 @@ class BookmarkViewModel @Inject constructor(
         }
     }
 
-    fun back() {
+    fun back(selectFolder: (Folder?) -> Unit) {
         if(lastFolders.isNotEmpty()) {
             lastFolders.pop()
             if(lastFolders.isEmpty()) {
                 getFolders(null)
+                selectFolder(null)
             } else {
-                getFolders(lastFolders.pop())
+                val f = lastFolders.pop()
+                getFolders(f)
+                selectFolder(f)
             }
         }
     }
