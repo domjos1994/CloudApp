@@ -298,7 +298,7 @@ fun ToDoList(
                     default = false,
                     action = { l ->
                         searchId = 0
-                        val item = items.find { l.id == "${it.id}${it.groupId}" }
+                        val item = items.find { l.id == "${it.id}:${it.groupId}" }
                         if (item != null) {
                             onClick(item)
                         }
@@ -311,7 +311,7 @@ fun ToDoList(
                     default = false,
                     action = { l ->
                         searchId = 0
-                        val item = items.find { l.id == "${it.id}${it.groupId}" }
+                        val item = items.find { l.id == "${it.id}:${it.groupId}" }
                         if (item != null) {
                             onDelete(item)
                         }
