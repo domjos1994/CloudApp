@@ -61,11 +61,11 @@ class MainActivityViewModel @Inject constructor(
     val isEmulator: StateFlow<Boolean>
         field = MutableStateFlow(authenticationRepository.isEmulator())
 
-    fun insertIfExists() {
+    fun insertIfExists(onSelectedChange: (Authentication) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
 
-                authenticationRepository.createDebugAccountsIfInEmulatorAndNotExists()
+                authenticationRepository.createDebugAccountsIfInEmulatorAndNotExists(onSelectedChange)
 
             } catch (ex: Exception) {
                 super.printException(ex, authentication)

@@ -59,7 +59,7 @@ buildscript {
         set("compose_version", "1.5.8")
         set("version", 52)
         set("version_name", "1.2.3-Beta.5")
-        set("minify", true)
+        set("minify", false)
         set("default_nc", "nextcloud33")
     }
 }

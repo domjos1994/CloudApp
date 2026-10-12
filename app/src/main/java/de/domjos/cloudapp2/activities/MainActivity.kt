@@ -159,7 +159,11 @@ class MainActivity : ComponentActivity() {
 
             var onSyncFinish by remember { mutableStateOf({}) }
             LaunchedEffect(true) {
-                viewModel.insertIfExists()
+                viewModel.insertIfExists {
+                    viewModel.changeConnection()
+                    hasAuthentications = viewModel.hasAuthentications()
+                    viewModel.init()
+                }
                 viewModel.initWorkers(context)
                 hasAuthentications = viewModel.hasAuthentications()
             }

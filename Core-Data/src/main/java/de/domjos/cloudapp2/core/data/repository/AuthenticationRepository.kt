@@ -37,7 +37,7 @@ interface AuthenticationRepository {
     suspend fun getCapabilities(authentication: Authentication?): Data?
     fun hasAuthentications(): Boolean
 
-    suspend fun createDebugAccountsIfInEmulatorAndNotExists()
+    suspend fun createDebugAccountsIfInEmulatorAndNotExists(onSelectedChange: (Authentication) -> Unit)
 }
 
 class DefaultAuthenticationRepository @Inject constructor(
@@ -86,7 +86,7 @@ class DefaultAuthenticationRepository @Inject constructor(
                 || Build.PRODUCT.contains("simulator"))
     }
 
-    override suspend fun createDebugAccountsIfInEmulatorAndNotExists() {
+    override suspend fun createDebugAccountsIfInEmulatorAndNotExists(onSelectedChange: (Authentication) -> Unit) {
         if(this.isEmulator()) {
             for(i in 32..35) {
                 val url = BuildConfig.url.replace(BuildConfig.version, "n$i")
@@ -97,7 +97,7 @@ class DefaultAuthenticationRepository @Inject constructor(
                     .count { it.url == url } != 0
                 if(!exists) {
                     try {
-                        val tmp = Authentication(
+                        var tmp = Authentication(
                             id = 0,
                             title = "n$i ${BuildConfig.username}",
                             url = url,
@@ -107,7 +107,13 @@ class DefaultAuthenticationRepository @Inject constructor(
                             thumbNail = null,
                             selected = i==selectedCloud
                         )
-                        this.authenticationDAO.insertAuthentication(tmp)
+                        tmp.id = this.authenticationDAO.insertAuthentication(tmp)
+
+                        if(i == selectedCloud) {
+                            tmp = this.updateServer(tmp, true)
+                            this.authenticationDAO.updateAuthentication(tmp)
+                            onSelectedChange(tmp)
+                        }
 
                         this.authenticationDAO.insertAuthentication(tmp.copy(
                             title = "n$i ${BuildConfig.username2}",

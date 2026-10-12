@@ -424,6 +424,7 @@ class CalendarSyncRepository @Inject constructor(
                             else -> {}
                         }
                     } catch (ex: Exception) {
+                        Log.e("CalendarSync", "Fehler bei State $key: ${ex.message}", ex)
                         onError(ex)
                     }
                 }
