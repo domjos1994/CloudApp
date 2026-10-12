@@ -341,8 +341,14 @@ fun CloudAppNavHost(
         composable(
             route = "${Screen.ExportScreen.id}?extension={extension}&type={type}",
             arguments = listOf(
-                navArgument("extension") { type = NavType.StringType },
-                navArgument("type") { type = NavType.StringType }
+                navArgument("extension") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+                navArgument("type") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }
             )
         ) { stack ->
             val extension = stack.arguments?.getString("extension")
