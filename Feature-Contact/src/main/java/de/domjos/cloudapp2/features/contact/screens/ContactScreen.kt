@@ -69,7 +69,6 @@ fun ContactScreen(
     val context = LocalContext.current
     val contacts by viewModel.contacts.collectAsStateWithLifecycle()
     val groups by viewModel.groups.collectAsStateWithLifecycle()
-    val canInsert by viewModel.canInsert.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
 
@@ -93,7 +92,6 @@ fun ContactScreen(
         groups = groups,
         hasAuths = viewModel.hasAuthentications(),
         toAuths = toAuths,
-        canInsert = canInsert,
         onSelectedGroup = { group: Group? ->
             viewModel.selectGroup(group)
         },
@@ -129,7 +127,6 @@ fun ContactScreen(
     groups: Map<Long, Group>,
     hasAuths: Boolean,
     toAuths: () -> Unit,
-    canInsert: Boolean,
     onSelectedGroup: (Group?) -> Unit,
     onSave: (Contact) -> Unit,
     onDelete: (Contact) -> Unit,
@@ -142,18 +139,18 @@ fun ContactScreen(
     toExport: () -> Unit
 ) {
 
-    val showDialog = remember { mutableStateOf(false) }
+    var showDialog by remember { mutableStateOf(false) }
     var contact by remember { mutableStateOf<Contact?>(null) }
-    val showDeleteDialog = remember { mutableStateOf(false) }
-    val currentGroup = remember { mutableStateOf<Group?>(null) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var currentGroup by remember { mutableStateOf<Group?>(null) }
 
-    LaunchedEffect(currentGroup.value, canInsert) {
-        onSelectedGroup(currentGroup.value)
+    LaunchedEffect(currentGroup) {
+        onSelectedGroup(currentGroup)
     }
 
-    if(showDeleteDialog.value) {
+    if(showDeleteDialog) {
         CADeleteDialog(
-            onShowDialog = { showDeleteDialog.value = it },
+            onShowDialog = { showDeleteDialog = it },
             deleteAction = {
                 onDelete(contact!!)
                 contact = null
@@ -163,21 +160,21 @@ fun ContactScreen(
         )
     }
 
-    if(showDialog.value) {
+    if(showDialog) {
         ContactDialog(
             contact = contact,
             setShowDialog = {
-                showDialog.value = it
+                showDialog = it
             },
             onSave = onSave,
             onDelete = {
                 contact = it
-                showDeleteDialog.value = true
+                showDeleteDialog = true
             },
             colorForeground = colorForeground,
             colorBackground = colorBackground,
             groups = groups.values.toList(),
-            currentGroup = currentGroup.value
+            currentGroup = currentGroup
         )
     }
 
@@ -186,16 +183,16 @@ fun ContactScreen(
         if(title.isNotEmpty()) {
             filters[title] = { isFiltered, updateFilter ->
                 CAFilterElement(
-                    selectedFilter = currentGroup.value?.label ?: "",
+                    selectedFilter = currentGroup?.label ?: "",
                     count = count,
                     title = title,
                     colorForeground = colorForeground,
                     isFiltered = isFiltered,
                     updateFilter = { f ->
-                        if(f.isNotEmpty()) {
-                            currentGroup.value = groups.values.find { it.label == f }
+                        currentGroup = if(f.isNotEmpty()) {
+                            groups.values.find { it.label == f }
                         } else {
-                            currentGroup.value = null
+                            null
                         }
                         updateFilter(f)
                     }
@@ -226,13 +223,13 @@ fun ContactScreen(
             Column {
                 val context = LocalContext.current
                 if(hasAuths) {
-                    key(contacts, currentGroup) {
+                    key(currentGroup) {
                         CAListView(
                             items = contacts,
                             colorBackground = colorBackground,
                             colorForeground = colorForeground,
                             onLoadList = {},
-                            initialFilter = currentGroup.value?.name ?: "",
+                            initialFilter = currentGroup?.name ?: "",
                             filters = filters,
                             config = CAListViewConfig(customFilter = true),
                             onLoadDetails = { element ->
@@ -258,7 +255,7 @@ fun ContactScreen(
                                     icon = Icons.Default.Add,
                                     action = {
                                         contact = null
-                                        showDialog.value = true
+                                        showDialog = true
                                         true
                                     },
                                     default = false
@@ -287,7 +284,7 @@ fun ContactScreen(
                                     },
                                     visible = { item ->
                                         val c = contacts.find { it.id == item.id }
-                                        (c?.data as Contact).contactToChat
+                                        c?.data != null && (c.data as Contact).contactToChat
                                     }
                                 ),
                                 CAActionItem(
@@ -337,7 +334,7 @@ fun ContactScreen(
                                         val c = contacts.find { it.id == item.id }
                                         if (c != null) {
                                             contact = (c.data as Contact)
-                                            showDialog.value = true
+                                            showDialog = true
                                             true
                                         } else {
                                             false
@@ -345,7 +342,9 @@ fun ContactScreen(
                                     },
                                     visible = { item ->
                                         val c = contacts.find { it.id == item.id }
-                                        val book = groups.values.find { it.id == (c?.data as Contact).groupId }
+                                        val book = groups.values.find {
+                                            return@find c?.data != null && it.id == (c.data as Contact).groupId
+                                        }
                                         book?.writeContent == 1
                                     }
                                 ),
@@ -356,7 +355,7 @@ fun ContactScreen(
                                         val c = contacts.find { it.id == item.id }
                                         if (c != null) {
                                             contact = c.data as Contact
-                                            showDeleteDialog.value = true
+                                            showDeleteDialog = true
                                             true
                                         } else {
                                             false
@@ -364,7 +363,9 @@ fun ContactScreen(
                                     },
                                     visible = { item ->
                                         val c = contacts.find { it.id == item.id }
-                                        val book = groups.values.find { it.id == (c?.data as Contact).groupId }
+                                        val book = groups.values.find {
+                                            return@find c?.data != null && it.id == (c.data as Contact).groupId
+                                        }
                                         book?.writeContent == 1
                                     }
                                 )
@@ -422,7 +423,6 @@ fun ContactScreenPreview() {
             hasAuths = true,
             toAuths = {},
             searchId = -1L,
-            canInsert = true,
             onSelectedGroup = {},
             onSave = {},
             onDelete = {},

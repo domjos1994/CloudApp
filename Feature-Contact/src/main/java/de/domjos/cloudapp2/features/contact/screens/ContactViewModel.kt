@@ -46,7 +46,6 @@ class ContactViewModel @Inject constructor(
     fun getGroups() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                loading.value = true
                 val lst = LinkedHashMap<Long, Group>()
                 contactRepository.loadGroups().forEach {
                     lst[it.id] = it
@@ -54,8 +53,6 @@ class ContactViewModel @Inject constructor(
                 groups.value = lst
             } catch (ex: Exception) {
                 printException(ex, this)
-            } finally {
-                loading.value = false
             }
         }
     }
@@ -71,8 +68,6 @@ class ContactViewModel @Inject constructor(
                 loadAddresses()
             } catch (ex: Exception) {
                 printException(ex, this)
-            } finally {
-                loading.value = false
             }
         }
     }
