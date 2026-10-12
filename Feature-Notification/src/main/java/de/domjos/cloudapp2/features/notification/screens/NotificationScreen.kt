@@ -159,115 +159,111 @@ fun NotificationScreen(
             Column {
                 if(hasAuthentications) {
                     key(items) {
-                        if (items.isEmpty()) {
-                            CANoEntryItem(colorForeground, colorBackground)
-                        } else {
-                            CAListView(
-                                items = items,
-                                loading = loading,
-                                onLoadList = {},
-                                detailsPane = null,
-                                onLoadDetails = {
-                                    if (appNotifications.find { i -> i.notification?.notificationId.toString() == it.id } != null) {
-                                        appNotifications.find { i -> i.notification?.notificationId.toString() == it.id }!!
-                                    } else {
-                                        serverNotifications.find { i -> i.notification?.notificationId.toString() == it.id }!!
-                                    }
+                        CAListView(
+                            items = items,
+                            loading = loading,
+                            onLoadList = {},
+                            detailsPane = null,
+                            onLoadDetails = {
+                                if (appNotifications.find { i -> i.notification?.notificationId.toString() == it.id } != null) {
+                                    appNotifications.find { i -> i.notification?.notificationId.toString() == it.id }!!
+                                } else {
+                                    serverNotifications.find { i -> i.notification?.notificationId.toString() == it.id }!!
+                                }
+                            },
+                            colorBackground = colorBackground,
+                            colorForeground = colorForeground,
+                            filters = mapOf(
+                                "app" to { isFilterActive, onUpdateFilter ->
+                                    CAFilterElement(
+                                        selectedFilter = when (notificationFilter) {
+                                            NotificationFilter.ALL, NotificationFilter.APP -> {
+                                                resApp
+                                            }
+
+                                            else -> ""
+                                        },
+                                        count = appNotifications.count(),
+                                        title = resApp,
+                                        colorForeground = colorForeground,
+                                        updateFilter = {
+                                            onUpdateFilter(it)
+                                            when (notificationFilter) {
+                                                NotificationFilter.ALL -> {
+                                                    if (it.isEmpty()) {
+                                                        onUpdate(NotificationFilter.SERVER)
+                                                    }
+                                                }
+
+                                                NotificationFilter.APP -> {
+                                                    if (it.isEmpty()) {
+                                                        onUpdate(NotificationFilter.NONE)
+                                                    }
+                                                }
+
+                                                NotificationFilter.SERVER -> {
+                                                    if (it.isNotEmpty()) {
+                                                        onUpdate(NotificationFilter.ALL)
+                                                    }
+                                                }
+
+                                                else -> {
+                                                    if (it.isNotEmpty()) {
+                                                        onUpdate(NotificationFilter.APP)
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        isFiltered = isFilterActive
+                                    )
                                 },
-                                colorBackground = colorBackground,
-                                colorForeground = colorForeground,
-                                filters = mapOf(
-                                    "app" to { isFilterActive, onUpdateFilter ->
-                                        CAFilterElement(
-                                            selectedFilter = when (notificationFilter) {
-                                                NotificationFilter.ALL, NotificationFilter.APP -> {
-                                                    resApp
-                                                }
+                                "server" to { isFilterActive, onUpdateFilter ->
+                                    CAFilterElement(
+                                        selectedFilter = when (notificationFilter) {
+                                            NotificationFilter.ALL, NotificationFilter.SERVER -> {
+                                                resServer
+                                            }
 
-                                                else -> ""
-                                            },
-                                            count = appNotifications.count(),
-                                            title = resApp,
-                                            colorForeground = colorForeground,
-                                            updateFilter = {
-                                                onUpdateFilter(it)
-                                                when (notificationFilter) {
-                                                    NotificationFilter.ALL -> {
-                                                        if (it.isEmpty()) {
-                                                            onUpdate(NotificationFilter.SERVER)
-                                                        }
-                                                    }
-
-                                                    NotificationFilter.APP -> {
-                                                        if (it.isEmpty()) {
-                                                            onUpdate(NotificationFilter.NONE)
-                                                        }
-                                                    }
-
-                                                    NotificationFilter.SERVER -> {
-                                                        if (it.isNotEmpty()) {
-                                                            onUpdate(NotificationFilter.ALL)
-                                                        }
-                                                    }
-
-                                                    else -> {
-                                                        if (it.isNotEmpty()) {
-                                                            onUpdate(NotificationFilter.APP)
-                                                        }
+                                            else -> ""
+                                        },
+                                        count = serverNotifications.count(),
+                                        title = resServer,
+                                        colorForeground = colorForeground,
+                                        updateFilter = {
+                                            onUpdateFilter(it)
+                                            when (notificationFilter) {
+                                                NotificationFilter.ALL -> {
+                                                    if (it.isEmpty()) {
+                                                        onUpdate(NotificationFilter.APP)
                                                     }
                                                 }
-                                            },
-                                            isFiltered = isFilterActive
-                                        )
-                                    },
-                                    "server" to { isFilterActive, onUpdateFilter ->
-                                        CAFilterElement(
-                                            selectedFilter = when (notificationFilter) {
-                                                NotificationFilter.ALL, NotificationFilter.SERVER -> {
-                                                    resServer
-                                                }
 
-                                                else -> ""
-                                            },
-                                            count = serverNotifications.count(),
-                                            title = resServer,
-                                            colorForeground = colorForeground,
-                                            updateFilter = {
-                                                onUpdateFilter(it)
-                                                when (notificationFilter) {
-                                                    NotificationFilter.ALL -> {
-                                                        if (it.isEmpty()) {
-                                                            onUpdate(NotificationFilter.APP)
-                                                        }
-                                                    }
-
-                                                    NotificationFilter.APP -> {
-                                                        if (it.isNotEmpty()) {
-                                                            onUpdate(NotificationFilter.ALL)
-                                                        }
-                                                    }
-
-                                                    NotificationFilter.SERVER -> {
-                                                        if (it.isEmpty()) {
-                                                            onUpdate(NotificationFilter.NONE)
-                                                        }
-                                                    }
-
-                                                    else -> {
-                                                        if (it.isNotEmpty()) {
-                                                            onUpdate(NotificationFilter.SERVER)
-                                                        }
+                                                NotificationFilter.APP -> {
+                                                    if (it.isNotEmpty()) {
+                                                        onUpdate(NotificationFilter.ALL)
                                                     }
                                                 }
-                                            },
-                                            isFiltered = isFilterActive
-                                        )
-                                    }
-                                ),
-                                initialFilter = if (notificationFilter == NotificationFilter.ALL) "" else notificationFilter.name,
-                                config = CAListViewConfig(customFilter = true)
-                            )
-                        }
+
+                                                NotificationFilter.SERVER -> {
+                                                    if (it.isEmpty()) {
+                                                        onUpdate(NotificationFilter.NONE)
+                                                    }
+                                                }
+
+                                                else -> {
+                                                    if (it.isNotEmpty()) {
+                                                        onUpdate(NotificationFilter.SERVER)
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        isFiltered = isFilterActive
+                                    )
+                                }
+                            ),
+                            initialFilter = if (notificationFilter == NotificationFilter.ALL) "" else notificationFilter.name,
+                            config = CAListViewConfig(customFilter = true)
+                        )
                     }
                 } else {
                     CANoAuthenticationItem(colorForeground, colorBackground, toAuths)

@@ -331,7 +331,7 @@ private fun SearchDialog(
                                             Bookmark::class.simpleName -> nacController.navigate("${Screen.BookmarkScreen.id}?id=${item.id}")
                                             ToDoItem::class.simpleName -> nacController.navigate("${Screen.ToDoScreen.id}?id=${item.id}")
                                             Item::class.simpleName -> nacController.navigate("${Screen.DataScreen.id}?path=${item.description}")
-                                            Room::class.simpleName -> nacController.navigate("${Screen.ChatScreen.id}/0/${item.data}")
+                                            Room::class.simpleName -> nacController.navigate("${Screen.ChatScreen.id}/${item.data ?: ""}")
                                         }
                                     }
                                     onDismiss()
