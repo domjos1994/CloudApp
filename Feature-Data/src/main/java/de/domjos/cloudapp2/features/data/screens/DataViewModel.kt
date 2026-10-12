@@ -37,15 +37,15 @@ class DataViewModel @Inject constructor(
     private val fileSystemRepository: FileSystemRepository,
     private val settings: Settings
 ) : ConnectivityViewModel() {
-    private val _path = MutableStateFlow("")
-    private val _items = MutableStateFlow(listOf<Item>())
-    val items: StateFlow<List<Item>> get() = _items
-    private val _item = MutableStateFlow<Item?>(null)
-    val item: StateFlow<Item?> get() = _item
-    val path: StateFlow<String> get() = _path
+    val items: StateFlow<List<Item>>
+        field = MutableStateFlow(listOf<Item>())
+    val item: StateFlow<Item?>
+        field = MutableStateFlow<Item?>(null)
+    val path: StateFlow<String>
+        field = MutableStateFlow("")
 
-    private val _loading = MutableStateFlow(false)
-    val loading: StateFlow<Boolean> get() = _loading
+    val loading: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
     override fun init() {
         reload()
@@ -54,7 +54,7 @@ class DataViewModel @Inject constructor(
     fun reload(onFinish: () -> Unit = {}) {
         viewModelScope.launch {
             try {
-                _loading.value = true
+                loading.value = true
 
                 val result = withContext(Dispatchers.IO) {
                     dataRepository.setNull()
@@ -68,12 +68,12 @@ class DataViewModel @Inject constructor(
                     list.toList()
                 }
 
-                _items.value = result.toList()
-                _path.value = dataRepository.path
+                items.value = result.toList()
+                path.value = dataRepository.path
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
                 onFinish()
             }
         }
@@ -81,13 +81,13 @@ class DataViewModel @Inject constructor(
 
     fun exists(item: Item, isLoading: Boolean = false): Boolean {
         return try {
-            if(!isLoading) _loading.value = true
+            if(!isLoading) loading.value = true
             fileSystemRepository.exists(item.path.replace(" ", "_"), !item.directory)
         } catch (ex: Exception) {
             printException(ex, this)
             false
         } finally {
-            if(!isLoading) _loading.value = false
+            if(!isLoading) loading.value = false
         }
     }
 
@@ -98,14 +98,14 @@ class DataViewModel @Inject constructor(
     fun openFolder(path: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 dataRepository.openFolder(path)
-                _items.value = dataRepository.getList(isConnected())
-                _path.value = dataRepository.path
+                items.value = dataRepository.getList(isConnected())
+                this@DataViewModel.path.value = dataRepository.path
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -113,16 +113,16 @@ class DataViewModel @Inject constructor(
     fun openElement(item: Item, onFinish: (String) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
-                _item.value = item
+                loading.value = true
                 if(item.directory) {
+                    this@DataViewModel.item.value = item
                     if(item.name == "..") {
                         dataRepository.back(onFinish =  { onFinish(dataRepository.path) }, isConnected())
                     } else {
                         dataRepository.openFolder(item, isConnected()) { onFinish(dataRepository.path) }
                     }
-                    _items.value = dataRepository.getList(isConnected())
-                    _path.value = dataRepository.path
+                    items.value = dataRepository.getList(isConnected())
+                    path.value = dataRepository.path
                 } else {
                     val dir = fileSystemRepository.getAbsolutePath(dataRepository.path.ifEmpty { "/" }.replace(fileSystemRepository.parentPath(), ""), true)
                     if(!exists(item, true) || size(item) == 0L) {
@@ -136,7 +136,7 @@ class DataViewModel @Inject constructor(
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -144,7 +144,7 @@ class DataViewModel @Inject constructor(
     fun downloadFiles(items: List<Item>) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 items.forEach { item ->
                     if(!item.directory) {
                         val dir = fileSystemRepository.getAbsolutePath(dataRepository.path, true)
@@ -159,7 +159,7 @@ class DataViewModel @Inject constructor(
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -167,12 +167,12 @@ class DataViewModel @Inject constructor(
     fun loadElement(path: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 fileSystemRepository.openFile(path)
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -180,14 +180,14 @@ class DataViewModel @Inject constructor(
     fun copyOrMove(item: Item, copy: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 dataRepository.copyOrMove(item, copy)
-                _items.value = dataRepository.getList(isConnected())
-                _path.value = dataRepository.path
+                items.value = dataRepository.getList(isConnected())
+                path.value = dataRepository.path
             } catch (ex: Exception) {
                 printException(ex, R.string.data_element_cut_error, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -195,14 +195,14 @@ class DataViewModel @Inject constructor(
     fun createOrUpdateFolder(item: Item?, name: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 dataRepository.createOrUpdateFolder(item, name)
-                _items.value = dataRepository.getList(isConnected())
-                _path.value = dataRepository.path
+                items.value = dataRepository.getList(isConnected())
+                path.value = dataRepository.path
             } catch (ex: Exception) {
                 printException(ex, R.string.data_element_add_error, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -211,14 +211,14 @@ class DataViewModel @Inject constructor(
     fun deleteFolder(item: Item) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 dataRepository.delete(item)
-                _items.value = dataRepository.getList(isConnected())
-                _path.value = dataRepository.path
+                items.value = dataRepository.getList(isConnected())
+                path.value = dataRepository.path
             } catch (ex: Exception) {
                 printException(ex, R.string.data_element_delete_error, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -226,14 +226,14 @@ class DataViewModel @Inject constructor(
     fun createFile(name: String, stream: InputStream) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 dataRepository.createFile(name, stream)
-                _items.value = dataRepository.getList(isConnected())
-                _path.value = dataRepository.path
+                items.value = dataRepository.getList(isConnected())
+                path.value = dataRepository.path
             } catch (ex: Exception) {
                 printException(ex, R.string.data_element_add_error, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -250,7 +250,7 @@ class DataViewModel @Inject constructor(
     fun insertShare(share: InsertShare, onFinish: (Share?) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 dataRepository.insertShare(share).collect { share ->
                     if(share != null) {
                         onFinish(dataRepository.toDavShare(share))
@@ -258,13 +258,13 @@ class DataViewModel @Inject constructor(
                             printMessage(R.string.data_shared_copied, this@DataViewModel)
                         }
                     }
-                    _items.value = dataRepository.getList(isConnected())
-                    _path.value = dataRepository.path
+                    items.value = dataRepository.getList(isConnected())
+                    path.value = dataRepository.path
                 }
             } catch (ex: Exception) {
                 printException(ex, R.string.data_element_add_error, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
