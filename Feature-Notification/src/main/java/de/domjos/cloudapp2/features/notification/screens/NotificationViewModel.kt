@@ -149,7 +149,7 @@ class NotificationViewModel @Inject constructor(
                             description = description,
                             imageBitmap = null,
                             icon = null,
-                            img = {Icon(imageVector = Icons.Filled.AccountCircle, contentDescription = description)},
+                            img = {color -> Icon(imageVector = Icons.Filled.AccountCircle, contentDescription = description, tint = color)},
                             route = "contacts?id=${it.id}"
                         ))
                     }
@@ -163,7 +163,7 @@ class NotificationViewModel @Inject constructor(
                             description = description,
                             imageBitmap = null,
                             icon = null,
-                            img = {Icon(imageVector = Icons.Filled.CheckCircle, contentDescription = description)},
+                            img = {color -> Icon(imageVector = Icons.Filled.CheckCircle, contentDescription = description, tint = color)},
                             route = "tasks?id=${it.id}"
                         ))
                     }
