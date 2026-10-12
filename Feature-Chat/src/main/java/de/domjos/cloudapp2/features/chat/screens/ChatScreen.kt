@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -160,7 +161,8 @@ fun ChatScreen(
                     factory = { context ->
                         EmojiPickerView(context).apply {
                             setOnEmojiPickedListener { emojiViewItem ->
-                                msg = TextFieldValue(msg.text + emojiViewItem.emoji)
+                                val value = msg.text + emojiViewItem.emoji
+                                msg = TextFieldValue(value, selection = TextRange(value.length))
                                 showEmojiPicker = false
                             }
                         }
