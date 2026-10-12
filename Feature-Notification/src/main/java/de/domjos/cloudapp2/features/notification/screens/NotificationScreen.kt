@@ -49,7 +49,6 @@ import de.domjos.cloudapp2.core.ui.extensions.frontend
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.core.ui.model.CAActionItem
 import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
-import de.domjos.cloudapp2.core.ui.views.CANoEntryItem
 import de.domjos.cloudapp2.features.notification.model.NotificationFilter
 import de.domjos.cloudapp2.features.notification.model.NotificationItem
 import java.util.UUID
@@ -131,7 +130,9 @@ fun NotificationScreen(
                 chatIcon = chatIcon,
                 toRoute = toRoute
             )
-        }.toMutableList().filter { searchId == -1L || "$searchId" == it.id }
+        }.toMutableList().filter {
+            searchId == -1L || "$searchId" == it.id
+        }
         val serverItems = serverNotifications.map {
             convertNotificationToListItem(
                 notification = it,
@@ -144,7 +145,9 @@ fun NotificationScreen(
                 chatIcon = chatIcon,
                 toRoute = toRoute
             )
-        }.filter { searchId == -1L || "$searchId" == it.id }
+        }.filter {
+            searchId == -1L || "$searchId" == it.id
+        }
 
         LaunchedEffect(notificationFilter, appNotifications, serverNotifications) {
             items = when(notificationFilter) {

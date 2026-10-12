@@ -166,7 +166,7 @@ class DefaultSearchRepository @Inject constructor(
         return this.search(search, "subject", listOf("subject", "message", "app", "datetime", "user"), items)
             .map {
                 SearchableItem(
-                    id = it.id,
+                    id = it.notificationId,
                     type = Notification::class.simpleName ?: "",
                     isDeleted = false,
                     title = it.message,
