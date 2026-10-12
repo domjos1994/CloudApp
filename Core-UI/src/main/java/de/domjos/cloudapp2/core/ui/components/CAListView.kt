@@ -42,6 +42,7 @@ import androidx.compose.material3.FloatingToolbarDefaults.floatingToolbarVertica
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.AnimatedPane
@@ -369,8 +370,11 @@ private fun ListView(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Back Button
-                    IconButton(onClick = { updateState(page - 1, order) }, enabled = page > 1) {
-                        Icon(Icons.AutoMirrored.Default.ArrowBack, "Back", tint = colorForeground)
+                    IconButton(
+                        onClick = { updateState(page - 1, order) },
+                        enabled = page > 1,
+                        colors = IconButtonDefaults.iconButtonColors(contentColor = colorForeground)) {
+                        Icon(Icons.AutoMirrored.Default.ArrowBack, "Back")
                     }
 
                     // Sort Logic
@@ -423,8 +427,11 @@ private fun ListView(
                     }
 
                     // Next Button
-                    IconButton(onClick = { updateState(page + 1, order) }, enabled = page < maxPage) {
-                        Icon(Icons.AutoMirrored.Default.ArrowForward, "Forward", tint = colorForeground)
+                    IconButton(
+                        onClick = { updateState(page + 1, order) },
+                        enabled = page < maxPage,
+                        colors = IconButtonDefaults.iconButtonColors(contentColor = colorForeground)) {
+                        Icon(Icons.AutoMirrored.Default.ArrowForward, "Forward")
                     }
                 }
             }
