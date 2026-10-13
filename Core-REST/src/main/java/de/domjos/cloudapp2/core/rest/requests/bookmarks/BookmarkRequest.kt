@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.core.rest.requests.bookmarks
 
+import android.content.Context
 import de.domjos.cloudapp2.core.rest.RESTException
 import de.domjos.cloudapp2.core.rest.model.bookmarks.Bookmark
 import de.domjos.cloudapp2.core.rest.model.bookmarks.StatusOptionalSingleResponse
@@ -16,6 +17,7 @@ import de.domjos.cloudapp2.core.db.model.Authentication
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
+import java.io.File
 import java.net.URLEncoder
 
 /**
@@ -31,7 +33,10 @@ import java.net.URLEncoder
  * @see getBookmarkFavicon Get the Favicon of a Bookmark
  * @see clickBookmark Click a Bookmark
  */
-class BookmarkRequest(authentication: Authentication?) : BasicRequest(authentication, "/index.php/apps/bookmarks/public/rest/v2/") {
+class BookmarkRequest(
+    context: Context,
+    authentication: Authentication?
+) : BasicRequest(authentication, "/index.php/apps/bookmarks/public/rest/v2/", File(context.cacheDir, "bookmarks${authentication?.id}")) {
     private val exApi = "No API-Key provided"
     private val exApiMessage = "Please provide an API-Key for the Preview: ${authentication?.url}/settings/admin/bookmarks"
 
@@ -44,7 +49,7 @@ class BookmarkRequest(authentication: Authentication?) : BasicRequest(authentica
     fun getBookmarks(): Flow<List<Bookmark>> {
 
         // send request
-        val request = buildRequest("bookmark", "get", null)
+        val request = buildRequest("bookmark", "get", null, useCache = true)
 
         return flow {
             if(request != null) {

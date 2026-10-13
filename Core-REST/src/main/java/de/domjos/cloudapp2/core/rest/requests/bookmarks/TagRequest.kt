@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.core.rest.requests.bookmarks
 
+import android.content.Context
 import de.domjos.cloudapp2.core.rest.RESTException
 import de.domjos.cloudapp2.core.rest.model.bookmarks.StatusOptionalResponse
 import de.domjos.cloudapp2.core.rest.base.BasicRequest
@@ -13,6 +14,7 @@ import de.domjos.cloudapp2.core.db.model.Authentication
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
+import java.io.File
 
 /**
  * Request for the API of the Bookmarks-App
@@ -23,7 +25,10 @@ import kotlinx.coroutines.flow.flow
  * @see renameTag rename a tag
  * @see deleteTag delete a tag
  */
-class TagRequest(authentication: Authentication?) : BasicRequest(authentication, "/index.php/apps/bookmarks/public/rest/v2/") {
+class TagRequest(
+    context: Context,
+    authentication: Authentication?
+) : BasicRequest(authentication, "/index.php/apps/bookmarks/public/rest/v2/", File(context.cacheDir, "tags")) {
 
     /**
      * Get all Tags

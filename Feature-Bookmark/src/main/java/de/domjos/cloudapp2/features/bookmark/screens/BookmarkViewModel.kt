@@ -110,6 +110,11 @@ class BookmarkViewModel @Inject constructor(
     fun getShares(folder: Folder) {
         viewModelScope.launch(Dispatchers.IO) {
             shares.value = bookmarkRepository.getShares(folder.restId, isConnected())
+            if(isConnected()) {
+                users.value = bookmarkRepository.getUsers()
+                groups.value = bookmarkRepository.getGroups()
+                getOrCreatePublicToken(folder)
+            }
         }
     }
 
@@ -118,6 +123,7 @@ class BookmarkViewModel @Inject constructor(
             try {
                 loading.value = true
                 token.value = null
+
                 if(folder != null) {
                     if(!lastFolders.contains(folder)) {
                         lastFolders.push(folder)
@@ -125,20 +131,16 @@ class BookmarkViewModel @Inject constructor(
                 } else {
                     lastFolders.clear()
                 }
-                if(folder == null) {
-                    folders.value = bookmarkRepository.getFolders(-1, isConnected())
-                    bookmarks.value = bookmarkRepository.getBookmarks(-1, isConnected())
-                } else {
-                    folders.value = bookmarkRepository.getFolders(folder.restId, isConnected())
-                    bookmarks.value = bookmarkRepository.getBookmarks(folder.restId, isConnected())
-                }
-                if(isConnected()) {
-                    users.value = bookmarkRepository.getUsers()
-                    groups.value = bookmarkRepository.getGroups()
-                    if(folder != null) {
-                        getOrCreatePublicToken(folder)
-                    }
-                }
+
+                val restId = folder?.restId ?: -1
+                val connected = isConnected()
+
+                val foldersDeferred = bookmarkRepository.getFolders(restId, connected)
+                val bookmarksDeferred = bookmarkRepository.getBookmarks(restId, connected)
+
+                folders.value = foldersDeferred
+                bookmarks.value = bookmarksDeferred
+
                 val mp = mutableMapOf<String, Int>()
                 bookmarkRepository.getTags().toSet().forEach { bm ->
                     mp[bm] = 0
@@ -150,20 +152,20 @@ class BookmarkViewModel @Inject constructor(
                         }
                     }
                 }
+
                 if(tag.isNotEmpty()) {
                     bookmarks.value = bookmarks.value.filter { it.tags.contains(tag) }
                 }
                 tags.value = mp
 
-                breadcrumb.value = ""
+                val sb = StringBuilder()
                 val it = lastFolders.elements()
                 while(it.hasMoreElements()) {
                     val elem = it.nextElement()
-                    breadcrumb.value += "/${elem.title}"
+                    sb.append("/").append(elem.title)
                 }
-                if(breadcrumb.value.isEmpty()) {
-                    breadcrumb.value = ""
-                }
+                breadcrumb.value = sb.toString()
+
             } catch (ex: Exception) {
                 printException(ex, folders)
             } finally {

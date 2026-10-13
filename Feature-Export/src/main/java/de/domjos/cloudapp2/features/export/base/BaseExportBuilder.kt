@@ -124,9 +124,9 @@ abstract class BaseExportBuilder(private val context: Context) : ExportBuilder {
         this.chatRequest = ChatRequest(auth)
         this.avatarRequest = AvatarRequest(context, auth)
         this.webDav = WebDav(auth?.url!!, auth.userName, auth.password)
-        this.bookmarkRequest = BookmarkRequest(auth)
-        this.folderRequest = FolderRequest(auth)
-        this.shareRequest = ShareRequest(auth)
+        this.bookmarkRequest = BookmarkRequest(context, auth)
+        this.folderRequest = FolderRequest(context, auth)
+        this.shareRequest = ShareRequest(context, auth)
     }
 
     protected fun writeFile(content: String) {

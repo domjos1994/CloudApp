@@ -12,6 +12,8 @@ import de.domjos.cloudapp2.core.rest.model.ocs.Meta
 import de.domjos.cloudapp2.core.db.model.Authentication
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import okhttp3.Cache
+import okhttp3.CacheControl
 import okhttp3.Credentials
 import okhttp3.Interceptor
 import okhttp3.MediaType
@@ -21,11 +23,13 @@ import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.minutes
 
 
-open class BasicRequest(authentication: Authentication?, urlPart: String) {
+open class BasicRequest(authentication: Authentication?, urlPart: String, private val cachFolder: File? = null) {
     private val jsonType: MediaType = "application/json".toMediaType()
     protected val errorTitle = "Error in Request"
 
@@ -40,7 +44,7 @@ open class BasicRequest(authentication: Authentication?, urlPart: String) {
 
     init {
         if(authentication!=null) {
-            this.client = createClient(authentication, 120L, 300L)
+            this.client = createClient(authentication, 120L, 300L, cachFolder)
             this.url = "${authentication.url}$urlPart"
         } else {
             this.client = OkHttpClient()
@@ -49,14 +53,19 @@ open class BasicRequest(authentication: Authentication?, urlPart: String) {
     }
 
     @Suppress("SameParameterValue")
-    protected fun createClient(authentication: Authentication, cTimeoutSeconds: Long, wTimeoutSeconds: Long): OkHttpClient {
-        return OkHttpClient.Builder()
+    protected fun createClient(authentication: Authentication, cTimeoutSeconds: Long, wTimeoutSeconds: Long, cachFolder: File? = null): OkHttpClient {
+        var builder = OkHttpClient.Builder()
             .addInterceptor(BasicAuthInterceptor(authentication.userName, authentication.password))
             .callTimeout(cTimeoutSeconds, TimeUnit.SECONDS)
             .readTimeout(cTimeoutSeconds, TimeUnit.SECONDS)
             .writeTimeout(wTimeoutSeconds, TimeUnit.SECONDS)
             .connectTimeout(cTimeoutSeconds, TimeUnit.SECONDS)
-            .build()
+
+        if(cachFolder != null) {
+            builder = builder.cache(Cache(cachFolder, 10 * 1024 * 1024))
+        }
+
+        return builder.build()
     }
 
     protected fun setError(ex: Throwable) {
@@ -64,7 +73,7 @@ open class BasicRequest(authentication: Authentication?, urlPart: String) {
         Log.e("REST-Exception", ex.message, ex)
     }
 
-    protected fun buildRequest(endPoint: String, method: String, body: String?, headers: Map<String, String> = mapOf()): Request? {
+    protected fun buildRequest(endPoint: String, method: String, body: String?, headers: Map<String, String> = mapOf(), useCache: Boolean = false): Request? {
         if(this.url != "") {
             val builder = if(method.lowercase()=="get") {
                 Request.Builder()
@@ -107,6 +116,14 @@ open class BasicRequest(authentication: Authentication?, urlPart: String) {
                 null
             }
             if(builder != null) {
+                if(this.cachFolder != null) {
+                    if(useCache) {
+                        builder.cacheControl(CacheControl.Builder().maxAge(5.minutes).build())
+                    } else {
+                        builder.cacheControl(CacheControl.Builder().noCache().build())
+                    }
+                }
+
                 headers.forEach { (key, value) ->  builder.addHeader(key, value)}
                 return builder.build()
             }

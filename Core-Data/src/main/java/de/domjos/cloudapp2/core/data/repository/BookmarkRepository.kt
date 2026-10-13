@@ -6,6 +6,8 @@
 
 package de.domjos.cloudapp2.core.data.repository
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import de.domjos.cloudapp2.core.data.model.bookmarks.Bookmark
 import de.domjos.cloudapp2.core.data.model.bookmarks.Folder
 import de.domjos.cloudapp2.core.data.model.bookmarks.Share
@@ -54,6 +56,8 @@ interface BookmarkRepository {
 }
 
 class DefaultBookmarkRepository @Inject constructor(
+    @ApplicationContext
+    private val context: Context,
     private val authenticationDAO: AuthenticationDAO,
     private val bookmarkDAO: BookmarkDAO
 ) : BookmarkRepository {
@@ -71,10 +75,10 @@ class DefaultBookmarkRepository @Inject constructor(
         authId = authentication?.id ?: 0L
         url = authentication?.url ?: ""
 
-        this.bookmarkRequest = BookmarkRequest(authentication)
-        this.folderRequest = FolderRequest(authentication)
-        this.tagRequest = TagRequest(authentication)
-        this.shareRequest = ShareRequest(authentication)
+        this.bookmarkRequest = BookmarkRequest(context, authentication)
+        this.folderRequest = FolderRequest(context, authentication)
+        this.tagRequest = TagRequest(context, authentication)
+        this.shareRequest = ShareRequest(context, authentication)
         this.autocompleteRequest = AutocompleteRequest(authentication)
     }
 
@@ -186,10 +190,10 @@ class DefaultBookmarkRepository @Inject constructor(
     override suspend fun changeAccount(authentication: Authentication) {
         authId = authentication.id
 
-        this.bookmarkRequest = BookmarkRequest(authentication)
-        this.folderRequest = FolderRequest(authentication)
-        this.tagRequest = TagRequest(authentication)
-        this.shareRequest = ShareRequest(authentication)
+        this.bookmarkRequest = BookmarkRequest(context, authentication)
+        this.folderRequest = FolderRequest(context, authentication)
+        this.tagRequest = TagRequest(context, authentication)
+        this.shareRequest = ShareRequest(context, authentication)
         this.autocompleteRequest = AutocompleteRequest(authentication, true)
     }
 
