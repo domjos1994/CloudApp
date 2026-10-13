@@ -236,11 +236,8 @@ fun EditDialog(
                 date = from,
                 onValueChange = {
                     from = it!!
-                    isFromValid = if(!wholeDay) {
-                        from.before(to)
-                    } else {
-                        true
-                    }
+                    isFromValid = wholeDay || from.before(to)
+                    isToValid = wholeDay || to.after(from)
                 },
                 modifier = Modifier.fillMaxWidth(),
                 label = {Text(stringResource(R.string.calendar_from))},
@@ -255,7 +252,8 @@ fun EditDialog(
                     date = to,
                     onValueChange = {
                         to = it!!
-                        isToValid = to.after(from)
+                        isFromValid = wholeDay || from.before(to)
+                        isToValid = wholeDay || to.after(from)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.calendar_to)) },
