@@ -51,7 +51,9 @@ fun CAAttachmentItem(event: CalendarEvent?, onChange: (ByteArray?, String?) -> U
         colorForeground = colorForeground,
         readonly = readOnly
     ) { img,path,_ ->
-        attachmentData = img!!
+        if(img != null) {
+            attachmentData = img
+        }
         attachmentPath = path
         onChange(attachmentData, attachmentPath)
     }
