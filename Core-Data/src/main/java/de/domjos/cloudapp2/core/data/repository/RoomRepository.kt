@@ -45,7 +45,7 @@ class DefaultRoomRepository @Inject constructor(
     override fun changeAccount(authentication: Authentication) {
         items = null
         request = RoomRequest(context, authentication)
-        autocompleteRequest = AutocompleteRequest(authentication)
+        autocompleteRequest = AutocompleteRequest(authentication, true)
         userRequest = UserRequest(authentication)
     }
 

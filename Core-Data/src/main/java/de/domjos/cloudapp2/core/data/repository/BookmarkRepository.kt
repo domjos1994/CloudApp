@@ -190,7 +190,7 @@ class DefaultBookmarkRepository @Inject constructor(
         this.folderRequest = FolderRequest(authentication)
         this.tagRequest = TagRequest(authentication)
         this.shareRequest = ShareRequest(authentication)
-        this.autocompleteRequest = AutocompleteRequest(authentication)
+        this.autocompleteRequest = AutocompleteRequest(authentication, true)
     }
 
     override suspend fun getTags(): List<String> {

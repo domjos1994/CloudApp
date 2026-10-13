@@ -67,7 +67,7 @@ class DefaultDataRepository @Inject constructor(
 
     override var users: MutableMap<String, Bitmap?> = mutableMapOf()
     private val autoRequest: AutocompleteRequest
-        get() = AutocompleteRequest(authenticationDAO.getSelectedItem())
+        get() = AutocompleteRequest(authenticationDAO.getSelectedItem(), true)
 
     override suspend fun init(connected: Boolean) {
         try {

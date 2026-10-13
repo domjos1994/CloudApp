@@ -62,14 +62,14 @@ class ShareRequest(authentication: Authentication?) : BasicRequest(authenticatio
                                 )
                             }
                         } else {
-                            throw RESTException(ex_t, response.code, response.message)
+                            throw RESTException(errorTitle, response.code, response.message)
                         }
                     }
                 } else {
-                    throw RESTException(ex_t, 501, "")
+                    throw RESTException(errorTitle, 501, "")
                 }
             } else {
-                throw RESTException(ex_t, 501, "")
+                throw RESTException(errorTitle, 501, "")
             }
         }.catch { ex ->
             setError(ex)
@@ -101,14 +101,14 @@ class ShareRequest(authentication: Authentication?) : BasicRequest(authenticatio
                         if(result.status != "error") {
                             emit(result.item)
                         } else {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             } else {
-                throw RESTException(ex_t, 501, "")
+                throw RESTException(errorTitle, 501, "")
             }
         }.catch { ex ->
             setError(ex)
@@ -150,14 +150,14 @@ class ShareRequest(authentication: Authentication?) : BasicRequest(authenticatio
                                 emit(result.item)
                             }
                         } else {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             } else {
-                throw RESTException(ex_t, 501, "")
+                throw RESTException(errorTitle, 501, "")
             }
         }.catch { ex ->
             setError(ex)
@@ -183,14 +183,14 @@ class ShareRequest(authentication: Authentication?) : BasicRequest(authenticatio
                         val result = json.decodeFromString<StatusOptionalSingleResponse<String>>(content)
 
                         if(result.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             } else {
-                throw RESTException(ex_t, 501, "")
+                throw RESTException(errorTitle, 501, "")
             }
         } catch (ex: Exception) {
             setError(ex)

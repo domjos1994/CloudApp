@@ -15,6 +15,7 @@ import de.domjos.cloudapp2.core.rest.model.shares.Types
 import de.domjos.cloudapp2.core.rest.requests.AutocompleteRequest
 import de.domjos.cloudapp2.core.rest.requests.chat.RoomRequest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import java.util.Date
 import javax.inject.Inject
 
@@ -44,11 +45,13 @@ class DefaultContactRepository @Inject constructor(
     } else {
         listOf()
     }
+    private var autocompleteRequest: AutocompleteRequest = AutocompleteRequest(authentication)
 
     override suspend fun changeAccount(authentication: Authentication) {
         this.authentication = authentication
         groups = null
         this.contacts = contactDAO.getAll(this.authentication!!.id)
+        this.autocompleteRequest = AutocompleteRequest(authentication, true)
     }
 
     companion object {
@@ -81,8 +84,7 @@ class DefaultContactRepository @Inject constructor(
     override suspend fun loadContacts(addressBook: Long): List<Contact> {
         this.addressBook = addressBook.toInt()
         val items = try {
-            val auto = AutocompleteRequest(authentication)
-            auto.getItem(Types.User, "").first()
+            autocompleteRequest.getUsers().firstOrNull() ?: listOf()
         } catch (_: Exception) {
             listOf()
         }
@@ -91,30 +93,20 @@ class DefaultContactRepository @Inject constructor(
         val addresses = contactDAO.getAddressBookWithAddresses(addressBook.toInt(), authentication!!.id)
         val emails = contactDAO.getAddressBookWithEmails(addressBook.toInt(), authentication!!.id)
 
-        this.contacts.forEach { contact ->
-            phones.forEach {
-                if(contact.uid==it.contact.uid) {
-                    contact.phoneNumbers = it.phones
-                }
-            }
+        return this.contacts.map { contact ->
+            contact.phoneNumbers = phones
+                .find { it.contact.uid == contact.uid }
+                ?.phones ?: listOf()
+            contact.addresses = addresses
+                .find { it.contact.uid == contact.uid }
+                ?.addresses ?: listOf()
+            contact.emailAddresses = emails
+                .find { it.contact.uid == contact.uid }
+                ?.emails ?: listOf()
 
-            addresses.forEach {
-                if(contact.uid==it.contact.uid) {
-                    contact.addresses = it.addresses
-                }
-            }
-
-            emails.forEach {
-                if(contact.uid==it.contact.uid) {
-                    contact.emailAddresses = it.emails
-                }
-            }
-
-
-            contact.contactToChat = items.any { it == contact.familyName }
+            contact.contactToChat = items.any { it.label == contact.familyName }
+            contact
         }
-
-        return this.contacts
     }
 
     override suspend fun getOrCreateChat(contact: Contact): String {

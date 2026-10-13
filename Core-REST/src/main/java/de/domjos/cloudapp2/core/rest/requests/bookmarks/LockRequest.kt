@@ -43,14 +43,14 @@ class LockRequest(authentication: Authentication?) : BasicRequest(authentication
                             if(data.data?.isNotEmpty() == true) {
                                 throw RESTException(data.data[0], 500, "")
                             }
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             } else {
-                throw RESTException(ex_t, 501, "")
+                throw RESTException(errorTitle, 501, "")
             }
         } catch (ex: Exception) {
             setError(ex)
@@ -78,11 +78,11 @@ class LockRequest(authentication: Authentication?) : BasicRequest(authentication
                             throw RESTException(data.data ?: "", 500, "")
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             } else {
-                throw RESTException(ex_t, 501, "")
+                throw RESTException(errorTitle, 501, "")
             }
         } catch (ex: Exception) {
             setError(ex)

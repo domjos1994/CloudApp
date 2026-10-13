@@ -18,7 +18,9 @@ import kotlinx.coroutines.flow.flow
  * Takes Types and a text and autocompletes it by REST-Server-Data
  * @author Dominic Joas
  */
-class AutocompleteRequest(authentication: Authentication?) : BasicRequest(authentication, "/ocs/v2.php/core/autocomplete/") {
+class AutocompleteRequest(authentication: Authentication?, private var force: Boolean = false) : BasicRequest(authentication, "/ocs/v2.php/core/autocomplete/") {
+
+
 
     /**
      * This function takes an type and a text and autocompletes the data
@@ -29,18 +31,87 @@ class AutocompleteRequest(authentication: Authentication?) : BasicRequest(authen
      */
     @Throws(Exception::class)
     fun getItem(type: Types, text: String): Flow<List<String>> {
+        if(force) {
+            groups = listOf()
+            users = listOf()
+            force = false
+        }
 
-        // create request
-        val request = buildRequest("get?search=$text&shareTypes[]=${type.value}&format=json", "get", null)
+        if(type == Types.User) {
+            if(users.isNotEmpty()) {
+                return flow {
+                    emit(
+                        users
+                            .filter { it.label.lowercase().contains(text.lowercase()) }
+                            .map { it.label }
+                    )
+                }
+            } else {
+                // create request
+                val request = buildRequest("get?search=$text&shareTypes[]=${type.value}&format=json", "get", null)
 
-        // create flow with the returning data
-        return flow {
-            if(request!=null) {
-                client.newCall(request).execute().use { response ->
-                    val content = response.body.string()
-                    val ocsObject =  super.json.decodeFromString<OCSObject>(content)
-                    if(ocsObject.ocs.meta.statuscode == 200) {
-                        emit(ocsObject.ocs.data.toList().map { it.label })
+                // create flow with the returning data
+                return flow {
+                    if(request!=null) {
+                        client.newCall(request).execute().use { response ->
+                            val content = response.body.string()
+                            val ocsObject =  super.json.decodeFromString<OCSObject>(content)
+                            if(ocsObject.ocs.meta.statuscode == 200) {
+                                emit(ocsObject.ocs.data.toList().map { it.label })
+                            }
+                        }
+                    }
+                }
+            }
+        } else if(type == Types.Group) {
+            if(groups.isNotEmpty()) {
+                return flow {
+                    emit(
+                        groups
+                            .filter { it.label.lowercase().contains(text.lowercase()) }
+                            .map { it.label }
+                    )
+                }
+            } else {
+                // create request
+                val request = buildRequest("get?search=$text&shareTypes[]=${type.value}&format=json", "get", null)
+
+                // create flow with the returning data
+                return flow {
+                    if(request!=null) {
+                        client.newCall(request).execute().use { response ->
+                            val content = response.body.string()
+                            val ocsObject =  super.json.decodeFromString<OCSObject>(content)
+                            if(ocsObject.ocs.meta.statuscode == 200) {
+                                emit(ocsObject.ocs.data.toList().map { it.label })
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            if(users.isNotEmpty()) {
+                return flow {
+                    emit(
+                        users
+                            .filter { it.label.lowercase().contains(text.lowercase()) }
+                            .map { it.label }
+                    )
+                }
+            } else {
+                // create request
+                val request = buildRequest("get?search=$text&shareTypes[]=${type.value}&format=json", "get", null)
+
+                // create flow with the returning data
+                return flow {
+                    if(request!=null) {
+                        client.newCall(request).execute().use { response ->
+                            val content = response.body.string()
+                            val ocsObject =  super.json.decodeFromString<OCSObject>(content)
+                            if(ocsObject.ocs.meta.statuscode == 200) {
+                                emit(ocsObject.ocs.data.toList().map { it.label })
+                            }
+                        }
                     }
                 }
             }
@@ -49,17 +120,28 @@ class AutocompleteRequest(authentication: Authentication?) : BasicRequest(authen
 
     @Throws(Exception::class)
     fun getUsers(): Flow<List<Item>> {
-        // create request
-        val request = buildRequest("get?search=&shareTypes[]=0&format=json", "get", null)
+        if(force) {
+            groups = listOf()
+            users = listOf()
+            force = false
+        }
 
-        // create flow with the returning data
-        return flow {
-            if(request!=null) {
-                client.newCall(request).execute().use { response ->
-                    val content = response.body.string()
-                    val ocsObject =  super.json.decodeFromString<OCSObject>(content)
-                    if(ocsObject.ocs.meta.statuscode == 200) {
-                        emit(ocsObject.ocs.data.toList())
+        if(users.isNotEmpty()) {
+            return flow { emit(users) }
+        } else {
+            // create request
+            val request = buildRequest("get?search=&shareTypes[]=0&format=json", "get", null)
+
+            // create flow with the returning data
+            return flow {
+                if(request!=null) {
+                    client.newCall(request).execute().use { response ->
+                        val content = response.body.string()
+                        val ocsObject =  super.json.decodeFromString<OCSObject>(content)
+                        if(ocsObject.ocs.meta.statuscode == 200) {
+                            users = ocsObject.ocs.data.toList()
+                            emit(users)
+                        }
                     }
                 }
             }
@@ -68,21 +150,37 @@ class AutocompleteRequest(authentication: Authentication?) : BasicRequest(authen
 
     @Throws(Exception::class)
     fun getGroups(): Flow<List<Item>> {
-        // create request
-        val request = buildRequest("get?search=&shareTypes[]=1&format=json", "get", null)
+        if(force) {
+            groups = listOf()
+            users = listOf()
+            force = false
+        }
 
-        // create flow with the returning data
-        return flow {
-            if(request!=null) {
-                client.newCall(request).execute().use { response ->
-                    val content = response.body.string()
-                    val ocsObject =  super.json.decodeFromString<OCSObject>(content)
+        if(groups.isNotEmpty()) {
+            return flow { emit(groups) }
+        } else {
+            // create request
+            val request = buildRequest("get?search=&shareTypes[]=1&format=json", "get", null)
 
-                    if(ocsObject.ocs.meta.statuscode == 200) {
-                        emit(ocsObject.ocs.data.toList())
+            // create flow with the returning data
+            return flow {
+                if(request!=null) {
+                    client.newCall(request).execute().use { response ->
+                        val content = response.body.string()
+                        val ocsObject =  super.json.decodeFromString<OCSObject>(content)
+
+                        if(ocsObject.ocs.meta.statuscode == 200) {
+                            groups = ocsObject.ocs.data.toList()
+                            emit(groups)
+                        }
                     }
                 }
             }
         }
+    }
+
+    companion object {
+        private var users: List<Item> = listOf()
+        private var groups: List<Item> = listOf()
     }
 }

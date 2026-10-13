@@ -7,7 +7,6 @@
 package de.domjos.cloudapp2.core.rest.model.autocomplete
 
 import de.domjos.cloudapp2.core.rest.model.ocs.Meta
-import de.domjos.cloudapp2.core.rest.requests.AutocompleteRequest
 import kotlinx.serialization.Serializable
 import lombok.Generated
 

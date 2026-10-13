@@ -46,11 +46,11 @@ class TagRequest(authentication: Authentication?) : BasicRequest(authentication,
 
                         emit(result.toList())
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             } else {
-                throw RESTException(ex_t, 501, "")
+                throw RESTException(errorTitle, 501, "")
             }
         }.catch { ex ->
             setError(ex)
@@ -80,14 +80,14 @@ class TagRequest(authentication: Authentication?) : BasicRequest(authentication,
                         val result = json.decodeFromString<StatusOptionalResponse<String>>(content)
 
                         if(result.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             } else {
-                throw RESTException(ex_t, 501, "")
+                throw RESTException(errorTitle, 501, "")
             }
         } catch (ex: Exception) {
             setError(ex)
@@ -112,14 +112,14 @@ class TagRequest(authentication: Authentication?) : BasicRequest(authentication,
                         val result = json.decodeFromString<StatusOptionalResponse<String>>(content)
 
                         if(result.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             } else {
-                throw RESTException(ex_t, 501, "")
+                throw RESTException(errorTitle, 501, "")
             }
         } catch (ex: Exception) {
             setError(ex)

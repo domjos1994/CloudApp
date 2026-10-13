@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit
 
 open class BasicRequest(authentication: Authentication?, urlPart: String) {
     private val jsonType: MediaType = "application/json".toMediaType()
-    protected val ex_t = "Error in Request"
+    protected val errorTitle = "Error in Request"
 
     protected val json = Json {
         ignoreUnknownKeys = true

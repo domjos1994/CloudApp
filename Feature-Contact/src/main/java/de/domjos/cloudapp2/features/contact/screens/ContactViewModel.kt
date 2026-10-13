@@ -46,11 +46,8 @@ class ContactViewModel @Inject constructor(
     fun getGroups() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val lst = LinkedHashMap<Long, Group>()
-                contactRepository.loadGroups().forEach {
-                    lst[it.id] = it
-                }
-                groups.value = lst
+                groups.value = contactRepository.loadGroups()
+                    .associateBy { it.id }
             } catch (ex: Exception) {
                 printException(ex, this)
             }
@@ -78,7 +75,7 @@ class ContactViewModel @Inject constructor(
                 loading.value = true
                 val list = LinkedList<CAListItem>()
                 val filterMap = mutableMapOf<String, Int>()
-                contactRepository.loadGroups().forEach { address ->
+                groups.value.values.forEach { address ->
                     val items = contactRepository.loadContacts(address.id)
                         .map { it.toListItem() }
 

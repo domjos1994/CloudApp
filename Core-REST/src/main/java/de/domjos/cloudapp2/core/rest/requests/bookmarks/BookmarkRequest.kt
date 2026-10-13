@@ -58,12 +58,12 @@ class BookmarkRequest(authentication: Authentication?) : BasicRequest(authentica
                                 .decodeFromString<StatusResponse<Array<Bookmark>>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         } else {
                             emit(statusResponse.data.toList())
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -95,12 +95,12 @@ class BookmarkRequest(authentication: Authentication?) : BasicRequest(authentica
                                 .decodeFromString<StatusSingleResponse<Bookmark>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         } else {
                             emit(statusResponse.item)
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -139,14 +139,14 @@ class BookmarkRequest(authentication: Authentication?) : BasicRequest(authentica
                                 .decodeFromString<StatusOptionalSingleResponse<Bookmark>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         } else {
                             if(statusResponse.item != null) {
                                 emit(statusResponse.item)
                             }
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -168,12 +168,12 @@ class BookmarkRequest(authentication: Authentication?) : BasicRequest(authentica
                 if(request != null) {
                     client.newCall(request).execute().use { response ->
                         if(response.code >= 300) {
-                            throw RESTException(ex_t, response.code, response.message)
+                            throw RESTException(errorTitle, response.code, response.message)
                         }
                     }
                 }
             } else {
-                throw RESTException(ex_t, 501, "")
+                throw RESTException(errorTitle, 501, "")
             }
         } catch (ex: Exception) {
             setError(ex)
@@ -202,7 +202,7 @@ class BookmarkRequest(authentication: Authentication?) : BasicRequest(authentica
                         if(response.code == 404) {
                             throw RESTException(exApi, 404, exApiMessage)
                         } else {
-                            throw RESTException(ex_t, response.code, response.message)
+                            throw RESTException(errorTitle, response.code, response.message)
                         }
                     }
                 }
@@ -235,7 +235,7 @@ class BookmarkRequest(authentication: Authentication?) : BasicRequest(authentica
                         if(response.code == 404) {
                             throw RESTException(exApi, 404, exApiMessage)
                         } else {
-                            throw RESTException(ex_t, response.code, response.message)
+                            throw RESTException(errorTitle, response.code, response.message)
                         }
                     }
                 }
@@ -259,7 +259,7 @@ class BookmarkRequest(authentication: Authentication?) : BasicRequest(authentica
             if(request != null) {
                 client.newCall(request).execute().use { response ->
                     if(response.code >= 300) {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }

@@ -78,12 +78,12 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
                                 .decodeFromString<StatusResponse<Array<Folder>>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         } else {
                             emit(statusResponse.data.toList())
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -116,14 +116,14 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
                                 .decodeFromString<StatusOptionalSingleResponse<Folder>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         } else {
                             if(statusResponse.item != null) {
                                 emit(statusResponse.item)
                             }
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -167,12 +167,12 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
                                 .decodeFromString<StatusSingleResponse<Folder>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         } else {
                             emit(statusResponse.item)
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -196,7 +196,7 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
 
         return flow {
             if(folder.id == 0) {
-                throw RESTException(ex_t, 501, "")
+                throw RESTException(errorTitle, 501, "")
             }
 
             if(request != null) {
@@ -207,12 +207,12 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
                         val statusResponse = json.decodeFromString<StatusResponse<String>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         } else {
                             emit(statusResponse.data)
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -235,12 +235,12 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
                 if(request != null) {
                     client.newCall(request).execute().use { response ->
                         if(response.code >= 300) {
-                            throw RESTException(ex_t, response.code, response.message)
+                            throw RESTException(errorTitle, response.code, response.message)
                         }
                     }
                 }
             } else {
-                throw RESTException(ex_t, 501, "")
+                throw RESTException(errorTitle, 501, "")
             }
         } catch (ex: Exception) {
             setError(ex)
@@ -263,7 +263,7 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
             if(request != null) {
                 client.newCall(request).execute().use { response ->
                     if(response.code >= 300) {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -288,7 +288,7 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
             if(request != null) {
                 client.newCall(request).execute().use { response ->
                     if(response.code >= 300) {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -330,12 +330,12 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
                                 .decodeFromString<StatusResponse<Array<Order>>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         } else {
                             emit(statusResponse.data.toList())
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -364,7 +364,7 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
             if(request != null) {
                 client.newCall(request).execute().use { response ->
                     if(response.code >= 300) {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -406,12 +406,12 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
                                 .decodeFromString<StatusResponse<Array<Content>>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         } else {
                             emit(statusResponse.data.toList())
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -447,12 +447,12 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
                                 .decodeFromString<StatusSingleResponse<Int>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         } else {
                             emit(statusResponse.item)
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -487,12 +487,12 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
                                 .decodeFromString<StatusOptionalSingleResponse<String>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         } else {
                             emit(statusResponse.item)
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -527,12 +527,12 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
                                 .decodeFromString<StatusOptionalSingleResponse<String>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         } else {
                             emit(statusResponse.item)
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }
@@ -564,10 +564,10 @@ class FolderRequest(authentication: Authentication?) : BasicRequest(authenticati
                                 .decodeFromString<StatusOptionalSingleResponse<String>>(content)
 
                         if(statusResponse.status == "error") {
-                            throw RESTException(ex_t, 501, "")
+                            throw RESTException(errorTitle, 501, "")
                         }
                     } else {
-                        throw RESTException(ex_t, response.code, response.message)
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
                 }
             }

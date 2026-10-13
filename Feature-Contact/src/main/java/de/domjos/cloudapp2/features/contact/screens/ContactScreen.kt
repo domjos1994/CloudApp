@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -28,6 +29,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.constraintlayout.compose.Dimension
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.views.CANoAuthenticationItem
@@ -74,19 +77,33 @@ fun ContactScreen(
 
     LogViewModel.Init(viewModel)
 
-    LaunchedEffect(true) {
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.getGroups()
+                viewModel.loadAddresses()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    onSyncFinished {
         viewModel.getGroups()
         viewModel.loadAddresses()
-        onSyncFinished {
-            viewModel.getGroups()
-            viewModel.loadAddresses()
-        }
     }
 
     ContactScreen(
         searchId = searchId,
         contacts = contacts,
         filter = filter,
+        reload = {
+            viewModel.getGroups()
+            viewModel.loadAddresses()
+        },
         colorBackground = colorBackground,
         colorForeground = colorForeground,
         groups = groups,
@@ -122,6 +139,7 @@ fun ContactScreen(
     searchId: Long,
     contacts: List<CAListItem>,
     filter: Map<String, Int>,
+    reload: () -> Unit,
     colorBackground: Color,
     colorForeground: Color,
     groups: Map<Long, Group>,
@@ -146,6 +164,10 @@ fun ContactScreen(
 
     LaunchedEffect(currentGroup) {
         onSelectedGroup(currentGroup)
+    }
+
+    LaunchedEffect(Unit) {
+        reload()
     }
 
     if(showDeleteDialog) {
@@ -416,6 +438,7 @@ fun ContactScreenPreview() {
     CloudAppTheme {
         ContactScreen(
             contacts = listOf(fakeContact(1), fakeContact(2), fakeContact(3)),
+            reload = {},
             filter = mapOf(),
             colorForeground = Color.White,
             colorBackground = Color.Blue,
