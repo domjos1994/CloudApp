@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
+import coil.compose.AsyncImage
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.effects.rememberCAShimmerBrush
 import de.domjos.cloudapp2.core.ui.enums.CAOrder
@@ -644,7 +645,12 @@ fun CAFilterElement(
 
 @Composable
 private fun Icon(element: CAListItem, colorForeground: Color) {
-    if(element.icon != null) {
+    if(element.imgArray != null) {
+        AsyncImage(
+            model = element.imgArray,
+            contentDescription = element.title
+        )
+    } else if(element.icon != null) {
         Icon(
             imageVector = element.icon,
             contentDescription = element.title,

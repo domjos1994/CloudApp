@@ -33,6 +33,7 @@ class CalendarSyncRepository @Inject constructor(
     private val calendarEventDAO: CalendarEventDAO
 ) : ASyncRepository {
     private var groups: MutableList<Group> = mutableListOf()
+    private var deletedGroups: List<Group> = listOf()
     private val events: MutableList<CalendarEvent> = mutableListOf()
     private val deletedEvents: MutableList<CalendarEvent> = mutableListOf()
     private val davGroups: MutableList<DavGroup> = mutableListOf()
@@ -70,9 +71,13 @@ class CalendarSyncRepository @Inject constructor(
                 }
                 groupsToDelete.forEach {
                     try {
-                        this.groupDAO.delete(it)
-                    } catch (_: Exception) {}
+                        groupDAO.delete(it)
+                    } catch (_: Exception) {
+                        it.deleted = 1
+                        groupDAO.update(it)
+                    }
                 }
+                deletedGroups = this.groupDAO.getDeletedGroups(id, Type.Contact.toString())
                 groups = this.groupDAO.getGroups(id, Type.Calendar.toString())
 
                 this.groups.addAll(groups)
@@ -168,6 +173,10 @@ class CalendarSyncRepository @Inject constructor(
 
     }
 
+    private fun findName(items: List<Group>, c: CalendarEvent?): String? {
+        return items.find { it.id == c?.groupId }?.name
+    }
+
     override suspend fun sync(
         onStart: suspend () -> Unit,
         onEnd: suspend () -> Unit,
@@ -188,7 +197,7 @@ class CalendarSyncRepository @Inject constructor(
             val url = auth.url
             val id = auth.id
 
-            // analyse data
+            // analyze data
             val items: MutableMap<SyncState, MutableList<SyncItem<CalendarEvent, CalendarEventModel>>> = mutableMapOf()
             this.events.forEach { event ->
                 val group = this.groups.find { it.id == event.groupId }
@@ -286,7 +295,6 @@ class CalendarSyncRepository @Inject constructor(
 
             // insert item if not exists
             this.eventModels.forEach { model ->
-
                 val groupName: (CalendarEvent) -> String? = { event -> this.groups.find { i-> i.id == event.groupId  }?.name}
 
                 val event = this.events.find { event ->
@@ -301,8 +309,8 @@ class CalendarSyncRepository @Inject constructor(
 
             // delete on server
             this.deletedEvents.forEach { deletedEvent ->
-                val group = this.groups.find { it.id == deletedEvent.groupId }
-                val list = this.davGroups.find { it.name == (group?.name ?: "") }
+                val name = this.findName(groups, deletedEvent) ?: this.findName(deletedGroups, deletedEvent)?: ""
+                val list = this.davGroups.find { it.name == name }
                 if(list != null) {
                     if(!list.writeContent) {
                         this.addOrAppend(items, SyncState.NothingToChange, SyncItem(deletedEvent))
@@ -342,8 +350,9 @@ class CalendarSyncRepository @Inject constructor(
                             ),
                             max
                         )
-                        val group = this.groups.find { it.id == (entry.database?.groupId ?: 0L) }
-                        val list = this.davGroups.find { it.name == (group?.name ?: "") || it.name == entry.server?.calendar }
+                        val name = this.findName(groups, entry.database) ?:
+                            this.findName(deletedGroups, entry.database) ?: ""
+                        val list = this.davGroups.find { it.name == name || it.name == entry.server?.calendar }
                         if(list == null) {
                             throw Exception("No List found!")
                         }
@@ -424,7 +433,6 @@ class CalendarSyncRepository @Inject constructor(
                             else -> {}
                         }
                     } catch (ex: Exception) {
-                        Log.e("CalendarSync", "Fehler bei State $key: ${ex.message}", ex)
                         onError(ex)
                     }
                 }
@@ -447,7 +455,7 @@ class CalendarSyncRepository @Inject constructor(
     companion object {
 
         fun uploadCalendarByFile(data: ByteArray, addressBook: String, authentication: Authentication, groups: List<Group>): List<CalendarEvent> {
-            // initialize cardav-class
+            // initialize car-dav-class
             val auth = authentication
             val calDav = CalendarCalDav(
                 url = auth.url,
@@ -495,7 +503,9 @@ class CalendarSyncRepository @Inject constructor(
             val sdf = SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.getDefault())
             model.exclusions = calendarEvent.exclusions
                 .split(",")
-                .filter { try {if(it.isNotBlank()) sdf.parse(it) != null else false } catch (_: Exception) {false} }
+                .filter { try {
+                    it.isNotBlank() && sdf.parse(it) != null
+                } catch (_: Exception) {false} }
                 .map { sdf.parse(it) ?: Date() }.toList()
             return model
         }

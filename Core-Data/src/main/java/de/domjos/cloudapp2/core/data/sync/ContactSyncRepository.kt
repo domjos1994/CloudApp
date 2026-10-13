@@ -39,6 +39,7 @@ class ContactSyncRepository @Inject constructor(
 ): ASyncRepository {
     private var auth: Authentication? = null
     private var groups: MutableList<Group> = mutableListOf()
+    private var deletedGroups: List<Group> = listOf()
     private val contacts: MutableList<Contact> = mutableListOf()
     private val deletedContacts: MutableList<Contact> = mutableListOf()
     private val davGroups: MutableList<DavGroup> = mutableListOf()
@@ -72,7 +73,15 @@ class ContactSyncRepository @Inject constructor(
                         groupsToDelete.add(group)
                     }
                 }
-                groupsToDelete.forEach { this.groupDAO.delete(it) }
+                groupsToDelete.forEach {
+                    try {
+                        groupDAO.delete(it)
+                    } catch (_: Exception) {
+                        it.deleted = 1
+                        groupDAO.update(it)
+                    }
+                }
+                deletedGroups = this.groupDAO.getDeletedGroups(id, Type.Contact.toString())
                 groups = this.groupDAO.getGroups(id, Type.Contact.toString())
 
                 this.groups.addAll(groups)
@@ -149,6 +158,10 @@ class ContactSyncRepository @Inject constructor(
         } catch (ex: Exception) {
             onError(ex)
         }
+    }
+
+    private fun findName(items: List<Group>, c: Contact?): String? {
+        return items.find { it.id == c?.groupId }?.name
     }
 
     override suspend fun sync(
@@ -230,7 +243,7 @@ class ContactSyncRepository @Inject constructor(
 
             // delete on server
             this.deletedContacts.forEach { deletedContact ->
-                val name = this.groups.find { it.id == deletedContact.groupId }?.name ?: ""
+                val name = this.findName(groups, deletedContact) ?: this.findName(deletedGroups, deletedContact)?: ""
                 val list = this.davGroups.find { it.name == name }
                 if(list != null) {
                     if(list.writeContent) {
@@ -271,7 +284,8 @@ class ContactSyncRepository @Inject constructor(
                             ),
                             max
                         )
-                        val name = this.groups.find { it.id == entry.database?.groupId }?.name ?: ""
+                        val name = this.findName(groups, entry.database) ?:
+                            this.findName(deletedGroups, entry.database) ?: ""
                         val list = this.davGroups.find { it.name == name || it.name == entry.server?.addressBook }
                         if(list == null) {
                             if(key == SyncState.DeleteOnPhone) {

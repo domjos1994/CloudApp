@@ -3,12 +3,8 @@ package de.domjos.cloudapp2.features.contact.screens
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,7 +19,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.util.LinkedList
 import javax.inject.Inject
 
 
@@ -73,21 +68,24 @@ class ContactViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 loading.value = true
-                val list = LinkedList<CAListItem>()
                 val filterMap = mutableMapOf<String, Int>()
-                groups.value.values.forEach { address ->
-                    val items = contactRepository.loadContacts(address.id)
-                        .map { it.toListItem() }
 
-                    filterMap[address.label] = items.count()
-                    if(_group.value == null) {
-                        list.addAll(items)
-                    } else if(_group.value?.id == address.id) {
-                        list.addAll(items)
+                contacts.value = contactRepository.loadAllContacts()
+                    .filter {
+                        if(filterMap.containsKey(groups.value[it.groupId]?.label)) {
+                            filterMap[groups.value[it.groupId]?.label ?: ""] = (filterMap[groups.value[it.groupId]?.label]?: 0) + 1
+                        } else {
+                            filterMap[groups.value[it.groupId]?.label ?: ""] = 1
+                        }
+                        if(_group.value != null && _group.value!!.id == it.groupId) {
+                            true
+                        } else {
+                            _group.value == null
+                        }
                     }
-                }
-
-                contacts.value = list
+                    .map {
+                        it.toListItem()
+                    }
                 filter.value = filterMap
             } catch (ex: Exception) {
                 printException(ex, this)
@@ -186,25 +184,6 @@ class ContactViewModel @Inject constructor(
         return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
     }
 
-    private fun asBitmap(by: ByteArray?): ImageBitmap? {
-        try {
-            val options = BitmapFactory.Options()
-            options.inPreferredConfig = Bitmap.Config.ARGB_8888
-            options.inMutable = true
-
-            return if(by != null) {
-                BitmapFactory.decodeByteArray(
-                    by,
-                    0,
-                    by.size,
-                    options
-                )?.asImageBitmap()
-            } else { null }
-        } catch (_: Exception) {
-            return null
-        }
-    }
-
     private fun Contact.toListItem(): CAListItem {
         val c = this
         var group: Group? = null
@@ -212,14 +191,14 @@ class ContactViewModel @Inject constructor(
             group = groups.value[this.groupId]
         }
 
-        val bmp = asBitmap(this.photo)
-
         return CAListItem(
             this.id.toString(),
             "${this.givenName} ${this.familyName}".trim(),
             group?.label ?: "",
-            icon = if(this.photo == null || bmp == null) Icons.Default.AccountCircle else null,
-            image = bmp
-        ).apply { data = c }
+            icon = if(this.photo == null) Icons.Default.AccountCircle else null
+        ).apply {
+            data = c
+            imgArray = c.photo
+        }
     }
 }

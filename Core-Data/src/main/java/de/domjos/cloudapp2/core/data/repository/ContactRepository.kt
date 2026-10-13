@@ -25,6 +25,7 @@ interface ContactRepository {
     suspend fun changeAccount(authentication: Authentication)
     suspend fun loadGroups(): List<Group>
     suspend fun loadContacts(addressBook: Long = 0): List<Contact>
+    suspend fun loadAllContacts(): List<Contact>
     suspend fun getOrCreateChat(contact: Contact): String
     fun insertOrUpdateContact(contact: Contact)
     fun deleteContact(contact: Contact)
@@ -92,6 +93,33 @@ class DefaultContactRepository @Inject constructor(
         val phones = contactDAO.getAddressBookWithPhones(addressBook.toInt(), authentication!!.id)
         val addresses = contactDAO.getAddressBookWithAddresses(addressBook.toInt(), authentication!!.id)
         val emails = contactDAO.getAddressBookWithEmails(addressBook.toInt(), authentication!!.id)
+
+        return this.contacts.map { contact ->
+            contact.phoneNumbers = phones
+                .find { it.contact.uid == contact.uid }
+                ?.phones ?: listOf()
+            contact.addresses = addresses
+                .find { it.contact.uid == contact.uid }
+                ?.addresses ?: listOf()
+            contact.emailAddresses = emails
+                .find { it.contact.uid == contact.uid }
+                ?.emails ?: listOf()
+
+            contact.contactToChat = items.any { it.label == contact.familyName }
+            contact
+        }
+    }
+
+    override suspend fun loadAllContacts(): List<Contact> {
+        val items = try {
+            autocompleteRequest.getUsers().firstOrNull() ?: listOf()
+        } catch (_: Exception) {
+            listOf()
+        }
+        this.contacts = contactDAO.getAll(authentication!!.id)
+        val phones = contactDAO.getAllWithPhones(authentication!!.id)
+        val addresses = contactDAO.getAllWithAddresses(authentication!!.id)
+        val emails = contactDAO.getAllWithEmails(authentication!!.id)
 
         return this.contacts.map { contact ->
             contact.phoneNumbers = phones

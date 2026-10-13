@@ -30,8 +30,11 @@ interface GroupDAO {
      * @param type the type
      * @return list of groups
      */
-    @Query("SELECT * FROM `groups` WHERE authId=:authId AND type=:type GROUP BY `groups`.id, `groups`.name, `groups`.label, `groups`.color, `groups`.writeContent")
+    @Query("SELECT * FROM `groups` WHERE authId=:authId AND type=:type AND deleted=0 GROUP BY `groups`.id, `groups`.name, `groups`.label, `groups`.color, `groups`.writeContent")
     fun getGroups(authId: Long, type: String): List<Group>
+
+    @Query("SELECT * FROM `groups` WHERE authId=:authId AND type=:type AND deleted=1 GROUP BY `groups`.id, `groups`.name, `groups`.label, `groups`.color, `groups`.writeContent")
+    fun getDeletedGroups(authId: Long, type: String): List<Group>
 
     /**
      * Insert a new group

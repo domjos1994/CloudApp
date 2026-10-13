@@ -34,4 +34,6 @@ data class CAListItem(
     var config: CAListViewConfig? = null
 
     var data: Any? = null
+
+    var imgArray: ByteArray? = null
 }

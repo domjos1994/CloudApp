@@ -31,7 +31,9 @@ data class Group(
     @ColumnInfo("authId", defaultValue = "-1")
     var authId: Long = -1L,
     @ColumnInfo("type", defaultValue = "")
-    var type: String = ""
+    var type: String = "",
+    @ColumnInfo("deleted", defaultValue = "0")
+    var deleted: Int = 0
 ) {
     @Ignore
     var count: Int = -1
