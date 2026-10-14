@@ -26,7 +26,7 @@ class LockRequestTest : BasicTest() {
      */
     @Before
     fun before() {
-        lockRequest = LockRequest(authentication)
+        lockRequest = LockRequest(context!!, authentication)
     }
 
     @Test

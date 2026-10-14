@@ -36,7 +36,7 @@ class FolderRequestTest : BasicTest() {
      */
     @Before
     fun before() {
-        folderRequest = FolderRequest(authentication)
+        folderRequest = FolderRequest(context!!, authentication)
     }
 
     @Test
@@ -190,7 +190,7 @@ class FolderRequestTest : BasicTest() {
             folder = itemsAfter?.find { it.title == "SearchEngines" }!!
             assertNotEquals(0, folder.id)
 
-            val bmRequest = BookmarkRequest(authentication)
+            val bmRequest = BookmarkRequest(context!!, authentication)
             var bm = Bookmark("http://test.de", "Test")
             bmRequest.insertOrUpdateBookmark(bm).collect { bm = it }
 

@@ -10,15 +10,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.model.room.RoomInput
 import de.domjos.cloudapp2.core.rest.BasicTest
-import de.domjos.cloudapp2.core.rest.RESTException
 import de.domjos.cloudapp2.core.rest.requests.chat.ChatRequest
 import de.domjos.cloudapp2.core.rest.requests.chat.RoomRequest
 import de.domjos.cloudapp2.rest.BuildConfig
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.text.SimpleDateFormat
@@ -34,9 +31,8 @@ class ChatRequestTest : BasicTest() {
 
     @Test
     fun testChatting() {
-
         // initialize requests
-        val roomRequest = RoomRequest(authentication)
+        val roomRequest = RoomRequest(context = context!!, authentication = authentication)
         val adminRequest = ChatRequest(authentication)
         val domjosRequest = ChatRequest(
             Authentication(
@@ -71,8 +67,8 @@ class ChatRequestTest : BasicTest() {
             adminRequest.insertChats(token, chat)
 
             // compare with chats from domjos
-            var chats = domjosRequest.getChats(lookIntoFuture = 1, token = token, lastKnownMessageId = msgId)
-            var lastMessage = chats[0].message
+            var chats = domjosRequest.getChats(token = token, lastKnownMessageId = msgId)
+            var lastMessage = chats.last().message
             assertEquals(chat, lastMessage)
 
             // create message and send to admin
@@ -80,8 +76,8 @@ class ChatRequestTest : BasicTest() {
             domjosRequest.insertChats(token, chatR)
 
             // compare with chats from admin
-            chats = adminRequest.getChats(lookIntoFuture = 1, token = token, lastKnownMessageId = msgId)
-            lastMessage = chats[0].message
+            chats = adminRequest.getChats(token = token, lastKnownMessageId = msgId)
+            lastMessage = chats.last().message
             assertEquals(chatR, lastMessage)
 
             roomRequest.removeFromConversation(token)
@@ -91,7 +87,7 @@ class ChatRequestTest : BasicTest() {
     @Test
     fun testUpdateChat() {
         // initialize requests
-        val roomRequest = RoomRequest(authentication)
+        val roomRequest = RoomRequest(context = context!!, authentication = authentication)
         val adminRequest = ChatRequest(authentication)
 
         runBlocking {
@@ -116,8 +112,8 @@ class ChatRequestTest : BasicTest() {
             adminRequest.insertChats(token, chat, lastKnownMessageId = msgId)
 
             // compare with chats from admin
-            val chats = adminRequest.getChats(lookIntoFuture = 1, token = token, lastKnownMessageId = msgId)
-            val lastMessage = chats[0]
+            val chats = adminRequest.getChats(token = token, lastKnownMessageId = msgId)
+            val lastMessage = chats.last()
             assertEquals(chat, lastMessage.message)
 
 

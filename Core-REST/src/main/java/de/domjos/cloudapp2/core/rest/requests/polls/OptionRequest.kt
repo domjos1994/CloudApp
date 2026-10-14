@@ -26,6 +26,9 @@ class OptionRequest(authentication: Authentication?) :
             "30" to "/ocs/v2.php/apps/polls/api/v1.0/",
             "31" to "/ocs/v2.php/apps/polls/api/v1.0/",
             "32" to "/ocs/v2.php/apps/polls/api/v1.0/",
+            "33" to "/ocs/v2.php/apps/polls/api/v1.0/",
+            "34" to "/ocs/v2.php/apps/polls/api/v1.0/",
+            "35" to "/ocs/v2.php/apps/polls/api/v1.0/",
         )
     ) {
 

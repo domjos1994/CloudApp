@@ -39,9 +39,9 @@ class RoomRequestTest : BasicTest() {
      */
     @Before
     fun before() {
-        roomRequest = RoomRequest(authentication)
-        roomRequest2 = RoomRequest(authentication2)
-        avatarRequest = AvatarRequest(authentication)
+        roomRequest = RoomRequest(context!!, authentication)
+        roomRequest2 = RoomRequest(context!!, authentication2)
+        avatarRequest = AvatarRequest(context!!, authentication)
     }
 
     /**
@@ -150,7 +150,7 @@ class RoomRequestTest : BasicTest() {
                 invite = BuildConfig.username,
                 source = "",
                 roomName = UUID.randomUUID().toString(),
-                password = "1234Test"
+                password = "1234Test_67h"
             )
             val newToken = roomRequest?.addRoom(inputRoom)
             roomRequest?.updatePassword(newToken!!, "test1234Test5678")

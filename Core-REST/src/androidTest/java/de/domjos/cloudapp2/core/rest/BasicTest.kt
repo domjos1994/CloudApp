@@ -28,7 +28,7 @@ open class BasicTest {
     var runtimePermission: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.INTERNET)
 
     companion object {
-        protected var context: Context? = null
+        var context: Context? = null
         @JvmStatic
         protected var authentication: Authentication? = null
         @JvmStatic

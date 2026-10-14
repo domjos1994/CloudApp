@@ -14,7 +14,10 @@ import de.domjos.cloudapp2.core.rest.model.polls.UpdatePoll
 import de.domjos.cloudapp2.core.rest.BasicTest
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
+import junit.framework.TestCase.assertNull
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotEquals
 import org.junit.Before
@@ -41,16 +44,12 @@ class PollRequestTest : BasicTest() {
             pollRequest.getPolls().collect { polls.addAll(it?.toList() ?: listOf()) }
             assertNotNull(polls)
 
-            val result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll"))
-            var pollData: PollData? = null
-            result.collect { data ->
-                assertNotNull(data)
-                pollData = data!!
-            }
+            val result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll")).firstOrNull()
+            assertNotNull(result)
 
             assertNotEquals(polls.size, pollRequest.getPolls().first()?.size)
 
-            pollRequest.deletePoll(pollData?.poll?.id ?: 0L).collect {  }
+            pollRequest.deletePoll(result?.poll?.id ?: 0L).collect {  }
 
             assertEquals(polls.size, pollRequest.getPolls().first()?.size)
         }
@@ -66,27 +65,23 @@ class PollRequestTest : BasicTest() {
             pollRequest.getPolls().collect { polls.addAll(it?.toList() ?: listOf()) }
             assertNotNull(polls)
 
-            val result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll"))
-            var pollData: PollData? = null
-            result.collect { data ->
-                assertNotNull(data)
-                pollData = data!!
-            }
+            val result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll")).firstOrNull()
+            assertNotNull(result)
 
-            var poll = pollRequest.getPoll(pollData?.poll?.id?.toInt() ?: 0)
+            var poll = pollRequest.getPoll(result?.poll?.id?.toInt() ?: 0)
             assertNotNull(poll.first()?.poll)
             val p = poll.first()?.poll
             val config = poll.first()?.poll?.configuration
             config?.description = "Test"
-            pollRequest.updatePoll(poll.first()?.poll?.id ?: 0, UpdatePoll(p!!, config!!)).collect{}
-            poll = pollRequest.getPoll(pollData?.poll?.id?.toInt() ?: 0)
+            pollRequest.updatePoll(poll.first()?.poll?.id ?: 0, UpdatePoll(p!!, config!!)).first()
+            poll = pollRequest.getPoll(result?.poll?.id?.toInt() ?: 0)
             assertEquals("Test", poll.first()?.poll?.configuration?.description)
 
             assertNotEquals(polls.size, pollRequest.getPolls().first()?.size)
 
 
 
-            pollRequest.deletePoll(pollData?.poll?.id ?: 0L).collect {  }
+            pollRequest.deletePoll(result?.poll?.id ?: 0L).collect {  }
 
             assertEquals(polls.size, pollRequest.getPolls().first()?.size)
         }
@@ -95,47 +90,41 @@ class PollRequestTest : BasicTest() {
     @Test
     fun testClonePoll() {
         runBlocking {
-            var pollData: PollData? = null
-            var result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll"))
-            result.collect { pollData = it }
-            assertNotNull(pollData)
-            val id = pollData?.poll?.id ?: 0
+            var result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll")).firstOrNull()
+            assertNotNull(result)
+            val id = result?.poll?.id ?: 0
 
-            result = pollRequest.clonePoll(id)
-            result.collect { pollData = it }
-            val newId = pollData?.poll?.id ?: 0
+            result = pollRequest.clonePoll(id).firstOrNull()
+            val newId = result?.poll?.id ?: 0
             assertNotEquals(0, id)
             assertNotEquals(0, newId)
             assertNotEquals(id, newId)
 
-            pollRequest.deletePoll(id).collect {  }
-            pollRequest.deletePoll(newId).collect {  }
+            pollRequest.deletePoll(id).first()
+            pollRequest.deletePoll(newId).first()
         }
     }
 
     @Test
     fun testTrashPoll() {
         runBlocking {
-            var pollData: PollData? = null
-            val result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll"))
-            result.collect { pollData = it }
-            assertNotNull(pollData)
-            val id = pollData?.poll?.id ?: 0
-            assertEquals(0, pollData?.poll?.status?.deletionDate ?: 0)
+            var result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll")).firstOrNull()
+            assertNotNull(result)
+            val id = result?.poll?.id ?: 0
+            assertEquals(0, result?.poll?.status?.deletionDate ?: 0)
 
-            pollRequest.trashOrUnTrashPoll(id).collect { pollData = it }
-            assertEquals(null, pollData)
+            result = pollRequest.trashOrUnTrashPoll(id).firstOrNull()
+            assertEquals(null, result)
 
-            pollRequest.deletePoll(id).collect {  }
+            pollRequest.deletePoll(id).firstOrNull()
         }
     }
 
     @Test
     fun testEnums() {
         runBlocking {
-            var data: List<String>? = listOf()
-            pollRequest.getEnums().collect { data = it }
-            assertEquals(emptyList<String>(), data)
+            val data = pollRequest.getEnums().firstOrNull()
+            assertNull(data)
         }
     }
 }

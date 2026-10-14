@@ -41,8 +41,8 @@ class BookmarkRequestTest : BasicTest() {
      */
     @Before
     fun before() {
-        bookmarkRequest = BookmarkRequest(authentication)
-        folderRequest = FolderRequest(authentication)
+        bookmarkRequest = BookmarkRequest(context!!, authentication)
+        folderRequest = FolderRequest(context!!, authentication)
 
         runBlocking {
             folderRequest?.insertOrUpdateFolder(UUID.randomUUID().toString())?.collect { f ->

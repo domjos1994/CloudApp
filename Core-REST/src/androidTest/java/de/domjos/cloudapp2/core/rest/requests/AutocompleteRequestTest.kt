@@ -48,8 +48,8 @@ class AutocompleteRequestTest : BasicTest() {
             val asyncItems = request?.getItem(Types.User, BuildConfig.username2)
             assertNotNull(asyncItems)
             asyncItems!!.collect { items ->
-                assertEquals(items.size, 1)
-                assertEquals(items[0], BuildConfig.name2)
+                assertEquals(1, items.size)
+                assertEquals(BuildConfig.name2, items[0])
             }
         }
     }
@@ -67,8 +67,8 @@ class AutocompleteRequestTest : BasicTest() {
             val asyncItems = request?.getItem(Types.Group, "ad")
             assertNotNull(asyncItems)
             asyncItems!!.collect { items ->
-                assertEquals(items.size, 1)
-                assertEquals(items[0], "admin")
+                assertEquals(1, items.size)
+                assertEquals(BuildConfig.username, items[0])
             }
         }
     }

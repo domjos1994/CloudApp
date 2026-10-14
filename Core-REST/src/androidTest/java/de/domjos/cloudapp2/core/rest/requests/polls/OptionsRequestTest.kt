@@ -11,6 +11,8 @@ import de.domjos.cloudapp2.core.rest.model.polls.Option
 import de.domjos.cloudapp2.core.rest.model.polls.PollData
 import de.domjos.cloudapp2.core.rest.BasicTest
 import junit.framework.TestCase.assertNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -19,7 +21,7 @@ import org.junit.Test
 class OptionsRequestTest : BasicTest() {
     private lateinit var optionRequest: OptionRequest
     private lateinit var pollRequest: PollRequest
-    private lateinit var pollData: PollData
+    private var pollData: PollData? = null
 
     @Before
     fun before() {
@@ -27,23 +29,21 @@ class OptionsRequestTest : BasicTest() {
         optionRequest = OptionRequest(authentication)
 
         runBlocking {
-            pollRequest.insertPoll(InputPoll("Title", "textPoll")).collect { pollData = it!! }
+            pollData = pollRequest.insertPoll(InputPoll("Title", "textPoll")).firstOrNull()
         }
     }
 
     @After
     fun after() {
         runBlocking {
-            pollRequest.deletePoll(pollData.poll.id).collect {  }
+            pollRequest.deletePoll(pollData?.poll?.id ?: 0L).first()
         }
     }
 
     @Test
     fun testGettingList() {
         runBlocking {
-
-            var data: List<Option>? = null
-            optionRequest.getOptions(pollData.poll.id).collect { data = it }
+            val data = optionRequest.getOptions(pollData?.poll?.id ?: 0L).firstOrNull()
             assertNotNull(data)
         }
     }

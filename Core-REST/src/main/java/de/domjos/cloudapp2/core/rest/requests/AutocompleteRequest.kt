@@ -31,11 +31,12 @@ class AutocompleteRequest(authentication: Authentication?, private var force: Bo
      */
     @Throws(Exception::class)
     fun getItem(type: Types, text: String): Flow<List<String>> {
-        if(force) {
+        if(force || text != lastText) {
             groups = listOf()
             users = listOf()
             force = false
         }
+        lastText = text
 
         if(type == Types.User) {
             if(users.isNotEmpty()) {
@@ -182,5 +183,6 @@ class AutocompleteRequest(authentication: Authentication?, private var force: Bo
     companion object {
         private var users: List<Item> = listOf()
         private var groups: List<Item> = listOf()
+        private var lastText = ""
     }
 }

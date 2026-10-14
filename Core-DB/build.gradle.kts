@@ -23,12 +23,15 @@ android {
 
         val properties = project.readProperties()
         val version = project.findProperty("profile")?.toString() ?: rootProject.extra["default_nc"].toString()
-        buildConfigField("String", "url", "\"${properties.getProperty(version)}\"")
-        buildConfigField("String", "username", "\"${properties.getProperty("username")}\"")
-        buildConfigField("String", "password", "\"${properties.getProperty("password")}\"")
-        buildConfigField("String", "username2", "\"${properties.getProperty("username2")}\"")
-        buildConfigField("String", "password2", "\"${properties.getProperty("password2")}\"")
-        buildConfigField("String", "name2", "\"${properties.getProperty("name2")}\"")
+        val defaultVersion = version.replace("nextcloud", "n", true)
+
+        buildConfigField("String", "version", "\"$defaultVersion\"")
+        buildConfigField("String", "url", "\"https://${defaultVersion}.${properties.getProperty("NC_BASE_URL")}\"")
+        buildConfigField("String", "username", "\"${properties.getProperty("NC_USER")}\"")
+        buildConfigField("String", "password", "\"${properties.getProperty("NC_PASSWORD")}\"")
+        buildConfigField("String", "username2", "\"${properties.getProperty("NC_USER2")}\"")
+        buildConfigField("String", "password2", "\"${properties.getProperty("NC_PASSWORD2")}\"")
+        buildConfigField("String", "name2", "${properties.getProperty("NC_NAME2")}")
     }
 
     ksp {

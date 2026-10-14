@@ -18,6 +18,7 @@ android {
         val properties = project.readProperties()
         val version = project.findProperty("profile")?.toString() ?: rootProject.extra["default_nc"].toString()
         val defaultVersion = version.replace("nextcloud", "n", true)
+
         buildConfigField("String", "version", "\"$defaultVersion\"")
         buildConfigField("String", "url", "\"https://${defaultVersion}.${properties.getProperty("NC_BASE_URL")}\"")
         buildConfigField("String", "username", "\"${properties.getProperty("NC_USER")}\"")

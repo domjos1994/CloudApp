@@ -186,6 +186,19 @@
             </AndroidTestResultsTableState>
           </value>
         </entry>
+        <entry key="-1074564503">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="Xiaomi_15T" value="120" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="-1072717461">
           <value>
             <AndroidTestResultsTableState>
@@ -194,6 +207,7 @@
                   <entry key="Duration" value="90" />
                   <entry key="Pixel_10" value="120" />
                   <entry key="Tests" value="360" />
+                  <entry key="Xiaomi_15T" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
@@ -234,6 +248,19 @@
                   <entry key="Medium_Phone_API_36.1" value="120" />
                   <entry key="Small_Phone" value="120" />
                   <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
+        <entry key="-878987065">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="Xiaomi_15T" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
@@ -313,6 +340,19 @@
                   <entry key="Duration" value="90" />
                   <entry key="Pixel_10" value="120" />
                   <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
+        <entry key="-616036568">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="Xiaomi_15T" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
@@ -614,6 +654,19 @@
             </AndroidTestResultsTableState>
           </value>
         </entry>
+        <entry key="131145268">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="Xiaomi_15T" value="120" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="136675459">
           <value>
             <AndroidTestResultsTableState>
@@ -622,6 +675,19 @@
                   <entry key="Duration" value="90" />
                   <entry key="Small_Phone" value="120" />
                   <entry key="Tests" value="360" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
+        <entry key="140694400">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="Xiaomi_15T" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
@@ -916,6 +982,19 @@
             </AndroidTestResultsTableState>
           </value>
         </entry>
+        <entry key="907687576">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="Xiaomi_15T" value="120" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="929058851">
           <value>
             <AndroidTestResultsTableState>
@@ -1171,6 +1250,7 @@
                   <entry key="Duration" value="90" />
                   <entry key="Small_Phone" value="120" />
                   <entry key="Tests" value="360" />
+                  <entry key="Xiaomi_15T" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>

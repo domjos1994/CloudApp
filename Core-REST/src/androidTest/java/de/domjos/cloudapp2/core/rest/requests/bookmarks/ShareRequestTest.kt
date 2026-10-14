@@ -32,8 +32,8 @@ class ShareRequestTest : BasicTest() {
 
     @Before
     fun before() {
-        shareRequest = ShareRequest(authentication)
-        folderRequest = FolderRequest(authentication)
+        shareRequest = ShareRequest(context!!, authentication)
+        folderRequest = FolderRequest(context!!, authentication)
 
         runBlocking {
             folderRequest?.insertOrUpdateFolder(folder.title)?.collect { folder = it }

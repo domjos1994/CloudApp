@@ -23,8 +23,8 @@ class TagRequestTest : BasicTest() {
 
     @Before
     fun before() {
-        tagRequest = TagRequest(authentication)
-        bookmarkRequest = BookmarkRequest(authentication)
+        tagRequest = TagRequest(context!!, authentication)
+        bookmarkRequest = BookmarkRequest(context!!, authentication)
 
         runBlocking {
             bookmarkRequest?.insertOrUpdateBookmark(bookmark)?.collect { bookmark = it }

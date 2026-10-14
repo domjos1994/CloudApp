@@ -6,7 +6,6 @@
 
 package de.domjos.cloudapp2.core.rest.requests.polls
 
-import android.util.Log
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.model.polls.InputPoll
 import de.domjos.cloudapp2.core.rest.model.polls.OCSPollResponse
@@ -30,6 +29,9 @@ class PollRequest(authentication: Authentication?) :
             "30" to "/ocs/v2.php/apps/polls/api/v1.0/",
             "31" to "/ocs/v2.php/apps/polls/api/v1.0/",
             "32" to "/ocs/v2.php/apps/polls/api/v1.0/",
+            "33" to "/ocs/v2.php/apps/polls/api/v1.0/",
+            "34" to "/ocs/v2.php/apps/polls/api/v1.0/",
+            "35" to "/ocs/v2.php/apps/polls/api/v1.0/",
         )
     ) {
 
@@ -188,7 +190,7 @@ class PollRequest(authentication: Authentication?) :
     fun getEnums(): Flow<List<String>?> {
 
         // build request
-        val request = buildRequest("enum/poll?format=json", "get", null)
+        val request = buildRequest("enums/poll?format=json", "get", null)
 
         return flow {
             if(request != null) {
