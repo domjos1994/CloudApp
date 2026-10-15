@@ -4,7 +4,7 @@
  * General Public License V3.
  */
 
-package de.domjos.cloudapp2.core.rest.requests.chat
+package de.domjos.cloudapp2.core.rest.requests.chats
 
 import android.content.Context
 import android.graphics.Bitmap

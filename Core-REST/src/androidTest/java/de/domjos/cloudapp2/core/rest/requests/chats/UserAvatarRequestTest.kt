@@ -4,7 +4,7 @@
  * General Public License V3.
  */
 
-package de.domjos.cloudapp2.core.rest.requests
+package de.domjos.cloudapp2.core.rest.requests.chats
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.domjos.cloudapp2.core.rest.BasicTest
@@ -12,7 +12,6 @@ import de.domjos.cloudapp2.core.rest.requests.administration.AutocompleteRequest
 import de.domjos.cloudapp2.core.rest.requests.administration.UserAvatarRequest
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith

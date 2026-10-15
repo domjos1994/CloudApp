@@ -23,9 +23,9 @@ import de.domjos.cloudapp2.core.rest.requests.NotificationRequest
 import de.domjos.cloudapp2.core.rest.requests.bookmarks.BookmarkRequest
 import de.domjos.cloudapp2.core.rest.requests.bookmarks.FolderRequest
 import de.domjos.cloudapp2.core.rest.requests.bookmarks.ShareRequest
-import de.domjos.cloudapp2.core.rest.requests.chat.AvatarRequest
-import de.domjos.cloudapp2.core.rest.requests.chat.ChatRequest
-import de.domjos.cloudapp2.core.rest.requests.chat.RoomRequest
+import de.domjos.cloudapp2.core.rest.requests.chats.AvatarRequest
+import de.domjos.cloudapp2.core.rest.requests.chats.ChatRequest
+import de.domjos.cloudapp2.core.rest.requests.chats.RoomRequest
 import de.domjos.cloudapp2.core.dav.WebDav
 import kotlinx.coroutines.runBlocking
 import java.io.File

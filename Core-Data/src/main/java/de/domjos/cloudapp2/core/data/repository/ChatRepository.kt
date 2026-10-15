@@ -3,7 +3,7 @@ package de.domjos.cloudapp2.core.data.repository
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.rest.model.msg.Message
 import de.domjos.cloudapp2.core.rest.model.shares.InsertShare
-import de.domjos.cloudapp2.core.rest.requests.chat.ChatRequest
+import de.domjos.cloudapp2.core.rest.requests.chats.ChatRequest
 import de.domjos.cloudapp2.core.rest.requests.ShareRequest
 import kotlinx.coroutines.flow.collect
 import javax.inject.Inject

@@ -4,7 +4,7 @@
  * General Public License V3.
  */
 
-package de.domjos.cloudapp2.core.rest.requests.chat
+package de.domjos.cloudapp2.core.rest.requests.chats
 
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.model.msg.InputMessage

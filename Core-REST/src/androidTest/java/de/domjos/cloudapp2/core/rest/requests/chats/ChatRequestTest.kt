@@ -1,21 +1,24 @@
 /*
- * Copyright (c) 2025 Dominic Joas
+ * Copyright (c) 2026 Dominic Joas
  * This file is part of the CloudApp-Project and licensed under the
  * General Public License V3.
  */
 
-package de.domjos.cloudapp2.core.rest.requests
+package de.domjos.cloudapp2.core.rest.requests.chats
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.model.room.RoomInput
 import de.domjos.cloudapp2.core.rest.BasicTest
-import de.domjos.cloudapp2.core.rest.requests.chat.ChatRequest
-import de.domjos.cloudapp2.core.rest.requests.chat.RoomRequest
+import de.domjos.cloudapp2.core.rest.model.shares.InsertShare
+import de.domjos.cloudapp2.core.rest.requests.ShareRequest
 import de.domjos.cloudapp2.rest.BuildConfig
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.text.SimpleDateFormat
@@ -119,6 +122,35 @@ class ChatRequestTest : BasicTest() {
 
             val chat2 = "This is a new message2!"
             adminRequest.updateChats(token, lastMessage.id.toString(), chat2, lastKnownMessageId = msgId)
+        }
+    }
+
+    @Test
+    fun testSharingFile() {
+        // initialize requests
+        val imgPath = "/media/joel-durkee-7bQIFzFlt18-unsplash.jpg"
+        val share = ShareRequest(authentication = authentication)
+        val roomRequest = RoomRequest(context = context!!, authentication = authentication)
+        val adminRequest = ChatRequest(authentication)
+
+        runBlocking {
+            val token = roomRequest.addRoom(RoomInput(1, BuildConfig.username2, "", UUID.randomUUID().toString()))
+            assertNotNull(token)
+
+            val result = share.addShare(
+                InsertShare(
+                    path = imgPath, shareType = 10, shareWith = token, note = "",
+                    permissions = 1, password = null, expireDate = ""
+                )
+            ).firstOrNull()
+            assertNotNull(result)
+
+            val messages = adminRequest.getChats(token)
+            assertNotEquals(0, messages.size)
+            assertTrue(messages.any { it.message.contains("|") })
+
+            roomRequest.removeFromConversation(token)
+            share.deleteShare(result?.id ?: 0L).firstOrNull()
         }
     }
 }
