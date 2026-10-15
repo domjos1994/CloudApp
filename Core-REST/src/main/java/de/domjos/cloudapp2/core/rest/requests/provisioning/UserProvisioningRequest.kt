@@ -12,6 +12,7 @@ import de.domjos.cloudapp2.core.rest.model.provisioning.OcsDataSerializer
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningMeta
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningOCS
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningStringListOCS
 import de.domjos.cloudapp2.core.rest.model.provisioning.UserResponse
 import de.domjos.cloudapp2.core.rest.model.provisioning.UsersResponse
 import kotlinx.coroutines.flow.Flow
@@ -69,6 +70,34 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                         }
                     } else {
                         throw ProvisioningException(ProvisioningMeta("Error", response.code, response.message))
+                    }
+                }
+            }
+        }
+    }
+
+    @Throws(ProvisioningException::class)
+    fun getEditableFields(): Flow<List<String>> {
+
+        // build request
+        val request = buildRequest("user/fields?format=json", "GET", null)
+
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    if(response.code == 200) {
+                        val fieldResponse = json.decodeFromString(
+                            ProvisioningStringListOCS.serializer(),
+                            response.body.string()
+                        )
+
+                        if(fieldResponse.ocs.meta.statusCode == 100) {
+                            emit(fieldResponse.ocs.data ?: emptyList())
+                        } else {
+                            throw ProvisioningException(fieldResponse.ocs.meta)
+                        }
+                    } else {
+                        emit(emptyList())
                     }
                 }
             }
