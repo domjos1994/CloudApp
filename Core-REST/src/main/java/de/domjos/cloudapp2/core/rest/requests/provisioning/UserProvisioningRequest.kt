@@ -260,4 +260,70 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
             }
         }
     }
+
+    @Throws(ProvisioningException::class)
+    fun getUsersGroups(userId: String): Flow<List<String>> {
+        val request = buildRequest("users/$userId/groups?format=json", "GET", null)
+
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    if(response.code != 200) {
+                        val response = json.decodeFromString(
+                            ProvisioningStringListOCS.serializer(),
+                            response.body.string()
+                        )
+
+                        if(response.ocs.meta.statusCode != 100) {
+                            throw ProvisioningException(response.ocs.meta)
+                        } else {
+                            emit(response.ocs.data!!)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Throws(ProvisioningException::class)
+    fun addUserToGroup(userId: String, groupId: String) {
+        val stringBody = "{ \"groupid\": \"$groupId\" }"
+
+        val request = buildRequest("users/${userId}/groups", "POST", stringBody)
+        if(request != null) {
+            client.newCall(request).execute().use { response ->
+                if(response.code != 200) {
+                    val response = json.decodeFromString(
+                        ProvisioningStringListOCS.serializer(),
+                        response.body.string()
+                    )
+
+                    if(response.ocs.meta.statusCode != 100) {
+                        throw ProvisioningException(response.ocs.meta)
+                    }
+                }
+            }
+        }
+    }
+
+    @Throws(ProvisioningException::class)
+    fun removeUserFromGroup(userId: String, groupId: String) {
+        val stringBody = "{ \"groupid\": \"$groupId\" }"
+
+        val request = buildRequest("users/${userId}/groups", "DELETE", stringBody)
+        if(request != null) {
+            client.newCall(request).execute().use { response ->
+                if(response.code != 200) {
+                    val response = json.decodeFromString(
+                        ProvisioningStringListOCS.serializer(),
+                        response.body.string()
+                    )
+
+                    if(response.ocs.meta.statusCode != 100) {
+                        throw ProvisioningException(response.ocs.meta)
+                    }
+                }
+            }
+        }
+    }
 }
