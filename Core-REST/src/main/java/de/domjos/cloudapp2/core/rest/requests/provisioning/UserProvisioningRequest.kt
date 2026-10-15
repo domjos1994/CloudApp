@@ -14,6 +14,7 @@ import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningMeta
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningOCS
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningStringListOCS
+import de.domjos.cloudapp2.core.rest.model.provisioning.PutUser
 import de.domjos.cloudapp2.core.rest.model.provisioning.UserResponse
 import de.domjos.cloudapp2.core.rest.model.provisioning.UsersResponse
 import kotlinx.coroutines.flow.Flow
@@ -144,6 +145,29 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         if(request != null) {
             client.newCall(request).execute().use { response ->
                 if(response.code != 201) {
+                    val response = json.decodeFromString(
+                        ProvisioningStringListOCS.serializer(),
+                        response.body.string()
+                    )
+
+                    if(response.ocs.meta.statusCode != 100) {
+                        throw ProvisioningException(response.ocs.meta)
+                    }
+                }
+            }
+        }
+    }
+
+    @Throws(ProvisioningException::class)
+    fun updateUser(userId: String, user: PutUser) {
+        val payload = json.encodeToString(user)
+
+        // builf request
+        val request = buildRequest("users/$userId?format=json", "PUT", payload)
+
+        if(request != null) {
+            client.newCall(request).execute().use { response ->
+                if(response.code != 200) {
                     val response = json.decodeFromString(
                         ProvisioningStringListOCS.serializer(),
                         response.body.string()
