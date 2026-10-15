@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ChatRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.chats</a> &gt; <span class="el_source">ChatRequest.kt</span></div><h1>ChatRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2025 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.chats
+
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.model.msg.InputMessage
+import de.domjos.cloudapp2.core.rest.model.msg.Message
+import de.domjos.cloudapp2.core.rest.model.msg.OCSObject
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.jsonObject
+import okhttp3.Credentials
+
+/**
+ * Request to Chat with a User by Room-Token
+ * @param authentication the Authentication
+ * @author Dominic Joas
+ */
+<span class="fc" id="L23">class ChatRequest(private var authentication: Authentication?) : BasicRequest(authentication, &quot;/ocs/v2.php/apps/spreed/api/v1/&quot;) {</span>
+
+    /**
+     * Gets a list of chats
+     * @return List of chats
+     */
+    @Throws(Exception::class)
+<span class="fc" id="L30">    fun getChats(token: String, limit: Int = 100, lastKnownMessageId: Int? = null): List&lt;Message&gt; {</span>
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        val msgId = if(lastKnownMessageId != null) &quot;&amp;lastKnownMessageId=$lastKnownMessageId&quot; else &quot;&quot;</span>
+
+<span class="fc" id="L33">        val request = buildRequest(&quot;chat/$token?lookIntoFuture=1&amp;limit=$limit&amp;format=json$msgId&quot;, &quot;get&quot;, null)</span>
+
+<span class="fc" id="L35">        client.newCall(request!!).execute().use { response -&gt;</span>
+
+            // string to object
+<span class="fc" id="L38">            val content = response.body.string()</span>
+<span class="fc" id="L39">            val ocs =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
+
+            // check status
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">            if(ocs.ocs.meta.statuscode==200) {</span>
+<span class="fc" id="L43">                val chats = ocs.ocs.data.toList().map { msg -&gt;</span>
+<span class="fc" id="L44">                    try {</span>
+<span class="fc" id="L45">                        val data = msg.messageParameters</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">                        if(data != null) {</span>
+<span class="pc bpc" id="L47" title="2 of 4 branches missed.">                            msg.messageParameters?.jsonObject?.forEach { item -&gt;</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">                                if(item.key == &quot;file&quot;) {</span>
+<span class="fc" id="L49">                                    val id = item.value.jsonObject[&quot;id&quot;].toString()</span>
+<span class="fc" id="L50">                                    val link =</span>
+<span class="pc bpc" id="L51" title="1 of 2 branches missed.">                                        &quot;${authentication?.url}/index.php/core/preview?fileId=$id&quot;</span>
+<span class="fc" id="L52">                                    val auth = Credentials.basic(</span>
+<span class="pc bpc" id="L53" title="2 of 4 branches missed.">                                        authentication?.userName ?: &quot;&quot;,</span>
+<span class="pc bpc" id="L54" title="2 of 4 branches missed.">                                        authentication?.password ?: &quot;&quot;</span>
+                                    )
+<span class="fc" id="L56">                                    msg.message = msg.message.replace(&quot;{file}&quot;, &quot;$link|$auth&quot;)</span>
+                                } else {
+<span class="fc" id="L58">                                    try {</span>
+<span class="pc bpc" id="L59" title="2 of 4 branches missed.">                                        msg.message = msg.message.replace(&quot;{${item.key}}&quot;, item.value.jsonObject[&quot;name&quot;]?.toString() ?: &quot;&quot;)</span>
+<span class="nc" id="L60">                                    } catch (_: Exception) {}</span>
+                                }
+<span class="fc" id="L62">                            }</span>
+                        }
+<span class="fc" id="L64">                    } catch (_: Exception) {}</span>
+<span class="fc" id="L65">                    msg</span>
+                }
+
+
+<span class="pc bpc" id="L69" title="2 of 4 branches missed.">                if(chats.isNotEmpty()) {</span>
+<span class="fc" id="L70">                    val id = chats.last().id</span>
+
+                    // build request
+<span class="fc" id="L73">                    this.readChats(token, id)</span>
+                }
+<span class="fc" id="L75">                return chats</span>
+            } else {
+<span class="pc" id="L77">                throw Exception(ocs.ocs.meta.message)</span>
+            }
+        }
+    }
+
+    @Throws(Exception::class)
+    private fun readChats(token: String, id: Int) {
+
+<span class="fc" id="L85">        val data = Tmp(id)</span>
+<span class="fc" id="L86">        val mp = mapOf(Pair(&quot;X-Chat-Last-Common-Read&quot;, &quot;$id&quot;))</span>
+<span class="fc" id="L87">        val request = buildRequest(&quot;chat/$token/read&quot;, &quot;post&quot;, super.json.encodeToString(data), mp)</span>
+
+<span class="pc" id="L89">        super.client.newCall(request!!).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            if(response.code == 200) {</span>
+<span class="fc" id="L92">                return</span>
+            }
+<span class="nc" id="L94">        }</span>
+<span class="nc" id="L95">    }</span>
+
+<span class="fc" id="L97">    @Serializable</span>
+<span class="pc" id="L98">    private data class Tmp(val lastReadMessage: Int?)</span>
+
+    /**
+     * Write a new chat message
+     * @param token Token of the Room
+     * @param message message
+     * @return List of Messages
+     */
+    @Throws(Exception::class)
+<span class="fc" id="L107">    fun insertChats(token: String, message: String, limit: Int = 100, lastKnownMessageId: Int? = null): List&lt;Message&gt; {</span>
+
+        // build request
+<span class="fc" id="L110">        val inputMessage = InputMessage(message)</span>
+<span class="fc" id="L111">        val request = buildRequest(&quot;chat/$token?format=json&quot;, &quot;post&quot;, super.json.encodeToString(inputMessage))</span>
+
+<span class="pc" id="L113">        client.newCall(request!!).execute().use { response -&gt;</span>
+
+            // check status
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">            if(response.code == 201) {</span>
+<span class="fc" id="L117">                val chats = getChats(token, limit, lastKnownMessageId)</span>
+
+                // build request
+<span class="fc" id="L120">                this.readChats(token, chats.last().id)</span>
+<span class="fc" id="L121">                return chats</span>
+            }
+<span class="nc" id="L123">            return listOf()</span>
+        }
+    }
+
+    /**
+     *
+     */
+    @Throws(Exception::class)
+<span class="pc" id="L131">    fun updateChats(token: String, id: String, message: String, limit: Int = 100, lastKnownMessageId: Int? = null): List&lt;Message&gt; {</span>
+
+        // build request
+<span class="fc" id="L134">        val inputMessage = InputMessage(message)</span>
+<span class="fc" id="L135">        val request = buildRequest(&quot;chat/$token/$id?format=json&quot;, &quot;put&quot;, super.json.encodeToString(inputMessage))</span>
+
+<span class="pc" id="L137">        client.newCall(request!!).execute().use { response -&gt;</span>
+
+            // check status
+<span class="pc bpc" id="L140" title="1 of 2 branches missed.">            if(response.code == 200) {</span>
+<span class="fc" id="L141">                val chats = getChats(token, limit, lastKnownMessageId)</span>
+
+                // build request
+<span class="fc" id="L144">                this.readChats(token, chats.last().id)</span>
+<span class="fc" id="L145">                return chats</span>
+            }
+<span class="nc" id="L147">            return listOf()</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -7,10 +7,7 @@
 package de.domjos.cloudapp2.core.rest
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import de.domjos.cloudapp2.core.rest.BasicTest
-import de.domjos.cloudapp2.core.rest.requests.AppRequest
-import de.domjos.cloudapp2.core.rest.requests.StatusRequest
-import kotlinx.coroutines.flow.firstOrNull
+import de.domjos.cloudapp2.core.rest.requests.administration.StatusRequest
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull

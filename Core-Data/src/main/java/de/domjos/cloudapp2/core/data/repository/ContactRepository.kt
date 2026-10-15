@@ -12,8 +12,8 @@ import de.domjos.cloudapp2.core.rest.model.room.RoomInput
 import de.domjos.cloudapp2.core.data.repository.Type as GroupType
 import de.domjos.cloudapp2.core.rest.model.room.Type
 import de.domjos.cloudapp2.core.rest.model.shares.Types
-import de.domjos.cloudapp2.core.rest.requests.AutocompleteRequest
-import de.domjos.cloudapp2.core.rest.requests.chat.RoomRequest
+import de.domjos.cloudapp2.core.rest.requests.administration.AutocompleteRequest
+import de.domjos.cloudapp2.core.rest.requests.chats.RoomRequest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import java.util.Date

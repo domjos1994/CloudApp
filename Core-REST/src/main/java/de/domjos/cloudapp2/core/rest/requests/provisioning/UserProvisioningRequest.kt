@@ -18,9 +18,23 @@ import de.domjos.cloudapp2.core.rest.model.provisioning.UsersResponse
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
+/**
+ * Class to call user-provisioning enpoints
+ */
 class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(authentication, "/ocs/v1.php/cloud/") {
 
 
+    /**
+     * Get a List of users by search or get all users
+     * User must be at least a sub-admin to get a list of users.
+     *
+     * if no sub-admin, function will throw exception with status 403
+     *
+     * @param search user-keyword
+     *
+     * @throws ProvisioningException No Permission
+     * @return flow with list of user-names
+     */
     @Throws(ProvisioningException::class)
     fun getUsers(search: String? = null): Flow<List<String>> {
         val queryParameters = if(search==null) "?format=json" else  "?format=json&search=$search"
@@ -49,6 +63,18 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         }
     }
 
+    /**
+     * Get User-Information by user-id
+     * you need to be at least a subadmin to get the information of every user.
+     *
+     * if no subadmin you can only load your own userdetails
+     * foreign user-ids will lead to exception with status 998
+     *
+     * @param id Id of user
+     *
+     * @throws ProvisioningException No Permission
+     * @return Flow with the User-Details
+     */
     @Throws(ProvisioningException::class)
     fun getUser(id: String): Flow<UserResponse?> {
 
@@ -76,6 +102,9 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         }
     }
 
+    /**
+     * Get the List of Editable Fields.
+     */
     @Throws(ProvisioningException::class)
     fun getEditableFields(): Flow<List<String>> {
 

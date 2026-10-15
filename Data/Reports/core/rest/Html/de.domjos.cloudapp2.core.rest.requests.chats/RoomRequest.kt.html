@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RoomRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.chats</a> &gt; <span class="el_source">RoomRequest.kt</span></div><h1>RoomRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2025 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.chats
+
+import android.content.Context
+import de.domjos.cloudapp2.core.rest.RESTException
+import de.domjos.cloudapp2.core.rest.model.room.OCSObject
+import de.domjos.cloudapp2.core.rest.model.room.Room
+import de.domjos.cloudapp2.core.rest.model.room.RoomInput
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.model.room.JSONTokenResult
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+
+/**
+ * Class to getting, adding, updating and deleting rooms
+ * @param authentication The Authentication-Item
+ * @author Dominic Joas
+ */
+<span class="fc" id="L25">class RoomRequest(</span>
+<span class="fc" id="L26">    private val context: Context,</span>
+<span class="fc" id="L27">    private val authentication: Authentication?</span>
+<span class="fc" id="L28">) : BasicRequest(authentication, &quot;/ocs/v2.php/apps/spreed/api/v4/&quot;) {</span>
+<span class="fc" id="L29">    private val unauthorized = &quot;Unauthorized&quot;</span>
+
+    /**
+     * Returns a Flow with a list of Rooms
+     * @return Flow with list of Rooms
+     */
+    @Throws(RESTException::class)
+    fun getRooms(): Flow&lt;List&lt;Room&gt;&gt; {
+
+        // send request
+<span class="fc" id="L39">        val request = buildRequest(&quot;room?format=json&quot;, &quot;get&quot;, null)</span>
+
+<span class="fc" id="L41">        return flow {</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">            if (request != null) {</span>
+<span class="pc" id="L43">                client.newCall(request).execute().use { response -&gt;</span>
+                    // body to object
+<span class="fc" id="L45">                    val content = response.body.string()</span>
+<span class="fc" id="L46">                    val ocs = super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
+
+                    // check status
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">                    if (ocs.ocs.meta.statuscode == 200) {</span>
+
+                        // get avatar
+<span class="fc" id="L52">                        val req = AvatarRequest(context, authentication)</span>
+<span class="fc" id="L53">                        val lst = ocs.ocs.data.toList()</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">                        for (i in 0..&lt;lst.count()) {</span>
+<span class="fc" id="L55">                            lst[i].icon = req.getAvatar(lst[i].token)</span>
+                        }
+<span class="fc" id="L57">                        emit(ocs.ocs.data.toList())</span>
+
+                    } else {
+<span class="nc" id="L60">                        throw RESTException(ocs.ocs.meta.message, 401, unauthorized)</span>
+                    }
+<span class="fc" id="L62">                }</span>
+            }
+<span class="fc" id="L64">        }</span>
+    }
+
+    /**
+     * Adds a new Room
+     * @param input Room-Item
+     */
+    @Throws(RESTException::class)
+    fun addRoom(input: RoomInput): String {
+        // send request
+<span class="fc" id="L74">        val request = buildRequest(&quot;room?format=json&quot;, &quot;post&quot;, super.json.encodeToString(input))</span>
+
+<span class="pc bpc" id="L76" title="1 of 2 branches missed.">        if(request != null) {</span>
+<span class="fc" id="L77">            client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="fc bfc" id="L79" title="All 2 branches covered.">                if (response.code &lt; 400) {</span>
+
+                    // body to object
+<span class="fc" id="L82">                    val result =</span>
+<span class="fc" id="L83">                        super.json.decodeFromString&lt;JSONTokenResult&gt;(response.body.string())</span>
+
+                    // check status
+<span class="fc" id="L86">                    val meta = result.ocs.meta</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                    return if (meta.statuscode &gt; 201) {</span>
+<span class="nc" id="L88">                        &quot;&quot;</span>
+                    } else {
+<span class="fc" id="L90">                        result.ocs.data.token</span>
+                    }
+                } else {
+<span class="fc" id="L93">                    throw RESTException(response.message, response.code, response.message)</span>
+                }
+            }
+        }
+<span class="nc" id="L97">        return &quot;&quot;</span>
+    }
+
+
+
+    /**
+     * Rename a Room
+     * @param token Token of Room
+     * @param name new Name
+     */
+    @Throws(RESTException::class)
+    fun renameRoom(token: String, name: String) {
+        // send body
+<span class="fc" id="L110">        val body = &quot;{\&quot;roomName\&quot;: \&quot;$name\&quot;}&quot;</span>
+<span class="fc" id="L111">        val request = buildRequest(&quot;room/$token?format=json&quot;, &quot;put&quot;, body)</span>
+
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        if(request != null) {</span>
+<span class="fc" id="L114">            client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="fc bfc" id="L116" title="All 2 branches covered.">                if (response.code &lt; 400) {</span>
+
+                    // body to object
+<span class="fc" id="L119">                    val result = super.json.decodeFromString&lt;JSONResult&gt;(response.body.string())</span>
+
+                    // check status
+<span class="fc" id="L122">                    val meta = result.ocs.meta</span>
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">                    if (meta.statuscode &gt;= 400) {</span>
+<span class="nc" id="L124">                        throw RESTException(meta.message, meta.statuscode, meta.status)</span>
+                    }
+                } else {
+<span class="fc" id="L127">                    throw RESTException(response.message, response.code, response.message)</span>
+                }
+<span class="fc" id="L129">            }</span>
+        }
+<span class="fc" id="L131">    }</span>
+
+    /**
+     * Update description of a Room
+     * @param token Token of Room
+     * @param description new Description
+     */
+    @Throws(RESTException::class)
+    fun updateDescription(token: String, description: String) {
+        // send body
+<span class="fc" id="L141">        val body = &quot;{\&quot;description\&quot;: \&quot;$description\&quot;}&quot;</span>
+<span class="fc" id="L142">        val request = buildRequest(&quot;room/$token/description?format=json&quot;, &quot;put&quot;, body)</span>
+
+<span class="pc bpc" id="L144" title="1 of 2 branches missed.">        if(request != null) {</span>
+<span class="fc" id="L145">            client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="fc bfc" id="L147" title="All 2 branches covered.">                if (response.code &lt; 400) {</span>
+
+                    // body to object
+<span class="fc" id="L150">                    val result = super.json.decodeFromString&lt;JSONResult&gt;(response.body.string())</span>
+
+                    // check status
+<span class="fc" id="L153">                    val meta = result.ocs.meta</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">                    if (meta.statuscode &gt;= 400) {</span>
+<span class="nc" id="L155">                        throw RESTException(meta.message, meta.statuscode, meta.status)</span>
+                    }
+                } else {
+<span class="fc" id="L158">                    throw RESTException(response.message, response.code, response.message)</span>
+                }
+<span class="fc" id="L160">            }</span>
+        }
+<span class="fc" id="L162">    }</span>
+
+    /**
+     * Update password of a Room
+     * @param token Token of Room
+     * @param password new Description
+     */
+    @Throws(RESTException::class)
+    fun updatePassword(token: String, password: String) {
+        // send body
+<span class="fc" id="L172">        val body = &quot;{\&quot;password\&quot;: \&quot;$password\&quot;}&quot;</span>
+<span class="fc" id="L173">        val request = buildRequest(&quot;room/$token/password?format=json&quot;, &quot;put&quot;, body)</span>
+
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">        if(request != null) {</span>
+<span class="fc" id="L176">            client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="fc bfc" id="L178" title="All 2 branches covered.">                if (response.code &lt; 400) {</span>
+
+                    // body to object
+<span class="fc" id="L181">                    val result = super.json.decodeFromString&lt;JSONResult&gt;(response.body.string())</span>
+
+                    // check status
+<span class="fc" id="L184">                    val meta = result.ocs.meta</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">                    if (meta.statuscode &gt;= 400) {</span>
+<span class="nc" id="L186">                        throw RESTException(meta.message, meta.statuscode, meta.status)</span>
+                    }
+                } else {
+<span class="fc" id="L189">                    throw RESTException(response.message, response.code, response.message)</span>
+                }
+<span class="fc" id="L191">            }</span>
+        }
+<span class="fc" id="L193">    }</span>
+
+    /**
+     * Delete Room
+     * @param token Token of Room
+     */
+    @Throws(RESTException::class)
+    fun deleteRoom(token: String) {
+<span class="fc" id="L201">        val request = buildRequest(&quot;room/$token?format=json&quot;, &quot;delete&quot;, null)</span>
+
+<span class="pc bpc" id="L203" title="1 of 2 branches missed.">        if(request != null) {</span>
+<span class="fc" id="L204">            client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="fc bfc" id="L206" title="All 2 branches covered.">                if (response.code &lt; 400) {</span>
+
+                    // body to object
+<span class="fc" id="L209">                    val result = super.json.decodeFromString&lt;JSONResult&gt;(response.body.string())</span>
+
+                    // check status
+<span class="fc" id="L212">                    val meta = result.ocs.meta</span>
+<span class="pc bpc" id="L213" title="1 of 2 branches missed.">                    if (meta.statuscode &gt;= 400) {</span>
+<span class="nc" id="L214">                        throw RESTException(meta.message, meta.statuscode, meta.status)</span>
+                    }
+                } else {
+<span class="fc" id="L217">                    throw RESTException(response.message, response.code, response.message)</span>
+                }
+<span class="fc" id="L219">            }</span>
+        }
+<span class="fc" id="L221">    }</span>
+
+    /**
+     * Remove from Conversation
+     * @param token Token of Room
+     */
+    @Throws(RESTException::class)
+    fun removeFromConversation(token: String) {
+<span class="fc" id="L229">        val request = buildRequest(&quot;room/$token/participants/self?format=json&quot;, &quot;delete&quot;, null)</span>
+
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">        if(request != null) {</span>
+<span class="pc" id="L232">            client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L234" title="1 of 2 branches missed.">                if (response.code &lt; 400) {</span>
+
+                    // body to object
+<span class="fc" id="L237">                    val result = super.json.decodeFromString&lt;JSONResult&gt;(response.body.string())</span>
+
+                    // check status
+<span class="fc" id="L240">                    val meta = result.ocs.meta</span>
+<span class="pc bpc" id="L241" title="1 of 2 branches missed.">                    if (meta.statuscode &gt;= 400) {</span>
+<span class="nc" id="L242">                        throw RESTException(meta.message, meta.statuscode, meta.status)</span>
+                    }
+                } else {
+<span class="nc" id="L245">                    throw RESTException(response.message, response.code, response.message)</span>
+                }
+<span class="fc" id="L247">            }</span>
+        }
+<span class="fc" id="L249">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

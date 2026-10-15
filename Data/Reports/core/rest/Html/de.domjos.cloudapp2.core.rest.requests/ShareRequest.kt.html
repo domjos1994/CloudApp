@@ -64,15 +64,15 @@ import kotlinx.coroutines.flow.flow
 
         // edit path and build request
 <span class="pc bpc" id="L66" title="2 of 4 branches missed.">        val user = authentication?.userName ?: &quot;&quot;</span>
-<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        share.path = if(share.path.contains(user)) {</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        share.path = if(share.path.contains(user)) {</span>
 <span class="fc" id="L68">            share.path.split(user)[1]</span>
-<span class="nc" id="L69">        } else { share.path }</span>
+<span class="fc" id="L69">        } else { share.path }</span>
 <span class="fc" id="L70">        val content = super.json.encodeToString&lt;InsertShare&gt;(share)</span>
 <span class="fc" id="L71">        val request = buildRequest(&quot;shares?format=json&quot;, &quot;POST&quot;, content)</span>
 
 <span class="fc" id="L73">        return flow {</span>
 <span class="pc bpc" id="L74" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L75">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="fc" id="L75">                client.newCall(request).execute().use { response -&gt;</span>
 
                     // check status
 <span class="pc bpc" id="L78" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
@@ -102,7 +102,7 @@ import kotlinx.coroutines.flow.flow
 
 <span class="fc" id="L103">        return flow {</span>
 <span class="pc bpc" id="L104" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L105">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="fc" id="L105">                client.newCall(request).execute().use { response -&gt;</span>
 
                     // check status
 <span class="pc bpc" id="L108" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>

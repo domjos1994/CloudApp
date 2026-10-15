@@ -8,9 +8,8 @@ package de.domjos.cloudapp2.core.rest.requests
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.domjos.cloudapp2.core.rest.BasicTest
-import de.domjos.cloudapp2.core.rest.requests.AppRequest
-import de.domjos.cloudapp2.core.rest.requests.StatusRequest
-import de.domjos.cloudapp2.core.rest.requests.chat.AvatarRequest
+import de.domjos.cloudapp2.core.rest.requests.administration.AutocompleteRequest
+import de.domjos.cloudapp2.core.rest.requests.administration.UserAvatarRequest
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotEquals

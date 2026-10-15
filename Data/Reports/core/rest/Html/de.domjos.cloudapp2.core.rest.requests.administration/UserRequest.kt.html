@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.administration</a> &gt; <span class="el_source">UserRequest.kt</span></div><h1>UserRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2024 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.administration
+
+import de.domjos.cloudapp2.core.rest.model.capabilities.Data
+import de.domjos.cloudapp2.core.rest.model.user.OCSObject
+import de.domjos.cloudapp2.core.rest.model.user.User
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+
+/**
+ * Class to get user-data
+ * @see User
+ */
+<span class="fc" id="L19">class UserRequest(private val authentication: Authentication?) : BasicRequest(authentication, &quot;/ocs/v1.php/cloud/&quot;) {</span>
+
+    /**
+     * Class to check right connection data
+     * @param user the username
+     * @return the user if user exists
+     */
+    @Throws(Exception::class)
+<span class="pc bpc" id="L27" title="2 of 4 branches missed.">    fun checkConnection(user: String = authentication?.userName?:&quot;&quot;, timeOut: Long = 120L): User? {</span>
+
+        // build request
+<span class="fc" id="L30">        val request = buildRequest(&quot;users/${user}?format=json&quot;, &quot;get&quot;, null)</span>
+<span class="fc" id="L31">        val tmpClient = createClient(authentication!!, timeOut, 300L)</span>
+<span class="fc" id="L32">        tmpClient.newCall(request!!).execute().use { response -&gt;</span>
+<span class="fc" id="L33">            var user: User? = null</span>
+
+            // string to object
+<span class="fc" id="L36">            val content = response.body.string()</span>
+<span class="fc" id="L37">            val ocs =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
+
+            // check status
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">            if(ocs.ocs.meta.statuscode==100) {</span>
+<span class="fc" id="L41">                user = ocs.ocs.data</span>
+            }
+
+<span class="fc" id="L44">            return user</span>
+        }
+    }
+
+    /**
+     * Get the capabilities by the users
+     * @return the capabilities
+     */
+    @Throws(Exception::class)
+    fun getCapabilities(): Data? {
+
+        // build request
+<span class="fc" id="L56">        val request = buildRequest(&quot;capabilities?format=json&quot;, &quot;get&quot;, null)</span>
+
+<span class="pc" id="L58">        client.newCall(request!!).execute().use { response -&gt;</span>
+<span class="fc" id="L59">            var data: Data? = null</span>
+
+            // string to object
+<span class="fc" id="L62">            val content = response.body.string()</span>
+<span class="fc" id="L63">            val ocs =  super.json.decodeFromString&lt;de.domjos.cloudapp2.core.rest.model.capabilities.OCSObject&gt;(content)</span>
+
+            // check status
+<span class="pc bpc" id="L66" title="1 of 2 branches missed.">            if(ocs.ocs.meta.statuscode==100) {</span>
+<span class="fc" id="L67">                data = ocs.ocs.data</span>
+            }
+<span class="fc" id="L69">            return data</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

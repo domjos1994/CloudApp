@@ -7,9 +7,9 @@ import de.domjos.cloudapp2.core.rest.model.shares.InsertShare
 import de.domjos.cloudapp2.core.rest.model.shares.Share as Share
 import de.domjos.cloudapp2.core.rest.model.shares.UpdateShare
 import de.domjos.cloudapp2.core.rest.model.autocomplete.Item as RItem
-import de.domjos.cloudapp2.core.rest.requests.AutocompleteRequest
+import de.domjos.cloudapp2.core.rest.requests.administration.AutocompleteRequest
 import de.domjos.cloudapp2.core.rest.requests.ShareRequest
-import de.domjos.cloudapp2.core.rest.requests.UserAvatarRequest
+import de.domjos.cloudapp2.core.rest.requests.administration.UserAvatarRequest
 import de.domjos.cloudapp2.core.dav.WebDav
 import de.domjos.cloudapp2.core.dav.model.web.Item
 import de.domjos.cloudapp2.core.rest.model.shares.Types

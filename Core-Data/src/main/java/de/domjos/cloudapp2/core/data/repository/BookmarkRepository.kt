@@ -15,7 +15,7 @@ import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.BookmarkDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.db.model.bookmark.FolderBookmark
-import de.domjos.cloudapp2.core.rest.requests.AutocompleteRequest
+import de.domjos.cloudapp2.core.rest.requests.administration.AutocompleteRequest
 import de.domjos.cloudapp2.core.rest.requests.bookmarks.BookmarkRequest
 import de.domjos.cloudapp2.core.rest.requests.bookmarks.FolderRequest
 import de.domjos.cloudapp2.core.rest.requests.bookmarks.ShareRequest

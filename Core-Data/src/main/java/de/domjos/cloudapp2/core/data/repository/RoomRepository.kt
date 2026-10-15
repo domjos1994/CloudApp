@@ -7,9 +7,9 @@ import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.RESTException
 import de.domjos.cloudapp2.core.rest.model.room.Room
 import de.domjos.cloudapp2.core.rest.model.room.RoomInput
-import de.domjos.cloudapp2.core.rest.requests.AutocompleteRequest
-import de.domjos.cloudapp2.core.rest.requests.chat.RoomRequest
-import de.domjos.cloudapp2.core.rest.requests.UserRequest
+import de.domjos.cloudapp2.core.rest.requests.administration.AutocompleteRequest
+import de.domjos.cloudapp2.core.rest.requests.chats.RoomRequest
+import de.domjos.cloudapp2.core.rest.requests.administration.UserRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf

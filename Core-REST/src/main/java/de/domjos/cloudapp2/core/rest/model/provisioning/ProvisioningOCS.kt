@@ -18,3 +18,9 @@ data class OCS<T: Any>(
     val meta: ProvisioningMeta,
     val data: T? = null
 )
+
+
+@Serializable
+data class ProvisioningStringListOCS(
+    val ocs: OCS<List<String>>
+)

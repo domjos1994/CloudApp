@@ -14,8 +14,8 @@ import de.domjos.cloudapp2.core.db.dao.ToDoItemDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.model.capabilities.Data
 import de.domjos.cloudapp2.core.rest.model.user.User
-import de.domjos.cloudapp2.core.rest.requests.AppRequest
-import de.domjos.cloudapp2.core.rest.requests.UserRequest
+import de.domjos.cloudapp2.core.rest.requests.administration.AppRequest
+import de.domjos.cloudapp2.core.rest.requests.administration.UserRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first

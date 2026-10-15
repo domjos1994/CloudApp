@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AutocompleteRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.administration</a> &gt; <span class="el_source">AutocompleteRequest.kt</span></div><h1>AutocompleteRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2024 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.administration
+
+import de.domjos.cloudapp2.core.rest.model.shares.Types
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.rest.model.autocomplete.Item
+import de.domjos.cloudapp2.core.rest.model.autocomplete.OCSObject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+
+/**
+ * Takes Types and a text and autocompletes it by REST-Server-Data
+ * @author Dominic Joas
+ */
+<span class="fc" id="L21">class AutocompleteRequest(authentication: Authentication?, private var force: Boolean = false) : BasicRequest(authentication, &quot;/ocs/v2.php/core/autocomplete/&quot;) {</span>
+
+
+
+    /**
+     * This function takes an type and a text and autocompletes the data
+     * by returning a list of possible items
+     * @param type The Type-Enum
+     * @param text The text
+     * @return a flow with a list of items
+     */
+    @Throws(Exception::class)
+    fun getItem(type: Types, text: String): Flow&lt;List&lt;String&gt;&gt; {
+<span class="pc bpc" id="L34" title="1 of 4 branches missed.">        if(force || text != lastText) {</span>
+<span class="fc" id="L35">            groups = listOf()</span>
+<span class="fc" id="L36">            users = listOf()</span>
+<span class="fc" id="L37">            force = false</span>
+        }
+<span class="fc" id="L39">        lastText = text</span>
+
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if(type == Types.User) {</span>
+<span class="pc bpc" id="L42" title="2 of 4 branches missed.">            if(users.isNotEmpty()) {</span>
+<span class="nc" id="L43">                return flow {</span>
+<span class="nc" id="L44">                    emit(</span>
+<span class="nc" id="L45">                        users</span>
+<span class="nc" id="L46">                            .filter { it.label.lowercase().contains(text.lowercase()) }</span>
+<span class="nc" id="L47">                            .map { it.label }</span>
+                    )
+<span class="nc" id="L49">                }</span>
+            } else {
+                // create request
+<span class="fc" id="L52">                val request = buildRequest(&quot;get?search=$text&amp;shareTypes[]=${type.value}&amp;format=json&quot;, &quot;get&quot;, null)</span>
+
+                // create flow with the returning data
+<span class="fc" id="L55">                return flow {</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">                    if(request!=null) {</span>
+<span class="pc" id="L57">                        client.newCall(request).execute().use { response -&gt;</span>
+<span class="fc" id="L58">                            val content = response.body.string()</span>
+<span class="fc" id="L59">                            val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">                            if(ocsObject.ocs.meta.statuscode == 200) {</span>
+<span class="fc" id="L61">                                emit(ocsObject.ocs.data.toList().map { it.label })</span>
+                            }
+<span class="fc" id="L63">                        }</span>
+                    }
+<span class="fc" id="L65">                }</span>
+            }
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        } else if(type == Types.Group) {</span>
+<span class="pc bpc" id="L68" title="2 of 4 branches missed.">            if(groups.isNotEmpty()) {</span>
+<span class="nc" id="L69">                return flow {</span>
+<span class="nc" id="L70">                    emit(</span>
+<span class="nc" id="L71">                        groups</span>
+<span class="nc" id="L72">                            .filter { it.label.lowercase().contains(text.lowercase()) }</span>
+<span class="nc" id="L73">                            .map { it.label }</span>
+                    )
+<span class="nc" id="L75">                }</span>
+            } else {
+                // create request
+<span class="fc" id="L78">                val request = buildRequest(&quot;get?search=$text&amp;shareTypes[]=${type.value}&amp;format=json&quot;, &quot;get&quot;, null)</span>
+
+                // create flow with the returning data
+<span class="fc" id="L81">                return flow {</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">                    if(request!=null) {</span>
+<span class="pc" id="L83">                        client.newCall(request).execute().use { response -&gt;</span>
+<span class="fc" id="L84">                            val content = response.body.string()</span>
+<span class="fc" id="L85">                            val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">                            if(ocsObject.ocs.meta.statuscode == 200) {</span>
+<span class="fc" id="L87">                                emit(ocsObject.ocs.data.toList().map { it.label })</span>
+                            }
+<span class="fc" id="L89">                        }</span>
+                    }
+<span class="fc" id="L91">                }</span>
+            }
+        } else {
+<span class="nc bnc" id="L94" title="All 4 branches missed.">            if(users.isNotEmpty()) {</span>
+<span class="nc" id="L95">                return flow {</span>
+<span class="nc" id="L96">                    emit(</span>
+<span class="nc" id="L97">                        users</span>
+<span class="nc" id="L98">                            .filter { it.label.lowercase().contains(text.lowercase()) }</span>
+<span class="nc" id="L99">                            .map { it.label }</span>
+                    )
+<span class="nc" id="L101">                }</span>
+            } else {
+                // create request
+<span class="nc" id="L104">                val request = buildRequest(&quot;get?search=$text&amp;shareTypes[]=${type.value}&amp;format=json&quot;, &quot;get&quot;, null)</span>
+
+                // create flow with the returning data
+<span class="nc" id="L107">                return flow {</span>
+<span class="nc bnc" id="L108" title="All 2 branches missed.">                    if(request!=null) {</span>
+<span class="nc" id="L109">                        client.newCall(request).execute().use { response -&gt;</span>
+<span class="nc" id="L110">                            val content = response.body.string()</span>
+<span class="nc" id="L111">                            val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
+<span class="nc bnc" id="L112" title="All 2 branches missed.">                            if(ocsObject.ocs.meta.statuscode == 200) {</span>
+<span class="nc" id="L113">                                emit(ocsObject.ocs.data.toList().map { it.label })</span>
+                            }
+<span class="nc" id="L115">                        }</span>
+                    }
+<span class="nc" id="L117">                }</span>
+            }
+        }
+    }
+
+    @Throws(Exception::class)
+    fun getUsers(): Flow&lt;List&lt;Item&gt;&gt; {
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">        if(force) {</span>
+<span class="nc" id="L125">            groups = listOf()</span>
+<span class="nc" id="L126">            users = listOf()</span>
+<span class="nc" id="L127">            force = false</span>
+        }
+
+<span class="pc bpc" id="L130" title="2 of 4 branches missed.">        if(users.isNotEmpty()) {</span>
+<span class="nc" id="L131">            return flow { emit(users) }</span>
+        } else {
+            // create request
+<span class="fc" id="L134">            val request = buildRequest(&quot;get?search=&amp;shareTypes[]=0&amp;format=json&quot;, &quot;get&quot;, null)</span>
+
+            // create flow with the returning data
+<span class="fc" id="L137">            return flow {</span>
+<span class="pc bpc" id="L138" title="1 of 2 branches missed.">                if(request!=null) {</span>
+<span class="fc" id="L139">                    client.newCall(request).execute().use { response -&gt;</span>
+<span class="fc" id="L140">                        val content = response.body.string()</span>
+<span class="fc" id="L141">                        val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">                        if(ocsObject.ocs.meta.statuscode == 200) {</span>
+<span class="fc" id="L143">                            users = ocsObject.ocs.data.toList()</span>
+<span class="fc" id="L144">                            emit(users)</span>
+                        }
+<span class="fc" id="L146">                    }</span>
+                }
+<span class="fc" id="L148">            }</span>
+        }
+    }
+
+    @Throws(Exception::class)
+    fun getGroups(): Flow&lt;List&lt;Item&gt;&gt; {
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">        if(force) {</span>
+<span class="nc" id="L155">            groups = listOf()</span>
+<span class="nc" id="L156">            users = listOf()</span>
+<span class="nc" id="L157">            force = false</span>
+        }
+
+<span class="pc bpc" id="L160" title="2 of 4 branches missed.">        if(groups.isNotEmpty()) {</span>
+<span class="nc" id="L161">            return flow { emit(groups) }</span>
+        } else {
+            // create request
+<span class="fc" id="L164">            val request = buildRequest(&quot;get?search=&amp;shareTypes[]=1&amp;format=json&quot;, &quot;get&quot;, null)</span>
+
+            // create flow with the returning data
+<span class="fc" id="L167">            return flow {</span>
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">                if(request!=null) {</span>
+<span class="pc" id="L169">                    client.newCall(request).execute().use { response -&gt;</span>
+<span class="fc" id="L170">                        val content = response.body.string()</span>
+<span class="fc" id="L171">                        val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
+
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">                        if(ocsObject.ocs.meta.statuscode == 200) {</span>
+<span class="fc" id="L174">                            groups = ocsObject.ocs.data.toList()</span>
+<span class="fc" id="L175">                            emit(groups)</span>
+                        }
+<span class="fc" id="L177">                    }</span>
+                }
+<span class="fc" id="L179">            }</span>
+        }
+    }
+
+    companion object {
+<span class="fc" id="L184">        private var users: List&lt;Item&gt; = listOf()</span>
+<span class="fc" id="L185">        private var groups: List&lt;Item&gt; = listOf()</span>
+<span class="fc" id="L186">        private var lastText = &quot;&quot;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

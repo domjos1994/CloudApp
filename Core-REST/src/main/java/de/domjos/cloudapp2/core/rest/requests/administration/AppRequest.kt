@@ -4,7 +4,7 @@
  * General Public License V3.
  */
 
-package de.domjos.cloudapp2.core.rest.requests
+package de.domjos.cloudapp2.core.rest.requests.administration
 
 import de.domjos.cloudapp2.core.rest.model.Apps
 import de.domjos.cloudapp2.core.db.model.Authentication

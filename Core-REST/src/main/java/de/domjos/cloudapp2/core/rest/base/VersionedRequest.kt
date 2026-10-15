@@ -9,7 +9,7 @@ package de.domjos.cloudapp2.core.rest.base
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import de.domjos.cloudapp2.core.db.model.Authentication
-import de.domjos.cloudapp2.core.rest.requests.StatusRequest
+import de.domjos.cloudapp2.core.rest.requests.administration.StatusRequest
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType

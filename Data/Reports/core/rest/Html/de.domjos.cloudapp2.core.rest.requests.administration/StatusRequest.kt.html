@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StatusRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.administration</a> &gt; <span class="el_source">StatusRequest.kt</span></div><h1>StatusRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2026 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.administration
+
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.rest.model.Status
+import kotlinx.serialization.json.Json
+import okhttp3.Request
+
+<span class="fc" id="L15">class StatusRequest(private val authentication: Authentication?) : BasicRequest(authentication, &quot;/status.php&quot;) {</span>
+
+    fun getStatus(): Status? {
+<span class="fc" id="L18">        var status: Status? = null</span>
+
+<span class="fc" id="L20">        val fixRequest = Request.Builder()</span>
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">            .url(&quot;${authentication?.url}/status.php&quot;)</span>
+<span class="fc" id="L22">            .build()</span>
+<span class="fc" id="L23">        val fixResponse = client.newCall(fixRequest).execute()</span>
+
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        if(fixResponse.isSuccessful) {</span>
+<span class="fc" id="L26">            val json = Json { ignoreUnknownKeys = true }</span>
+<span class="fc" id="L27">            status = json.decodeFromString&lt;Status&gt;(fixResponse.body.string())</span>
+<span class="fc" id="L28">            fixResponse.close()</span>
+        }
+<span class="fc" id="L30">        return status</span>
+    }
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -4,7 +4,7 @@
  * General Public License V3.
  */
 
-package de.domjos.cloudapp2.core.rest.requests
+package de.domjos.cloudapp2.core.rest.requests.administration
 
 import de.domjos.cloudapp2.core.rest.model.capabilities.Data
 import de.domjos.cloudapp2.core.rest.model.user.OCSObject
