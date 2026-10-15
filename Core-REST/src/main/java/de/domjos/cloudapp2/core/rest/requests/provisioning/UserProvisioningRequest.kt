@@ -327,6 +327,17 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         }
     }
 
+    /**
+     * Get a list of groups in which
+     * the user is a subadmin
+     *
+     * @param userId Id of the user
+     *
+     * @return flow with the list of groups
+     * @throws ProvisioningException
+     * Status 101 - user does not exist
+     * Status 102 - unknown failure
+     */
     @Throws(ProvisioningException::class)
     fun getUsersSubadminGroups(userId: String): Flow<List<String>> {
         val request = buildRequest("users/$userId/subadmins?format=json", "GET", null)
@@ -351,6 +362,21 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         }
     }
 
+    /**
+     * Add User as Subadmin in a group
+     *
+     * If Group is admin 103 will thrown.
+     * Admins can't have subadmins.
+     *
+     * @param userId Id of the user
+     * @param groupId ID of the group
+     * to be subadmin
+     *
+     * @throws ProvisioningException
+     * Status 101 - user does not exist
+     * Status 102 - group does not exist
+     * Status 103 - unknown failure
+     */
     @Throws(ProvisioningException::class)
     fun promoteUserToSubadmin(userId: String, groupId: String) {
         val stringBody = "{ \"groupid\": \"$groupId\" }"
@@ -372,6 +398,18 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         }
     }
 
+    /**
+     * Remove User from subadmin of group.
+     *
+     * @param userId Id of the user
+     * @param groupId ID of the group
+     * to remove from subadmin
+     *
+     * @throws ProvisioningException
+     * Status 101 - user does not exist
+     * Status 102 - guser is not a subadmin of the group / group does not exist
+     * Status 103 - unknown failure
+     */
     @Throws(ProvisioningException::class)
     fun demoteUserToSubadmin(userId: String, groupId: String) {
         val stringBody = "{ \"groupid\": \"$groupId\" }"

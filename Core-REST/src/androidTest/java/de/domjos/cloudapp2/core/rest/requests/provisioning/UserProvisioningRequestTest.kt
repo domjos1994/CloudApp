@@ -13,7 +13,6 @@ import de.domjos.cloudapp2.rest.test.BuildConfig
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.single
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
@@ -104,7 +103,10 @@ class UserProvisioningRequestTest : BasicTest() {
     }
 
 
-
+    /**
+     * Test getting subadmin groups,
+     * insert subadmin from group and remove subadmin from group
+     */
     @Test
     fun testSubadminEndpoints() {
         runBlocking {
