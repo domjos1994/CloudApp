@@ -60,7 +60,7 @@ buildscript {
         set("version", 59)
         set("version_name", "1.3.0-alpha.1")
         set("minify", false)
-        set("default_nc", "nextcloud33")
+        set("default_nc", "nextcloud34")
     }
 }
 

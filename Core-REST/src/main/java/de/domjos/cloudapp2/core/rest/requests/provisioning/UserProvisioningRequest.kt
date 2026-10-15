@@ -11,6 +11,7 @@ import de.domjos.cloudapp2.core.rest.base.BasicRequest
 import de.domjos.cloudapp2.core.rest.model.provisioning.OcsDataSerializer
 import de.domjos.cloudapp2.core.rest.model.provisioning.PostUser
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningGroupsOCS
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningMeta
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningOCS
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningStringListOCS
@@ -19,6 +20,7 @@ import de.domjos.cloudapp2.core.rest.model.provisioning.UserResponse
 import de.domjos.cloudapp2.core.rest.model.provisioning.UsersResponse
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.SerializationException
 
 /**
  * Class to call user-provisioning enpoints
@@ -268,16 +270,25 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         return flow {
             if(request != null) {
                 client.newCall(request).execute().use { response ->
-                    if(response.code != 200) {
-                        val response = json.decodeFromString(
-                            ProvisioningStringListOCS.serializer(),
-                            response.body.string()
-                        )
+                    if(response.code == 200) {
+                        val data = response.body.string()
+                        try {
+                            val response = json.decodeFromString(
+                                ProvisioningGroupsOCS.serializer(),
+                                data
+                            )
 
-                        if(response.ocs.meta.statusCode != 100) {
-                            throw ProvisioningException(response.ocs.meta)
-                        } else {
-                            emit(response.ocs.data!!)
+                            if (response.ocs.meta.statusCode == 100) {
+                                emit(response.ocs.data?.groups ?: emptyList())
+                            }
+                        } catch (_: SerializationException) {
+                            val response = json.decodeFromString(
+                                ProvisioningStringListOCS.serializer(),
+                                data
+                            )
+                            if(response.ocs.meta.statusCode != 100) {
+                                throw ProvisioningException(response.ocs.meta)
+                            }
                         }
                     }
                 }
@@ -289,10 +300,10 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
     fun addUserToGroup(userId: String, groupId: String) {
         val stringBody = "{ \"groupid\": \"$groupId\" }"
 
-        val request = buildRequest("users/${userId}/groups", "POST", stringBody)
+        val request = buildRequest("users/${userId}/groups?format=json", "POST", stringBody)
         if(request != null) {
             client.newCall(request).execute().use { response ->
-                if(response.code != 200) {
+                if(response.code == 200) {
                     val response = json.decodeFromString(
                         ProvisioningStringListOCS.serializer(),
                         response.body.string()
@@ -310,10 +321,10 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
     fun removeUserFromGroup(userId: String, groupId: String) {
         val stringBody = "{ \"groupid\": \"$groupId\" }"
 
-        val request = buildRequest("users/${userId}/groups", "DELETE", stringBody)
+        val request = buildRequest("users/${userId}/groups?format=json", "DELETE", stringBody)
         if(request != null) {
             client.newCall(request).execute().use { response ->
-                if(response.code != 200) {
+                if(response.code == 200) {
                     val response = json.decodeFromString(
                         ProvisioningStringListOCS.serializer(),
                         response.body.string()

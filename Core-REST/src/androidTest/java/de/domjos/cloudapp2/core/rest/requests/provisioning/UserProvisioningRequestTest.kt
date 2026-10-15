@@ -120,11 +120,11 @@ class UserProvisioningRequestTest : BasicTest() {
 
             var ex = assertThrows(ProvisioningException::class.java) {
                 runBlocking {
-                    val res = userProvisioningRequest.promoteUserToSubadmin("john", "admin")
+                    val res = userProvisioningRequest.getUsersSubadminGroups("horst").firstOrNull()
                     assertNotNull(res)
                 }
             }
-            assertEquals(101, ex.provisioningMeta.statusCode)
+            assertEquals(404, ex.provisioningMeta.statusCode)
 
             userProvisioningRequest.promoteUserToSubadmin(BuildConfig.username2, "users")
             ex = assertThrows(ProvisioningException::class.java) {
@@ -153,6 +153,55 @@ class UserProvisioningRequestTest : BasicTest() {
             subAdminGroups2 = userProvisioningRequest.getUsersSubadminGroups(BuildConfig.username2).firstOrNull()
             assertNotNull(subAdminGroups2)
             assertEquals(0, subAdminGroups2?.size)
+        }
+    }
+
+    @Test
+    fun testGroupEndpoints() {
+        runBlocking {
+            val subAdminGroups = userProvisioningRequest.getUsersGroups(BuildConfig.username).firstOrNull()
+            assertNotNull(subAdminGroups)
+            assertEquals(1, subAdminGroups?.size)
+
+            var subAdminGroups2 = userProvisioningRequest.getUsersGroups(BuildConfig.username2).firstOrNull()
+            assertNotNull(subAdminGroups2)
+            assertEquals(1, subAdminGroups2?.size)
+
+            var ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = userProvisioningRequest.getUsersGroups("horst").firstOrNull()
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(998, ex.provisioningMeta.statusCode)
+
+            userProvisioningRequest.addUserToGroup(BuildConfig.username2, "admin")
+            ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = userProvisioningRequest.addUserToGroup(BuildConfig.username2, "test")
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(102, ex.provisioningMeta.statusCode)
+
+
+            subAdminGroups2 = userProvisioningRequest.getUsersGroups(BuildConfig.username2).firstOrNull()
+            assertNotNull(subAdminGroups2)
+            assertNotEquals(1, subAdminGroups2?.size)
+
+            userProvisioningRequest.removeUserFromGroup(BuildConfig.username2, "admin")
+            ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = userProvisioningRequest.removeUserFromGroup(BuildConfig.username2, "test")
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(102, ex.provisioningMeta.statusCode)
+
+
+            subAdminGroups2 = userProvisioningRequest.getUsersGroups(BuildConfig.username2).firstOrNull()
+            assertNotNull(subAdminGroups2)
+            assertEquals(1, subAdminGroups2?.size)
         }
     }
 }

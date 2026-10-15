@@ -24,3 +24,11 @@ data class OCS<T: Any>(
 data class ProvisioningStringListOCS(
     val ocs: OCS<List<String>>
 )
+
+@Serializable
+data class ProvisioningGroupsOCS(
+    val ocs: OCS<Groups>
+)
+
+@Serializable
+data class Groups(val groups: List<String>)
