@@ -1,0 +1,584 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FolderRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.bookmarks</a> &gt; <span class="el_source">FolderRequest.kt</span></div><h1>FolderRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2025 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.bookmarks
+
+import android.content.Context
+import de.domjos.cloudapp2.core.rest.RESTException
+import de.domjos.cloudapp2.core.rest.model.bookmarks.Bookmark
+import de.domjos.cloudapp2.core.rest.model.bookmarks.Content
+import de.domjos.cloudapp2.core.rest.model.bookmarks.Folder
+import de.domjos.cloudapp2.core.rest.model.bookmarks.Order
+import de.domjos.cloudapp2.core.rest.model.bookmarks.Orders
+import de.domjos.cloudapp2.core.rest.model.bookmarks.StatusOptionalSingleResponse
+import de.domjos.cloudapp2.core.rest.model.bookmarks.StatusResponse
+import de.domjos.cloudapp2.core.rest.model.bookmarks.StatusSingleResponse
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.db.model.Authentication
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flow
+import java.io.File
+
+/**
+ * Request for the API of the Bookmarks-App
+ * @see [Nextcloud-App](https://apps.nextcloud.com/apps/bookmarks)
+ *
+ * This is the Endpoint for Folders
+ * @see getHierarchy List folders
+ * @see getFolder Get folder
+ * @see insertOrUpdateFolder Insert or Update a Folder
+ * @see deleteFolder Delete a Folder
+ * @see addBookmark Add a Bookmark to a Folder
+ * @see deleteBookmark Delete a Bookmark from a Folder
+ * @see getOrder Get folder’s content order
+ * @see setOrder Set folder’s content order
+ * @see getContent Get folder’s content
+ * @see countContent Get folder’s content count
+ * @see getToken Get public token
+ * @see createToken Create public token
+ * @see deleteToken Delete public token
+ */
+<span class="fc" id="L45">class FolderRequest(</span>
+    context: Context,
+    authentication: Authentication?
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">) : BasicRequest(authentication, &quot;/index.php/apps/bookmarks/public/rest/v2/&quot;, File(context.cacheDir, &quot;folders${authentication?.id}&quot;)) {</span>
+
+    /**
+     * Returns the Folder-Hierarchy
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#get-full-folder-hierarchy)
+     * @param root int
+     * the id of the root folder
+     * if -1 than the root folder will be used
+     * @param layers int
+     * the number of layers to return
+     * if null than all layers will be returned
+     *
+     * @return Flow&lt;List&lt;Folder&gt;&gt;
+     *     List of Folders
+     */
+<span class="fc" id="L63">    fun getHierarchy(</span>
+<span class="fc" id="L64">        root: Int = -1,</span>
+<span class="fc" id="L65">        layers: Int? = 1</span>
+    ): Flow&lt;List&lt;Folder&gt;&gt; {
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        val parameter = if(layers != null) {</span>
+<span class="fc" id="L68">            &quot;&amp;layers=$layers&quot;</span>
+<span class="nc" id="L69">        } else { &quot;&quot; }</span>
+
+        // send request
+<span class="fc" id="L72">        val request = buildRequest(&quot;folder?root=$root$parameter&quot;, &quot;get&quot;, null)</span>
+
+<span class="fc" id="L74">        return flow {</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L76">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+                        // body to object
+<span class="fc" id="L80">                        val content = response.body.string()</span>
+<span class="fc" id="L81">                        val statusResponse =</span>
+<span class="fc" id="L82">                            super.json</span>
+<span class="fc" id="L83">                                .decodeFromString&lt;StatusResponse&lt;Array&lt;Folder&gt;&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L86">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        } else {
+<span class="fc" id="L88">                            emit(statusResponse.data.toList())</span>
+                        }
+                    } else {
+<span class="nc" id="L91">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L93">                }</span>
+            }
+<span class="fc" id="L95">        }.catch { ex -&gt;</span>
+<span class="nc" id="L96">            setError(ex)</span>
+<span class="nc" id="L97">        }</span>
+    }
+
+    /**
+     * Returns a Folder by id
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#get-single-folder)
+     *
+     * @param id Int
+     *     id of the Folder
+     * @return Flow&lt;Folder&gt;
+     *     Folder
+     */
+    fun getFolder(id: Int): Flow&lt;Folder&gt; {
+<span class="fc" id="L110">        val request = buildRequest(&quot;folder/$id&quot;, &quot;get&quot;, null, useCache = true)</span>
+
+<span class="fc" id="L112">        return flow {</span>
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L114">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+                        // body to object
+<span class="fc" id="L118">                        val content = response.body.string()</span>
+<span class="fc" id="L119">                        val statusResponse =</span>
+<span class="fc" id="L120">                            super.json</span>
+<span class="fc" id="L121">                                .decodeFromString&lt;StatusOptionalSingleResponse&lt;Folder&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L123" title="1 of 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L124">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        } else {
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">                            if(statusResponse.item != null) {</span>
+<span class="fc" id="L127">                                emit(statusResponse.item)</span>
+                            }
+                        }
+                    } else {
+<span class="nc" id="L131">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L133">                }</span>
+            }
+<span class="fc" id="L135">        }.catch { ex -&gt;</span>
+<span class="nc" id="L136">            setError(ex)</span>
+<span class="nc" id="L137">        }</span>
+    }
+
+    /**
+     * Inserts or Updates a Folder
+     * @see [API-Docs (Insert)](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#create-a-folder)
+     * @see [API-Docs (Update)](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#edit-a-folder)
+     * @param title String
+     *     the title of the Folder
+     * @param parentFolder Int
+     *     the id of the parent Folder
+     * @param id Int
+     *     the id of the Folder
+     *     if 0 a new Folder will be created
+     *
+     * @return Flow&lt;Folder&gt;
+     *     the created or updated Folder
+     */
+<span class="fc" id="L155">    fun insertOrUpdateFolder(title: String, parentFolder: Int = -1, id: Int = 0): Flow&lt;Folder&gt; {</span>
+<span class="fc" id="L156">        val requestBody = &quot;{\&quot;title\&quot;: \&quot;$title\&quot;, \&quot;parent_folder\&quot;: \&quot;$parentFolder\&quot;}&quot;</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        val request = if( id == 0 ) {</span>
+<span class="fc" id="L158">            buildRequest(&quot;folder&quot;, &quot;post&quot;, requestBody)</span>
+        } else {
+<span class="fc" id="L160">            buildRequest(&quot;folder/$id&quot;, &quot;put&quot;, requestBody)</span>
+        }
+
+<span class="fc" id="L163">        return flow {</span>
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L165">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+                        // body to object
+<span class="fc" id="L169">                        val content = response.body.string()</span>
+<span class="fc" id="L170">                        val statusResponse =</span>
+<span class="fc" id="L171">                            super.json</span>
+<span class="fc" id="L172">                                .decodeFromString&lt;StatusSingleResponse&lt;Folder&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L174" title="1 of 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L175">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        } else {
+<span class="fc" id="L177">                            emit(statusResponse.item)</span>
+                        }
+                    } else {
+<span class="nc" id="L180">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L182">                }</span>
+            }
+<span class="fc" id="L184">        }.catch { ex -&gt;</span>
+<span class="nc" id="L185">            setError(ex)</span>
+<span class="nc" id="L186">        }</span>
+    }
+
+    /**
+     * Hash a Folder
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#hash-a-folder)
+     *
+     * @param folder Folder
+     *     the folder to hash
+     *
+     * @return Flow&lt;String&gt;
+     *     the hash of the folder
+     */
+    fun hashFolder(folder: Folder): Flow&lt;String&gt; {
+<span class="fc" id="L200">        val request = buildRequest(&quot;folder/${folder.id}/hash&quot;, &quot;get&quot;, null)</span>
+
+<span class="fc" id="L202">        return flow {</span>
+<span class="nc bnc" id="L203" title="All 2 branches missed.">            if(folder.id == 0) {</span>
+<span class="nc" id="L204">                throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+            }
+
+<span class="nc bnc" id="L207" title="All 2 branches missed.">            if(request != null) {</span>
+<span class="nc" id="L208">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="nc bnc" id="L210" title="All 2 branches missed.">                    if(response.code &lt; 300) {</span>
+<span class="nc" id="L211">                        val content = response.body.string()</span>
+<span class="nc" id="L212">                        val statusResponse = json.decodeFromString&lt;StatusResponse&lt;String&gt;&gt;(content)</span>
+
+<span class="nc bnc" id="L214" title="All 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L215">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        } else {
+<span class="nc" id="L217">                            emit(statusResponse.data)</span>
+                        }
+                    } else {
+<span class="nc" id="L220">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="nc" id="L222">                }</span>
+            }
+<span class="pc" id="L224">        }.catch { ex -&gt;</span>
+<span class="nc" id="L225">            setError(ex)</span>
+<span class="nc" id="L226">        }</span>
+    }
+
+    /**
+     * Deletes a Folder
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#delete-a-folder)
+     *
+     * @param folder Folder
+     *     the folder to delete
+     */
+    fun deleteFolder(folder: Folder) {
+<span class="fc" id="L237">        try {</span>
+<span class="pc bpc" id="L238" title="1 of 2 branches missed.">            if(folder.id != 0) {</span>
+<span class="fc" id="L239">                val request = buildRequest(&quot;folder/${folder.id}&quot;, &quot;delete&quot;, null)</span>
+<span class="pc bpc" id="L240" title="1 of 2 branches missed.">                if(request != null) {</span>
+<span class="pc" id="L241">                    client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L242" title="1 of 2 branches missed.">                        if(response.code &gt;= 300) {</span>
+<span class="nc" id="L243">                            throw RESTException(errorTitle, response.code, response.message)</span>
+                        }
+<span class="fc" id="L245">                    }</span>
+                }
+            } else {
+<span class="nc" id="L248">                throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+            }
+<span class="nc" id="L250">        } catch (ex: Exception) {</span>
+<span class="nc" id="L251">            setError(ex)</span>
+        }
+<span class="fc" id="L253">    }</span>
+
+    /**
+     * Adds a Bookmark to a Folder
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#add-bookmark-to-folder)
+     *
+     * @param folder Folder
+     *      the folder to add the bookmark
+     *
+     * @param bookmark Bookmark
+     *      the bookmark to add
+     */
+    fun addBookmark(folder: Folder, bookmark: Bookmark) {
+<span class="fc" id="L266">        try {</span>
+<span class="fc" id="L267">            val request = buildRequest(&quot;folder/${folder.id}/bookmarks/${bookmark.id}&quot;, &quot;post&quot;, null)</span>
+<span class="pc bpc" id="L268" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L269">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L270" title="1 of 2 branches missed.">                    if(response.code &gt;= 300) {</span>
+<span class="nc" id="L271">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L273">                }</span>
+            }
+<span class="nc" id="L275">        } catch (ex: Exception) {</span>
+<span class="nc" id="L276">            setError(ex)</span>
+        }
+<span class="fc" id="L278">    }</span>
+
+    /**
+     * Deletes a Bookmark from a Folder
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#remove-bookmark-from-folder)
+     *
+     * @param folder Folder
+     *      the folder to remove the bookmark
+     *
+     * @param bookmark Bookmark
+     *      the bookmark to remove
+     */
+    fun deleteBookmark(folder: Folder, bookmark: Bookmark) {
+<span class="fc" id="L291">        try {</span>
+<span class="fc" id="L292">            val request = buildRequest(&quot;folder/${folder.id}/bookmarks/${bookmark.id}&quot;, &quot;delete&quot;, null)</span>
+<span class="pc bpc" id="L293" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L294">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">                    if(response.code &gt;= 300) {</span>
+<span class="nc" id="L296">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L298">                }</span>
+            }
+<span class="nc" id="L300">        } catch (ex: Exception) {</span>
+<span class="nc" id="L301">            setError(ex)</span>
+        }
+<span class="fc" id="L303">    }</span>
+
+    /**
+     * Get folder’s content order
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#get-folder-s-content-order)
+     *
+     * @param folder Folder
+     *      the folder
+     *
+     * @param layers int
+     *      The number of tree layers to return, defaults to 0 which returns only the immediate children
+     *
+     * @return Flow&lt;List&lt;Order&gt;&gt;
+     *      the order of the folder
+     */
+<span class="fc" id="L318">    fun getOrder(folder: Folder, layers: Int? = null): Flow&lt;List&lt;Order&gt;&gt; {</span>
+<span class="pc bpc" id="L319" title="1 of 2 branches missed.">        val parameter = if(layers != null) {</span>
+<span class="nc" id="L320">            &quot;?layers=$layers&quot;</span>
+<span class="fc" id="L321">        } else { &quot;&quot; }</span>
+
+        // send request
+<span class="fc" id="L324">        val request = buildRequest(&quot;folder/${folder.id}/childorder$parameter&quot;, &quot;get&quot;, null)</span>
+
+<span class="fc" id="L326">        return flow {</span>
+<span class="pc bpc" id="L327" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L328">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L330" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+                        // body to object
+<span class="fc" id="L332">                        val content = response.body.string()</span>
+<span class="fc" id="L333">                        val statusResponse =</span>
+<span class="fc" id="L334">                            super.json</span>
+<span class="fc" id="L335">                                .decodeFromString&lt;StatusResponse&lt;Array&lt;Order&gt;&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L337" title="1 of 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L338">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        } else {
+<span class="fc" id="L340">                            emit(statusResponse.data.toList())</span>
+                        }
+                    } else {
+<span class="nc" id="L343">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L345">                }</span>
+            }
+<span class="fc" id="L347">        }.catch { ex -&gt;</span>
+<span class="nc" id="L348">            setError(ex)</span>
+<span class="nc" id="L349">        }</span>
+    }
+
+    /**
+     * Set folder’s content order
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#set-folder-s-content-order)
+     *
+     * @param folder Folder
+     *      the folder
+     *
+     * @param order List&lt;Order&gt;
+     *      the order of the folder
+     *
+     */
+    fun setOrder(folder: Folder, order: List&lt;Order&gt;) {
+<span class="fc" id="L364">        try {</span>
+<span class="fc" id="L365">            val obj = Orders(order.toTypedArray())</span>
+<span class="fc" id="L366">            val body = json.encodeToString(obj)</span>
+
+<span class="fc" id="L368">            val request = buildRequest(&quot;folder/${folder.id}/childorder&quot;, &quot;patch&quot;, body)</span>
+<span class="pc bpc" id="L369" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L370">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L371" title="1 of 2 branches missed.">                    if(response.code &gt;= 300) {</span>
+<span class="fc" id="L372">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="nc" id="L374">                }</span>
+            }
+<span class="fc" id="L376">        } catch (ex: Exception) {</span>
+<span class="fc" id="L377">            setError(ex)</span>
+        }
+<span class="fc" id="L379">    }</span>
+
+    /**
+     * Get folder’s content
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#get-folder-s-contents)
+     *
+     * @param folder Folder
+     *      the folder
+     *
+     * @param layers int
+     *      The number of tree layers to return, defaults to 0 which returns only the immediate children
+     *
+     * @return Flow&lt;List&lt;Content&gt;&gt;
+     *      the content of the folder
+     */
+<span class="fc" id="L394">    fun getContent(folder: Folder, layers: Int? = null): Flow&lt;List&lt;Content&gt;&gt; {</span>
+<span class="pc bpc" id="L395" title="1 of 2 branches missed.">        val parameter = if(layers != null) {</span>
+<span class="nc" id="L396">            &quot;?layers=$layers&quot;</span>
+<span class="fc" id="L397">        } else { &quot;&quot; }</span>
+
+        // send request
+<span class="fc" id="L400">        val request = buildRequest(&quot;folder/${folder.id}/children$parameter&quot;, &quot;get&quot;, null)</span>
+
+<span class="fc" id="L402">        return flow {</span>
+<span class="pc bpc" id="L403" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L404">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L406" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+                        // body to object
+<span class="fc" id="L408">                        val content = response.body.string()</span>
+<span class="fc" id="L409">                        val statusResponse =</span>
+<span class="fc" id="L410">                            super.json</span>
+<span class="fc" id="L411">                                .decodeFromString&lt;StatusResponse&lt;Array&lt;Content&gt;&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L413" title="1 of 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L414">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        } else {
+<span class="fc" id="L416">                            emit(statusResponse.data.toList())</span>
+                        }
+                    } else {
+<span class="nc" id="L419">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L421">                }</span>
+            }
+<span class="fc" id="L423">        }.catch { ex -&gt;</span>
+<span class="nc" id="L424">            setError(ex)</span>
+<span class="nc" id="L425">        }</span>
+    }
+
+    /**
+     * Get folder’s content count
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#get-folder-s-content-count)
+     *
+     * @param folder Folder
+     *      the folder to count
+     *
+     * @return Flow&lt;Int&gt;
+     *      the count of the folder
+     */
+    fun countContent(folder: Folder): Flow&lt;Int&gt; {
+
+        // send request
+<span class="fc" id="L441">        val request = buildRequest(&quot;folder/${folder.id}/count&quot;, &quot;get&quot;, null)</span>
+
+<span class="fc" id="L443">        return flow {</span>
+<span class="nc bnc" id="L444" title="All 2 branches missed.">            if(request != null) {</span>
+<span class="nc" id="L445">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="nc bnc" id="L447" title="All 2 branches missed.">                    if(response.code &lt; 300) {</span>
+                        // body to object
+<span class="nc" id="L449">                        val content = response.body.string()</span>
+<span class="nc" id="L450">                        val statusResponse =</span>
+<span class="nc" id="L451">                            super.json</span>
+<span class="nc" id="L452">                                .decodeFromString&lt;StatusSingleResponse&lt;Int&gt;&gt;(content)</span>
+
+<span class="nc bnc" id="L454" title="All 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L455">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        } else {
+<span class="nc" id="L457">                            emit(statusResponse.item)</span>
+                        }
+                    } else {
+<span class="nc" id="L460">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="nc" id="L462">                }</span>
+            }
+<span class="pc" id="L464">        }.catch { ex -&gt;</span>
+<span class="nc" id="L465">            setError(ex)</span>
+<span class="nc" id="L466">        }</span>
+    }
+
+    /**
+     * Get public token
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#get-public-token)
+     *
+     * @param folder Folder
+     *     the folder to get public token from
+     *
+     * @return Flow&lt;String?&gt;
+     *     the public token
+     */
+    fun getToken(folder: Folder): Flow&lt;String?&gt; {
+        // send request
+<span class="fc" id="L481">        val request = buildRequest(&quot;folder/${folder.id}/publictoken&quot;, &quot;get&quot;, null)</span>
+
+<span class="fc" id="L483">        return flow {</span>
+<span class="pc bpc" id="L484" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="fc" id="L485">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="fc bfc" id="L487" title="All 2 branches covered.">                    if(response.code &lt; 300) {</span>
+                        // body to object
+<span class="fc" id="L489">                        val content = response.body.string()</span>
+<span class="fc" id="L490">                        val statusResponse =</span>
+<span class="fc" id="L491">                            super.json</span>
+<span class="fc" id="L492">                                .decodeFromString&lt;StatusOptionalSingleResponse&lt;String&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L494" title="1 of 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L495">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        } else {
+<span class="fc" id="L497">                            emit(statusResponse.item)</span>
+                        }
+                    } else {
+<span class="fc" id="L500">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L502">                }</span>
+            }
+<span class="fc" id="L504">        }.catch { ex -&gt;</span>
+<span class="fc" id="L505">            setError(ex)</span>
+<span class="fc" id="L506">        }</span>
+    }
+
+    /**
+     * Create public token
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#create-public-token)
+     *
+     * @param folder Folder
+     *     the folder to get public token from
+     *
+     * @return Flow&lt;String?&gt;
+     *     the public token
+     */
+    fun createToken(folder: Folder): Flow&lt;String?&gt; {
+        // send request
+<span class="fc" id="L521">        val request = buildRequest(&quot;folder/${folder.id}/publictoken&quot;, &quot;post&quot;, null)</span>
+
+<span class="fc" id="L523">        return flow {</span>
+<span class="pc bpc" id="L524" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L525">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L527" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+                        // body to object
+<span class="fc" id="L529">                        val content = response.body.string()</span>
+<span class="fc" id="L530">                        val statusResponse =</span>
+<span class="fc" id="L531">                            super.json</span>
+<span class="fc" id="L532">                                .decodeFromString&lt;StatusOptionalSingleResponse&lt;String&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L534" title="1 of 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L535">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        } else {
+<span class="fc" id="L537">                            emit(statusResponse.item)</span>
+                        }
+                    } else {
+<span class="nc" id="L540">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L542">                }</span>
+            }
+<span class="fc" id="L544">        }.catch { ex -&gt;</span>
+<span class="nc" id="L545">            setError(ex)</span>
+<span class="nc" id="L546">        }</span>
+    }
+
+    /**
+     * Delete public token
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/folder.html#delete-public-token)
+     *
+     * @param folder Folder
+     *     the folder to get public token from
+     */
+    fun deleteToken(folder: Folder) {
+<span class="fc" id="L557">        try {</span>
+            // send request
+<span class="fc" id="L559">            val request = buildRequest(&quot;folder/${folder.id}/publictoken&quot;, &quot;delete&quot;, null)</span>
+
+<span class="pc bpc" id="L561" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L562">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L564" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+                        // body to object
+<span class="fc" id="L566">                        val content = response.body.string()</span>
+<span class="fc" id="L567">                        val statusResponse =</span>
+<span class="fc" id="L568">                            super.json</span>
+<span class="fc" id="L569">                                .decodeFromString&lt;StatusOptionalSingleResponse&lt;String&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L571" title="1 of 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L572">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        }
+                    } else {
+<span class="nc" id="L575">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L577">                }</span>
+            }
+<span class="nc" id="L579">        } catch (ex: Exception) {</span>
+<span class="nc" id="L580">            setError(ex)</span>
+        }
+<span class="fc" id="L582">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

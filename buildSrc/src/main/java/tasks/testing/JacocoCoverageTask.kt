@@ -35,7 +35,7 @@ abstract class JacocoCoverageTask : JacocoReport() {
         val exclusions = listOf(
             "**/DB_*", "**/*Companion*", "**/BuildConfig*", "**/di/**", "**/migrations/**",
             "**/*_Impl$*Adapter*", "**/*_Impl$*", "**/*Companion*", "**/BuildConfig*",
-            $$"**/*$Function*"
+            $$"**/*$Function*", "**/*new Function3"
         )
         val inclusions = listOf("de/domjos/cloudapp2/$path/**")
 
@@ -63,8 +63,8 @@ abstract class JacocoCoverageTask : JacocoReport() {
         reports {
             html.required.set(true)
             xml.required.set(true)
-            html.outputLocation.set(File("${project.projectDir}/../Reports/$path/Html"))
-            xml.outputLocation.set(File("${project.projectDir}/../Reports/$path/Xml"))
+            html.outputLocation.set(File("${project.projectDir}/../Data/Reports/$path/Html"))
+            xml.outputLocation.set(File("${project.projectDir}/../Data/Reports/$path/Xml"))
         }
     }
 }

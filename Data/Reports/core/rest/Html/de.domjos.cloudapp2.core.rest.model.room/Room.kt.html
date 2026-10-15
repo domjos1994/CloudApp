@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Room.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.model.room</a> &gt; <span class="el_source">Room.kt</span></div><h1>Room.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2024 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.model.room
+
+import android.graphics.Bitmap
+import de.domjos.cloudapp2.core.rest.model.msg.Message
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import lombok.Generated
+
+<span class="nc" id="L15">@Serializable</span>
+<span class="nc" id="L16">data class Room(</span>
+<span class="nc" id="L17">    var id: Long,</span>
+<span class="pc" id="L18">    var token: String,</span>
+<span class="nc" id="L19">    var type: Int,</span>
+<span class="nc" id="L20">    var invite: String = &quot;&quot;,</span>
+<span class="pc" id="L21">    var name: String?,</span>
+<span class="nc" id="L22">    var displayName: String?,</span>
+<span class="pc" id="L23">    var description: String?,</span>
+<span class="nc" id="L24">    var readOnly: Int,</span>
+<span class="nc" id="L25">    var unreadMessages: Int,</span>
+<span class="nc" id="L26">    var avatarVersion: String?,</span>
+<span class="pc" id="L27">    var lastMessage: Message</span>
+<span class="nc" id="L28">)  {</span>
+    @Transient
+<span class="fc" id="L30">    var icon: Bitmap? = null</span>
+
+    fun getLabel(): String {
+<span class="nc bnc" id="L33" title="All 4 branches missed.">        return this.displayName ?: this.name ?: &quot;&quot;</span>
+    }
+
+    fun getLastMessageText(): String {
+<span class="nc" id="L37">        val msg = this.lastMessage</span>
+<span class="nc bnc" id="L38" title="All 4 branches missed.">        return if(msg.actorDisplayName.isEmpty()) {</span>
+<span class="nc" id="L39">            msg.getParameterizedMessage()</span>
+        } else {
+<span class="nc" id="L41">            &quot;${msg.actorDisplayName}: ${msg.getParameterizedMessage()}&quot;</span>
+        }
+    }
+
+    @Generated
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Room
+
+        if (id != other.id) return false
+        if (token != other.token) return false
+        if (type != other.type) return false
+        if (invite != other.invite) return false
+        if (name != other.name) return false
+        if (displayName != other.displayName) return false
+        if (description != other.description) return false
+        if (readOnly != other.readOnly) return false
+        if (unreadMessages != other.unreadMessages) return false
+        if (avatarVersion != other.avatarVersion) return false
+        if (lastMessage != other.lastMessage) return false
+
+        return true
+    }
+
+    @Generated
+    override fun hashCode(): Int {
+        var result = id.hashCode()
+        result = 31 * result + token.hashCode()
+        result = 31 * result + type
+        result = 31 * result + invite.hashCode()
+        result = 31 * result + name.hashCode()
+        result = 31 * result + displayName.hashCode()
+        result = 31 * result + description.hashCode()
+        result = 31 * result + readOnly
+        result = 31 * result + unreadMessages
+        result = 31 * result + avatarVersion.hashCode()
+        result = 31 * result + lastMessage.hashCode()
+        return result
+    }
+}
+
+<span class="fc" id="L84">@Serializable</span>
+<span class="fc" id="L85">data class RoomInput(</span>
+<span class="pc" id="L86">    var roomType: Int,</span>
+<span class="pc" id="L87">    var invite: String,</span>
+<span class="pc" id="L88">    val source: String = &quot;&quot;,</span>
+<span class="pc" id="L89">    var roomName: String?,</span>
+<span class="pc" id="L90">    val objectType: String = &quot;room&quot;,</span>
+<span class="pc" id="L91">    val objectId: String = &quot;&quot;,</span>
+<span class="pc" id="L92">    val password: String? = null</span>
+<span class="fc" id="L93">)</span>
+
+<span class="nc" id="L95">enum class Type(val value: Int) {</span>
+<span class="nc" id="L96">    OneToOne(1),</span>
+<span class="nc" id="L97">    Group(2),</span>
+<span class="nc" id="L98">    Public(3),</span>
+<span class="nc" id="L99">    NoteToSelf(6);</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BookmarkRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.bookmarks</a> &gt; <span class="el_source">BookmarkRequest.kt</span></div><h1>BookmarkRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2025 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.bookmarks
+
+import android.content.Context
+import de.domjos.cloudapp2.core.rest.RESTException
+import de.domjos.cloudapp2.core.rest.model.bookmarks.Bookmark
+import de.domjos.cloudapp2.core.rest.model.bookmarks.StatusOptionalSingleResponse
+import de.domjos.cloudapp2.core.rest.model.bookmarks.StatusResponse
+import de.domjos.cloudapp2.core.rest.model.bookmarks.StatusSingleResponse
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.db.model.Authentication
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flow
+import java.io.File
+import java.net.URLEncoder
+
+/**
+ * Request for the API of the Bookmarks-App
+ * @see [Nextcloud-App](https://apps.nextcloud.com/apps/bookmarks)
+ *
+ * This is the Endpoint for the Bookmarks
+ * @see getBookmarks List Bookmarks
+ * @see getBookmark Get Bookmark
+ * @see insertOrUpdateBookmark Insert or Update a Bookmark
+ * @see deleteBookmark Delete a Bookmark
+ * @see getBookmarkImage Get the Image of a Bookmark
+ * @see getBookmarkFavicon Get the Favicon of a Bookmark
+ * @see clickBookmark Click a Bookmark
+ */
+<span class="fc" id="L36">class BookmarkRequest(</span>
+    context: Context,
+    authentication: Authentication?
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">) : BasicRequest(authentication, &quot;/index.php/apps/bookmarks/public/rest/v2/&quot;, File(context.cacheDir, &quot;bookmarks${authentication?.id}&quot;)) {</span>
+<span class="fc" id="L40">    private val exApi = &quot;No API-Key provided&quot;</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">    private val exApiMessage = &quot;Please provide an API-Key for the Preview: ${authentication?.url}/settings/admin/bookmarks&quot;</span>
+
+    /**
+     * Returns a List of Bookmarks
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/bookmark.html#query-bookmarks)
+     * @return Flow&lt;List&lt;Bookmark&gt;&gt;
+     *     List of Bookmarks
+     */
+    fun getBookmarks(): Flow&lt;List&lt;Bookmark&gt;&gt; {
+
+        // send request
+<span class="fc" id="L52">        val request = buildRequest(&quot;bookmark&quot;, &quot;get&quot;, null, useCache = true)</span>
+
+<span class="fc" id="L54">        return flow {</span>
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L56">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+                        // body to object
+<span class="fc" id="L60">                        val content = response.body.string()</span>
+<span class="fc" id="L61">                        val statusResponse =</span>
+<span class="fc" id="L62">                            super.json</span>
+<span class="fc" id="L63">                                .decodeFromString&lt;StatusResponse&lt;Array&lt;Bookmark&gt;&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L66">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        } else {
+<span class="fc" id="L68">                            emit(statusResponse.data.toList())</span>
+                        }
+                    } else {
+<span class="nc" id="L71">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L73">                }</span>
+            }
+<span class="fc" id="L75">        }.catch { ex -&gt;</span>
+<span class="nc" id="L76">            setError(ex)</span>
+<span class="nc" id="L77">        }</span>
+    }
+
+    /**
+     * Returns a Bookmark by id
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/bookmark.html#get-a-bookmark)
+     * @param id Int
+     *     id of the Bookmark
+     * @return Flow&lt;Bookmark&gt;
+     *     Bookmark
+     */
+    fun getBookmark(id: Int): Flow&lt;Bookmark&gt; {
+<span class="fc" id="L89">        val request = buildRequest(&quot;bookmark/$id&quot;, &quot;get&quot;, null)</span>
+
+<span class="fc" id="L91">        return flow {</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L93">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+                        // body to object
+<span class="fc" id="L97">                        val content = response.body.string()</span>
+<span class="fc" id="L98">                        val statusResponse =</span>
+<span class="fc" id="L99">                            super.json</span>
+<span class="fc" id="L100">                                .decodeFromString&lt;StatusSingleResponse&lt;Bookmark&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L103">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        } else {
+<span class="fc" id="L105">                            emit(statusResponse.item)</span>
+                        }
+                    } else {
+<span class="nc" id="L108">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L110">                }</span>
+            }
+<span class="fc" id="L112">        }.catch { ex -&gt;</span>
+<span class="nc" id="L113">            setError(ex)</span>
+<span class="nc" id="L114">        }</span>
+    }
+
+    /**
+     * Inserts or Updates a Bookmark
+     * @see [API-Docs (Insert)](https://nextcloud-bookmarks.readthedocs.io/en/latest/bookmark.html#create-a-bookmark)
+     * @see [API-Docs (Update)](https://nextcloud-bookmarks.readthedocs.io/en/latest/bookmark.html#edit-a-bookmark)
+     * @param bookmark Bookmark
+     *     the Bookmark to insert or update
+     *     if id is 0 a new Bookmark will be created
+     * @return Flow&lt;Bookmark&gt;
+     *     the created Bookmark
+     */
+    fun insertOrUpdateBookmark(bookmark: Bookmark): Flow&lt;Bookmark&gt; {
+<span class="fc" id="L128">        val body = super.json.encodeToString(bookmark)</span>
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        val request = if(bookmark.id != 0) {</span>
+<span class="fc" id="L130">            buildRequest(&quot;bookmark/${bookmark.id}&quot;, &quot;put&quot;, body)</span>
+        } else {
+<span class="fc" id="L132">            buildRequest(&quot;bookmark&quot;, &quot;post&quot;, body)</span>
+        }
+
+<span class="fc" id="L135">        return flow {</span>
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L137">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+                        // body to object
+<span class="fc" id="L141">                        val content = response.body.string()</span>
+<span class="fc" id="L142">                        val statusResponse =</span>
+<span class="fc" id="L143">                            super.json</span>
+<span class="fc" id="L144">                                .decodeFromString&lt;StatusOptionalSingleResponse&lt;Bookmark&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">                        if(statusResponse.status == &quot;error&quot;) {</span>
+<span class="nc" id="L147">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        } else {
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">                            if(statusResponse.item != null) {</span>
+<span class="fc" id="L150">                                emit(statusResponse.item)</span>
+                            }
+                        }
+                    } else {
+<span class="nc" id="L154">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L156">                }</span>
+            }
+<span class="fc" id="L158">        }.catch { ex -&gt;</span>
+<span class="nc" id="L159">            setError(ex)</span>
+<span class="nc" id="L160">        }</span>
+    }
+
+    /**
+     * Deletes an existing Bookmark
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/bookmark.html#delete-a-bookmark)
+     * @param bookmark Bookmark
+     *      the bookmark to delete
+     */
+    fun deleteBookmark(bookmark: Bookmark) {
+<span class="fc" id="L170">        try {</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">            if(bookmark.id != 0) {</span>
+<span class="fc" id="L172">                val request = buildRequest(&quot;bookmark/${bookmark.id}&quot;, &quot;delete&quot;, null)</span>
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">                if(request != null) {</span>
+<span class="pc" id="L174">                    client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L175" title="1 of 2 branches missed.">                        if(response.code &gt;= 300) {</span>
+<span class="nc" id="L176">                            throw RESTException(errorTitle, response.code, response.message)</span>
+                        }
+<span class="fc" id="L178">                    }</span>
+                }
+            } else {
+<span class="nc" id="L181">                throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+            }
+<span class="nc" id="L183">        } catch (ex: Exception) {</span>
+<span class="nc" id="L184">            setError(ex)</span>
+        }
+<span class="fc" id="L186">    }</span>
+
+    /**
+     * Returns the Image of a Bookmark
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/bookmark.html#get-a-preview-image)
+     * @param bookmark Bookmark
+     *     the bookmark to get the image from
+     *
+     * @return Flow&lt;ByteArray&gt;
+     *     the image of the bookmark
+     */
+    fun getBookmarkImage(bookmark: Bookmark): Flow&lt;ByteArray&gt; {
+<span class="fc" id="L198">        val request = buildRequest(&quot;bookmark/${bookmark.id}/image&quot;, &quot;get&quot;, null)</span>
+<span class="fc" id="L199">        return flow {</span>
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L201">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+<span class="nc" id="L203">                        response.body.byteStream().use { stream -&gt;</span>
+<span class="nc" id="L204">                            emit(stream.readBytes())</span>
+<span class="nc" id="L205">                        }</span>
+                    } else {
+<span class="pc bpc" id="L207" title="1 of 2 branches missed.">                        if(response.code == 404) {</span>
+<span class="fc" id="L208">                            throw RESTException(exApi, 404, exApiMessage)</span>
+                        } else {
+<span class="nc" id="L210">                            throw RESTException(errorTitle, response.code, response.message)</span>
+                        }
+                    }
+<span class="nc" id="L213">                }</span>
+            }
+<span class="pc" id="L215">        }.catch { ex -&gt;</span>
+<span class="fc" id="L216">            setError(ex)</span>
+<span class="fc" id="L217">        }</span>
+    }
+
+
+    /**
+     * Returns the Favicon of a Bookmark
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/bookmark.html#get-a-favicon)
+     * @param bookmark Bookmark
+     *     the bookmark to get the favicon from
+     *
+     * @return Flow&lt;ByteArray&gt;
+     *     the favicon of the bookmark
+     */
+    fun getBookmarkFavicon(bookmark: Bookmark): Flow&lt;ByteArray&gt; {
+<span class="fc" id="L231">        val request = buildRequest(&quot;bookmark/${bookmark.id}/favicon&quot;, &quot;get&quot;, null)</span>
+<span class="fc" id="L232">        return flow {</span>
+<span class="pc bpc" id="L233" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L234">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L235" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+<span class="nc" id="L236">                        response.body.byteStream().use { stream -&gt;</span>
+<span class="nc" id="L237">                            emit(stream.readBytes())</span>
+<span class="nc" id="L238">                        }</span>
+                    } else {
+<span class="pc bpc" id="L240" title="1 of 2 branches missed.">                        if(response.code == 404) {</span>
+<span class="fc" id="L241">                            throw RESTException(exApi, 404, exApiMessage)</span>
+                        } else {
+<span class="nc" id="L243">                            throw RESTException(errorTitle, response.code, response.message)</span>
+                        }
+                    }
+<span class="nc" id="L246">                }</span>
+            }
+<span class="pc" id="L248">        }.catch { ex -&gt;</span>
+<span class="fc" id="L249">            setError(ex)</span>
+<span class="fc" id="L250">        }</span>
+    }
+
+    /**
+     * Clicks a Bookmark
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/bookmark.html#register-that-a-bookmark-was-opened)
+     * @param url String
+     *     the url of the bookmark to click
+     */
+    fun clickBookmark(url: String) {
+<span class="fc" id="L260">        try {</span>
+<span class="fc" id="L261">            val encodedUrl = URLEncoder.encode(url, &quot;UTF-8&quot;)</span>
+
+<span class="fc" id="L263">            val request = buildRequest(&quot;bookmark/click?url=$encodedUrl&quot;, &quot;post&quot;, null)</span>
+<span class="pc bpc" id="L264" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L265">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L266" title="1 of 2 branches missed.">                    if(response.code &gt;= 300) {</span>
+<span class="nc" id="L267">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L269">                }</span>
+            }
+<span class="nc" id="L271">        } catch (ex: Exception) {</span>
+<span class="nc" id="L272">            setError(ex)</span>
+        }
+<span class="fc" id="L274">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

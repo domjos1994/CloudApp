@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OptionRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.polls</a> &gt; <span class="el_source">OptionRequest.kt</span></div><h1>OptionRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2026 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.polls
+
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.model.polls.Option
+import de.domjos.cloudapp2.core.rest.base.VersionedRequest
+import de.domjos.cloudapp2.core.rest.model.polls.OCSOptionsResponse
+import de.domjos.cloudapp2.core.rest.model.polls.OptionData
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flow
+
+<span class="fc" id="L18">class OptionRequest(authentication: Authentication?) :</span>
+    VersionedRequest(
+<span class="fc" id="L20">        authentication,</span>
+<span class="fc" id="L21">        mapOf(</span>
+<span class="fc" id="L22">            &quot;28&quot; to &quot;/index.php/apps/polls/api/v1.0/&quot;,</span>
+<span class="fc" id="L23">            &quot;29&quot; to &quot;/index.php/apps/polls/api/v1.0/&quot;,</span>
+<span class="fc" id="L24">            &quot;30&quot; to &quot;/ocs/v2.php/apps/polls/api/v1.0/&quot;,</span>
+<span class="fc" id="L25">            &quot;31&quot; to &quot;/ocs/v2.php/apps/polls/api/v1.0/&quot;,</span>
+<span class="fc" id="L26">            &quot;32&quot; to &quot;/ocs/v2.php/apps/polls/api/v1.0/&quot;,</span>
+<span class="fc" id="L27">            &quot;33&quot; to &quot;/ocs/v2.php/apps/polls/api/v1.0/&quot;,</span>
+<span class="fc" id="L28">            &quot;34&quot; to &quot;/ocs/v2.php/apps/polls/api/v1.0/&quot;,</span>
+<span class="fc" id="L29">            &quot;35&quot; to &quot;/ocs/v2.php/apps/polls/api/v1.0/&quot;,</span>
+        )
+    ) {
+
+    fun getOptions(id: Long): Flow&lt;List&lt;Option&gt;?&gt; {
+
+        // build request
+<span class="fc" id="L36">        val request = buildRequest(&quot;poll/${id}/options?format=json&quot;, &quot;get&quot;, null)</span>
+
+<span class="fc" id="L38">        return flow {</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L40">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="fc" id="L41">                    when {</span>
+<span class="pc bpc" id="L42" title="2 of 4 branches missed.">                        version.startsWith(&quot;28&quot;) || version.startsWith(&quot;29&quot;) -&gt; {</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">                            if(response.code == 200) {</span>
+<span class="nc" id="L44">                                val result = json.decodeFromString&lt;OptionData&gt;(response.body.string())</span>
+<span class="nc" id="L45">                                emit(result.options.toList())</span>
+                            } else {
+<span class="nc" id="L47">                                error.postValue(response.message)</span>
+<span class="nc" id="L48">                                emit(null)</span>
+                            }
+                        }
+                        else -&gt; {
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">                            if(response.code == 200) {</span>
+<span class="fc" id="L53">                                val result = json.decodeFromString&lt;OCSOptionsResponse&gt;(response.body.string())</span>
+<span class="nc" id="L54">                                emit(result.ocs.data.options.toList())</span>
+                            } else {
+<span class="nc" id="L56">                                error.postValue(response.message)</span>
+<span class="nc" id="L57">                                emit(null)</span>
+                            }
+                        }
+                    }
+<span class="nc" id="L61">                }</span>
+            } else {
+<span class="nc" id="L63">                emit(null)</span>
+            }
+<span class="pc" id="L65">        }.catch { ex -&gt;</span>
+<span class="nc" id="L66">            setError(ex)</span>
+<span class="nc" id="L67">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

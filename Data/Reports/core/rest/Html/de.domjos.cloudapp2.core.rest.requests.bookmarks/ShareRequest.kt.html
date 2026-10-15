@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShareRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.bookmarks</a> &gt; <span class="el_source">ShareRequest.kt</span></div><h1>ShareRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2025 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.bookmarks
+
+import android.content.Context
+import de.domjos.cloudapp2.core.rest.RESTException
+import de.domjos.cloudapp2.core.rest.model.bookmarks.Share
+import de.domjos.cloudapp2.core.rest.model.bookmarks.StatusOptionalSingleResponse
+import de.domjos.cloudapp2.core.rest.model.bookmarks.StatusResponse
+import de.domjos.cloudapp2.core.rest.model.bookmarks.StatusSingleResponse
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.db.model.Authentication
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flow
+import java.io.File
+
+/**
+ * Request for the API of the Bookmarks-App
+ * @see [Nextcloud-App](https://apps.nextcloud.com/apps/bookmarks)
+ *
+ * This is the Endpoint for the shares
+ * @see getSharesOfFolder Get the shares of a folder
+ * @see getShare Get a share by id
+ * @see insertOrUpdateShare Insert or Update a Share
+ * @see deleteShare Delete a Share
+ */
+<span class="fc" id="L32">class ShareRequest(</span>
+    context: Context,
+    authentication: Authentication?
+<span class="fc" id="L35">) : BasicRequest(authentication, &quot;/index.php/apps/bookmarks/public/rest/v2/&quot;, File(context.cacheDir, &quot;shares&quot;)) {</span>
+
+    /**
+     * Get the shares of a folder
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/share.html#get-folder-s-shares)
+     *
+     * @param folderId int
+     *      id of the folder
+     *
+     * @return Flow&lt;List&lt;Share&gt;&gt;
+     *      List of Shares
+     */
+    fun getSharesOfFolder(folderId: Int): Flow&lt;List&lt;Share&gt;&gt; {
+
+<span class="fc" id="L49">        val request = buildRequest(&quot;folder/$folderId/shares&quot;, &quot;get&quot;, null)</span>
+
+<span class="fc" id="L51">        return flow {</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            if(folderId != -1) {</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">                if(request != null) {</span>
+<span class="pc" id="L54">                    client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">                        if(response.code &lt; 300) {</span>
+<span class="fc" id="L57">                            val content = response.body.string()</span>
+<span class="fc" id="L58">                            val result = json.decodeFromString&lt;StatusResponse&lt;Array&lt;Share&gt;&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">                            if(result.status != &quot;error&quot;) {</span>
+<span class="fc" id="L61">                                emit(result.data.toList())</span>
+                            } else {
+<span class="nc" id="L63">                                throw RESTException(</span>
+<span class="nc" id="L64">                                    &quot;Error in Request&quot;,</span>
+<span class="nc" id="L65">                                    501,</span>
+<span class="nc" id="L66">                                    &quot;&quot;</span>
+                                )
+                            }
+                        } else {
+<span class="nc" id="L70">                            throw RESTException(errorTitle, response.code, response.message)</span>
+                        }
+<span class="fc" id="L72">                    }</span>
+                } else {
+<span class="nc" id="L74">                    throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                }
+            } else {
+<span class="nc" id="L77">                throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+            }
+<span class="fc" id="L79">        }.catch { ex -&gt;</span>
+<span class="nc" id="L80">            setError(ex)</span>
+<span class="nc" id="L81">        }</span>
+    }
+
+    /**
+     * Get a share by id
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/share.html#get-share)
+     *
+     * @param shareId int
+     *      id of the share
+     *
+     * @return Flow&lt;Share&gt;
+     *      Share
+     */
+    fun getShare(shareId: Int): Flow&lt;Share&gt; {
+
+<span class="fc" id="L96">        val request = buildRequest(&quot;share/$shareId&quot;, &quot;get&quot;, null)</span>
+
+<span class="fc" id="L98">        return flow {</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L100">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+<span class="fc" id="L103">                        val content = response.body.string()</span>
+<span class="fc" id="L104">                        val result = json.decodeFromString&lt;StatusSingleResponse&lt;Share&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">                        if(result.status != &quot;error&quot;) {</span>
+<span class="fc" id="L107">                            emit(result.item)</span>
+                        } else {
+<span class="nc" id="L109">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        }
+                    } else {
+<span class="nc" id="L112">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L114">                }</span>
+            } else {
+<span class="nc" id="L116">                throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+            }
+<span class="fc" id="L118">        }.catch { ex -&gt;</span>
+<span class="nc" id="L119">            setError(ex)</span>
+<span class="nc" id="L120">        }</span>
+    }
+
+    /**
+     * Insert or Update a Share
+     * @see [API-Docs (Insert)](https://nextcloud-bookmarks.readthedocs.io/en/latest/share.html#create-a-share)
+     * @see [API-Docs (Update)](https://nextcloud-bookmarks.readthedocs.io/en/latest/share.html#edit-share)
+     *
+     *
+     *
+     * @param share Share
+     *      the share to insert or update
+     *
+     * @return Flow&lt;Share&gt;
+     *      the inserted or updated share
+     */
+    fun insertOrUpdateShare(share: Share): Flow&lt;Share&gt; {
+<span class="fc" id="L137">        val content = json.encodeToString(share)</span>
+
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        val request = if(share.id != 0) {</span>
+<span class="fc" id="L140">            buildRequest(&quot;share/${share.id}&quot;, &quot;put&quot;, content)</span>
+        } else {
+<span class="fc" id="L142">            buildRequest(&quot;folder/${share.folderId}/shares&quot;, &quot;post&quot;, content)</span>
+        }
+
+<span class="fc" id="L145">        return flow {</span>
+<span class="pc bpc" id="L146" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L147">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L149" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+<span class="fc" id="L150">                        val content = response.body.string()</span>
+<span class="fc" id="L151">                        val result = json.decodeFromString&lt;StatusOptionalSingleResponse&lt;Share&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L153" title="1 of 2 branches missed.">                        if(result.status != &quot;error&quot;) {</span>
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">                            if(result.item != null) {</span>
+<span class="fc" id="L155">                                emit(result.item)</span>
+                            }
+                        } else {
+<span class="nc" id="L158">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        }
+                    } else {
+<span class="nc" id="L161">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L163">                }</span>
+            } else {
+<span class="nc" id="L165">                throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+            }
+<span class="fc" id="L167">        }.catch { ex -&gt;</span>
+<span class="nc" id="L168">            setError(ex)</span>
+<span class="nc" id="L169">        }</span>
+    }
+
+    /**
+     * Delete a Share
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/share.html#delete-share)
+     *
+     * @param share Share
+     *      the Share to delete
+     */
+    fun deleteShare(share: Share) {
+<span class="fc" id="L180">        try {</span>
+<span class="fc" id="L181">            val request = buildRequest(&quot;share/${share.id}&quot;, &quot;delete&quot;, null)</span>
+
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L184">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L186" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+<span class="fc" id="L187">                        val content = response.body.string()</span>
+<span class="fc" id="L188">                        val result = json.decodeFromString&lt;StatusOptionalSingleResponse&lt;String&gt;&gt;(content)</span>
+
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">                        if(result.status == &quot;error&quot;) {</span>
+<span class="nc" id="L191">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        }
+                    } else {
+<span class="nc" id="L194">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L196">                }</span>
+            } else {
+<span class="nc" id="L198">                throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+            }
+<span class="nc" id="L200">        } catch (ex: Exception) {</span>
+<span class="nc" id="L201">            setError(ex)</span>
+        }
+<span class="fc" id="L203">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

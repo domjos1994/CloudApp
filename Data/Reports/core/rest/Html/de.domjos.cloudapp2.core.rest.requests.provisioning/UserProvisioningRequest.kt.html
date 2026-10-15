@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserProvisioningRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.provisioning</a> &gt; <span class="el_source">UserProvisioningRequest.kt</span></div><h1>UserProvisioningRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2026 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.provisioning
+
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.rest.model.provisioning.OcsDataSerializer
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningMeta
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningOCS
+import de.domjos.cloudapp2.core.rest.model.provisioning.UserResponse
+import de.domjos.cloudapp2.core.rest.model.provisioning.UsersResponse
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+
+<span class="fc" id="L20">class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(authentication, &quot;/ocs/v1.php/cloud/&quot;) {</span>
+
+
+    @Throws(ProvisioningException::class)
+<span class="fc" id="L24">    fun getUsers(search: String? = null): Flow&lt;List&lt;String&gt;&gt; {</span>
+<span class="pc bpc" id="L25" title="1 of 2 branches missed.">        val queryParameters = if(search==null) &quot;?format=json&quot; else  &quot;?format=json&amp;search=$search&quot;</span>
+
+        // build request
+<span class="fc" id="L28">        val request = buildRequest(&quot;users$queryParameters&quot;, &quot;GET&quot;, null)</span>
+
+<span class="fc" id="L30">        return flow {</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L32">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
+<span class="fc" id="L34">                        val usersResponse = json.decodeFromString(</span>
+<span class="fc" id="L35">                            ProvisioningOCS.serializer(OcsDataSerializer(UsersResponse.serializer())),</span>
+<span class="fc" id="L36">                            response.body.string()</span>
+                        )
+<span class="fc bfc" id="L38" title="All 2 branches covered.">                        if(usersResponse.ocs.meta.statusCode == 100) {</span>
+<span class="pc bpc" id="L39" title="3 of 6 branches missed.">                            emit(usersResponse.ocs.data?.users?.toList() ?: listOf())</span>
+                        } else {
+<span class="fc" id="L41">                            throw ProvisioningException(usersResponse.ocs.meta)</span>
+                        }
+                    } else {
+<span class="nc" id="L44">                        throw ProvisioningException(ProvisioningMeta(&quot;Error&quot;, response.code, response.message))</span>
+                    }
+<span class="nc" id="L46">                }</span>
+            }
+<span class="nc" id="L48">        }</span>
+    }
+
+    @Throws(ProvisioningException::class)
+    fun getUser(id: String): Flow&lt;UserResponse?&gt; {
+
+        // build request
+<span class="fc" id="L55">        val request = buildRequest(&quot;users/$id?format=json&quot;, &quot;GET&quot;, null)</span>
+
+<span class="fc" id="L57">        return flow {</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L59">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
+<span class="fc" id="L61">                        val userResponse = json.decodeFromString(</span>
+<span class="fc" id="L62">                            ProvisioningOCS.serializer(OcsDataSerializer(UserResponse.serializer())),</span>
+<span class="fc" id="L63">                            response.body.string()</span>
+                        )
+<span class="fc bfc" id="L65" title="All 2 branches covered.">                        if(userResponse.ocs.meta.statusCode == 100) {</span>
+<span class="nc" id="L66">                            emit(userResponse.ocs.data)</span>
+                        } else {
+<span class="fc" id="L68">                            throw ProvisioningException(userResponse.ocs.meta)</span>
+                        }
+                    } else {
+<span class="nc" id="L71">                        throw ProvisioningException(ProvisioningMeta(&quot;Error&quot;, response.code, response.message))</span>
+                    }
+<span class="nc" id="L73">                }</span>
+            }
+<span class="nc" id="L75">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

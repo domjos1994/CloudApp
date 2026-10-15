@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShareRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests</a> &gt; <span class="el_source">ShareRequest.kt</span></div><h1>ShareRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2024 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests
+
+import de.domjos.cloudapp2.core.rest.model.shares.InsertShare
+import de.domjos.cloudapp2.core.rest.model.shares.OCSObject
+import de.domjos.cloudapp2.core.rest.model.shares.OCSObject2
+import de.domjos.cloudapp2.core.rest.model.shares.Share
+import de.domjos.cloudapp2.core.rest.model.shares.UpdateShare
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+
+/**
+ * Class to getting your own shares and getting files that are shared for you.
+ * Creating, updating and deleting shares
+ * @see Share
+ * @author Dominic Joas
+ */
+<span class="fc" id="L25">class ShareRequest(private val authentication: Authentication?) : BasicRequest(authentication, &quot;/ocs/v2.php/apps/files_sharing/api/v1/&quot;) {</span>
+
+    /**
+     * Getting a list of shares
+     * @param sharedWithMe if true show files that are shared with you
+     * if false get your own shares
+     * @return flow with a list of shares
+     */
+    @Throws(Exception::class)
+    fun getShares(sharedWithMe: Boolean): Flow&lt;List&lt;Share&gt;&gt; {
+
+        // build request
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        val request = buildRequest(&quot;shares?format=json${if(sharedWithMe) &quot;&amp;shared_with_me=true&quot; else &quot;&quot;}&quot;, &quot;GET&quot;, null)</span>
+
+<span class="fc" id="L39">        return flow {</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">            if(request!=null) {</span>
+<span class="pc" id="L41">                client.newCall(request).execute().use { response -&gt;</span>
+
+                    // string to object
+<span class="fc" id="L44">                    val content = response.body.string()</span>
+<span class="fc" id="L45">                    val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
+
+                    // check status
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">                    if(ocsObject.ocs.meta.statuscode == 200) {</span>
+<span class="fc" id="L49">                        emit(ocsObject.ocs.data.toList())</span>
+                    }
+<span class="fc" id="L51">                }</span>
+            }
+<span class="fc" id="L53">        }</span>
+    }
+
+    /**
+     * Add a new share
+     * @param share the new share to add
+     * @see InsertShare
+     * @return the flow with the new share
+     */
+    @Throws(Exception::class)
+    fun addShare(share: InsertShare): Flow&lt;Share?&gt; {
+
+        // edit path and build request
+<span class="pc bpc" id="L66" title="2 of 4 branches missed.">        val user = authentication?.userName ?: &quot;&quot;</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        share.path = if(share.path.contains(user)) {</span>
+<span class="fc" id="L68">            share.path.split(user)[1]</span>
+<span class="nc" id="L69">        } else { share.path }</span>
+<span class="fc" id="L70">        val content = super.json.encodeToString&lt;InsertShare&gt;(share)</span>
+<span class="fc" id="L71">        val request = buildRequest(&quot;shares?format=json&quot;, &quot;POST&quot;, content)</span>
+
+<span class="fc" id="L73">        return flow {</span>
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L75">                client.newCall(request).execute().use { response -&gt;</span>
+
+                    // check status
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
+
+                        // create object with data
+<span class="fc" id="L81">                        val res = response.body.string()</span>
+<span class="fc" id="L82">                        val ocsObject = super.json.decodeFromString&lt;OCSObject2&gt;(res)</span>
+<span class="fc" id="L83">                        emit(ocsObject.ocs.data)</span>
+                    } else {
+<span class="nc" id="L85">                        throw Exception(&quot;State: ${response.code}&quot;)</span>
+                    }
+<span class="fc" id="L87">                }</span>
+            }
+<span class="fc" id="L89">        }</span>
+    }
+
+    /**
+     * Delete an existing share
+     * @param id the id of the share
+     * @return flow with message if something is wrong
+     */
+    @Throws(Exception::class)
+    fun deleteShare(id: Long): Flow&lt;String&gt; {
+
+        // create request
+<span class="fc" id="L101">        val request = buildRequest(&quot;shares/${id}?format=json&quot;, &quot;DELETE&quot;, null)</span>
+
+<span class="fc" id="L103">        return flow {</span>
+<span class="pc bpc" id="L104" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L105">                client.newCall(request).execute().use { response -&gt;</span>
+
+                    // check status
+<span class="pc bpc" id="L108" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
+<span class="fc" id="L109">                        emit(&quot;&quot;)</span>
+                    }
+<span class="fc" id="L111">                }</span>
+            }
+<span class="fc" id="L113">        }</span>
+    }
+
+    /**
+     * Update an existing share
+     * @see UpdateShare
+     * @param id the id of the share
+     * @param updateShare the updated data
+     * @return flow with updated share
+     */
+    @Throws(Exception::class)
+    fun updateShare(id: Int, updateShare: UpdateShare): Flow&lt;Share?&gt; {
+
+        // create request
+<span class="fc" id="L127">        val request = buildRequest(&quot;shares/${id}?format=json&quot;, &quot;PUT&quot;, super.json.encodeToString&lt;UpdateShare&gt;(updateShare))</span>
+
+<span class="fc" id="L129">        return flow {</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L131">                client.newCall(request).execute().use { response -&gt;</span>
+
+                    // check status
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
+
+                        // string to object
+<span class="fc" id="L137">                        val res = response.body.string()</span>
+<span class="fc" id="L138">                        val ocsObject = super.json.decodeFromString&lt;OCSObject2&gt;(res)</span>
+<span class="fc" id="L139">                        emit(ocsObject.ocs.data)</span>
+                    } else {
+<span class="nc" id="L141">                        throw Exception(&quot;State: ${response.code}&quot;)</span>
+                    }
+<span class="fc" id="L143">                }</span>
+            }
+<span class="fc" id="L145">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

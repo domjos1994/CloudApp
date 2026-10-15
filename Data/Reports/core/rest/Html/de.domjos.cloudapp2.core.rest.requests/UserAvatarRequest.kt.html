@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserAvatarRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests</a> &gt; <span class="el_source">UserAvatarRequest.kt</span></div><h1>UserAvatarRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2025 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import kotlin.jvm.Throws
+
+<span class="fc" id="L15">class UserAvatarRequest(authentication: Authentication?) : BasicRequest(authentication, &quot;/index.php/&quot;) {</span>
+
+    @Throws(Exception::class)
+    fun getUserAvatar(userId: String, size: Int): Bitmap? {
+        // send request
+<span class="fc" id="L20">        val request = buildRequest(&quot;avatar/$userId/$size&quot;, &quot;get&quot;, null)</span>
+
+<span class="pc" id="L22">        client.newCall(request!!).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">            if(response.code == 200) {</span>
+<span class="fc" id="L24">                val input = response.body</span>
+<span class="fc" id="L25">                val inputStream = input.byteStream()</span>
+<span class="fc" id="L26">                val options = BitmapFactory.Options()</span>
+<span class="fc" id="L27">                options.outConfig = Bitmap.Config.ARGB_8888</span>
+<span class="fc" id="L28">                return BitmapFactory.decodeStream(inputStream, null, options)</span>
+            }
+<span class="nc" id="L30">            return null</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -6,10 +6,8 @@
 
 package de.domjos.cloudapp2.core.rest.requests.polls
 
-import android.util.Log
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.model.polls.Option
-import de.domjos.cloudapp2.core.rest.base.BasicRequest
 import de.domjos.cloudapp2.core.rest.base.VersionedRequest
 import de.domjos.cloudapp2.core.rest.model.polls.OCSOptionsResponse
 import de.domjos.cloudapp2.core.rest.model.polls.OptionData

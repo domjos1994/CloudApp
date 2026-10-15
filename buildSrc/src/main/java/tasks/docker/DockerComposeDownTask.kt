@@ -21,13 +21,13 @@ abstract class DockerComposeDownTask : Exec() {
         description = "Stops docker-compose with a specific profile."
 
         // set default value
-        profile.convention("nextcloud28")
+        profile.convention("nextcloud32")
 
         dependsOn("verifyReady")
     }
 
     override fun exec() {
-        workingDir = File("${project.rootDir.path}/Docker")
+        workingDir = File("${project.rootDir.path}/Data/Docker")
 
         val selectedProfile = profile.get()
 

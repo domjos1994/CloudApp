@@ -25,7 +25,7 @@ abstract class DockerComposeUpTask : Exec() {
     }
 
     override fun exec() {
-        workingDir = File("${project.rootDir.path}/Docker")
+        workingDir = File("${project.rootDir.path}/Data/Docker")
 
         val selectedProfile = profile.get()
 

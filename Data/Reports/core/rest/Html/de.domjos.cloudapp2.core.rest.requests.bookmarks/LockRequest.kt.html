@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LockRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.bookmarks</a> &gt; <span class="el_source">LockRequest.kt</span></div><h1>LockRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2025 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.bookmarks
+
+import android.content.Context
+import de.domjos.cloudapp2.core.rest.RESTException
+import de.domjos.cloudapp2.core.rest.model.bookmarks.StatusOptionalResponse
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.db.model.Authentication
+import java.io.File
+
+/**
+ * Request for the API of the Bookmarks-App
+ * @see [Nextcloud-App](https://apps.nextcloud.com/apps/bookmarks)
+ *
+ * This is the Endpoint for the per-user locking
+ * @see lock Lock the Bookmarks
+ * @see unLock Unlock the Bookmarks
+ */
+<span class="fc" id="L24">class LockRequest(</span>
+    context: Context,
+    authentication: Authentication?
+<span class="fc" id="L27">) : BasicRequest(authentication, &quot;/index.php/apps/bookmarks/public/rest/v2/&quot;, File(context.cacheDir, &quot;locks&quot;)) {</span>
+
+    /**
+     * Lock the Bookmarks
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/locking.html#acquire-lock)
+     *
+     * Acquire a lock for the authenticated user. This lock will be automatically released after a timeout of 30min.
+     * If the client requesting the lock needs longer than 30min it has to repeat the request.
+     */
+    fun lock() {
+<span class="fc" id="L37">        try {</span>
+<span class="fc" id="L38">            val request = buildRequest(&quot;lock&quot;, &quot;post&quot;, null)</span>
+
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="fc" id="L41">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="fc bfc" id="L43" title="All 2 branches covered.">                    if(response.code &lt; 300) {</span>
+<span class="fc" id="L44">                        val body = response.body.string()</span>
+<span class="fc" id="L45">                        val data = json.decodeFromString&lt;StatusOptionalResponse&lt;Array&lt;String&gt;&gt;&gt;(body)</span>
+
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">                        if(data.status == &quot;error&quot;) {</span>
+<span class="nc bnc" id="L48" title="All 10 branches missed.">                            if(data.data?.isNotEmpty() == true) {</span>
+<span class="nc" id="L49">                                throw RESTException(data.data[0], 500, &quot;&quot;)</span>
+                            }
+<span class="nc" id="L51">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                        }
+                    } else {
+<span class="fc" id="L54">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L56">                }</span>
+            } else {
+<span class="nc" id="L58">                throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+            }
+<span class="fc" id="L60">        } catch (ex: Exception) {</span>
+<span class="fc" id="L61">            setError(ex)</span>
+        }
+<span class="fc" id="L63">    }</span>
+
+    /**
+     * Unlock the Bookmarks
+     * @see [API-Docs](https://nextcloud-bookmarks.readthedocs.io/en/latest/locking.html#release-lock)
+     *
+     * Release the lock for the authenticated user
+     */
+    fun unLock() {
+<span class="fc" id="L72">        try {</span>
+<span class="fc" id="L73">            val request = buildRequest(&quot;lock&quot;, &quot;delete&quot;, null)</span>
+
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L76">                client.newCall(request).execute().use { response -&gt;</span>
+
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
+<span class="fc" id="L79">                        val body = response.body.string()</span>
+<span class="fc" id="L80">                        val data = json.decodeFromString&lt;StatusOptionalResponse&lt;String&gt;&gt;(body)</span>
+
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">                        if(data.status == &quot;error&quot;) {</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">                            throw RESTException(data.data ?: &quot;&quot;, 500, &quot;&quot;)</span>
+                        }
+                    } else {
+<span class="nc" id="L86">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                    }
+<span class="fc" id="L88">                }</span>
+            } else {
+<span class="nc" id="L90">                throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+            }
+<span class="nc" id="L92">        } catch (ex: Exception) {</span>
+<span class="nc" id="L93">            setError(ex)</span>
+        }
+<span class="fc" id="L95">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

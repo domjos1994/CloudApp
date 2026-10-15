@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Share.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.model.shares</a> &gt; <span class="el_source">Share.kt</span></div><h1>Share.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2024 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.model.shares
+
+import android.content.Context
+import de.domjos.cloudapp2.core.ui.R
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+<span class="nc" id="L14">@Serializable</span>
+<span class="nc" id="L15">data class Share(</span>
+<span class="pc" id="L16">    var id: Long,</span>
+<span class="nc" id="L17">    @SerialName(&quot;share_type&quot;)</span>
+<span class="nc" id="L18">    val shareType: Int,</span>
+<span class="nc" id="L19">    @SerialName(&quot;uid_owner&quot;)</span>
+<span class="nc" id="L20">    var uidOwner: String,</span>
+<span class="nc" id="L21">    @SerialName(&quot;displayname_owner&quot;)</span>
+<span class="nc" id="L22">    var displaynameOwner: String,</span>
+<span class="nc" id="L23">    var permissions: Int,</span>
+<span class="nc" id="L24">    @SerialName(&quot;can_edit&quot;)</span>
+<span class="nc" id="L25">    var canEdit: Boolean,</span>
+<span class="nc" id="L26">    @SerialName(&quot;can_delete&quot;)</span>
+<span class="nc" id="L27">    var canDelete: Boolean,</span>
+<span class="nc" id="L28">    var stime: Long,</span>
+<span class="nc" id="L29">    var expiration: String?,</span>
+<span class="nc" id="L30">    var token: String?,</span>
+<span class="nc" id="L31">    @SerialName(&quot;share_with&quot;)</span>
+<span class="nc" id="L32">    val shareWith: String? = &quot;&quot;,</span>
+<span class="pc" id="L33">    var path: String,</span>
+<span class="nc" id="L34">    @SerialName(&quot;item_type&quot;)</span>
+<span class="nc" id="L35">    var itemType: String,</span>
+<span class="nc" id="L36">    @SerialName(&quot;file_target&quot;)</span>
+<span class="nc" id="L37">    var fileTarget: String,</span>
+<span class="pc" id="L38">    var url: String? = null,</span>
+<span class="nc" id="L39">    var password: String? = null,</span>
+<span class="nc" id="L40">    var note: String</span>
+<span class="nc" id="L41">) {</span>
+    override fun toString(): String {
+<span class="nc" id="L43">        return fileTarget</span>
+    }
+}
+
+<span class="fc" id="L47">@Serializable</span>
+<span class="fc" id="L48">data class InsertShare(</span>
+<span class="fc" id="L49">    var path: String,</span>
+<span class="pc" id="L50">    var shareType: Int,</span>
+<span class="pc" id="L51">    var shareWith: String,</span>
+<span class="pc" id="L52">    var password: String?,</span>
+<span class="pc" id="L53">    var permissions: Int,</span>
+<span class="pc" id="L54">    var expireDate: String,</span>
+<span class="pc" id="L55">    var note: String</span>
+) {
+    override fun toString(): String {
+<span class="nc" id="L58">        return path</span>
+    }
+}
+
+<span class="fc" id="L62">@Serializable</span>
+<span class="fc" id="L63">data class UpdateShare(</span>
+<span class="pc" id="L64">    var permissions: Int,</span>
+<span class="pc" id="L65">    var password: String?,</span>
+<span class="pc" id="L66">    var expireDate: String,</span>
+<span class="pc" id="L67">    var note: String</span>
+)
+
+<span class="fc" id="L70">enum class Types(val value: Int) {</span>
+<span class="fc" id="L71">    User(0),</span>
+<span class="fc" id="L72">    Group(1),</span>
+<span class="fc" id="L73">    Public(3),</span>
+<span class="fc" id="L74">    Conversation(10);</span>
+
+    companion object {
+        fun fromInt(value: Int): Types = try {
+            entries.first { it.value == value }
+        } catch (_: Exception) {
+            User
+        }
+        fun toInt(value: Types): Int = try {
+            entries.first { it == value }.value
+        } catch (_: Exception) {
+            0
+        }
+
+        fun fromString(value: String, context: Context): Types = try {
+            when(value) {
+                context.getString(R.string.data_share_group) -&gt; Group
+                context.getString(R.string.data_share_pub) -&gt; Public
+                context.getString(R.string.data_share_conv) -&gt; Conversation
+                else -&gt; User
+            }
+        } catch (_: Exception) {
+            User
+        }
+        fun toString(value: Types, context: Context): String = try {
+            when(value) {
+                Group -&gt; context.getString(R.string.data_share_group)
+                Public -&gt; context.getString(R.string.data_share_pub)
+                Conversation -&gt; context.getString(R.string.data_share_conv)
+                else -&gt; context.getString(R.string.data_share_user)
+            }
+        } catch (_: Exception) {
+            context.getString(R.string.data_share_user)
+        }
+        fun getLabels(context: Context): List&lt;String&gt; {
+            return listOf(
+                context.getString(R.string.data_share_group),
+                context.getString(R.string.data_share_user),
+                context.getString(R.string.data_share_pub),
+                context.getString(R.string.data_share_conv)
+            )
+        }
+    }
+}
+
+<span class="fc" id="L119">enum class Permissions(val value: Int) {</span>
+<span class="fc" id="L120">    Read(1),</span>
+<span class="fc" id="L121">    Update(2),</span>
+<span class="fc" id="L122">    Create(4),</span>
+<span class="fc" id="L123">    Delete(8),</span>
+<span class="fc" id="L124">    Share(16),</span>
+<span class="fc" id="L125">    All(31);</span>
+
+    companion object {
+        fun toInt(value: Permissions): Int = try {
+            entries.first { it == value }.value
+        } catch (_: Exception) {
+            1
+        }
+        fun getItemsByInt(value: Int): List&lt;Permissions&gt; = try {
+            val items = mutableListOf&lt;Permissions&gt;()
+
+            var current = value
+            if((value - All.value) &gt;= 0) {
+                items.add(All)
+            } else {
+                if((current - Share.value) &gt;= 0) {
+                    current -= Share.value
+                    items.add(Share)
+                }
+                if((current - Delete.value) &gt;= 0) {
+                    current -= Delete.value
+                    items.add(Delete)
+                }
+                if((current - Create.value) &gt;= 0) {
+                    current -= Create.value
+                    items.add(Create)
+                }
+                if((current - Update.value) &gt;= 0) {
+                    current -= Update.value
+                    items.add(Update)
+                }
+                if((current - Read.value) &gt;= 0) {
+                    items.add(Read)
+                }
+            }
+
+
+            items
+        } catch(_: Exception) {
+            listOf()
+        }
+        fun getItemsToInt(value: List&lt;Permissions&gt;): Int = try {
+            var number = 0
+            if(value.contains(All)) {
+                return 31
+            }
+            number += if(value.contains(Share)) 16 else 0
+            number += if(value.contains(Delete)) 8 else 0
+            number += if(value.contains(Create)) 4 else 0
+            number += if(value.contains(Update)) 2 else 0
+            number += if(value.contains(Read)) 1 else 0
+            number
+        } catch(_: Exception) {
+            1
+        }
+
+        fun fromString(value: String, context: Context): Permissions = try {
+            when(value) {
+                context.getString(R.string.data_permission_update) -&gt; Update
+                context.getString(R.string.data_permission_create) -&gt; Create
+                context.getString(R.string.data_permission_delete) -&gt; Delete
+                context.getString(R.string.data_permission_share) -&gt; Share
+                context.getString(R.string.data_permission_all) -&gt; All
+                else -&gt; Read
+            }
+        } catch (_: Exception) {
+            Read
+        }
+        fun toString(value: Permissions, context: Context): String = try {
+            when(value) {
+                Update -&gt; context.getString(R.string.data_permission_update)
+                Create -&gt; context.getString(R.string.data_permission_create)
+                Delete -&gt; context.getString(R.string.data_permission_delete)
+                Share -&gt; context.getString(R.string.data_permission_share)
+                All -&gt; context.getString(R.string.data_permission_all)
+                else -&gt; context.getString(R.string.data_permission_read)
+            }
+        } catch (_: Exception) {
+            context.getString(R.string.data_share_user)
+        }
+        fun getLabels(context: Context): List&lt;String&gt; {
+            return listOf(
+                context.getString(R.string.data_permission_read),
+                context.getString(R.string.data_permission_update),
+                context.getString(R.string.data_permission_create),
+                context.getString(R.string.data_permission_delete),
+                context.getString(R.string.data_permission_share),
+                context.getString(R.string.data_permission_all)
+            )
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

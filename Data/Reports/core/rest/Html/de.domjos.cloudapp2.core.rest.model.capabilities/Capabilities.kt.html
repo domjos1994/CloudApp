@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Capabilities.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.model.capabilities</a> &gt; <span class="el_source">Capabilities.kt</span></div><h1>Capabilities.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2024 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+@file:Suppress(&quot;PropertyName&quot;)
+
+package de.domjos.cloudapp2.core.rest.model.capabilities
+
+import kotlinx.serialization.Serializable
+import lombok.Generated
+
+<span class="nc" id="L14">@Serializable</span>
+<span class="pc" id="L15">data class Data(val version: Version, val capabilities: Capabilities)</span>
+
+<span class="nc" id="L17">@Serializable</span>
+<span class="pc" id="L18">data class Capabilities(val notifications: Notifications?, val notes: Notes?, val spreed: Spreed?, val theming: Theming)</span>
+
+<span class="nc" id="L20">@Serializable</span>
+<span class="nc" id="L21">data class Version(val major: Int, val minor: Int, val micro: Int, val string: String, val edition: String, val extendedSupport: Boolean)</span>
+
+<span class="pc" id="L23">@Serializable</span>
+<span class="nc" id="L24">data class Notifications(val `ocs-endpoints`: Array&lt;String&gt;, val push: Array&lt;String&gt;, val `admin-notifications`: Array&lt;String&gt;?) {</span>
+
+    @Generated
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Notifications
+
+        if (!`ocs-endpoints`.contentEquals(other.`ocs-endpoints`)) return false
+        if (!push.contentEquals(other.push)) return false
+        if (!`admin-notifications`.contentEquals(other.`admin-notifications`)) return false
+
+        return true
+    }
+
+    @Generated
+    override fun hashCode(): Int {
+        var result = `ocs-endpoints`.contentHashCode()
+        result = 31 * result + push.contentHashCode()
+        result = 31 * result + `admin-notifications`.contentHashCode()
+        return result
+    }
+
+}
+
+<span class="pc" id="L50">@Serializable</span>
+<span class="nc" id="L51">data class Spreed(val version: String? = null, val features: Array&lt;String&gt;) {</span>
+
+    @Generated
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Spreed
+
+        return features.contentEquals(other.features)
+    }
+
+    @Generated
+    override fun hashCode(): Int {
+        return features.contentHashCode()
+    }
+}
+
+<span class="pc" id="L69">@Serializable</span>
+<span class="nc" id="L70">data class Notes(val api_version: Array&lt;String&gt;?, val version: String?) {</span>
+
+    @Generated
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Notes
+
+        if (!api_version.contentEquals(other.api_version)) return false
+        if (version != other.version) return false
+
+        return true
+    }
+
+    @Generated
+    override fun hashCode(): Int {
+        var result = api_version?.contentHashCode() ?: 0
+        result = 31 * result + (version?.hashCode() ?: 0)
+        return result
+    }
+}
+
+<span class="nc" id="L93">@Serializable</span>
+<span class="nc" id="L94">data class Theming(</span>
+<span class="pc" id="L95">    val name: String,</span>
+<span class="nc" id="L96">    var url: String,</span>
+<span class="nc" id="L97">    val slogan: String,</span>
+<span class="nc" id="L98">    val color: String,</span>
+<span class="nc" id="L99">    val `color-text`: String,</span>
+<span class="nc" id="L100">    val `color-element`: String,</span>
+<span class="nc" id="L101">    val `color-element-bright`: String,</span>
+<span class="nc" id="L102">    val `color-element-dark`: String,</span>
+<span class="nc" id="L103">    val logo: String,</span>
+<span class="nc" id="L104">    val background: String)</span>
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

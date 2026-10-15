@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserResponse.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.model.provisioning</a> &gt; <span class="el_source">UserResponse.kt</span></div><h1>UserResponse.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2026 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.model.provisioning
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+<span class="pc" id="L12">@Serializable</span>
+<span class="nc" id="L13">data class UserResponse(</span>
+<span class="nc" id="L14">    val id: String = &quot;&quot;,</span>
+<span class="nc" id="L15">    val enabled: Boolean = false,</span>
+<span class="nc" id="L16">    val email: String = &quot;&quot;,</span>
+<span class="nc" id="L17">    val displayname: String = &quot;&quot;,</span>
+<span class="nc" id="L18">    val manager: String = &quot;&quot;,</span>
+<span class="nc" id="L19">    val subadmin: Array&lt;String&gt; = arrayOf(),</span>
+<span class="nc" id="L20">    val backend: String = &quot;&quot;,</span>
+<span class="nc" id="L21">    val lastLogin: Long = 0L,</span>
+<span class="nc" id="L22">    val storageLocation: String = &quot;&quot;,</span>
+<span class="nc" id="L23">    val phone: String = &quot;&quot;,</span>
+<span class="nc" id="L24">    val address: String = &quot;&quot;,</span>
+<span class="nc" id="L25">    val website: String = &quot;&quot;,</span>
+<span class="nc" id="L26">    val twitter: String = &quot;&quot;,</span>
+<span class="nc" id="L27">    val fediverse: String = &quot;&quot;,</span>
+<span class="nc" id="L28">    val organisation: String = &quot;&quot;,</span>
+<span class="nc" id="L29">    val role: String = &quot;&quot;,</span>
+<span class="nc" id="L30">    val headline: String = &quot;&quot;,</span>
+<span class="nc" id="L31">    val biography: String = &quot;&quot;,</span>
+<span class="nc" id="L32">    @SerialName(&quot;profile_enabled&quot;)</span>
+<span class="nc" id="L33">    val profileEnabled: Int = 1,</span>
+<span class="nc" id="L34">    val groups: Array&lt;String&gt; = arrayOf(),</span>
+<span class="nc" id="L35">    val language: String = &quot;&quot;,</span>
+<span class="nc" id="L36">    val locale: String = &quot;&quot;</span>
+<span class="nc" id="L37">) {</span>
+    override fun equals(other: Any?): Boolean {
+<span class="nc bnc" id="L39" title="All 2 branches missed.">        if (this === other) return true</span>
+<span class="nc bnc" id="L40" title="All 4 branches missed.">        if (javaClass != other?.javaClass) return false</span>
+
+<span class="nc" id="L42">        other as UserResponse</span>
+
+<span class="nc bnc" id="L44" title="All 2 branches missed.">        if (enabled != other.enabled) return false</span>
+<span class="nc bnc" id="L45" title="All 2 branches missed.">        if (lastLogin != other.lastLogin) return false</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        if (profileEnabled != other.profileEnabled) return false</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        if (id != other.id) return false</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        if (email != other.email) return false</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">        if (displayname != other.displayname) return false</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">        if (manager != other.manager) return false</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (!subadmin.contentEquals(other.subadmin)) return false</span>
+<span class="nc bnc" id="L52" title="All 2 branches missed.">        if (backend != other.backend) return false</span>
+<span class="nc bnc" id="L53" title="All 2 branches missed.">        if (storageLocation != other.storageLocation) return false</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        if (phone != other.phone) return false</span>
+<span class="nc bnc" id="L55" title="All 2 branches missed.">        if (address != other.address) return false</span>
+<span class="nc bnc" id="L56" title="All 2 branches missed.">        if (website != other.website) return false</span>
+<span class="nc bnc" id="L57" title="All 2 branches missed.">        if (twitter != other.twitter) return false</span>
+<span class="nc bnc" id="L58" title="All 2 branches missed.">        if (fediverse != other.fediverse) return false</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">        if (organisation != other.organisation) return false</span>
+<span class="nc bnc" id="L60" title="All 2 branches missed.">        if (role != other.role) return false</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if (headline != other.headline) return false</span>
+<span class="nc bnc" id="L62" title="All 2 branches missed.">        if (biography != other.biography) return false</span>
+<span class="nc bnc" id="L63" title="All 2 branches missed.">        if (!groups.contentEquals(other.groups)) return false</span>
+<span class="nc bnc" id="L64" title="All 2 branches missed.">        if (language != other.language) return false</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">        if (locale != other.locale) return false</span>
+
+<span class="nc" id="L67">        return true</span>
+    }
+
+    override fun hashCode(): Int {
+<span class="nc" id="L71">        var result = enabled.hashCode()</span>
+<span class="nc" id="L72">        result = 31 * result + lastLogin.hashCode()</span>
+<span class="nc" id="L73">        result = 31 * result + profileEnabled</span>
+<span class="nc" id="L74">        result = 31 * result + id.hashCode()</span>
+<span class="nc" id="L75">        result = 31 * result + email.hashCode()</span>
+<span class="nc" id="L76">        result = 31 * result + displayname.hashCode()</span>
+<span class="nc" id="L77">        result = 31 * result + manager.hashCode()</span>
+<span class="nc" id="L78">        result = 31 * result + subadmin.contentHashCode()</span>
+<span class="nc" id="L79">        result = 31 * result + backend.hashCode()</span>
+<span class="nc" id="L80">        result = 31 * result + storageLocation.hashCode()</span>
+<span class="nc" id="L81">        result = 31 * result + phone.hashCode()</span>
+<span class="nc" id="L82">        result = 31 * result + address.hashCode()</span>
+<span class="nc" id="L83">        result = 31 * result + website.hashCode()</span>
+<span class="nc" id="L84">        result = 31 * result + twitter.hashCode()</span>
+<span class="nc" id="L85">        result = 31 * result + fediverse.hashCode()</span>
+<span class="nc" id="L86">        result = 31 * result + organisation.hashCode()</span>
+<span class="nc" id="L87">        result = 31 * result + role.hashCode()</span>
+<span class="nc" id="L88">        result = 31 * result + headline.hashCode()</span>
+<span class="nc" id="L89">        result = 31 * result + biography.hashCode()</span>
+<span class="nc" id="L90">        result = 31 * result + groups.contentHashCode()</span>
+<span class="nc" id="L91">        result = 31 * result + language.hashCode()</span>
+<span class="nc" id="L92">        result = 31 * result + locale.hashCode()</span>
+<span class="nc" id="L93">        return result</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
