@@ -263,6 +263,15 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         }
     }
 
+    /**
+     * Get the groups of an user
+     *
+     * @param userId ID of the user
+     *
+     * @return Flow with the List of the groups
+     *
+     * @throws ProvisioningException
+     */
     @Throws(ProvisioningException::class)
     fun getUsersGroups(userId: String): Flow<List<String>> {
         val request = buildRequest("users/$userId/groups?format=json", "GET", null)
@@ -296,6 +305,19 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         }
     }
 
+    /**
+     * Add user to a group
+     *
+     * @param userId ID of the User
+     * @param groupId ID of the group to add
+     *
+     * @throws ProvisioningException
+     * Status 101 - no group specified
+     * Status 102 - group does not exist
+     * Status 103 - user does not exist
+     * Status 104 - insufficient privileges
+     * Status 105 - failed to add user to group
+     */
     @Throws(ProvisioningException::class)
     fun addUserToGroup(userId: String, groupId: String) {
         val stringBody = "{ \"groupid\": \"$groupId\" }"
@@ -317,6 +339,19 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         }
     }
 
+    /**
+     * Remove a user from a group
+     *
+     * @param userId ID of the User
+     * @param groupId ID of the Group to remove from
+     *
+     * @throws ProvisioningException
+     * Status 101 - no group specified
+     * Status 102 - group does not exist
+     * Status 103 - user does not exist
+     * Status 104 - insufficient privileges
+     * Status 105 - failed to remove user from group
+     */
     @Throws(ProvisioningException::class)
     fun removeUserFromGroup(userId: String, groupId: String) {
         val stringBody = "{ \"groupid\": \"$groupId\" }"

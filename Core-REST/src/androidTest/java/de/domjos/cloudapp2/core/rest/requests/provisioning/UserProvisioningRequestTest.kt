@@ -156,6 +156,10 @@ class UserProvisioningRequestTest : BasicTest() {
         }
     }
 
+    /**
+     * Test getting groups,
+     * insert group and remove group
+     */
     @Test
     fun testGroupEndpoints() {
         runBlocking {
