@@ -240,4 +240,24 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
             }
         }
     }
+
+    @Throws(ProvisioningException::class)
+    fun sendWelcome(userId: String) {
+        val request = buildRequest("users/$userId/welcome?format=json", "POST", null)
+
+        if(request != null) {
+            client.newCall(request).execute().use { response ->
+                if(response.code != 200) {
+                    val response = json.decodeFromString(
+                        ProvisioningStringListOCS.serializer(),
+                        response.body.string()
+                    )
+
+                    if(response.ocs.meta.statusCode != 100) {
+                        throw ProvisioningException(response.ocs.meta)
+                    }
+                }
+            }
+        }
+    }
 }
