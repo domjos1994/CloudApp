@@ -31,4 +31,12 @@ data class ProvisioningGroupsOCS(
 )
 
 @Serializable
+data class ProvisioningIDOCS(
+    val ocs: OCS<ID>
+)
+
+@Serializable
 data class Groups(val groups: List<String>)
+
+@Serializable
+data class ID(val id: String)

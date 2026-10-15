@@ -8,7 +8,9 @@ package de.domjos.cloudapp2.core.rest.requests.provisioning
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.domjos.cloudapp2.core.rest.BasicTest
+import de.domjos.cloudapp2.core.rest.model.provisioning.PostUser
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
+import de.domjos.cloudapp2.core.rest.model.provisioning.PutUser
 import de.domjos.cloudapp2.rest.test.BuildConfig
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
@@ -19,6 +21,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class UserProvisioningRequestTest : BasicTest() {
@@ -206,6 +209,45 @@ class UserProvisioningRequestTest : BasicTest() {
             subAdminGroups2 = userProvisioningRequest.getUsersGroups(BuildConfig.username2).firstOrNull()
             assertNotNull(subAdminGroups2)
             assertEquals(1, subAdminGroups2?.size)
+        }
+    }
+
+    @Test
+    fun testCreateDeleteUpdate() {
+        runBlocking {
+            val user = UUID.randomUUID().toString()
+
+            val users = userProvisioningRequest.getUsers().firstOrNull()
+            assertNotNull(users)
+
+            val newUser = PostUser(userid = user, email = "test@example.com")
+            userProvisioningRequest.addUser(newUser)
+
+            var newUsers = userProvisioningRequest.getUsers().firstOrNull()
+            assertNotNull(users)
+            val number = newUsers?.size
+            assertNotEquals(users?.size, number)
+            var find = userProvisioningRequest.getUser(user).firstOrNull()
+            assertNotNull(find)
+
+            val updatedUser = PutUser(email = find?.email ?: "", website = "https://example.com")
+            userProvisioningRequest.updateUser(user, updatedUser)
+
+            find = userProvisioningRequest.getUser(user).firstOrNull()
+            assertNotNull(find)
+            assertEquals("https://example.com", find?.website)
+
+            newUsers = userProvisioningRequest.getUsers().firstOrNull()
+            assertNotNull(users)
+            assertNotEquals(users?.size, newUsers?.size)
+            assertEquals(number, newUsers?.size)
+
+            userProvisioningRequest.deleteUser(user)
+
+            newUsers = userProvisioningRequest.getUsers().firstOrNull()
+            assertNotNull(users)
+            assertEquals(users?.size, newUsers?.size)
+            assertNotEquals(number, newUsers?.size)
         }
     }
 }
