@@ -334,7 +334,7 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         return flow {
             if(request != null) {
                 client.newCall(request).execute().use { response ->
-                    if(response.code != 200) {
+                    if(response.code == 200) {
                         val response = json.decodeFromString(
                             ProvisioningStringListOCS.serializer(),
                             response.body.string()
@@ -355,10 +355,10 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
     fun promoteUserToSubadmin(userId: String, groupId: String) {
         val stringBody = "{ \"groupid\": \"$groupId\" }"
 
-        val request = buildRequest("users/${userId}/groups", "POST", stringBody)
+        val request = buildRequest("users/${userId}/subadmins?format=json", "POST", stringBody)
         if(request != null) {
             client.newCall(request).execute().use { response ->
-                if(response.code != 200) {
+                if(response.code == 200) {
                     val response = json.decodeFromString(
                         ProvisioningStringListOCS.serializer(),
                         response.body.string()
@@ -376,10 +376,10 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
     fun demoteUserToSubadmin(userId: String, groupId: String) {
         val stringBody = "{ \"groupid\": \"$groupId\" }"
 
-        val request = buildRequest("users/${userId}/subadmins", "DELETE", stringBody)
+        val request = buildRequest("users/${userId}/subadmins?format=json", "DELETE", stringBody)
         if(request != null) {
             client.newCall(request).execute().use { response ->
-                if(response.code != 200) {
+                if(response.code == 200) {
                     val response = json.decodeFromString(
                         ProvisioningStringListOCS.serializer(),
                         response.body.string()

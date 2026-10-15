@@ -9,9 +9,11 @@ package de.domjos.cloudapp2.core.rest.requests.provisioning
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.domjos.cloudapp2.core.rest.BasicTest
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
+import de.domjos.cloudapp2.rest.test.BuildConfig
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.single
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
@@ -98,6 +100,57 @@ class UserProvisioningRequestTest : BasicTest() {
             fields = userProvisioningRequest2.getEditableFields().firstOrNull()
             assertNotNull(fields)
             assertNotEquals(0, fields?.size)
+        }
+    }
+
+
+
+    @Test
+    fun testSubadminEndpoints() {
+        runBlocking {
+            val subAdminGroups = userProvisioningRequest.getUsersSubadminGroups(BuildConfig.username).firstOrNull()
+            assertNotNull(subAdminGroups)
+            assertEquals(0, subAdminGroups?.size)
+
+            var subAdminGroups2 = userProvisioningRequest.getUsersSubadminGroups(BuildConfig.username2).firstOrNull()
+            assertNotNull(subAdminGroups2)
+            assertEquals(0, subAdminGroups2?.size)
+
+            var ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = userProvisioningRequest.promoteUserToSubadmin("john", "admin")
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(101, ex.provisioningMeta.statusCode)
+
+            userProvisioningRequest.promoteUserToSubadmin(BuildConfig.username2, "users")
+            ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = userProvisioningRequest.promoteUserToSubadmin(BuildConfig.username2, "admin")
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(103, ex.provisioningMeta.statusCode)
+
+
+            subAdminGroups2 = userProvisioningRequest.getUsersSubadminGroups(BuildConfig.username2).firstOrNull()
+            assertNotNull(subAdminGroups2)
+            assertNotEquals(0, subAdminGroups2?.size)
+
+            userProvisioningRequest.demoteUserToSubadmin(BuildConfig.username2, "users")
+            ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = userProvisioningRequest.demoteUserToSubadmin(BuildConfig.username2, "admin")
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(102, ex.provisioningMeta.statusCode)
+
+
+            subAdminGroups2 = userProvisioningRequest.getUsersSubadminGroups(BuildConfig.username2).firstOrNull()
+            assertNotNull(subAdminGroups2)
+            assertEquals(0, subAdminGroups2?.size)
         }
     }
 }
