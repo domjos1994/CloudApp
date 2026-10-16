@@ -36,4 +36,13 @@ class ActivityRequestTest : BasicTest() {
             assertNotEquals(0, items?.size)
         }
     }
+
+    @Test
+    fun testOwnActivities() {
+        runBlocking {
+            val items = activityRequest.getOwnActivities().firstOrNull()
+            assertNotNull(items)
+            assertNotEquals(0, items?.size)
+        }
+    }
 }

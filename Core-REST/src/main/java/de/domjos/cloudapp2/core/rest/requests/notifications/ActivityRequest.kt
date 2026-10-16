@@ -92,7 +92,7 @@ class ActivityRequest(authentication: Authentication) : BasicRequest(authenticat
     @Throws(ProvisioningException::class)
     fun getOwnActivities(): Flow<List<Notification>> {
 
-        val request = buildRequest("/activity/own?format=json", "GET", null)
+        val request = buildRequest("/activity/self?format=json", "GET", null)
 
         return flow {
             if(request != null) {
