@@ -97,6 +97,10 @@ class GroupProvisioningRequestTest : BasicTest()  {
         }
     }
 
+    /**
+     * Test creating, updating and deleting group,
+     * with and without permissions
+     */
     @Test
     fun testCreateDeleteUpdate() {
         runBlocking {

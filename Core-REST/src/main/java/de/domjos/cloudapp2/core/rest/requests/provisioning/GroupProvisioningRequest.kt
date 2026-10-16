@@ -147,6 +147,17 @@ class GroupProvisioningRequest(authentication: Authentication?) : BasicRequest(a
         }
     }
 
+    /**
+     * Add a new Group to the cloud
+     *
+     * @param groupId Name of Group
+     *
+     * @throws ProvisioningException
+     * Status 403 - User has no permissions
+     * Status 101 - invalid input data
+     * Status 102 - group already exists
+     * Status 103 - failed to add the group
+     */
     @Throws(ProvisioningException::class)
     fun createGroup(groupId: String) {
         val payload = "{ \"groupid\": \"$groupId\" }"
@@ -178,6 +189,16 @@ class GroupProvisioningRequest(authentication: Authentication?) : BasicRequest(a
         }
     }
 
+    /**
+     * Update an existing Group in Cloud
+     *
+     * @param groupId Name of group to update
+     * @param name Display-Name of the group
+     *
+     * @throws ProvisioningException
+     * Status 403 - User has no Permission
+     * Status 101 - not supported by backend
+     */
     @Throws(ProvisioningException::class)
     fun updateGroup(groupId: String, name: String) {
 
@@ -210,6 +231,16 @@ class GroupProvisioningRequest(authentication: Authentication?) : BasicRequest(a
         }
     }
 
+    /**
+     * Delete an existing Group
+     *
+     * @param groupId ID of the Group
+     *
+     * @throws ProvisioningException
+     * Status 403 - User has no Permission
+     * Status 101 - group does not exist
+     * Status 102 - failed to delete group
+     */
     @Throws(ProvisioningException::class)
     fun deleteGroup(groupId: String) {
         val request = buildRequest("groups/$groupId?format=json", "DELETE", null)
