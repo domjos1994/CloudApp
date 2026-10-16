@@ -66,7 +66,7 @@ class GroupProvisioningRequest(authentication: Authentication?) : BasicRequest(a
     fun getMembers(groupId: String): Flow<List<String>> {
 
         // build request
-        val request = buildRequest("groups/$groupId", "GET", null)
+        val request = buildRequest("groups/$groupId?format=json", "GET", null)
 
         return flow {
             if(request != null) {

@@ -13,6 +13,7 @@ import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
@@ -38,12 +39,34 @@ class GroupProvisioningRequestTest : BasicTest()  {
     fun getGroupsTest() {
 
         runBlocking {
-            val users = groupProvisioningRequest.getGroups().firstOrNull()
-            assertNotNull(users)
+            val groups = groupProvisioningRequest.getGroups().firstOrNull()
+            assertNotNull(groups)
 
             val ex = assertThrows(ProvisioningException::class.java) {
                 runBlocking {
                     val res = groupProvisioningRequest2.getGroups().firstOrNull()
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(403, ex.provisioningMeta.statusCode)
+        }
+    }
+
+    /**
+     * Get members of a group
+     * Check Endpoint by a normal user -> 403
+     */
+    @Test
+    fun getGroupMemberTest() {
+
+        runBlocking {
+            val members = groupProvisioningRequest.getMembers("admin").firstOrNull()
+            assertNotNull(members)
+            assertNotEquals(0, members?.size)
+
+            val ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = groupProvisioningRequest2.getMembers("admin").firstOrNull()
                     assertNotNull(res)
                 }
             }
