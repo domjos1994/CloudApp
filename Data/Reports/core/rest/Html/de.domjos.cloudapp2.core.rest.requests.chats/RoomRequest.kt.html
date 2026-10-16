@@ -39,29 +39,29 @@ import kotlinx.coroutines.flow.flow
 <span class="fc" id="L39">        val request = buildRequest(&quot;room?format=json&quot;, &quot;get&quot;, null)</span>
 
 <span class="fc" id="L41">        return flow {</span>
-<span class="pc bpc" id="L42" title="1 of 2 branches missed.">            if (request != null) {</span>
-<span class="pc" id="L43">                client.newCall(request).execute().use { response -&gt;</span>
+            if (request != null) {
+                client.newCall(request).execute().use { response -&gt;
                     // body to object
-<span class="fc" id="L45">                    val content = response.body.string()</span>
-<span class="fc" id="L46">                    val ocs = super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
+                    val content = response.body.string()
+                    val ocs = super.json.decodeFromString&lt;OCSObject&gt;(content)
 
                     // check status
-<span class="pc bpc" id="L49" title="1 of 2 branches missed.">                    if (ocs.ocs.meta.statuscode == 200) {</span>
+                    if (ocs.ocs.meta.statuscode == 200) {
 
                         // get avatar
-<span class="fc" id="L52">                        val req = AvatarRequest(context, authentication)</span>
-<span class="fc" id="L53">                        val lst = ocs.ocs.data.toList()</span>
-<span class="fc bfc" id="L54" title="All 2 branches covered.">                        for (i in 0..&lt;lst.count()) {</span>
-<span class="fc" id="L55">                            lst[i].icon = req.getAvatar(lst[i].token)</span>
+                        val req = AvatarRequest(context, authentication)
+                        val lst = ocs.ocs.data.toList()
+                        for (i in 0..&lt;lst.count()) {
+                            lst[i].icon = req.getAvatar(lst[i].token)
                         }
-<span class="fc" id="L57">                        emit(ocs.ocs.data.toList())</span>
+                        emit(ocs.ocs.data.toList())
 
                     } else {
-<span class="nc" id="L60">                        throw RESTException(ocs.ocs.meta.message, 401, unauthorized)</span>
+                        throw RESTException(ocs.ocs.meta.message, 401, unauthorized)
                     }
-<span class="fc" id="L62">                }</span>
+                }
             }
-<span class="fc" id="L64">        }</span>
+        }
     }
 
     /**

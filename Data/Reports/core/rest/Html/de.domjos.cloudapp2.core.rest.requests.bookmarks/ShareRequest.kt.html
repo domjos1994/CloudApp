@@ -49,36 +49,36 @@ import java.io.File
 <span class="fc" id="L49">        val request = buildRequest(&quot;folder/$folderId/shares&quot;, &quot;get&quot;, null)</span>
 
 <span class="fc" id="L51">        return flow {</span>
-<span class="pc bpc" id="L52" title="1 of 2 branches missed.">            if(folderId != -1) {</span>
-<span class="pc bpc" id="L53" title="1 of 2 branches missed.">                if(request != null) {</span>
-<span class="pc" id="L54">                    client.newCall(request).execute().use { response -&gt;</span>
+            if(folderId != -1) {
+                if(request != null) {
+                    client.newCall(request).execute().use { response -&gt;
 
-<span class="pc bpc" id="L56" title="1 of 2 branches missed.">                        if(response.code &lt; 300) {</span>
-<span class="fc" id="L57">                            val content = response.body.string()</span>
-<span class="fc" id="L58">                            val result = json.decodeFromString&lt;StatusResponse&lt;Array&lt;Share&gt;&gt;&gt;(content)</span>
+                        if(response.code &lt; 300) {
+                            val content = response.body.string()
+                            val result = json.decodeFromString&lt;StatusResponse&lt;Array&lt;Share&gt;&gt;&gt;(content)
 
-<span class="pc bpc" id="L60" title="1 of 2 branches missed.">                            if(result.status != &quot;error&quot;) {</span>
-<span class="fc" id="L61">                                emit(result.data.toList())</span>
+                            if(result.status != &quot;error&quot;) {
+                                emit(result.data.toList())
                             } else {
-<span class="nc" id="L63">                                throw RESTException(</span>
-<span class="nc" id="L64">                                    &quot;Error in Request&quot;,</span>
-<span class="nc" id="L65">                                    501,</span>
-<span class="nc" id="L66">                                    &quot;&quot;</span>
+                                throw RESTException(
+                                    &quot;Error in Request&quot;,
+                                    501,
+                                    &quot;&quot;
                                 )
                             }
                         } else {
-<span class="nc" id="L70">                            throw RESTException(errorTitle, response.code, response.message)</span>
+                            throw RESTException(errorTitle, response.code, response.message)
                         }
-<span class="fc" id="L72">                    }</span>
+                    }
                 } else {
-<span class="nc" id="L74">                    throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                    throw RESTException(errorTitle, 501, &quot;&quot;)
                 }
             } else {
-<span class="nc" id="L77">                throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                throw RESTException(errorTitle, 501, &quot;&quot;)
             }
 <span class="fc" id="L79">        }.catch { ex -&gt;</span>
-<span class="nc" id="L80">            setError(ex)</span>
-<span class="nc" id="L81">        }</span>
+            setError(ex)
+        }
     }
 
     /**
@@ -96,28 +96,28 @@ import java.io.File
 <span class="fc" id="L96">        val request = buildRequest(&quot;share/$shareId&quot;, &quot;get&quot;, null)</span>
 
 <span class="fc" id="L98">        return flow {</span>
-<span class="pc bpc" id="L99" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L100">                client.newCall(request).execute().use { response -&gt;</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
 
-<span class="pc bpc" id="L102" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
-<span class="fc" id="L103">                        val content = response.body.string()</span>
-<span class="fc" id="L104">                        val result = json.decodeFromString&lt;StatusSingleResponse&lt;Share&gt;&gt;(content)</span>
+                    if(response.code &lt; 300) {
+                        val content = response.body.string()
+                        val result = json.decodeFromString&lt;StatusSingleResponse&lt;Share&gt;&gt;(content)
 
-<span class="pc bpc" id="L106" title="1 of 2 branches missed.">                        if(result.status != &quot;error&quot;) {</span>
-<span class="fc" id="L107">                            emit(result.item)</span>
+                        if(result.status != &quot;error&quot;) {
+                            emit(result.item)
                         } else {
-<span class="nc" id="L109">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                            throw RESTException(errorTitle, 501, &quot;&quot;)
                         }
                     } else {
-<span class="nc" id="L112">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
-<span class="fc" id="L114">                }</span>
+                }
             } else {
-<span class="nc" id="L116">                throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                throw RESTException(errorTitle, 501, &quot;&quot;)
             }
 <span class="fc" id="L118">        }.catch { ex -&gt;</span>
-<span class="nc" id="L119">            setError(ex)</span>
-<span class="nc" id="L120">        }</span>
+            setError(ex)
+        }
     }
 
     /**
@@ -143,30 +143,30 @@ import java.io.File
         }
 
 <span class="fc" id="L145">        return flow {</span>
-<span class="pc bpc" id="L146" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L147">                client.newCall(request).execute().use { response -&gt;</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
 
-<span class="pc bpc" id="L149" title="1 of 2 branches missed.">                    if(response.code &lt; 300) {</span>
-<span class="fc" id="L150">                        val content = response.body.string()</span>
-<span class="fc" id="L151">                        val result = json.decodeFromString&lt;StatusOptionalSingleResponse&lt;Share&gt;&gt;(content)</span>
+                    if(response.code &lt; 300) {
+                        val content = response.body.string()
+                        val result = json.decodeFromString&lt;StatusOptionalSingleResponse&lt;Share&gt;&gt;(content)
 
-<span class="pc bpc" id="L153" title="1 of 2 branches missed.">                        if(result.status != &quot;error&quot;) {</span>
-<span class="pc bpc" id="L154" title="1 of 2 branches missed.">                            if(result.item != null) {</span>
-<span class="fc" id="L155">                                emit(result.item)</span>
+                        if(result.status != &quot;error&quot;) {
+                            if(result.item != null) {
+                                emit(result.item)
                             }
                         } else {
-<span class="nc" id="L158">                            throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                            throw RESTException(errorTitle, 501, &quot;&quot;)
                         }
                     } else {
-<span class="nc" id="L161">                        throw RESTException(errorTitle, response.code, response.message)</span>
+                        throw RESTException(errorTitle, response.code, response.message)
                     }
-<span class="fc" id="L163">                }</span>
+                }
             } else {
-<span class="nc" id="L165">                throw RESTException(errorTitle, 501, &quot;&quot;)</span>
+                throw RESTException(errorTitle, 501, &quot;&quot;)
             }
 <span class="fc" id="L167">        }.catch { ex -&gt;</span>
-<span class="nc" id="L168">            setError(ex)</span>
-<span class="nc" id="L169">        }</span>
+            setError(ex)
+        }
     }
 
     /**

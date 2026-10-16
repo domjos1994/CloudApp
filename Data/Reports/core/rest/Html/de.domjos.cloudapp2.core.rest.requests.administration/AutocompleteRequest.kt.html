@@ -41,80 +41,80 @@ import kotlinx.coroutines.flow.flow
 <span class="fc bfc" id="L41" title="All 2 branches covered.">        if(type == Types.User) {</span>
 <span class="pc bpc" id="L42" title="2 of 4 branches missed.">            if(users.isNotEmpty()) {</span>
 <span class="nc" id="L43">                return flow {</span>
-<span class="nc" id="L44">                    emit(</span>
-<span class="nc" id="L45">                        users</span>
-<span class="nc" id="L46">                            .filter { it.label.lowercase().contains(text.lowercase()) }</span>
-<span class="nc" id="L47">                            .map { it.label }</span>
+                    emit(
+                        users
+                            .filter { it.label.lowercase().contains(text.lowercase()) }
+                            .map { it.label }
                     )
-<span class="nc" id="L49">                }</span>
+                }
             } else {
                 // create request
 <span class="fc" id="L52">                val request = buildRequest(&quot;get?search=$text&amp;shareTypes[]=${type.value}&amp;format=json&quot;, &quot;get&quot;, null)</span>
 
                 // create flow with the returning data
 <span class="fc" id="L55">                return flow {</span>
-<span class="pc bpc" id="L56" title="1 of 2 branches missed.">                    if(request!=null) {</span>
-<span class="pc" id="L57">                        client.newCall(request).execute().use { response -&gt;</span>
-<span class="fc" id="L58">                            val content = response.body.string()</span>
-<span class="fc" id="L59">                            val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
-<span class="pc bpc" id="L60" title="1 of 2 branches missed.">                            if(ocsObject.ocs.meta.statuscode == 200) {</span>
-<span class="fc" id="L61">                                emit(ocsObject.ocs.data.toList().map { it.label })</span>
+                    if(request!=null) {
+                        client.newCall(request).execute().use { response -&gt;
+                            val content = response.body.string()
+                            val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)
+                            if(ocsObject.ocs.meta.statuscode == 200) {
+                                emit(ocsObject.ocs.data.toList().map { it.label })
                             }
-<span class="fc" id="L63">                        }</span>
+                        }
                     }
-<span class="fc" id="L65">                }</span>
+                }
             }
 <span class="pc bpc" id="L67" title="1 of 2 branches missed.">        } else if(type == Types.Group) {</span>
 <span class="pc bpc" id="L68" title="2 of 4 branches missed.">            if(groups.isNotEmpty()) {</span>
 <span class="nc" id="L69">                return flow {</span>
-<span class="nc" id="L70">                    emit(</span>
-<span class="nc" id="L71">                        groups</span>
-<span class="nc" id="L72">                            .filter { it.label.lowercase().contains(text.lowercase()) }</span>
-<span class="nc" id="L73">                            .map { it.label }</span>
+                    emit(
+                        groups
+                            .filter { it.label.lowercase().contains(text.lowercase()) }
+                            .map { it.label }
                     )
-<span class="nc" id="L75">                }</span>
+                }
             } else {
                 // create request
 <span class="fc" id="L78">                val request = buildRequest(&quot;get?search=$text&amp;shareTypes[]=${type.value}&amp;format=json&quot;, &quot;get&quot;, null)</span>
 
                 // create flow with the returning data
 <span class="fc" id="L81">                return flow {</span>
-<span class="pc bpc" id="L82" title="1 of 2 branches missed.">                    if(request!=null) {</span>
-<span class="pc" id="L83">                        client.newCall(request).execute().use { response -&gt;</span>
-<span class="fc" id="L84">                            val content = response.body.string()</span>
-<span class="fc" id="L85">                            val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
-<span class="pc bpc" id="L86" title="1 of 2 branches missed.">                            if(ocsObject.ocs.meta.statuscode == 200) {</span>
-<span class="fc" id="L87">                                emit(ocsObject.ocs.data.toList().map { it.label })</span>
+                    if(request!=null) {
+                        client.newCall(request).execute().use { response -&gt;
+                            val content = response.body.string()
+                            val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)
+                            if(ocsObject.ocs.meta.statuscode == 200) {
+                                emit(ocsObject.ocs.data.toList().map { it.label })
                             }
-<span class="fc" id="L89">                        }</span>
+                        }
                     }
-<span class="fc" id="L91">                }</span>
+                }
             }
         } else {
 <span class="nc bnc" id="L94" title="All 4 branches missed.">            if(users.isNotEmpty()) {</span>
 <span class="nc" id="L95">                return flow {</span>
-<span class="nc" id="L96">                    emit(</span>
-<span class="nc" id="L97">                        users</span>
-<span class="nc" id="L98">                            .filter { it.label.lowercase().contains(text.lowercase()) }</span>
-<span class="nc" id="L99">                            .map { it.label }</span>
+                    emit(
+                        users
+                            .filter { it.label.lowercase().contains(text.lowercase()) }
+                            .map { it.label }
                     )
-<span class="nc" id="L101">                }</span>
+                }
             } else {
                 // create request
 <span class="nc" id="L104">                val request = buildRequest(&quot;get?search=$text&amp;shareTypes[]=${type.value}&amp;format=json&quot;, &quot;get&quot;, null)</span>
 
                 // create flow with the returning data
 <span class="nc" id="L107">                return flow {</span>
-<span class="nc bnc" id="L108" title="All 2 branches missed.">                    if(request!=null) {</span>
-<span class="nc" id="L109">                        client.newCall(request).execute().use { response -&gt;</span>
-<span class="nc" id="L110">                            val content = response.body.string()</span>
-<span class="nc" id="L111">                            val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
-<span class="nc bnc" id="L112" title="All 2 branches missed.">                            if(ocsObject.ocs.meta.statuscode == 200) {</span>
-<span class="nc" id="L113">                                emit(ocsObject.ocs.data.toList().map { it.label })</span>
+                    if(request!=null) {
+                        client.newCall(request).execute().use { response -&gt;
+                            val content = response.body.string()
+                            val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)
+                            if(ocsObject.ocs.meta.statuscode == 200) {
+                                emit(ocsObject.ocs.data.toList().map { it.label })
                             }
-<span class="nc" id="L115">                        }</span>
+                        }
                     }
-<span class="nc" id="L117">                }</span>
+                }
             }
         }
     }
@@ -135,17 +135,17 @@ import kotlinx.coroutines.flow.flow
 
             // create flow with the returning data
 <span class="fc" id="L137">            return flow {</span>
-<span class="pc bpc" id="L138" title="1 of 2 branches missed.">                if(request!=null) {</span>
-<span class="fc" id="L139">                    client.newCall(request).execute().use { response -&gt;</span>
-<span class="fc" id="L140">                        val content = response.body.string()</span>
-<span class="fc" id="L141">                        val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
-<span class="pc bpc" id="L142" title="1 of 2 branches missed.">                        if(ocsObject.ocs.meta.statuscode == 200) {</span>
-<span class="fc" id="L143">                            users = ocsObject.ocs.data.toList()</span>
-<span class="fc" id="L144">                            emit(users)</span>
+                if(request!=null) {
+                    client.newCall(request).execute().use { response -&gt;
+                        val content = response.body.string()
+                        val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)
+                        if(ocsObject.ocs.meta.statuscode == 200) {
+                            users = ocsObject.ocs.data.toList()
+                            emit(users)
                         }
-<span class="fc" id="L146">                    }</span>
+                    }
                 }
-<span class="fc" id="L148">            }</span>
+            }
         }
     }
 
@@ -165,18 +165,18 @@ import kotlinx.coroutines.flow.flow
 
             // create flow with the returning data
 <span class="fc" id="L167">            return flow {</span>
-<span class="pc bpc" id="L168" title="1 of 2 branches missed.">                if(request!=null) {</span>
-<span class="pc" id="L169">                    client.newCall(request).execute().use { response -&gt;</span>
-<span class="fc" id="L170">                        val content = response.body.string()</span>
-<span class="fc" id="L171">                        val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
+                if(request!=null) {
+                    client.newCall(request).execute().use { response -&gt;
+                        val content = response.body.string()
+                        val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)
 
-<span class="pc bpc" id="L173" title="1 of 2 branches missed.">                        if(ocsObject.ocs.meta.statuscode == 200) {</span>
-<span class="fc" id="L174">                            groups = ocsObject.ocs.data.toList()</span>
-<span class="fc" id="L175">                            emit(groups)</span>
+                        if(ocsObject.ocs.meta.statuscode == 200) {
+                            groups = ocsObject.ocs.data.toList()
+                            emit(groups)
                         }
-<span class="fc" id="L177">                    }</span>
+                    }
                 }
-<span class="fc" id="L179">            }</span>
+            }
         }
     }
 

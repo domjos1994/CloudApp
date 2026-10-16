@@ -19,18 +19,18 @@ import kotlinx.coroutines.flow.flow
 <span class="fc" id="L19">        val request = buildRequest(&quot;apps?format=json&quot;, &quot;get&quot;, null)</span>
 
 <span class="fc" id="L21">        return flow {</span>
-<span class="pc bpc" id="L22" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L23">                super.client.newCall(request).execute().use { response -&gt;</span>
+            if(request != null) {
+                super.client.newCall(request).execute().use { response -&gt;
 
-<span class="fc" id="L25">                    val body = response.body.string()</span>
-<span class="fc" id="L26">                    val appsObject = super.json.decodeFromString&lt;Apps&gt;(body)</span>
+                    val body = response.body.string()
+                    val appsObject = super.json.decodeFromString&lt;Apps&gt;(body)
 
-<span class="pc bpc" id="L28" title="1 of 2 branches missed.">                    if(appsObject.ocs.meta.statuscode == 100) {</span>
-<span class="nc" id="L29">                        emit(appsObject.ocs.data.apps.toList())</span>
+                    if(appsObject.ocs.meta.statuscode == 100) {
+                        emit(appsObject.ocs.data.apps.toList())
                     }
-<span class="nc" id="L31">                }</span>
+                }
             }
-<span class="nc" id="L33">        }</span>
+        }
     }
 
 }

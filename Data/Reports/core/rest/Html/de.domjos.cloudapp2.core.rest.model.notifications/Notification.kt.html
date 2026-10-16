@@ -9,21 +9,24 @@ package de.domjos.cloudapp2.core.rest.model.notifications
 import kotlinx.serialization.Serializable
 import lombok.Generated
 
-<span class="pc" id="L12">@Suppress(&quot;PropertyName&quot;)</span>
+<span class="fc" id="L12">@Suppress(&quot;PropertyName&quot;)</span>
 @Serializable
-<span class="nc" id="L14">data class Notification(</span>
-<span class="nc" id="L15">    val notification_id: Long,</span>
-<span class="nc" id="L16">    val app: String,</span>
-<span class="nc" id="L17">    val user: String,</span>
-<span class="nc" id="L18">    val datetime: String,</span>
-<span class="nc" id="L19">    val object_type: String,</span>
-<span class="nc" id="L20">    val object_id: String,</span>
-<span class="nc" id="L21">    val subject: String,</span>
-<span class="nc" id="L22">    val message: String,</span>
-<span class="nc" id="L23">    val link: String,</span>
-<span class="nc" id="L24">    val icon: String,</span>
-<span class="nc" id="L25">    val shouldNotify: Boolean,</span>
-<span class="nc" id="L26">    val actions: Array&lt;Action&gt;) {</span>
+<span class="fc" id="L14">data class Notification(</span>
+<span class="pc" id="L15">    val notification_id: Long,</span>
+<span class="pc" id="L16">    val app: String,</span>
+<span class="pc" id="L17">    val user: String,</span>
+<span class="pc" id="L18">    val datetime: String,</span>
+<span class="pc" id="L19">    val object_type: String,</span>
+<span class="pc" id="L20">    val object_id: String,</span>
+<span class="pc" id="L21">    val subject: String,</span>
+<span class="pc" id="L22">    val message: String,</span>
+<span class="pc" id="L23">    val link: String,</span>
+<span class="pc" id="L24">    val icon: String,</span>
+<span class="pc" id="L25">    val shouldNotify: Boolean,</span>
+<span class="pc" id="L26">    val actions: Array&lt;Action&gt;</span>
+) {
+
+<span class="pc" id="L29">    var isFromActivity: Boolean = false</span>
 
     @Generated
     override fun equals(other: Any?): Boolean {

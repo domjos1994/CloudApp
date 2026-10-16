@@ -37,20 +37,20 @@ import kotlinx.coroutines.flow.flow
 <span class="fc bfc" id="L37" title="All 2 branches covered.">        val request = buildRequest(&quot;shares?format=json${if(sharedWithMe) &quot;&amp;shared_with_me=true&quot; else &quot;&quot;}&quot;, &quot;GET&quot;, null)</span>
 
 <span class="fc" id="L39">        return flow {</span>
-<span class="pc bpc" id="L40" title="1 of 2 branches missed.">            if(request!=null) {</span>
-<span class="pc" id="L41">                client.newCall(request).execute().use { response -&gt;</span>
+            if(request!=null) {
+                client.newCall(request).execute().use { response -&gt;
 
                     // string to object
-<span class="fc" id="L44">                    val content = response.body.string()</span>
-<span class="fc" id="L45">                    val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)</span>
+                    val content = response.body.string()
+                    val ocsObject =  super.json.decodeFromString&lt;OCSObject&gt;(content)
 
                     // check status
-<span class="pc bpc" id="L48" title="1 of 2 branches missed.">                    if(ocsObject.ocs.meta.statuscode == 200) {</span>
-<span class="fc" id="L49">                        emit(ocsObject.ocs.data.toList())</span>
+                    if(ocsObject.ocs.meta.statuscode == 200) {
+                        emit(ocsObject.ocs.data.toList())
                     }
-<span class="fc" id="L51">                }</span>
+                }
             }
-<span class="fc" id="L53">        }</span>
+        }
     }
 
     /**
@@ -71,22 +71,22 @@ import kotlinx.coroutines.flow.flow
 <span class="fc" id="L71">        val request = buildRequest(&quot;shares?format=json&quot;, &quot;POST&quot;, content)</span>
 
 <span class="fc" id="L73">        return flow {</span>
-<span class="pc bpc" id="L74" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="fc" id="L75">                client.newCall(request).execute().use { response -&gt;</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
 
                     // check status
-<span class="pc bpc" id="L78" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
+                    if(response.code == 200) {
 
                         // create object with data
-<span class="fc" id="L81">                        val res = response.body.string()</span>
-<span class="fc" id="L82">                        val ocsObject = super.json.decodeFromString&lt;OCSObject2&gt;(res)</span>
-<span class="fc" id="L83">                        emit(ocsObject.ocs.data)</span>
+                        val res = response.body.string()
+                        val ocsObject = super.json.decodeFromString&lt;OCSObject2&gt;(res)
+                        emit(ocsObject.ocs.data)
                     } else {
-<span class="nc" id="L85">                        throw Exception(&quot;State: ${response.code}&quot;)</span>
+                        throw Exception(&quot;State: ${response.code}&quot;)
                     }
-<span class="fc" id="L87">                }</span>
+                }
             }
-<span class="fc" id="L89">        }</span>
+        }
     }
 
     /**
@@ -101,16 +101,16 @@ import kotlinx.coroutines.flow.flow
 <span class="fc" id="L101">        val request = buildRequest(&quot;shares/${id}?format=json&quot;, &quot;DELETE&quot;, null)</span>
 
 <span class="fc" id="L103">        return flow {</span>
-<span class="pc bpc" id="L104" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="fc" id="L105">                client.newCall(request).execute().use { response -&gt;</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
 
                     // check status
-<span class="pc bpc" id="L108" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
-<span class="fc" id="L109">                        emit(&quot;&quot;)</span>
+                    if(response.code == 200) {
+                        emit(&quot;&quot;)
                     }
-<span class="fc" id="L111">                }</span>
+                }
             }
-<span class="fc" id="L113">        }</span>
+        }
     }
 
     /**
@@ -127,22 +127,22 @@ import kotlinx.coroutines.flow.flow
 <span class="fc" id="L127">        val request = buildRequest(&quot;shares/${id}?format=json&quot;, &quot;PUT&quot;, super.json.encodeToString&lt;UpdateShare&gt;(updateShare))</span>
 
 <span class="fc" id="L129">        return flow {</span>
-<span class="pc bpc" id="L130" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L131">                client.newCall(request).execute().use { response -&gt;</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
 
                     // check status
-<span class="pc bpc" id="L134" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
+                    if(response.code == 200) {
 
                         // string to object
-<span class="fc" id="L137">                        val res = response.body.string()</span>
-<span class="fc" id="L138">                        val ocsObject = super.json.decodeFromString&lt;OCSObject2&gt;(res)</span>
-<span class="fc" id="L139">                        emit(ocsObject.ocs.data)</span>
+                        val res = response.body.string()
+                        val ocsObject = super.json.decodeFromString&lt;OCSObject2&gt;(res)
+                        emit(ocsObject.ocs.data)
                     } else {
-<span class="nc" id="L141">                        throw Exception(&quot;State: ${response.code}&quot;)</span>
+                        throw Exception(&quot;State: ${response.code}&quot;)
                     }
-<span class="fc" id="L143">                }</span>
+                }
             }
-<span class="fc" id="L145">        }</span>
+        }
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

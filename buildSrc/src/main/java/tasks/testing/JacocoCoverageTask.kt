@@ -35,7 +35,7 @@ abstract class JacocoCoverageTask : JacocoReport() {
         val exclusions = listOf(
             "**/DB_*", "**/*Companion*", "**/BuildConfig*", "**/di/**", "**/migrations/**",
             "**/*_Impl$*Adapter*", "**/*_Impl$*", "**/*Companion*", "**/BuildConfig*",
-            $$"**/*$Function*", "**/*\$*Function*.class"
+            $$"**/*$Function*", "**/*$*Function*.class", "**/model**", $$"**/*$*$*.class"
         )
         val inclusions = listOf("de/domjos/cloudapp2/$path/**")
 

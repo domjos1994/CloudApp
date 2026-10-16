@@ -34,14 +34,14 @@ import kotlin.jvm.Throws
 
 <span class="fc" id="L35">        return flow {</span>
             // call
-<span class="pc" id="L37">            client.newCall(request!!).execute().use { response -&gt;</span>
+            client.newCall(request!!).execute().use { response -&gt;
 
                 // string to object
-<span class="fc" id="L40">                val content = response.body.string()</span>
-<span class="fc" id="L41">                val notes =  super.json.decodeFromString&lt;List&lt;Note&gt;&gt;(content)</span>
-<span class="fc" id="L42">                emit(notes)</span>
-<span class="fc" id="L43">            }</span>
-<span class="fc" id="L44">        }</span>
+                val content = response.body.string()
+                val notes =  super.json.decodeFromString&lt;List&lt;Note&gt;&gt;(content)
+                emit(notes)
+            }
+        }
     }
 
     fun checkNote(note: Note, dbNote: DBNote): Boolean {

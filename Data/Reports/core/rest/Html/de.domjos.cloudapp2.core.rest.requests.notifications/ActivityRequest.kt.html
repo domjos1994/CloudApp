@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ActivityRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.notifications</a> &gt; <span class="el_source">ActivityRequest.kt</span></div><h1>ActivityRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2026 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.notifications
+
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.rest.model.notifications.Notification
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningMeta
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
+
+<span class="fc" id="L23">class ActivityRequest(authentication: Authentication) : BasicRequest(authentication, &quot;/ocs/v2.php/apps/activity/api/v2&quot;)  {</span>
+
+    /**
+     * Get All activities
+     *
+     * @throws ProvisioningException
+     *
+     * @return Flow of List of Notifications
+     */
+    @Throws(ProvisioningException::class)
+    fun getActivities(): Flow&lt;List&lt;Notification&gt;&gt; {
+
+<span class="fc" id="L35">        val request = buildRequest(&quot;/activity/all?format=json&quot;, &quot;GET&quot;, null)</span>
+
+<span class="fc" id="L37">        return flow {</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    if(response.code == 200) {
+                        val element = json.parseToJsonElement(response.body.string())
+                        val result = elementToList(element)
+                        if(result != null) {
+                            emit(result)
+                        } else {
+                            throw ProvisioningException(ProvisioningMeta(&quot;Invalid Response&quot;, 500, &quot;Problem in elementToList&quot;))
+                        }
+                    } else {
+                        throw ProvisioningException(ProvisioningMeta(response.message, response.code, response.message))
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Get Own activities
+     *
+     * @throws ProvisioningException
+     *
+     * @return Flow of List of Notifications
+     */
+    @Throws(ProvisioningException::class)
+    fun getOwnActivities(): Flow&lt;List&lt;Notification&gt;&gt; {
+
+<span class="fc" id="L66">        val request = buildRequest(&quot;/activity/self?format=json&quot;, &quot;GET&quot;, null)</span>
+
+<span class="fc" id="L68">        return flow {</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    if(response.code == 200) {
+                        val element = json.parseToJsonElement(response.body.string())
+                        val result = elementToList(element)
+                        if(result != null) {
+                            emit(result)
+                        } else {
+                            throw ProvisioningException(ProvisioningMeta(&quot;Invalid Response&quot;, 500, &quot;Problem in elementToList&quot;))
+                        }
+                    } else {
+                        throw ProvisioningException(ProvisioningMeta(response.message, response.code, response.message))
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Get filter activities
+     *
+     * @param filter filter-name: by, files_sharing
+     *
+     * @throws ProvisioningException
+     *
+     * @return Flow of List of Notifications
+     */
+    @Throws(ProvisioningException::class)
+    fun getFilterActivities(filter: String): Flow&lt;List&lt;Notification&gt;&gt; {
+<span class="fc" id="L98">        val request = buildRequest(&quot;/activity/$filter?format=json&quot;, &quot;GET&quot;, null)</span>
+
+<span class="fc" id="L100">        return flow {</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    if(response.code == 200) {
+                        val element = json.parseToJsonElement(response.body.string())
+                        val result = elementToList(element)
+                        if(result != null) {
+                            emit(result)
+                        } else {
+                            throw ProvisioningException(ProvisioningMeta(&quot;Invalid Response&quot;, 500, &quot;Problem in elementToList&quot;))
+                        }
+                    } else {
+                        throw ProvisioningException(ProvisioningMeta(response.message, response.code, response.message))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun elementToList(element: JsonElement): List&lt;Notification&gt;? {
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">        if(element is JsonObject) {</span>
+<span class="pc bpc" id="L121" title="1 of 2 branches missed.">            if(element.contains(&quot;ocs&quot;)) {</span>
+<span class="fc" id="L122">                val ocs = element.getValue(&quot;ocs&quot;)</span>
+
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">                if(ocs.jsonObject.contains(&quot;data&quot;)) {</span>
+<span class="fc" id="L125">                    val data = ocs.jsonObject.getValue(&quot;data&quot;).jsonArray</span>
+
+<span class="fc" id="L127">                    val notifications = mutableListOf&lt;Notification&gt;()</span>
+<span class="fc" id="L128">                    data.forEach { element -&gt;</span>
+<span class="fc" id="L129">                        var notification: Notification? = null</span>
+<span class="pc bpc" id="L130" title="1 of 2 branches missed.">                        if(element is JsonObject) {</span>
+<span class="fc" id="L131">                            try {</span>
+<span class="fc" id="L132">                                notification = Notification(</span>
+<span class="fc" id="L133">                                    notification_id = element.getValue(&quot;activity_id&quot;).jsonPrimitive.long,</span>
+<span class="fc" id="L134">                                    app = element.getValue(&quot;app&quot;).jsonPrimitive.toString(),</span>
+<span class="fc" id="L135">                                    user = element.getValue(&quot;user&quot;).jsonPrimitive.toString(),</span>
+<span class="fc" id="L136">                                    datetime = element.getValue(&quot;datetime&quot;).jsonPrimitive.toString(),</span>
+<span class="fc" id="L137">                                    object_type = element.getValue(&quot;type&quot;).jsonPrimitive.toString(),</span>
+<span class="fc" id="L138">                                    subject = element.getValue(&quot;subject&quot;).jsonPrimitive.toString(),</span>
+<span class="fc" id="L139">                                    actions = arrayOf(),</span>
+<span class="fc" id="L140">                                    message = element.getValue(&quot;message&quot;).jsonPrimitive.toString(),</span>
+<span class="fc" id="L141">                                    link = element.getValue(&quot;link&quot;).jsonPrimitive.toString(),</span>
+<span class="fc" id="L142">                                    icon = element.getValue(&quot;icon&quot;).jsonPrimitive.toString(),</span>
+<span class="fc" id="L143">                                    object_id = element.getValue(&quot;object_id&quot;).jsonPrimitive.toString(),</span>
+<span class="fc" id="L144">                                    shouldNotify = false</span>
+<span class="fc" id="L145">                                ).apply { isFromActivity = true  }</span>
+<span class="nc" id="L146">                            } catch (_: Exception) {}</span>
+                        }
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">                        if(notification != null) {</span>
+<span class="fc" id="L149">                            notifications.add(notification)</span>
+                        }
+<span class="fc" id="L151">                    }</span>
+<span class="fc" id="L152">                    return notifications</span>
+                }
+            }
+        }
+<span class="nc" id="L156">        return null</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

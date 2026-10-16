@@ -50,28 +50,28 @@ import kotlinx.serialization.SerializationException
 <span class="fc" id="L50">        val request = buildRequest(&quot;users$queryParameters&quot;, &quot;GET&quot;, null)</span>
 
 <span class="fc" id="L52">        return flow {</span>
-<span class="pc bpc" id="L53" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L54">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="pc bpc" id="L55" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
-<span class="fc" id="L56">                        val usersResponse = json.decodeFromString(</span>
-<span class="fc" id="L57">                            ProvisioningOCS.serializer(OcsDataSerializer(UsersResponse.serializer())),</span>
-<span class="fc" id="L58">                            response.body.string()</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    if(response.code == 200) {
+                        val usersResponse = json.decodeFromString(
+                            ProvisioningOCS.serializer(OcsDataSerializer(UsersResponse.serializer())),
+                            response.body.string()
                         )
-<span class="fc bfc" id="L60" title="All 2 branches covered.">                        if(usersResponse.ocs.meta.statusCode == 100) {</span>
-<span class="pc bpc" id="L61" title="3 of 6 branches missed.">                            emit(usersResponse.ocs.data?.users?.toList() ?: listOf())</span>
+                        if(usersResponse.ocs.meta.statusCode == 100) {
+                            emit(usersResponse.ocs.data?.users?.toList() ?: listOf())
                         } else {
-<span class="fc" id="L63">                            throw ProvisioningException(usersResponse.ocs.meta)</span>
+                            throw ProvisioningException(usersResponse.ocs.meta)
                         }
                     }  else {
-<span class="nc" id="L66">                        throw ProvisioningException(</span>
-<span class="nc" id="L67">                            ProvisioningMeta(</span>
-<span class="nc" id="L68">                                response.message, response.code, response.message</span>
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
                             )
                         )
                     }
-<span class="nc" id="L72">                }</span>
+                }
             }
-<span class="nc" id="L74">        }</span>
+        }
     }
 
     /**
@@ -95,28 +95,28 @@ import kotlinx.serialization.SerializationException
 <span class="fc" id="L95">        val request = buildRequest(&quot;users/$id?format=json&quot;, &quot;GET&quot;, null)</span>
 
 <span class="fc" id="L97">        return flow {</span>
-<span class="pc bpc" id="L98" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L99">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="pc bpc" id="L100" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
-<span class="fc" id="L101">                        val userResponse = json.decodeFromString(</span>
-<span class="fc" id="L102">                            ProvisioningOCS.serializer(OcsDataSerializer(UserResponse.serializer())),</span>
-<span class="fc" id="L103">                            response.body.string()</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    if(response.code == 200) {
+                        val userResponse = json.decodeFromString(
+                            ProvisioningOCS.serializer(OcsDataSerializer(UserResponse.serializer())),
+                            response.body.string()
                         )
-<span class="fc bfc" id="L105" title="All 2 branches covered.">                        if(userResponse.ocs.meta.statusCode == 100) {</span>
-<span class="nc" id="L106">                            emit(userResponse.ocs.data)</span>
+                        if(userResponse.ocs.meta.statusCode == 100) {
+                            emit(userResponse.ocs.data)
                         } else {
-<span class="fc" id="L108">                            throw ProvisioningException(userResponse.ocs.meta)</span>
+                            throw ProvisioningException(userResponse.ocs.meta)
                         }
                     }  else {
-<span class="nc" id="L111">                        throw ProvisioningException(</span>
-<span class="nc" id="L112">                            ProvisioningMeta(</span>
-<span class="nc" id="L113">                                response.message, response.code, response.message</span>
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
                             )
                         )
                     }
-<span class="nc" id="L117">                }</span>
+                }
             }
-<span class="nc" id="L119">        }</span>
+        }
     }
 
     /**
@@ -131,29 +131,29 @@ import kotlinx.serialization.SerializationException
 <span class="fc" id="L131">        val request = buildRequest(&quot;user/fields?format=json&quot;, &quot;GET&quot;, null)</span>
 
 <span class="fc" id="L133">        return flow {</span>
-<span class="pc bpc" id="L134" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L135">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="pc bpc" id="L136" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
-<span class="fc" id="L137">                        val fieldResponse = json.decodeFromString(</span>
-<span class="fc" id="L138">                            ProvisioningStringListOCS.serializer(),</span>
-<span class="fc" id="L139">                            response.body.string()</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    if(response.code == 200) {
+                        val fieldResponse = json.decodeFromString(
+                            ProvisioningStringListOCS.serializer(),
+                            response.body.string()
                         )
 
-<span class="pc bpc" id="L142" title="1 of 2 branches missed.">                        if(fieldResponse.ocs.meta.statusCode == 100) {</span>
-<span class="pc bpc" id="L143" title="1 of 2 branches missed.">                            emit(fieldResponse.ocs.data ?: emptyList())</span>
+                        if(fieldResponse.ocs.meta.statusCode == 100) {
+                            emit(fieldResponse.ocs.data ?: emptyList())
                         } else {
-<span class="nc" id="L145">                            throw ProvisioningException(fieldResponse.ocs.meta)</span>
+                            throw ProvisioningException(fieldResponse.ocs.meta)
                         }
                     } else {
-<span class="nc" id="L148">                        throw ProvisioningException(</span>
-<span class="nc" id="L149">                            ProvisioningMeta(</span>
-<span class="nc" id="L150">                                response.message, response.code, response.message</span>
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
                             )
                         )
                     }
-<span class="nc" id="L154">                }</span>
+                }
             }
-<span class="nc" id="L156">        }</span>
+        }
     }
 
     /**
@@ -420,38 +420,38 @@ import kotlinx.serialization.SerializationException
 <span class="fc" id="L420">        val request = buildRequest(&quot;users/$userId/groups?format=json&quot;, &quot;GET&quot;, null)</span>
 
 <span class="fc" id="L422">        return flow {</span>
-<span class="pc bpc" id="L423" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L424">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="pc bpc" id="L425" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
-<span class="fc" id="L426">                        val data = response.body.string()</span>
-<span class="fc" id="L427">                        try {</span>
-<span class="fc" id="L428">                            val response = json.decodeFromString(</span>
-<span class="fc" id="L429">                                ProvisioningGroupsOCS.serializer(),</span>
-<span class="fc" id="L430">                                data</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    if(response.code == 200) {
+                        val data = response.body.string()
+                        try {
+                            val response = json.decodeFromString(
+                                ProvisioningGroupsOCS.serializer(),
+                                data
                             )
 
-<span class="pc bpc" id="L433" title="1 of 2 branches missed.">                            if (response.ocs.meta.statusCode == 100) {</span>
-<span class="pc bpc" id="L434" title="2 of 4 branches missed.">                                emit(response.ocs.data?.groups ?: emptyList())</span>
+                            if (response.ocs.meta.statusCode == 100) {
+                                emit(response.ocs.data?.groups ?: emptyList())
                             }
-<span class="fc" id="L436">                        } catch (_: SerializationException) {</span>
-<span class="fc" id="L437">                            val response = json.decodeFromString(</span>
-<span class="fc" id="L438">                                ProvisioningStringListOCS.serializer(),</span>
-<span class="fc" id="L439">                                data</span>
+                        } catch (_: SerializationException) {
+                            val response = json.decodeFromString(
+                                ProvisioningStringListOCS.serializer(),
+                                data
                             )
-<span class="pc bpc" id="L441" title="1 of 2 branches missed.">                            if(response.ocs.meta.statusCode != 100) {</span>
-<span class="fc" id="L442">                                throw ProvisioningException(response.ocs.meta)</span>
+                            if(response.ocs.meta.statusCode != 100) {
+                                throw ProvisioningException(response.ocs.meta)
                             }
                         }
                     } else {
-<span class="nc" id="L446">                        throw ProvisioningException(</span>
-<span class="nc" id="L447">                            ProvisioningMeta(</span>
-<span class="nc" id="L448">                                response.message, response.code, response.message</span>
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
                             )
                         )
                     }
-<span class="nc" id="L452">                }</span>
+                }
             }
-<span class="nc" id="L454">        }</span>
+        }
     }
 
     /**
@@ -551,29 +551,29 @@ import kotlinx.serialization.SerializationException
 <span class="fc" id="L551">        val request = buildRequest(&quot;users/$userId/subadmins?format=json&quot;, &quot;GET&quot;, null)</span>
 
 <span class="fc" id="L553">        return flow {</span>
-<span class="pc bpc" id="L554" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L555">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="pc bpc" id="L556" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
-<span class="fc" id="L557">                        val response = json.decodeFromString(</span>
-<span class="fc" id="L558">                            ProvisioningStringListOCS.serializer(),</span>
-<span class="fc" id="L559">                            response.body.string()</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    if(response.code == 200) {
+                        val response = json.decodeFromString(
+                            ProvisioningStringListOCS.serializer(),
+                            response.body.string()
                         )
 
-<span class="pc bpc" id="L562" title="1 of 2 branches missed.">                        if(response.ocs.meta.statusCode != 100) {</span>
-<span class="fc" id="L563">                            throw ProvisioningException(response.ocs.meta)</span>
+                        if(response.ocs.meta.statusCode != 100) {
+                            throw ProvisioningException(response.ocs.meta)
                         } else {
-<span class="nc" id="L565">                            emit(response.ocs.data!!)</span>
+                            emit(response.ocs.data!!)
                         }
                     } else {
-<span class="nc" id="L568">                        throw ProvisioningException(</span>
-<span class="nc" id="L569">                            ProvisioningMeta(</span>
-<span class="nc" id="L570">                                response.message, response.code, response.message</span>
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
                             )
                         )
                     }
-<span class="nc" id="L574">                }</span>
+                }
             }
-<span class="nc" id="L576">        }</span>
+        }
     }
 
     /**

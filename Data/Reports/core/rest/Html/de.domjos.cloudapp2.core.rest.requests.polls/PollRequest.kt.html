@@ -41,27 +41,27 @@ import okhttp3.Response
 <span class="fc" id="L41">        val request = buildRequest(&quot;polls?format=json&quot;, &quot;get&quot;, null)</span>
 
 <span class="fc" id="L43">        return flow {</span>
-<span class="pc bpc" id="L44" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="fc" id="L45">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="fc" id="L46">                    when {</span>
-<span class="pc bpc" id="L47" title="2 of 4 branches missed.">                        version.startsWith(&quot;28&quot;) || version.startsWith(&quot;29&quot;) -&gt; {</span>
-<span class="nc bnc" id="L48" title="All 2 branches missed.">                            if(response.code == 200) {</span>
-<span class="nc" id="L49">                                val data = json.decodeFromString&lt;PollsData&gt;(response.body.string())</span>
-<span class="nc" id="L50">                                emit(data.polls.toList())</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    when {
+                        version.startsWith(&quot;28&quot;) || version.startsWith(&quot;29&quot;) -&gt; {
+                            if(response.code == 200) {
+                                val data = json.decodeFromString&lt;PollsData&gt;(response.body.string())
+                                emit(data.polls.toList())
                             }
                         }
                         else -&gt; {
-<span class="pc bpc" id="L54" title="1 of 2 branches missed.">                            if(response.code == 200) {</span>
-<span class="fc" id="L55">                                val data = json.decodeFromString&lt;OCSPollsResponse&gt;(response.body.string())</span>
-<span class="fc" id="L56">                                emit(data.ocs.data.polls.toList())</span>
+                            if(response.code == 200) {
+                                val data = json.decodeFromString&lt;OCSPollsResponse&gt;(response.body.string())
+                                emit(data.ocs.data.polls.toList())
                             }
                         }
                     }
-<span class="fc" id="L60">                }</span>
+                }
             }
 <span class="fc" id="L62">        }.catch { ex -&gt;</span>
-<span class="nc" id="L63">            setError(ex)</span>
-<span class="nc" id="L64">        }</span>
+            setError(ex)
+        }
     }
 
     fun getPoll(id: Int): Flow&lt;PollData?&gt; {
@@ -69,14 +69,14 @@ import okhttp3.Response
 <span class="fc" id="L69">        val request = buildRequest(&quot;poll/${id}?format=json&quot;, &quot;get&quot;, null)</span>
 
 <span class="fc" id="L71">        return flow {</span>
-<span class="pc bpc" id="L72" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L73">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="nc" id="L74">                    emit(getVersionedPollResponse(response))</span>
-<span class="nc" id="L75">                }</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    emit(getVersionedPollResponse(response))
+                }
             }
-<span class="pc" id="L77">        }.catch { ex -&gt;</span>
-<span class="nc" id="L78">            setError(ex)</span>
-<span class="nc" id="L79">        }</span>
+<span class="fc" id="L77">        }.catch { ex -&gt;</span>
+            setError(ex)
+        }
     }
 
     private fun getVersionedPollResponse(response: Response): PollData? {
@@ -109,14 +109,14 @@ import okhttp3.Response
 <span class="fc" id="L109">        val request = buildRequest(&quot;poll?format=json&quot;, &quot;post&quot;, body)</span>
 
 <span class="fc" id="L111">        return flow {</span>
-<span class="pc bpc" id="L112" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L113">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="nc" id="L114">                    emit(getVersionedPollResponse(response))</span>
-<span class="nc" id="L115">                }</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    emit(getVersionedPollResponse(response))
+                }
             }
-<span class="pc" id="L117">        }.catch { ex -&gt;</span>
-<span class="nc" id="L118">            setError(ex)</span>
-<span class="nc" id="L119">        }</span>
+<span class="fc" id="L117">        }.catch { ex -&gt;</span>
+            setError(ex)
+        }
     }
 
     fun updatePoll(id: Long, poll: UpdatePoll): Flow&lt;PollData?&gt; {
@@ -127,14 +127,14 @@ import okhttp3.Response
 <span class="fc" id="L127">        val request = buildRequest(&quot;poll/${id}?format=json&quot;, &quot;put&quot;, body)</span>
 
 <span class="fc" id="L129">        return flow {</span>
-<span class="pc bpc" id="L130" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L131">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="nc" id="L132">                    emit(getVersionedPollResponse(response))</span>
-<span class="nc" id="L133">                }</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    emit(getVersionedPollResponse(response))
+                }
             }
-<span class="pc" id="L135">        }.catch { ex -&gt;</span>
-<span class="nc" id="L136">            setError(ex)</span>
-<span class="nc" id="L137">        }</span>
+<span class="fc" id="L135">        }.catch { ex -&gt;</span>
+            setError(ex)
+        }
     }
 
     fun deletePoll(id: Long): Flow&lt;PollData?&gt; {
@@ -143,14 +143,14 @@ import okhttp3.Response
 <span class="fc" id="L143">        val request = buildRequest(&quot;poll/${id}?format=json&quot;, &quot;delete&quot;, null)</span>
 
 <span class="fc" id="L145">        return flow {</span>
-<span class="pc bpc" id="L146" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="fc" id="L147">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="fc" id="L148">                    emit(getVersionedPollResponse(response))</span>
-<span class="fc" id="L149">                }</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    emit(getVersionedPollResponse(response))
+                }
             }
 <span class="fc" id="L151">        }.catch { ex -&gt;</span>
-<span class="nc" id="L152">            setError(ex)</span>
-<span class="nc" id="L153">        }</span>
+            setError(ex)
+        }
     }
 
     fun clonePoll(id: Long): Flow&lt;PollData?&gt; {
@@ -159,14 +159,14 @@ import okhttp3.Response
 <span class="fc" id="L159">        val request = buildRequest(&quot;poll/${id}/clone?format=json&quot;, &quot;post&quot;, null)</span>
 
 <span class="fc" id="L161">        return flow {</span>
-<span class="pc bpc" id="L162" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L163">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="nc" id="L164">                    emit(getVersionedPollResponse(response))</span>
-<span class="nc" id="L165">                }</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    emit(getVersionedPollResponse(response))
+                }
             }
-<span class="pc" id="L167">        }.catch { ex -&gt;</span>
-<span class="nc" id="L168">            setError(ex)</span>
-<span class="nc" id="L169">        }</span>
+<span class="fc" id="L167">        }.catch { ex -&gt;</span>
+            setError(ex)
+        }
 
     }
 
@@ -177,14 +177,14 @@ import okhttp3.Response
 <span class="fc" id="L177">        val request = buildRequest(&quot;poll/${id}/trash?format=json&quot;, &quot;post&quot;, null)</span>
 
 <span class="fc" id="L179">        return flow {</span>
-<span class="pc bpc" id="L180" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L181">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="nc" id="L182">                    emit(getVersionedPollResponse(response))</span>
-<span class="nc" id="L183">                }</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    emit(getVersionedPollResponse(response))
+                }
             }
-<span class="pc" id="L185">        }.catch { ex -&gt;</span>
-<span class="nc" id="L186">            setError(ex)</span>
-<span class="nc" id="L187">        }</span>
+<span class="fc" id="L185">        }.catch { ex -&gt;</span>
+            setError(ex)
+        }
     }
 
     fun getEnums(): Flow&lt;List&lt;String&gt;?&gt; {
@@ -193,17 +193,17 @@ import okhttp3.Response
 <span class="fc" id="L193">        val request = buildRequest(&quot;enums/poll?format=json&quot;, &quot;get&quot;, null)</span>
 
 <span class="fc" id="L195">        return flow {</span>
-<span class="pc bpc" id="L196" title="1 of 2 branches missed.">            if(request != null) {</span>
-<span class="pc" id="L197">                client.newCall(request).execute().use { response -&gt;</span>
-<span class="pc bpc" id="L198" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
-<span class="nc" id="L199">                        val data = json.decodeFromString&lt;Array&lt;String&gt;&gt;(response.body.string())</span>
-<span class="nc" id="L200">                        emit(data.toList())</span>
+            if(request != null) {
+                client.newCall(request).execute().use { response -&gt;
+                    if(response.code == 200) {
+                        val data = json.decodeFromString&lt;Array&lt;String&gt;&gt;(response.body.string())
+                        emit(data.toList())
                     }
-<span class="pc" id="L202">                }</span>
+                }
             }
 <span class="fc" id="L204">        }.catch { ex -&gt;</span>
-<span class="nc" id="L205">            setError(ex)</span>
-<span class="nc" id="L206">        }</span>
+            setError(ex)
+        }
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
