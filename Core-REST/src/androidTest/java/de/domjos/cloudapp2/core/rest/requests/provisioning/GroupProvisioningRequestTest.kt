@@ -18,6 +18,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class GroupProvisioningRequestTest : BasicTest()  {
@@ -93,6 +94,61 @@ class GroupProvisioningRequestTest : BasicTest()  {
                 }
             }
             assertEquals(403, ex.provisioningMeta.statusCode)
+        }
+    }
+
+    @Test
+    fun testCreateDeleteUpdate() {
+        runBlocking {
+            val group = UUID.randomUUID().toString()
+            val name = UUID.randomUUID().toString()
+
+            val groups = groupProvisioningRequest.getGroups().firstOrNull()
+            assertNotNull(groups)
+
+            var ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = groupProvisioningRequest2.createGroup(group)
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(403, ex.provisioningMeta.statusCode)
+            groupProvisioningRequest.createGroup(group)
+
+
+
+            var newGroups = groupProvisioningRequest.getGroups().firstOrNull()
+            assertNotNull(groups)
+            val number = newGroups?.size
+            assertNotEquals(groups?.size, number)
+
+            ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = groupProvisioningRequest2.updateGroup(group, name)
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(403, ex.provisioningMeta.statusCode)
+            groupProvisioningRequest.updateGroup(group, name)
+
+            newGroups = groupProvisioningRequest.getGroups().firstOrNull()
+            assertNotNull(groups)
+            assertNotEquals(groups?.size, newGroups?.size)
+            assertEquals(number, newGroups?.size)
+
+            assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = groupProvisioningRequest2.deleteGroup(group)
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(403, ex.provisioningMeta.statusCode)
+            groupProvisioningRequest.deleteGroup(group)
+
+            newGroups = groupProvisioningRequest.getGroups().firstOrNull()
+            assertNotNull(groups)
+            assertEquals(groups?.size, newGroups?.size)
+            assertNotEquals(number, newGroups?.size)
         }
     }
 }
