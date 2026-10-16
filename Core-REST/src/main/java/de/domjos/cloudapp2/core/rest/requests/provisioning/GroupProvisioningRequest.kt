@@ -61,4 +61,35 @@ class GroupProvisioningRequest(authentication: Authentication?) : BasicRequest(a
             }
         }
     }
+
+    @Throws(ProvisioningException::class)
+    fun getMembers(groupId: String): Flow<List<String>> {
+
+        // build request
+        val request = buildRequest("groups/$groupId", "GET", null)
+
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    if(response.code == 200) {
+                        val usersResponse = json.decodeFromString(
+                            ProvisioningOCS.serializer(OcsDataSerializer(UsersResponse.serializer())),
+                            response.body.string()
+                        )
+                        if(usersResponse.ocs.meta.statusCode == 100) {
+                            emit(usersResponse.ocs.data?.users?.toList() ?: listOf())
+                        } else {
+                            throw ProvisioningException(usersResponse.ocs.meta)
+                        }
+                    }  else {
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
