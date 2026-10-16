@@ -13,6 +13,7 @@ import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningMeta
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -38,41 +39,11 @@ class ActivityRequest(authentication: Authentication) : BasicRequest(authenticat
                 client.newCall(request).execute().use { response ->
                     if(response.code == 200) {
                         val element = json.parseToJsonElement(response.body.string())
-                        if(element is JsonObject) {
-                            if(element.contains("ocs")) {
-                                val ocs = element.getValue("ocs")
-
-                                if(ocs.jsonObject.contains("data")) {
-                                    val data = ocs.jsonObject.getValue("data").jsonArray
-
-                                    val notifications = mutableListOf<Notification>()
-                                    data.forEach { element ->
-                                        var notification: Notification? = null
-                                        if(element is JsonObject) {
-                                            try {
-                                                notification = Notification(
-                                                    notification_id = element.getValue("activity_id").jsonPrimitive.long,
-                                                    app = element.getValue("app").jsonPrimitive.toString(),
-                                                    user = element.getValue("user").jsonPrimitive.toString(),
-                                                    datetime = element.getValue("datetime").jsonPrimitive.toString(),
-                                                    object_type = element.getValue("type").jsonPrimitive.toString(),
-                                                    subject = element.getValue("subject").jsonPrimitive.toString(),
-                                                    actions = arrayOf(),
-                                                    message = element.getValue("message").jsonPrimitive.toString(),
-                                                    link = element.getValue("link").jsonPrimitive.toString(),
-                                                    icon = element.getValue("icon").jsonPrimitive.toString(),
-                                                    object_id = element.getValue("object_id").jsonPrimitive.toString(),
-                                                    shouldNotify = false
-                                                ).apply { isFromActivity = true  }
-                                            } catch (_: Exception) {}
-                                        }
-                                        if(notification != null) {
-                                            notifications.add(notification)
-                                        }
-                                    }
-                                    emit(notifications)
-                                }
-                            }
+                        val result = elementToList(element)
+                        if(result != null) {
+                            emit(result)
+                        } else {
+                            throw ProvisioningException(ProvisioningMeta("Invalid Response", 500, "Problem in elementToList"))
                         }
                     } else {
                         throw ProvisioningException(ProvisioningMeta(response.message, response.code, response.message))
@@ -99,41 +70,11 @@ class ActivityRequest(authentication: Authentication) : BasicRequest(authenticat
                 client.newCall(request).execute().use { response ->
                     if(response.code == 200) {
                         val element = json.parseToJsonElement(response.body.string())
-                        if(element is JsonObject) {
-                            if(element.contains("ocs")) {
-                                val ocs = element.getValue("ocs")
-
-                                if(ocs.jsonObject.contains("data")) {
-                                    val data = ocs.jsonObject.getValue("data").jsonArray
-
-                                    val notifications = mutableListOf<Notification>()
-                                    data.forEach { element ->
-                                        var notification: Notification? = null
-                                        if(element is JsonObject) {
-                                            try {
-                                                notification = Notification(
-                                                    notification_id = element.getValue("activity_id").jsonPrimitive.long,
-                                                    app = element.getValue("app").jsonPrimitive.toString(),
-                                                    user = element.getValue("user").jsonPrimitive.toString(),
-                                                    datetime = element.getValue("datetime").jsonPrimitive.toString(),
-                                                    object_type = element.getValue("type").jsonPrimitive.toString(),
-                                                    subject = element.getValue("subject").jsonPrimitive.toString(),
-                                                    actions = arrayOf(),
-                                                    message = element.getValue("message").jsonPrimitive.toString(),
-                                                    link = element.getValue("link").jsonPrimitive.toString(),
-                                                    icon = element.getValue("icon").jsonPrimitive.toString(),
-                                                    object_id = element.getValue("object_id").jsonPrimitive.toString(),
-                                                    shouldNotify = false
-                                                ).apply { isFromActivity = true  }
-                                            } catch (_: Exception) {}
-                                        }
-                                        if(notification != null) {
-                                            notifications.add(notification)
-                                        }
-                                    }
-                                    emit(notifications)
-                                }
-                            }
+                        val result = elementToList(element)
+                        if(result != null) {
+                            emit(result)
+                        } else {
+                            throw ProvisioningException(ProvisioningMeta("Invalid Response", 500, "Problem in elementToList"))
                         }
                     } else {
                         throw ProvisioningException(ProvisioningMeta(response.message, response.code, response.message))
@@ -141,5 +82,76 @@ class ActivityRequest(authentication: Authentication) : BasicRequest(authenticat
                 }
             }
         }
+    }
+
+    /**
+     * Get Own activities
+     *
+     * @throws ProvisioningException
+     *
+     * @return Flow of List of Notifications
+     */
+    @Throws(ProvisioningException::class)
+    fun getOtherActivities(): Flow<List<Notification>> {
+
+        val request = buildRequest("/activity/by?format=json", "GET", null)
+
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    if(response.code == 200) {
+                        val element = json.parseToJsonElement(response.body.string())
+                        val result = elementToList(element)
+                        if(result != null) {
+                            emit(result)
+                        } else {
+                            throw ProvisioningException(ProvisioningMeta("Invalid Response", 500, "Problem in elementToList"))
+                        }
+                    } else {
+                        throw ProvisioningException(ProvisioningMeta(response.message, response.code, response.message))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun elementToList(element: JsonElement): List<Notification>? {
+        if(element is JsonObject) {
+            if(element.contains("ocs")) {
+                val ocs = element.getValue("ocs")
+
+                if(ocs.jsonObject.contains("data")) {
+                    val data = ocs.jsonObject.getValue("data").jsonArray
+
+                    val notifications = mutableListOf<Notification>()
+                    data.forEach { element ->
+                        var notification: Notification? = null
+                        if(element is JsonObject) {
+                            try {
+                                notification = Notification(
+                                    notification_id = element.getValue("activity_id").jsonPrimitive.long,
+                                    app = element.getValue("app").jsonPrimitive.toString(),
+                                    user = element.getValue("user").jsonPrimitive.toString(),
+                                    datetime = element.getValue("datetime").jsonPrimitive.toString(),
+                                    object_type = element.getValue("type").jsonPrimitive.toString(),
+                                    subject = element.getValue("subject").jsonPrimitive.toString(),
+                                    actions = arrayOf(),
+                                    message = element.getValue("message").jsonPrimitive.toString(),
+                                    link = element.getValue("link").jsonPrimitive.toString(),
+                                    icon = element.getValue("icon").jsonPrimitive.toString(),
+                                    object_id = element.getValue("object_id").jsonPrimitive.toString(),
+                                    shouldNotify = false
+                                ).apply { isFromActivity = true  }
+                            } catch (_: Exception) {}
+                        }
+                        if(notification != null) {
+                            notifications.add(notification)
+                        }
+                    }
+                    return notifications
+                }
+            }
+        }
+        return null
     }
 }
