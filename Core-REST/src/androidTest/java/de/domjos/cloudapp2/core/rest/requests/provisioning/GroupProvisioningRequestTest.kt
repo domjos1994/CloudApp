@@ -74,6 +74,10 @@ class GroupProvisioningRequestTest : BasicTest()  {
         }
     }
 
+    /**
+     * Get subadmins of a group
+     * Check Endpoint by a normal user -> 403
+     */
     @Test
     fun getGroupSubadminsTest() {
 

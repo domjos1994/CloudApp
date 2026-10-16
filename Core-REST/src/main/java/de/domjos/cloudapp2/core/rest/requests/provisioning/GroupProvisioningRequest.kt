@@ -103,6 +103,16 @@ class GroupProvisioningRequest(authentication: Authentication?) : BasicRequest(a
         }
     }
 
+    /**
+     * Get Subadmins of a Group
+     *
+     * @param groupId ID of the group
+     *
+     * @throws ProvisioningException
+     * Status 403 - User has no permission
+     *
+     * @return flow with list of members
+     */
     @Throws(ProvisioningException::class)
     fun getSubadmins(groupId: String): Flow<List<String>> {
 
