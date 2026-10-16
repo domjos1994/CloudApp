@@ -18,6 +18,18 @@ import kotlinx.coroutines.flow.flow
 
 class GroupProvisioningRequest(authentication: Authentication?) : BasicRequest(authentication, "/ocs/v1.php/cloud/") {
 
+    /**
+     * Get a List of groups by search or get all groups
+     *
+     * if no admin, function will throw exception with status 403
+     *
+     * @param search user-keyword
+     *
+     * @throws ProvisioningException
+     * Status 403 - User has no permission
+     *
+     * @return flow with list of group-names
+     */
     @Throws(ProvisioningException::class)
     fun getGroups(search: String? = null): Flow<List<String>> {
         val queryParameters = if(search==null) "?format=json" else  "?format=json&search=$search"

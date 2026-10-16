@@ -30,6 +30,10 @@ class GroupProvisioningRequestTest : BasicTest()  {
         groupProvisioningRequest2 = GroupProvisioningRequest(authentication = authentication2)
     }
 
+    /**
+     * Get data of groups
+     * Check Endpoint by a normal user -> 403
+     */
     @Test
     fun getGroupsTest() {
 
