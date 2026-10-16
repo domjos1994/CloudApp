@@ -265,11 +265,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
 
     @Throws(ProvisioningException::class)
     fun enableUser(userId: String) {
-        val request = buildRequest("users/$userId/enable?format=json", "PUT", null)
+        val payload = "key=enable&value=true"
+        val request = buildRequest("users/$userId/enable?format=json", "PUT", payload, isUrlFormEncoded = true)
 
         if(request != null) {
             client.newCall(request).execute().use { response ->
-                if(response.code != 200) {
+                if(response.code == 200) {
                     val response = json.decodeFromString(
                         ProvisioningStringListOCS.serializer(),
                         response.body.string()
@@ -291,11 +292,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
 
     @Throws(ProvisioningException::class)
     fun disableUser(userId: String) {
-        val request = buildRequest("users/$userId/disable?format=json", "PUT", null)
+        val payload = "key=disable&value=true"
+        val request = buildRequest("users/$userId/disable?format=json", "PUT", payload, isUrlFormEncoded = true)
 
         if(request != null) {
             client.newCall(request).execute().use { response ->
-                if(response.code != 200) {
+                if(response.code == 200) {
                     val response = json.decodeFromString(
                         ProvisioningStringListOCS.serializer(),
                         response.body.string()

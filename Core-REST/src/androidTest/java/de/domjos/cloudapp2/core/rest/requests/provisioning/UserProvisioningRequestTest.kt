@@ -13,7 +13,9 @@ import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
 import de.domjos.cloudapp2.core.rest.model.provisioning.PutUser
 import de.domjos.cloudapp2.rest.test.BuildConfig
 import junit.framework.TestCase.assertEquals
+import junit.framework.TestCase.assertFalse
 import junit.framework.TestCase.assertNotNull
+import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotEquals
@@ -275,6 +277,43 @@ class UserProvisioningRequestTest : BasicTest() {
             assertNotNull(users)
             assertEquals(users?.size, newUsers?.size)
             assertNotEquals(number, newUsers?.size)
+        }
+    }
+
+    @Test
+    fun testEnableDisable() {
+        runBlocking {
+            val user = UUID.randomUUID().toString()
+            val newUser = PostUser(userid = user, email = "test@example.com")
+            userProvisioningRequest.addUser(newUser)
+
+            var ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = userProvisioningRequest2.enableUser(user)
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(403, ex.provisioningMeta.statusCode)
+            userProvisioningRequest.enableUser(user)
+
+            var details = userProvisioningRequest.getUser(user).firstOrNull()
+            assertNotNull(details)
+            assertTrue(details?.enabled == true)
+
+            ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = userProvisioningRequest2.disableUser(user)
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(403, ex.provisioningMeta.statusCode)
+            userProvisioningRequest.disableUser(user)
+
+            details = userProvisioningRequest.getUser(user).firstOrNull()
+            assertNotNull(details)
+            assertFalse(details?.enabled == true)
+
+            userProvisioningRequest.deleteUser(user)
         }
     }
 }
