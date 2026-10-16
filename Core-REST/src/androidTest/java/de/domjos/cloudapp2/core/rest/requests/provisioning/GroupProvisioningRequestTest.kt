@@ -57,7 +57,7 @@ class GroupProvisioningRequestTest : BasicTest()  {
      * Check Endpoint by a normal user -> 403
      */
     @Test
-    fun getGroupMemberTest() {
+    fun getGroupMembersTest() {
 
         runBlocking {
             val members = groupProvisioningRequest.getMembers("admin").firstOrNull()
@@ -67,6 +67,24 @@ class GroupProvisioningRequestTest : BasicTest()  {
             val ex = assertThrows(ProvisioningException::class.java) {
                 runBlocking {
                     val res = groupProvisioningRequest2.getMembers("admin").firstOrNull()
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(403, ex.provisioningMeta.statusCode)
+        }
+    }
+
+    @Test
+    fun getGroupSubadminsTest() {
+
+        runBlocking {
+            val members = groupProvisioningRequest.getSubadmins("users").firstOrNull()
+            assertNotNull(members)
+            assertEquals(0, members?.size)
+
+            val ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = groupProvisioningRequest2.getSubadmins("users").firstOrNull()
                     assertNotNull(res)
                 }
             }
