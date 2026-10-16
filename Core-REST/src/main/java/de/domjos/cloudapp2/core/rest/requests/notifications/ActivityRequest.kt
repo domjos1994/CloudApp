@@ -85,16 +85,17 @@ class ActivityRequest(authentication: Authentication) : BasicRequest(authenticat
     }
 
     /**
-     * Get Own activities
+     * Get filter activities
+     *
+     * @param filter filter-name: by, files_sharing
      *
      * @throws ProvisioningException
      *
      * @return Flow of List of Notifications
      */
     @Throws(ProvisioningException::class)
-    fun getOtherActivities(): Flow<List<Notification>> {
-
-        val request = buildRequest("/activity/by?format=json", "GET", null)
+    fun getFilterActivities(filter: String): Flow<List<Notification>> {
+        val request = buildRequest("/activity/$filter?format=json", "GET", null)
 
         return flow {
             if(request != null) {

@@ -48,4 +48,17 @@ class ActivityRequestTest : BasicTest() {
             assertNotEquals(0, items?.size)
         }
     }
+
+    /**
+     * Test Getting filter Activities
+     */
+    @Test
+    fun testFilterActivities() {
+        runBlocking {
+
+            val items = activityRequest.getFilterActivities("files_sharing").firstOrNull()
+            assertNotNull(items)
+            assertNotEquals(0, items?.size)
+        }
+    }
 }
