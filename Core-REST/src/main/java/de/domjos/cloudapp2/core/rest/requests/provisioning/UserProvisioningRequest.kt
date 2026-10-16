@@ -370,6 +370,15 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         }
     }
 
+    /**
+     * Resend a welcome mail
+     *
+     * @param userId ID of the user
+     *
+     * @throws ProvisioningException
+     * Status 101 - email address not available
+     * Status 102 - sending email failed
+     */
     @Throws(ProvisioningException::class)
     fun sendWelcome(userId: String) {
         val request = buildRequest("users/$userId/welcome?format=json", "POST", null)

@@ -320,6 +320,9 @@ class UserProvisioningRequestTest : BasicTest() {
         }
     }
 
+    /**
+     * Testing sending welcome mail
+     */
     @Test
     fun testWelcomeMessage() {
         runBlocking {
