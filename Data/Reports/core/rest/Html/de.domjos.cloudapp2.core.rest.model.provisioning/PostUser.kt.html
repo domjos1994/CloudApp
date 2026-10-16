@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PostUser.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.model.provisioning</a> &gt; <span class="el_source">PostUser.kt</span></div><h1>PostUser.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2026 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.model.provisioning
+
+import kotlinx.serialization.Serializable
+
+<span class="fc" id="L11">@Serializable</span>
+<span class="fc" id="L12">data class PostUser(</span>
+<span class="pc" id="L13">    val userid: String,</span>
+<span class="pc" id="L14">    val password: String = &quot;&quot;,</span>
+<span class="pc" id="L15">    val displayName: String? = null,</span>
+<span class="pc" id="L16">    val email: String = &quot;&quot;,</span>
+<span class="pc" id="L17">    val groups: Array&lt;String&gt; = arrayOf(),</span>
+<span class="pc" id="L18">    val subadmin: Array&lt;String&gt; = arrayOf(),</span>
+<span class="pc" id="L19">    val quota: Int = 0,</span>
+<span class="pc" id="L20">    val language: String = &quot;&quot;</span>
+<span class="fc" id="L21">) {</span>
+    override fun equals(other: Any?): Boolean {
+<span class="nc bnc" id="L23" title="All 2 branches missed.">        if (this === other) return true</span>
+<span class="nc bnc" id="L24" title="All 4 branches missed.">        if (javaClass != other?.javaClass) return false</span>
+
+<span class="nc" id="L26">        other as PostUser</span>
+
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        if (userid != other.userid) return false</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">        if (password != other.password) return false</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">        if (displayName != other.displayName) return false</span>
+<span class="nc bnc" id="L31" title="All 2 branches missed.">        if (email != other.email) return false</span>
+<span class="nc bnc" id="L32" title="All 2 branches missed.">        if (!groups.contentEquals(other.groups)) return false</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        if (!subadmin.contentEquals(other.subadmin)) return false</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">        if (quota != other.quota) return false</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">        if (language != other.language) return false</span>
+
+<span class="nc" id="L37">        return true</span>
+    }
+
+    override fun hashCode(): Int {
+<span class="nc" id="L41">        var result = userid.hashCode()</span>
+<span class="nc" id="L42">        result = 31 * result + password.hashCode()</span>
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        result = 31 * result + displayName.hashCode()</span>
+<span class="nc" id="L44">        result = 31 * result + email.hashCode()</span>
+<span class="nc" id="L45">        result = 31 * result + groups.contentHashCode()</span>
+<span class="nc" id="L46">        result = 31 * result + subadmin.contentHashCode()</span>
+<span class="nc" id="L47">        result = 31 * result + quota.hashCode()</span>
+<span class="nc" id="L48">        result = 31 * result + language.hashCode()</span>
+<span class="nc" id="L49">        return result</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -19,7 +19,7 @@ import de.domjos.cloudapp2.features.export.model.SerializedBookmark
 import de.domjos.cloudapp2.features.export.model.SerializedBookmarkItems
 import de.domjos.cloudapp2.features.export.model.SerializedShare
 import de.domjos.cloudapp2.core.rest.requests.NoteRequest
-import de.domjos.cloudapp2.core.rest.requests.NotificationRequest
+import de.domjos.cloudapp2.core.rest.requests.notifications.NotificationRequest
 import de.domjos.cloudapp2.core.rest.requests.bookmarks.BookmarkRequest
 import de.domjos.cloudapp2.core.rest.requests.bookmarks.FolderRequest
 import de.domjos.cloudapp2.core.rest.requests.bookmarks.ShareRequest

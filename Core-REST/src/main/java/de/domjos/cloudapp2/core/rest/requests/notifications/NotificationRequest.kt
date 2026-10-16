@@ -4,7 +4,7 @@
  * General Public License V3.
  */
 
-package de.domjos.cloudapp2.core.rest.requests
+package de.domjos.cloudapp2.core.rest.requests.notifications
 
 import de.domjos.cloudapp2.core.rest.model.notifications.Notification
 import de.domjos.cloudapp2.core.rest.model.notifications.OCSObject

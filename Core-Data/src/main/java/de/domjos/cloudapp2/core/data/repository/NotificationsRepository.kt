@@ -4,7 +4,7 @@ import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.NotificationDao
 import de.domjos.cloudapp2.core.db.model.notifications.Action
 import de.domjos.cloudapp2.core.db.model.notifications.Notification
-import de.domjos.cloudapp2.core.rest.requests.NotificationRequest
+import de.domjos.cloudapp2.core.rest.requests.notifications.NotificationRequest
 import kotlinx.coroutines.flow.count
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking

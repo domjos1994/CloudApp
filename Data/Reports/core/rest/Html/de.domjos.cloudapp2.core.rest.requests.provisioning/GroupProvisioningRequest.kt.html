@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="de"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GroupProvisioningRequest.kt</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Core-REST</a> &gt; <a href="index.source.html" class="el_package">de.domjos.cloudapp2.core.rest.requests.provisioning</a> &gt; <span class="el_source">GroupProvisioningRequest.kt</span></div><h1>GroupProvisioningRequest.kt</h1><pre class="source lang-java linenums">/*
+ * Copyright (c) 2026 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.provisioning
+
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.rest.model.provisioning.GroupsResponse
+import de.domjos.cloudapp2.core.rest.model.provisioning.OcsDataSerializer
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningIDOCS
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningMeta
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningOCS
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningStringListOCS
+import de.domjos.cloudapp2.core.rest.model.provisioning.UsersResponse
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+
+<span class="fc" id="L22">class GroupProvisioningRequest(authentication: Authentication?) : BasicRequest(authentication, &quot;/ocs/v1.php/cloud/&quot;) {</span>
+
+    /**
+     * Get a List of groups by search or get all groups
+     *
+     * if no admin, function will throw exception with status 403
+     *
+     * @param search user-keyword
+     *
+     * @throws ProvisioningException
+     * Status 403 - User has no permission
+     *
+     * @return flow with list of group-names
+     */
+    @Throws(ProvisioningException::class)
+<span class="fc" id="L37">    fun getGroups(search: String? = null): Flow&lt;List&lt;String&gt;&gt; {</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        val queryParameters = if(search==null) &quot;?format=json&quot; else  &quot;?format=json&amp;search=$search&quot;</span>
+
+        // build request
+<span class="fc" id="L41">        val request = buildRequest(&quot;groups$queryParameters&quot;, &quot;GET&quot;, null)</span>
+
+<span class="fc" id="L43">        return flow {</span>
+<span class="pc bpc" id="L44" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L45">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
+<span class="fc" id="L47">                        val groupsResponse = json.decodeFromString(</span>
+<span class="fc" id="L48">                            ProvisioningOCS.serializer(OcsDataSerializer(GroupsResponse.serializer())),</span>
+<span class="fc" id="L49">                            response.body.string()</span>
+                        )
+<span class="fc bfc" id="L51" title="All 2 branches covered.">                        if(groupsResponse.ocs.meta.statusCode == 100) {</span>
+<span class="pc bpc" id="L52" title="3 of 6 branches missed.">                            emit(groupsResponse.ocs.data?.groups?.toList() ?: listOf())</span>
+                        } else {
+<span class="fc" id="L54">                            throw ProvisioningException(groupsResponse.ocs.meta)</span>
+                        }
+                    }  else {
+<span class="nc" id="L57">                        throw ProvisioningException(</span>
+<span class="nc" id="L58">                            ProvisioningMeta(</span>
+<span class="nc" id="L59">                                response.message, response.code, response.message</span>
+                            )
+                        )
+                    }
+<span class="nc" id="L63">                }</span>
+            }
+<span class="nc" id="L65">        }</span>
+    }
+
+    /**
+     * Get Members of a Group
+     *
+     * @param groupId ID of the group
+     *
+     * @throws ProvisioningException
+     * Status 403 - User has no permission
+     *
+     * @return flow with list of members
+     */
+    @Throws(ProvisioningException::class)
+    fun getMembers(groupId: String): Flow&lt;List&lt;String&gt;&gt; {
+
+        // build request
+<span class="fc" id="L82">        val request = buildRequest(&quot;groups/$groupId?format=json&quot;, &quot;GET&quot;, null)</span>
+
+<span class="fc" id="L84">        return flow {</span>
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L86">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
+<span class="fc" id="L88">                        val usersResponse = json.decodeFromString(</span>
+<span class="fc" id="L89">                            ProvisioningOCS.serializer(OcsDataSerializer(UsersResponse.serializer())),</span>
+<span class="fc" id="L90">                            response.body.string()</span>
+                        )
+<span class="fc bfc" id="L92" title="All 2 branches covered.">                        if(usersResponse.ocs.meta.statusCode == 100) {</span>
+<span class="pc bpc" id="L93" title="3 of 6 branches missed.">                            emit(usersResponse.ocs.data?.users?.toList() ?: listOf())</span>
+                        } else {
+<span class="fc" id="L95">                            throw ProvisioningException(usersResponse.ocs.meta)</span>
+                        }
+                    }  else {
+<span class="nc" id="L98">                        throw ProvisioningException(</span>
+<span class="nc" id="L99">                            ProvisioningMeta(</span>
+<span class="nc" id="L100">                                response.message, response.code, response.message</span>
+                            )
+                        )
+                    }
+<span class="nc" id="L104">                }</span>
+            }
+<span class="nc" id="L106">        }</span>
+    }
+
+    /**
+     * Get Subadmins of a Group
+     *
+     * @param groupId ID of the group
+     *
+     * @throws ProvisioningException
+     * Status 403 - User has no permission
+     *
+     * @return flow with list of members
+     */
+    @Throws(ProvisioningException::class)
+    fun getSubadmins(groupId: String): Flow&lt;List&lt;String&gt;&gt; {
+
+        // build request
+<span class="fc" id="L123">        val request = buildRequest(&quot;groups/$groupId/subadmins?format=json&quot;, &quot;GET&quot;, null)</span>
+
+<span class="fc" id="L125">        return flow {</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">            if(request != null) {</span>
+<span class="pc" id="L127">                client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
+<span class="fc" id="L129">                        val usersResponse = json.decodeFromString(</span>
+<span class="fc" id="L130">                            ProvisioningOCS.serializer(OcsDataSerializer(UsersResponse.serializer())),</span>
+<span class="fc" id="L131">                            response.body.string()</span>
+                        )
+<span class="fc bfc" id="L133" title="All 2 branches covered.">                        if(usersResponse.ocs.meta.statusCode == 100) {</span>
+<span class="pc bpc" id="L134" title="3 of 6 branches missed.">                            emit(usersResponse.ocs.data?.users?.toList() ?: listOf())</span>
+                        } else {
+<span class="fc" id="L136">                            throw ProvisioningException(usersResponse.ocs.meta)</span>
+                        }
+                    }  else {
+<span class="nc" id="L139">                        throw ProvisioningException(</span>
+<span class="nc" id="L140">                            ProvisioningMeta(</span>
+<span class="nc" id="L141">                                response.message, response.code, response.message</span>
+                            )
+                        )
+                    }
+<span class="nc" id="L145">                }</span>
+            }
+<span class="nc" id="L147">        }</span>
+    }
+
+    /**
+     * Add a new Group to the cloud
+     *
+     * @param groupId Name of Group
+     *
+     * @throws ProvisioningException
+     * Status 403 - User has no permissions
+     * Status 101 - invalid input data
+     * Status 102 - group already exists
+     * Status 103 - failed to add the group
+     */
+    @Throws(ProvisioningException::class)
+    fun createGroup(groupId: String) {
+<span class="fc" id="L163">        val payload = &quot;{ \&quot;groupid\&quot;: \&quot;$groupId\&quot; }&quot;</span>
+
+        // build request
+<span class="fc" id="L166">        val request = buildRequest(&quot;groups?format=json&quot;, &quot;POST&quot;, payload)</span>
+
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">        if(request != null) {</span>
+<span class="fc" id="L169">            client.newCall(request).execute().use { response -&gt;</span>
+<span class="fc" id="L170">                val content = response.body.string()</span>
+<span class="fc" id="L171">                try {</span>
+<span class="pc bpc" id="L172" title="1 of 2 branches missed.">                    if(response.code == 200) {</span>
+<span class="pc" id="L173">                        json.decodeFromString(</span>
+<span class="fc" id="L174">                            ProvisioningIDOCS.serializer(),</span>
+<span class="fc" id="L175">                            content</span>
+                        )
+                    }
+<span class="fc" id="L178">                } catch (_: Exception) {</span>
+<span class="fc" id="L179">                    val response = json.decodeFromString(</span>
+<span class="fc" id="L180">                        ProvisioningStringListOCS.serializer(),</span>
+<span class="fc" id="L181">                        content</span>
+                    )
+
+<span class="fc bfc" id="L184" title="All 2 branches covered.">                    if(response.ocs.meta.statusCode != 100) {</span>
+<span class="fc" id="L185">                        throw ProvisioningException(response.ocs.meta)</span>
+                    }
+                }
+<span class="fc" id="L188">            }</span>
+        }
+<span class="fc" id="L190">    }</span>
+
+    /**
+     * Update an existing Group in Cloud
+     *
+     * @param groupId Name of group to update
+     * @param name Display-Name of the group
+     *
+     * @throws ProvisioningException
+     * Status 403 - User has no Permission
+     * Status 101 - not supported by backend
+     */
+    @Throws(ProvisioningException::class)
+    fun updateGroup(groupId: String, name: String) {
+
+<span class="fc" id="L205">        val payload = &quot;key=displayname&amp;value=${java.net.URLEncoder.encode(name, &quot;UTF-8&quot;)}&quot;</span>
+
+<span class="fc" id="L207">        val headers = mutableMapOf(&quot;Content-Type&quot; to &quot;application/x-www-form-urlencoded&quot;)</span>
+<span class="fc" id="L208">        val request = buildRequest(&quot;groups/$groupId?format=json&quot;, &quot;PUT&quot;, payload, headers, isUrlFormEncoded = true)</span>
+
+<span class="pc bpc" id="L210" title="1 of 2 branches missed.">        if (request != null) {</span>
+<span class="fc" id="L211">            client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L212" title="1 of 2 branches missed.">                if (response.code == 200) {</span>
+<span class="fc" id="L213">                    val respBody = response.body.string()</span>
+<span class="pc bpc" id="L214" title="2 of 4 branches missed.">                    if (respBody.isNotEmpty()) {</span>
+<span class="fc" id="L215">                        val res = json.decodeFromString(</span>
+<span class="fc" id="L216">                            ProvisioningStringListOCS.serializer(),</span>
+<span class="fc" id="L217">                            respBody</span>
+                        )
+<span class="fc bfc" id="L219" title="All 2 branches covered.">                        if (res.ocs.meta.statusCode != 100) {</span>
+<span class="fc" id="L220">                            throw ProvisioningException(res.ocs.meta)</span>
+                        }
+                    }
+                } else {
+<span class="nc" id="L224">                    throw ProvisioningException(</span>
+<span class="nc" id="L225">                        ProvisioningMeta(</span>
+<span class="nc" id="L226">                            response.message, response.code, response.message</span>
+                        )
+                    )
+                }
+<span class="fc" id="L230">            }</span>
+        }
+<span class="fc" id="L232">    }</span>
+
+    /**
+     * Delete an existing Group
+     *
+     * @param groupId ID of the Group
+     *
+     * @throws ProvisioningException
+     * Status 403 - User has no Permission
+     * Status 101 - group does not exist
+     * Status 102 - failed to delete group
+     */
+    @Throws(ProvisioningException::class)
+    fun deleteGroup(groupId: String) {
+<span class="fc" id="L246">        val request = buildRequest(&quot;groups/$groupId?format=json&quot;, &quot;DELETE&quot;, null)</span>
+
+<span class="pc bpc" id="L248" title="1 of 2 branches missed.">        if(request != null) {</span>
+<span class="fc" id="L249">            client.newCall(request).execute().use { response -&gt;</span>
+<span class="pc bpc" id="L250" title="1 of 2 branches missed.">                if(response.code == 200) {</span>
+<span class="fc" id="L251">                    val response = json.decodeFromString(</span>
+<span class="fc" id="L252">                        ProvisioningStringListOCS.serializer(),</span>
+<span class="fc" id="L253">                        response.body.string()</span>
+                    )
+
+<span class="fc bfc" id="L256" title="All 2 branches covered.">                    if(response.ocs.meta.statusCode != 100) {</span>
+<span class="fc" id="L257">                        throw ProvisioningException(response.ocs.meta)</span>
+                    }
+                } else {
+<span class="nc" id="L260">                    throw ProvisioningException(</span>
+<span class="nc" id="L261">                        ProvisioningMeta(</span>
+<span class="nc" id="L262">                            response.message, response.code, response.message</span>
+                        )
+                    )
+                }
+<span class="fc" id="L266">            }</span>
+        }
+<span class="fc" id="L268">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

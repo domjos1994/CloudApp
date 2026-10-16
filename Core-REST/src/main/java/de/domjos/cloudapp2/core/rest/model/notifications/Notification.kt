@@ -23,7 +23,10 @@ data class Notification(
     val link: String,
     val icon: String,
     val shouldNotify: Boolean,
-    val actions: Array<Action>) {
+    val actions: Array<Action>
+) {
+
+    var isFromActivity: Boolean = false
 
     @Generated
     override fun equals(other: Any?): Boolean {
