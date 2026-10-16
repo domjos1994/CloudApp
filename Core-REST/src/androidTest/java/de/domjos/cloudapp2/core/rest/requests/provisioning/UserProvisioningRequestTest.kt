@@ -280,6 +280,9 @@ class UserProvisioningRequestTest : BasicTest() {
         }
     }
 
+    /**
+     * Test enabling and disabling a User
+     */
     @Test
     fun testEnableDisable() {
         runBlocking {

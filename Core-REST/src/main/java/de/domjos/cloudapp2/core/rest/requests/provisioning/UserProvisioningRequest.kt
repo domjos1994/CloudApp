@@ -263,6 +263,15 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         }
     }
 
+    /**
+     * Enable an User by the User-ID
+     *
+     * @param userId ID of the user
+     *
+     * @throws ProvisioningException
+     * Status 101 - failure
+     * Status 403 - User has no Permission
+     */
     @Throws(ProvisioningException::class)
     fun enableUser(userId: String) {
         val payload = "key=enable&value=true"
@@ -290,6 +299,15 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         }
     }
 
+    /**
+     * Disable an User by the User-ID
+     *
+     * @param userId ID of the User
+     *
+     * @throws ProvisioningException
+     * Status 101 - failure
+     * Status 403 - User has no Permission
+     */
     @Throws(ProvisioningException::class)
     fun disableUser(userId: String) {
         val payload = "key=disable&value=true"
