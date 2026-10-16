@@ -376,7 +376,7 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
 
         if(request != null) {
             client.newCall(request).execute().use { response ->
-                if(response.code != 200) {
+                if(response.code == 200) {
                     val response = json.decodeFromString(
                         ProvisioningStringListOCS.serializer(),
                         response.body.string()

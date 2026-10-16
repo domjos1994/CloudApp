@@ -319,4 +319,24 @@ class UserProvisioningRequestTest : BasicTest() {
             userProvisioningRequest.deleteUser(user)
         }
     }
+
+    @Test
+    fun testWelcomeMessage() {
+        runBlocking {
+            val ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    userProvisioningRequest.sendWelcome(BuildConfig.username2)
+                }
+            }
+            assertEquals(101, ex.provisioningMeta.statusCode)
+
+            val user = UUID.randomUUID().toString()
+            val newUser = PostUser(userid = user, email = "test@example.com")
+            userProvisioningRequest.addUser(newUser)
+
+            userProvisioningRequest.sendWelcome(user)
+
+            userProvisioningRequest.deleteUser(user)
+        }
+    }
 }
