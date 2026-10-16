@@ -10,8 +10,10 @@ import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.base.BasicRequest
 import de.domjos.cloudapp2.core.rest.model.provisioning.OcsDataSerializer
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningIDOCS
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningMeta
 import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningOCS
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningStringListOCS
 import de.domjos.cloudapp2.core.rest.model.provisioning.UsersResponse
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -139,6 +141,95 @@ class GroupProvisioningRequest(authentication: Authentication?) : BasicRequest(a
                             )
                         )
                     }
+                }
+            }
+        }
+    }
+
+    @Throws(ProvisioningException::class)
+    fun createGroup(groupId: String) {
+        val payload = "{ \"groupid\": \"$groupId\" }"
+
+        // build request
+        val request = buildRequest("groups?format=json", "POST", payload)
+
+        if(request != null) {
+            client.newCall(request).execute().use { response ->
+                val content = response.body.string()
+                try {
+                    if(response.code == 200) {
+                        json.decodeFromString(
+                            ProvisioningIDOCS.serializer(),
+                            content
+                        )
+                    }
+                } catch (_: Exception) {
+                    val response = json.decodeFromString(
+                        ProvisioningStringListOCS.serializer(),
+                        content
+                    )
+
+                    if(response.ocs.meta.statusCode != 100) {
+                        throw ProvisioningException(response.ocs.meta)
+                    }
+                }
+            }
+        }
+    }
+
+    @Throws(ProvisioningException::class)
+    fun updateGroup(groupId: String, name: String) {
+
+        val payload = "key=displayname&value=${java.net.URLEncoder.encode(name, "UTF-8")}"
+
+        val headers = mutableMapOf("Content-Type" to "application/x-www-form-urlencoded")
+        val request = buildRequest("groups/$groupId?format=json", "PUT", payload, headers, isUrlFormEncoded = true)
+
+        if (request != null) {
+            client.newCall(request).execute().use { response ->
+                if (response.code == 200) {
+                    val respBody = response.body.string()
+                    if (respBody.isNotEmpty()) {
+                        val res = json.decodeFromString(
+                            ProvisioningStringListOCS.serializer(),
+                            respBody
+                        )
+                        if (res.ocs.meta.statusCode != 100) {
+                            throw ProvisioningException(res.ocs.meta)
+                        }
+                    }
+                } else {
+                    throw ProvisioningException(
+                        ProvisioningMeta(
+                            response.message, response.code, response.message
+                        )
+                    )
+                }
+            }
+        }
+    }
+
+    @Throws(ProvisioningException::class)
+    fun deleteGroup(groupId: String) {
+        val request = buildRequest("groups/$groupId?format=json", "DELETE", null)
+
+        if(request != null) {
+            client.newCall(request).execute().use { response ->
+                if(response.code == 200) {
+                    val response = json.decodeFromString(
+                        ProvisioningStringListOCS.serializer(),
+                        response.body.string()
+                    )
+
+                    if(response.ocs.meta.statusCode != 100) {
+                        throw ProvisioningException(response.ocs.meta)
+                    }
+                } else {
+                    throw ProvisioningException(
+                        ProvisioningMeta(
+                            response.message, response.code, response.message
+                        )
+                    )
                 }
             }
         }
