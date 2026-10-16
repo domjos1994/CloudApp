@@ -13,7 +13,7 @@ data class PutUser(
     val email: String = "",
     val password: String = "",
     val displayName: String? = null,
-    val quota: String = "",
+    val quota: Int = -1,
     val phone: String = "",
     val address: String = "",
     val website: String = "",

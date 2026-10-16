@@ -16,7 +16,7 @@ data class PostUser(
     val email: String = "",
     val groups: Array<String> = arrayOf(),
     val subadmin: Array<String> = arrayOf(),
-    val quota: String = "",
+    val quota: Int = 0,
     val language: String = ""
 ) {
     override fun equals(other: Any?): Boolean {

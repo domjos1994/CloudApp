@@ -31,6 +31,7 @@ import kotlin.time.Duration.Companion.minutes
 
 open class BasicRequest(authentication: Authentication?, urlPart: String, private val cachFolder: File? = null) {
     private val jsonType: MediaType = "application/json".toMediaType()
+    private val urlFormEncodedType: MediaType = "application/x-www-form-urlencoded".toMediaType()
     protected val errorTitle = "Error in Request"
 
     protected val json = Json {
@@ -73,7 +74,13 @@ open class BasicRequest(authentication: Authentication?, urlPart: String, privat
         Log.e("REST-Exception", ex.message, ex)
     }
 
-    protected fun buildRequest(endPoint: String, method: String, body: String?, headers: Map<String, String> = mapOf(), useCache: Boolean = false): Request? {
+    protected fun buildRequest(endPoint: String, method: String, body: String?, headers: Map<String, String> = mapOf(), useCache: Boolean = false, isUrlFormEncoded: Boolean = false): Request? {
+        val type = if(isUrlFormEncoded) {
+            urlFormEncodedType
+        } else {
+            jsonType
+        }
+
         if(this.url != "") {
             val builder = if(method.lowercase()=="get") {
                 Request.Builder()
@@ -89,24 +96,24 @@ open class BasicRequest(authentication: Authentication?, urlPart: String, privat
                     Request.Builder()
                         .url("${this.url}$endPoint")
                         .addHeader("OCS-APIRequest", "true")
-                        .post(body.toRequestBody(jsonType))
+                        .post(body.toRequestBody(type))
                 }
             } else if(method.lowercase()=="delete") {
                 Request.Builder()
                     .url("${this.url}$endPoint")
                     .addHeader("OCS-APIRequest", "true")
-                    .delete(body?.toRequestBody(jsonType))
+                    .delete(body?.toRequestBody(type))
             } else if(method.lowercase()=="patch") {
                 Request.Builder()
                     .url("${this.url}$endPoint")
                     .addHeader("OCS-APIRequest", "true")
-                    .patch(body?.toRequestBody(jsonType)!!)
+                    .patch(body?.toRequestBody(type)!!)
             } else if(method.lowercase()=="put") {
                 if(body != null) {
                     Request.Builder()
                         .url("${this.url}$endPoint")
                         .addHeader("OCS-APIRequest", "true")
-                        .put(body.toRequestBody(jsonType))
+                        .put(body.toRequestBody(type))
                 } else {
                     Request.Builder()
                         .url("${this.url}$endPoint")

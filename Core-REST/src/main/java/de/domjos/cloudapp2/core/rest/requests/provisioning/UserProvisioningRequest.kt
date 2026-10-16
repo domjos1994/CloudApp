@@ -147,10 +147,18 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
 
         if(request != null) {
             client.newCall(request).execute().use { response ->
-                if(response.code != 201) {
+                val content = response.body.string()
+                try {
+                    if(response.code == 200) {
+                        json.decodeFromString(
+                            ProvisioningIDOCS.serializer(),
+                            content
+                        )
+                    }
+                } catch (_: Exception) {
                     val response = json.decodeFromString(
                         ProvisioningStringListOCS.serializer(),
-                        response.body.string()
+                        content
                     )
 
                     if(response.ocs.meta.statusCode != 100) {
@@ -163,21 +171,38 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
 
     @Throws(ProvisioningException::class)
     fun updateUser(userId: String, user: PutUser) {
-        val payload = json.encodeToString(user)
 
-        // builf request
-        val request = buildRequest("users/$userId?format=json", "PUT", payload)
+        val updates = mutableMapOf<String, String>()
+        if (user.email.isNotEmpty()) updates["email"] = user.email
+        if (user.password.isNotEmpty()) updates["password"] = user.password
+        if (!user.displayName.isNullOrEmpty()) updates["displayname"] = user.displayName
+        if (user.phone.isNotEmpty()) updates["phone"] = user.phone
+        if (user.address.isNotEmpty()) updates["address"] = user.address
+        if (user.website.isNotEmpty()) updates["website"] = user.website
+        if (user.twitter.isNotEmpty()) updates["twitter"] = user.twitter
+        if(user.quota != -1) updates["quota"] = "${user.quota}"
 
-        if(request != null) {
-            client.newCall(request).execute().use { response ->
-                if(response.code != 200) {
-                    val response = json.decodeFromString(
-                        ProvisioningIDOCS.serializer(),
-                        response.body.string()
-                    )
+        for ((key, value) in updates) {
+            val payload = "key=$key&value=${java.net.URLEncoder.encode(value, "UTF-8")}"
 
-                    if(response.ocs.meta.statusCode != 100) {
-                        throw ProvisioningException(response.ocs.meta)
+            val headers = mutableMapOf("Content-Type" to "application/x-www-form-urlencoded")
+            val request = buildRequest("users/$userId?format=json", "PUT", payload, headers, isUrlFormEncoded = true)
+
+            if (request != null) {
+                client.newCall(request).execute().use { response ->
+                    if (response.code == 200) {
+                        val respBody = response.body.string()
+                        if (respBody.isNotEmpty()) {
+                            val res = json.decodeFromString(
+                                ProvisioningStringListOCS.serializer(),
+                                respBody
+                            )
+                            if (res.ocs.meta.statusCode != 100) {
+                                throw ProvisioningException(res.ocs.meta)
+                            }
+                        }
+                    } else {
+                        throw ProvisioningException(ProvisioningMeta("Error", response.code, response.message))
                     }
                 }
             }
@@ -226,11 +251,11 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
 
     @Throws(ProvisioningException::class)
     fun deleteUser(userId: String) {
-        val request = buildRequest("users/$userId/disable?format=json", "DELETE", null)
+        val request = buildRequest("users/$userId?format=json", "DELETE", null)
 
         if(request != null) {
             client.newCall(request).execute().use { response ->
-                if(response.code != 204) {
+                if(response.code == 200) {
                     val response = json.decodeFromString(
                         ProvisioningStringListOCS.serializer(),
                         response.body.string()

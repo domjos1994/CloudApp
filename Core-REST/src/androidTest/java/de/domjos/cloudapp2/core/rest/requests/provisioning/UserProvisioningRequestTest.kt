@@ -221,7 +221,16 @@ class UserProvisioningRequestTest : BasicTest() {
             assertNotNull(users)
 
             val newUser = PostUser(userid = user, email = "test@example.com")
+            var ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = userProvisioningRequest2.addUser(newUser)
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(403, ex.provisioningMeta.statusCode)
             userProvisioningRequest.addUser(newUser)
+
+
 
             var newUsers = userProvisioningRequest.getUsers().firstOrNull()
             assertNotNull(users)
@@ -230,7 +239,14 @@ class UserProvisioningRequestTest : BasicTest() {
             var find = userProvisioningRequest.getUser(user).firstOrNull()
             assertNotNull(find)
 
-            val updatedUser = PutUser(email = find?.email ?: "", website = "https://example.com")
+            val updatedUser = PutUser(email = "", website = "https://example.com")
+            ex = assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = userProvisioningRequest2.updateUser(user, updatedUser)
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(998, ex.provisioningMeta.statusCode)
             userProvisioningRequest.updateUser(user, updatedUser)
 
             find = userProvisioningRequest.getUser(user).firstOrNull()
@@ -242,6 +258,13 @@ class UserProvisioningRequestTest : BasicTest() {
             assertNotEquals(users?.size, newUsers?.size)
             assertEquals(number, newUsers?.size)
 
+            assertThrows(ProvisioningException::class.java) {
+                runBlocking {
+                    val res = userProvisioningRequest2.deleteUser(user)
+                    assertNotNull(res)
+                }
+            }
+            assertEquals(998, ex.provisioningMeta.statusCode)
             userProvisioningRequest.deleteUser(user)
 
             newUsers = userProvisioningRequest.getUsers().firstOrNull()
