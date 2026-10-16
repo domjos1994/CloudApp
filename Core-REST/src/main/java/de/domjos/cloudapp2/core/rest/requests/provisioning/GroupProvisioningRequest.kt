@@ -1,0 +1,52 @@
+/*
+ * Copyright (c) 2026 Dominic Joas
+ * This file is part of the CloudApp-Project and licensed under the
+ * General Public License V3.
+ */
+
+package de.domjos.cloudapp2.core.rest.requests.provisioning
+
+import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.base.BasicRequest
+import de.domjos.cloudapp2.core.rest.model.provisioning.OcsDataSerializer
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningException
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningMeta
+import de.domjos.cloudapp2.core.rest.model.provisioning.ProvisioningOCS
+import de.domjos.cloudapp2.core.rest.model.provisioning.UsersResponse
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+
+class GroupProvisioningRequest(authentication: Authentication?) : BasicRequest(authentication, "/ocs/v1.php/cloud/") {
+
+    @Throws(ProvisioningException::class)
+    fun getGroups(search: String? = null): Flow<List<String>> {
+        val queryParameters = if(search==null) "?format=json" else  "?format=json&search=$search"
+
+        // build request
+        val request = buildRequest("groups$queryParameters", "GET", null)
+
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    if(response.code == 200) {
+                        val usersResponse = json.decodeFromString(
+                            ProvisioningOCS.serializer(OcsDataSerializer(UsersResponse.serializer())),
+                            response.body.string()
+                        )
+                        if(usersResponse.ocs.meta.statusCode == 100) {
+                            emit(usersResponse.ocs.data?.users?.toList() ?: listOf())
+                        } else {
+                            throw ProvisioningException(usersResponse.ocs.meta)
+                        }
+                    }  else {
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
