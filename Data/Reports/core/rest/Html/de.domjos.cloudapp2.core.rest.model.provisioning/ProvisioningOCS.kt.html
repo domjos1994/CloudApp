@@ -18,4 +18,26 @@ import kotlinx.serialization.Serializable
 <span class="pc" id="L18">    val meta: ProvisioningMeta,</span>
 <span class="pc" id="L19">    val data: T? = null</span>
 <span class="pc" id="L20">)</span>
+
+
+<span class="pc" id="L23">@Serializable</span>
+<span class="nc" id="L24">data class ProvisioningStringListOCS(</span>
+<span class="pc" id="L25">    val ocs: OCS&lt;List&lt;String&gt;&gt;</span>
+)
+
+<span class="pc" id="L28">@Serializable</span>
+<span class="nc" id="L29">data class ProvisioningGroupsOCS(</span>
+<span class="pc" id="L30">    val ocs: OCS&lt;Groups&gt;</span>
+)
+
+<span class="pc" id="L33">@Serializable</span>
+<span class="nc" id="L34">data class ProvisioningIDOCS(</span>
+<span class="nc" id="L35">    val ocs: OCS&lt;ID&gt;</span>
+)
+
+<span class="pc" id="L38">@Serializable</span>
+<span class="pc" id="L39">data class Groups(val groups: List&lt;String&gt;)</span>
+
+<span class="nc" id="L41">@Serializable</span>
+<span class="nc" id="L42">data class ID(val id: String)</span>
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
