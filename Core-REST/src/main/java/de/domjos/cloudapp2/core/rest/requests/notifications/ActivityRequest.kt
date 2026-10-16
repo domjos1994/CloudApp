@@ -83,7 +83,7 @@ class ActivityRequest(authentication: Authentication) : BasicRequest(authenticat
     }
 
     /**
-     * Get All activities
+     * Get Own activities
      *
      * @throws ProvisioningException
      *

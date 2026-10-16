@@ -37,6 +37,9 @@ class ActivityRequestTest : BasicTest() {
         }
     }
 
+    /**
+     * Test Getting own Activities
+     */
     @Test
     fun testOwnActivities() {
         runBlocking {
