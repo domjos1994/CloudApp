@@ -25,6 +25,9 @@ class ActivityRequestTest : BasicTest() {
         this.activityRequest = ActivityRequest(authentication = authentication!!)
     }
 
+    /**
+     * Test Getting all Activities
+     */
     @Test
     fun testGetActivities() {
         runBlocking {

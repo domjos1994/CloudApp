@@ -21,6 +21,13 @@ import kotlinx.serialization.json.long
 
 class ActivityRequest(authentication: Authentication) : BasicRequest(authentication, "/ocs/v2.php/apps/activity/api/v2")  {
 
+    /**
+     * Get All activities
+     *
+     * @throws ProvisioningException
+     *
+     * @return Flow of List of Notifications
+     */
     @Throws(ProvisioningException::class)
     fun getActivities(): Flow<List<Notification>> {
 
