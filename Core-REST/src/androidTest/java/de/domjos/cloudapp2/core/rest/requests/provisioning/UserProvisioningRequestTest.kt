@@ -212,6 +212,10 @@ class UserProvisioningRequestTest : BasicTest() {
         }
     }
 
+    /**
+     * Test creating, updating and deleting user,
+     * with and without permissions
+     */
     @Test
     fun testCreateDeleteUpdate() {
         runBlocking {

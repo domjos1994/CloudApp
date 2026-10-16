@@ -37,7 +37,9 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
      *
      * @param search user-keyword
      *
-     * @throws ProvisioningException No Permission
+     * @throws ProvisioningException
+     * Status 403 - User has no permission
+     *
      * @return flow with list of user-names
      */
     @Throws(ProvisioningException::class)
@@ -60,8 +62,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                         } else {
                             throw ProvisioningException(usersResponse.ocs.meta)
                         }
-                    } else {
-                        throw ProvisioningException(ProvisioningMeta("Error", response.code, response.message))
+                    }  else {
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
+                            )
+                        )
                     }
                 }
             }
@@ -77,7 +83,9 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
      *
      * @param id Id of user
      *
-     * @throws ProvisioningException No Permission
+     * @throws ProvisioningException
+     * Status 998 - User has no permission
+     *
      * @return Flow with the User-Details
      */
     @Throws(ProvisioningException::class)
@@ -99,8 +107,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                         } else {
                             throw ProvisioningException(userResponse.ocs.meta)
                         }
-                    } else {
-                        throw ProvisioningException(ProvisioningMeta("Error", response.code, response.message))
+                    }  else {
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
+                            )
+                        )
                     }
                 }
             }
@@ -109,6 +121,8 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
 
     /**
      * Get the List of Editable Fields.
+     *
+     * @return flow of list of fields
      */
     @Throws(ProvisioningException::class)
     fun getEditableFields(): Flow<List<String>> {
@@ -131,13 +145,36 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                             throw ProvisioningException(fieldResponse.ocs.meta)
                         }
                     } else {
-                        emit(emptyList())
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
+                            )
+                        )
                     }
                 }
             }
         }
     }
 
+    /**
+     * Add a new User to the cloud
+     *
+     * @param user the user-data
+     *
+     * @throws ProvisioningException
+     * Status 403 - User has no permissions
+     * Status 101 - invalid argument
+     * Status 102 - user already exists
+     * Status 103 - cannot create sub-admins for admin group
+     * Status 104 - group does not exist
+     * Status 105 - insufficient privileges for group
+     * Status 106 - no group specified (required for sub-admins)
+     * Status 107 - hint exceptions
+     * Status 108 - an email address is required, to send a password link to the user.
+     * Status 109 - sub-admin group does not exist
+     * Status 110 - required email address was not provided
+     * Status 111 - could not create non-existing user ID
+     */
     @Throws(ProvisioningException::class)
     fun addUser(user: PostUser) {
         val payload = json.encodeToString(user)
@@ -169,6 +206,19 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         }
     }
 
+    /**
+     * Update an existing User in Cloud
+     *
+     * @param userId Username of user to update
+     * @param user Userdata
+     *
+     * @throws ProvisioningException
+     * Status 998 - User has no Permission
+     * Status 101 - invalid argument
+     * Status 107 - password policy (hint exception)
+     * Status 112 - Setting the password is not supported by the users backend
+     * Status 113 - editing field not allowed / field doesn’t exist
+     */
     @Throws(ProvisioningException::class)
     fun updateUser(userId: String, user: PutUser) {
 
@@ -202,7 +252,11 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                             }
                         }
                     } else {
-                        throw ProvisioningException(ProvisioningMeta("Error", response.code, response.message))
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
+                            )
+                        )
                     }
                 }
             }
@@ -224,6 +278,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                     if(response.ocs.meta.statusCode != 100) {
                         throw ProvisioningException(response.ocs.meta)
                     }
+                } else {
+                    throw ProvisioningException(
+                        ProvisioningMeta(
+                            response.message, response.code, response.message
+                        )
+                    )
                 }
             }
         }
@@ -244,11 +304,26 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                     if(response.ocs.meta.statusCode != 100) {
                         throw ProvisioningException(response.ocs.meta)
                     }
+                } else {
+                    throw ProvisioningException(
+                        ProvisioningMeta(
+                            response.message, response.code, response.message
+                        )
+                    )
                 }
             }
         }
     }
 
+    /**
+     * Delete an existing User
+     *
+     * @param userId ID of the User
+     *
+     * @throws ProvisioningException
+     * Status 998 - User has no Permission
+     * Status 101 - failure
+     */
     @Throws(ProvisioningException::class)
     fun deleteUser(userId: String) {
         val request = buildRequest("users/$userId?format=json", "DELETE", null)
@@ -264,6 +339,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                     if(response.ocs.meta.statusCode != 100) {
                         throw ProvisioningException(response.ocs.meta)
                     }
+                } else {
+                    throw ProvisioningException(
+                        ProvisioningMeta(
+                            response.message, response.code, response.message
+                        )
+                    )
                 }
             }
         }
@@ -284,6 +365,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                     if(response.ocs.meta.statusCode != 100) {
                         throw ProvisioningException(response.ocs.meta)
                     }
+                } else {
+                    throw ProvisioningException(
+                        ProvisioningMeta(
+                            response.message, response.code, response.message
+                        )
+                    )
                 }
             }
         }
@@ -297,6 +384,7 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
      * @return Flow with the List of the groups
      *
      * @throws ProvisioningException
+     * Status 998 - User has no Permissions
      */
     @Throws(ProvisioningException::class)
     fun getUsersGroups(userId: String): Flow<List<String>> {
@@ -325,6 +413,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                                 throw ProvisioningException(response.ocs.meta)
                             }
                         }
+                    } else {
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
+                            )
+                        )
                     }
                 }
             }
@@ -360,6 +454,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                     if(response.ocs.meta.statusCode != 100) {
                         throw ProvisioningException(response.ocs.meta)
                     }
+                } else {
+                    throw ProvisioningException(
+                        ProvisioningMeta(
+                            response.message, response.code, response.message
+                        )
+                    )
                 }
             }
         }
@@ -394,6 +494,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                     if(response.ocs.meta.statusCode != 100) {
                         throw ProvisioningException(response.ocs.meta)
                     }
+                } else {
+                    throw ProvisioningException(
+                        ProvisioningMeta(
+                            response.message, response.code, response.message
+                        )
+                    )
                 }
             }
         }
@@ -409,6 +515,7 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
      * @throws ProvisioningException
      * Status 101 - user does not exist
      * Status 102 - unknown failure
+     * Status 404 - User does not exist
      */
     @Throws(ProvisioningException::class)
     fun getUsersSubadminGroups(userId: String): Flow<List<String>> {
@@ -428,6 +535,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                         } else {
                             emit(response.ocs.data!!)
                         }
+                    } else {
+                        throw ProvisioningException(
+                            ProvisioningMeta(
+                                response.message, response.code, response.message
+                            )
+                        )
                     }
                 }
             }
@@ -465,6 +578,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                     if(response.ocs.meta.statusCode != 100) {
                         throw ProvisioningException(response.ocs.meta)
                     }
+                } else {
+                    throw ProvisioningException(
+                        ProvisioningMeta(
+                            response.message, response.code, response.message
+                        )
+                    )
                 }
             }
         }
@@ -498,6 +617,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
                     if(response.ocs.meta.statusCode != 100) {
                         throw ProvisioningException(response.ocs.meta)
                     }
+                } else {
+                    throw ProvisioningException(
+                        ProvisioningMeta(
+                            response.message, response.code, response.message
+                        )
+                    )
                 }
             }
         }
