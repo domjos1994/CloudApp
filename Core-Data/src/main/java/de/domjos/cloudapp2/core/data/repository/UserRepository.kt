@@ -50,6 +50,13 @@ interface UserRepository {
      */
     suspend fun getFields(): List<String>
 
+    /**
+     * Send welcome message again.
+     * Email-address should be setted.
+     *
+     * @param id ID of user
+     * @return true if sent, false if no email or other problem
+     */
     suspend fun sendWelcome(id: String): Boolean
 }
 
