@@ -50,7 +50,7 @@ interface UserRepository {
      */
     suspend fun getFields(): List<String>
 
-    suspend fun sendWelcome(id: String)
+    suspend fun sendWelcome(id: String): Boolean
 }
 
 class DefaultUserRepository @Inject constructor(
@@ -104,8 +104,18 @@ class DefaultUserRepository @Inject constructor(
             ?: listOf()
     }
 
-    override suspend fun sendWelcome(id: String) {
-        this.userProvisioningRequest.sendWelcome(id)
+    override suspend fun sendWelcome(id: String): Boolean {
+        val details = this.getUser(id)
+        if(details == null) {
+            return false
+        } else {
+            if(details.email.isBlank()) {
+                return false
+            } else {
+                this.userProvisioningRequest.sendWelcome(id)
+                return true
+            }
+        }
     }
 
 }

@@ -10,6 +10,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Rule
@@ -56,6 +57,8 @@ class UserRepositoryTest  {
 
         val details = userRepository.getUser(user!!)
         assertNotNull(details)
+
+        assertFalse(userRepository.sendWelcome(details?.id!!))
     }
 
     @Test
