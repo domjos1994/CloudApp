@@ -42,6 +42,8 @@ interface UserRepository {
      * @return Details of User or null
      */
     suspend fun getUser(id: String): UserDetails?
+
+    suspend fun getFields(): List<String>
 }
 
 class DefaultUserRepository @Inject constructor(
@@ -89,6 +91,11 @@ class DefaultUserRepository @Inject constructor(
             language = restUser.language,
             locale = restUser.locale
         )
+    }
+
+    override suspend fun getFields(): List<String> {
+        return this.userProvisioningRequest.getEditableFields().firstOrNull()
+            ?: listOf()
     }
 
 }
