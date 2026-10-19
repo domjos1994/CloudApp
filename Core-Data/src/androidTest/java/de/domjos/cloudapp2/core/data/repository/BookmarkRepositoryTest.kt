@@ -46,8 +46,10 @@ class BookmarkRepositoryTest {
 
         runTest {
             authentication = AuthenticationRepositoryTest.createAndSelect(authenticationRepository)
+            bookmarkRepository.changeAccount(authentication)
 
             bookmarkRepository.getBookmarks(-1, true).forEach { bookmarkRepository.deleteBookmark(it, true) }
+            bookmarkRepository.getFolders(-1, true).forEach { bookmarkRepository.deleteFolder(it, true) }
         }
     }
 

@@ -42,6 +42,19 @@
             </AndroidTestResultsTableState>
           </value>
         </entry>
+        <entry key="-1949408688">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="Xiaomi_15T" value="120" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="-1947634553">
           <value>
             <AndroidTestResultsTableState>
@@ -609,6 +622,7 @@
                   <entry key="Pixel_6_API_35" value="120" />
                   <entry key="Small_Phone" value="120" />
                   <entry key="Tests" value="360" />
+                  <entry key="Xiaomi_15T" value="120" />
                 </map>
               </option>
             </AndroidTestResultsTableState>
@@ -1061,6 +1075,19 @@
           </value>
         </entry>
         <entry key="1080306049">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="Xiaomi_15T" value="120" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
+        <entry key="1108788584">
           <value>
             <AndroidTestResultsTableState>
               <option name="preferredColumnWidths">

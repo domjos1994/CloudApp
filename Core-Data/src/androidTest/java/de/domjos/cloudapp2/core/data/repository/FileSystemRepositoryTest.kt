@@ -13,6 +13,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.helper.ImageHelper
 import junit.framework.TestCase
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert
 import org.junit.Before
 import org.junit.Rule

@@ -44,7 +44,7 @@ class DefaultFileSystemRepository @Inject constructor(
 ) : FileSystemRepository {
     override fun parentPath(authentication: Authentication?): String {
         // get Documents Folder
-        val publicDoc = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
+        val publicDoc = context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)
 
         // get Name of Account as part of Path
         val name = if(authentication == null) {
@@ -337,6 +337,10 @@ class DefaultFileSystemRepository @Inject constructor(
             val current = authenticationDAO.getSelectedItem()
             if(current != null) {
                 val path = parentPath(current)
+                this.delete(path, true)
+                File(path).delete()
+            } else {
+                val path = parentPath()
                 this.delete(path, true)
                 File(path).delete()
             }

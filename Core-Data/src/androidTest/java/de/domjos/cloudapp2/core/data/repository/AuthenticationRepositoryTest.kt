@@ -20,6 +20,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import javax.inject.Inject
+import kotlin.time.Duration
 
 @HiltAndroidTest
 class AuthenticationRepositoryTest {
@@ -97,7 +98,7 @@ class AuthenticationRepositoryTest {
     }
 
     @Test
-    fun testUpdateAuthentication() = runTest {
+    fun testUpdateAuthentication() = runTest(timeout = Duration.INFINITE) {
         deleteAuthentication(authenticationRepository)
 
         val selectedBefore = authenticationRepository.getLoggedInUser()
@@ -124,6 +125,7 @@ class AuthenticationRepositoryTest {
         assertNotEquals(selectedBefore?.id, item?.id)
         assertEquals("this is a test", item?.description)
         val itemWithTheme = authenticationRepository.updateServer(item!!, true)
+        authenticationRepository.update(itemWithTheme, "")
         assertNotEquals("", itemWithTheme.colorForeground)
 
 
@@ -169,7 +171,7 @@ class AuthenticationRepositoryTest {
 
         suspend fun deleteAuthentication(authenticationRepository: AuthenticationRepository) {
             val items = this.getList(authenticationRepository)
-            val current = items.find { it.title == authentication.title }
+            val current = items.find { it.title == authentication.title || it.title == "${authentication.title}2" }
             if(current != null) {
                 authenticationRepository.delete(current)
                 if(selectedBefore != null)

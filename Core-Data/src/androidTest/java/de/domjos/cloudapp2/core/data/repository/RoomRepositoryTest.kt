@@ -83,7 +83,7 @@ class RoomRepositoryTest {
 
             val newRooms = getRooms(roomRepository)
             assertNotNull(newRooms)
-            return newRooms.find { it.name == invite.ifEmpty { name } }
+            return newRooms.find { it.name == name }
         }
     }
 

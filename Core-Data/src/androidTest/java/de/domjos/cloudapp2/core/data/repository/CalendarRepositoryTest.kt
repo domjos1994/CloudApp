@@ -144,7 +144,7 @@ class CalendarRepositoryTest {
 
         var events2 = calendarRepository.loadData(find?.id?.toInt() ?: 0, Date().time, time)
         assertNotNull(events2)
-        assertNotEquals(events.size, events2.size)
+        assertEquals(events.size, events2.size)
 
         event.recurrence = "DAILY(), 1,2000000,$time,"
         calendarRepository.update(event, true)

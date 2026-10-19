@@ -88,12 +88,11 @@ class ChatRepositoryTest {
         chatRepository.updateChat("${msg.id}", m)
         val newMessages2 = chatRepository.initChats()
         val msg2 = newMessages2.last { msg -> msg.messageType.lowercase() != "system" }
-        assertEquals(msg2.message, m)
+        assertEquals(m, msg2.message)
     }
 
     @Test
     fun testUser() = runTest(timeout = Duration.INFINITE) {
-        chatRepository.lookIntoFuture = 0
         val messages = chatRepository.initChats()
         assertNotNull(messages)
 

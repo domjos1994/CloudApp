@@ -51,16 +51,23 @@ class DefaultChatRepository @Inject constructor(
     }
 
     override suspend fun shareFile(path: String, label: String) {
-        val share = InsertShare(
-            path = path,
-            shareType = 10,
-            shareWith = token,
-            password = "",
-            permissions = 1,
-            expireDate = "",
-            note = label
-        )
+        try {
+            val share = InsertShare(
+                path = path,
+                shareType = 10,
+                shareWith = token,
+                password = "",
+                permissions = 1,
+                expireDate = "",
+                note = label
+            )
 
-        this.shareRequest.addShare(share).collect()
+            this.shareRequest.addShare(share).collect()
+        } catch (ex: Exception) {
+            // already shared
+            if(ex.message != "State: 403") {
+                throw ex
+            }
+        }
     }
 }

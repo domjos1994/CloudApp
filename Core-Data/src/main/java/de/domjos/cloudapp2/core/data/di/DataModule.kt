@@ -33,6 +33,7 @@ import de.domjos.cloudapp2.core.data.repository.DefaultNotificationsRepository
 import de.domjos.cloudapp2.core.data.repository.DefaultRoomRepository
 import de.domjos.cloudapp2.core.data.repository.DefaultSearchRepository
 import de.domjos.cloudapp2.core.data.repository.DefaultToDoRepository
+import de.domjos.cloudapp2.core.data.repository.DefaultUserRepository
 import de.domjos.cloudapp2.core.data.repository.FileSystemRepository
 import de.domjos.cloudapp2.core.data.repository.NoteRepository
 import de.domjos.cloudapp2.core.data.sync.NoteSyncRepository
@@ -41,6 +42,7 @@ import de.domjos.cloudapp2.core.data.repository.NotificationsRepository
 import de.domjos.cloudapp2.core.data.repository.RoomRepository
 import de.domjos.cloudapp2.core.data.repository.SearchRepository
 import de.domjos.cloudapp2.core.data.repository.ToDoRepository
+import de.domjos.cloudapp2.core.data.repository.UserRepository
 import de.domjos.cloudapp2.core.data.sync.ASyncRepository
 import de.domjos.cloudapp2.core.data.sync.ToDoSyncRepository
 import javax.inject.Singleton
@@ -156,6 +158,12 @@ interface DataModule {
     fun bindsBookmarkRepository(
         bookmarkRepository: DefaultBookmarkRepository
     ) : BookmarkRepository
+
+    @Singleton
+    @Binds
+    fun bindsUserRepository(
+        userRepository: DefaultUserRepository
+    ) : UserRepository
 }
 
 @Module

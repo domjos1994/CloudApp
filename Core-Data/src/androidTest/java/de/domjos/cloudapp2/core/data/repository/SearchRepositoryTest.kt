@@ -106,16 +106,16 @@ class SearchRepositoryTest {
         val event = CalendarEvent(from = Date(), to = Date(), title = "Test", groupId = groupId, authId = authId)
         val id = calendarEventDao.insertCalendarEvent(event)
 
-        var result = searchRepository.search("tes", cls = CalendarEvent::class)
+        var result = searchRepository.search("tes", cls = CalendarEvent::class, connected = true)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("title:tes;from:2026", cls = CalendarEvent::class)
+        result = searchRepository.search("title:tes;from:2026", cls = CalendarEvent::class, connected = true)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("title:tes,g;from:2026", cls = CalendarEvent::class)
+        result = searchRepository.search("title:tes,g;from:2026", cls = CalendarEvent::class, connected = true)
         assertEquals(0, result.size)
 
-        result = searchRepository.search("title:tes g;from:2026", cls = CalendarEvent::class)
+        result = searchRepository.search("title:tes g;from:2026", cls = CalendarEvent::class, connected = true)
         assertEquals(1, result.size)
 
         calendarEventDao.deleteCalendarEvent(event.copy(id = id))
@@ -130,22 +130,22 @@ class SearchRepositoryTest {
         contactDAO.insertAddress(Address(street = "Test-Street 12", locality = "Test-city", postalCode = "12345", contactId = id))
         contact.id = id
 
-        var result = searchRepository.search("doe", cls = Contact::class)
+        var result = searchRepository.search("doe", cls = Contact::class, connected = true)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("name:doe;birthDate:2026", cls = Contact::class)
+        result = searchRepository.search("name:doe;birthDate:2026", cls = Contact::class, connected = true)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("name:doe,hgg;birthDate:2026", cls = Contact::class)
+        result = searchRepository.search("name:doe,hgg;birthDate:2026", cls = Contact::class, connected = true)
         assertEquals(0, result.size)
 
-        result = searchRepository.search("name:doe hgg;birthDate:2026", cls = Contact::class)
+        result = searchRepository.search("name:doe hgg;birthDate:2026", cls = Contact::class, connected = true)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("name:doe hgg;number:1234;birthDate:2026", cls = Contact::class)
+        result = searchRepository.search("name:doe hgg;number:1234;birthDate:2026", cls = Contact::class, connected = true)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("name:doe hgg;address:1234;birthDate:2026", cls = Contact::class)
+        result = searchRepository.search("name:doe hgg;address:1234;birthDate:2026", cls = Contact::class, connected = true)
         assertEquals(1, result.size)
 
         contactDAO.deleteContact(contact.copy(id = id))
@@ -156,19 +156,19 @@ class SearchRepositoryTest {
         val note = Note(title = "Test-Title", content = "#Test-Title", category = "Test-Category", authId = authId)
         val id = noteDAO.insertNote(note)
 
-        var result = searchRepository.search("test", cls = Note::class)
+        var result = searchRepository.search("test", cls = Note::class, connected = true)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("title:test;content:title", cls = Note::class)
+        result = searchRepository.search("title:test;content:title", cls = Note::class, connected = true)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("title:test,hgg;content:title", cls = Note::class)
+        result = searchRepository.search("title:test,hgg;content:title", cls = Note::class, connected = true)
         assertEquals(0, result.size)
 
-        result = searchRepository.search("title:test hgg;content:title", cls = Note::class)
+        result = searchRepository.search("title:test hgg;content:title", cls = Note::class, connected = true)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("title:test hgg;category:category;content:title", cls = Note::class)
+        result = searchRepository.search("title:test hgg;category:category;content:title", cls = Note::class, connected = true)
         assertEquals(1, result.size)
 
         noteDAO.deleteNote(note.copy(id = id))
@@ -179,10 +179,10 @@ class SearchRepositoryTest {
         val notification = Notification(id = 1L, app = "contact", user = "test", datetime = "2026", subject = "test", message = "Test", notificationId = 1L, authId = authId)
         notificationDao.insertNotification(notification)
 
-        var result = searchRepository.search("test", cls = Notification::class)
+        var result = searchRepository.search("test", cls = Notification::class, connected = true)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("app:test", cls = Notification::class)
+        result = searchRepository.search("app:test", cls = Notification::class, connected = true)
         assertEquals(0, result.size)
 
 
@@ -205,16 +205,16 @@ class SearchRepositoryTest {
         folderGoogle.id = bookmarkDAO.insertBookmarkAndFolder(folderGoogle)
         folderYahoo.id = bookmarkDAO.insertBookmarkAndFolder(folderYahoo)
 
-        var result = searchRepository.search("search", cls = Bookmark::class)
+        var result = searchRepository.search("search", cls = Bookmark::class, connected = true)
         assertEquals(2, result.size)
 
-        result = searchRepository.search("folder:test;title:search", cls = Bookmark::class)
+        result = searchRepository.search("folder:test;title:search", cls = Bookmark::class, connected = true)
         assertEquals(2, result.size)
 
-        result = searchRepository.search("description:search", cls = Bookmark::class)
+        result = searchRepository.search("description:search", cls = Bookmark::class, connected = true)
         assertEquals(3, result.size)
 
-        result = searchRepository.search("folder:test;description:search", cls = Bookmark::class)
+        result = searchRepository.search("folder:test;description:search", cls = Bookmark::class, connected = true)
         assertEquals(2, result.size)
 
         bookmarkDAO.deleteBookmarkAndFolder(folderYahoo)
@@ -230,10 +230,10 @@ class SearchRepositoryTest {
         val item = ToDoItem(summary = "test", authId = authId, groupId = groupId)
         item.id = toDoItemDAO.insertToDoItem(item)
 
-        var result = searchRepository.search("test", cls = ToDoItem::class)
+        var result = searchRepository.search("test", cls = ToDoItem::class, connected = true)
         assertEquals(1, result.size)
 
-        result = searchRepository.search("summary:test", cls = ToDoItem::class)
+        result = searchRepository.search("summary:test", cls = ToDoItem::class, connected = true)
         assertEquals(1, result.size)
 
         toDoItemDAO.deleteAll()
