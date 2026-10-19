@@ -62,6 +62,8 @@ interface UserRepository {
     suspend fun sendWelcome(id: String): Boolean
 
     suspend fun insertOrUpdateUser(userDetails: UserDetails): Boolean
+
+    suspend fun delete(userDetails: UserDetails): Boolean
 }
 
 class DefaultUserRepository @Inject constructor(
@@ -200,6 +202,23 @@ class DefaultUserRepository @Inject constructor(
             }
         }
         return true
+    }
+
+    override suspend fun delete(userDetails: UserDetails): Boolean {
+        val auth = authenticationDAO.getSelectedItem() ?: return false
+        val ownDetails = this.getUser(auth.userName) ?: return false
+
+        // get informations for permissions
+        val isAdmin = ownDetails.groups.contains("admin")
+
+        if(isAdmin || this.filterGroups(userDetails, ownDetails).isNotEmpty()) {
+            this.userProvisioningRequest.deleteUser(userDetails.id)
+            return true
+        } else if(userDetails.id == ownDetails.id) {
+            this.userProvisioningRequest.deleteUser(userDetails.id)
+            return true
+        }
+        return false
     }
 
     private fun filterGroups(userDetails: UserDetails, ownDetails: UserDetails): List<String> {
