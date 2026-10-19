@@ -93,6 +93,11 @@ class DefaultUserRepository @Inject constructor(
         )
     }
 
+    /**
+     * Get a list of editable fields
+     *
+     * @return list of editable fields
+     */
     override suspend fun getFields(): List<String> {
         return this.userProvisioningRequest.getEditableFields().firstOrNull()
             ?: listOf()
