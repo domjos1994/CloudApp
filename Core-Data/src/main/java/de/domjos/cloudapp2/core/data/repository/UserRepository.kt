@@ -43,7 +43,14 @@ interface UserRepository {
      */
     suspend fun getUser(id: String): UserDetails?
 
+    /**
+     * Get a list of editable fields
+     *
+     * @return list of editable fields
+     */
     suspend fun getFields(): List<String>
+
+    suspend fun sendWelcome(id: String)
 }
 
 class DefaultUserRepository @Inject constructor(
@@ -92,15 +99,13 @@ class DefaultUserRepository @Inject constructor(
             locale = restUser.locale
         )
     }
-
-    /**
-     * Get a list of editable fields
-     *
-     * @return list of editable fields
-     */
     override suspend fun getFields(): List<String> {
         return this.userProvisioningRequest.getEditableFields().firstOrNull()
             ?: listOf()
+    }
+
+    override suspend fun sendWelcome(id: String) {
+        this.userProvisioningRequest.sendWelcome(id)
     }
 
 }
