@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.core.data.repository
 
+import de.domjos.cloudapp2.core.data.model.provisioning.UserDetails
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.requests.provisioning.UserProvisioningRequest
@@ -33,6 +34,8 @@ interface UserRepository {
      * @return List of usernames
      */
     suspend fun getUsers(search: String = ""): List<String>
+
+    suspend fun getUser(id: String): UserDetails?
 }
 
 class DefaultUserRepository @Inject constructor(
@@ -51,6 +54,35 @@ class DefaultUserRepository @Inject constructor(
 
     override suspend fun getUsers(search: String): List<String> {
         return this.userProvisioningRequest.getUsers(search).firstOrNull() ?: listOf()
+    }
+
+    override suspend fun getUser(id: String): UserDetails? {
+        val restUser = this.userProvisioningRequest.getUser(id).firstOrNull() ?: return null
+
+        return UserDetails(
+            id = restUser.id,
+            enabled = restUser.enabled,
+            email = restUser.email,
+            displayname = restUser.displayname,
+            manager = restUser.manager,
+            subadmin = restUser.subadmin,
+            backend = restUser.backend,
+            lastLogin = restUser.lastLogin,
+            storageLocation = restUser.storageLocation,
+            phone = restUser.phone,
+            address = restUser.address,
+            website = restUser.website,
+            twitter = restUser.twitter,
+            fediverse = restUser.fediverse,
+            organisation = restUser.organisation,
+            role = restUser.role,
+            headline = restUser.headline,
+            biography = restUser.biography,
+            profileEnabled = restUser.profileEnabled,
+            groups = restUser.groups,
+            language = restUser.language,
+            locale = restUser.locale
+        )
     }
 
 }
