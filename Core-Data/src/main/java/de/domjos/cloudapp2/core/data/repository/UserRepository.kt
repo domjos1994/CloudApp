@@ -13,9 +13,25 @@ import de.domjos.cloudapp2.core.ui.model.CAListItem
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
+/**
+ * Repository to administrate the users
+ * and execute user-provisioning
+ */
 interface UserRepository {
 
+    /**
+     * Change the current Account
+     * @param authentication the Account
+     */
     suspend fun changeAccount(authentication: Authentication)
+
+    /**
+     * Get a List of Users or search for users
+     *
+     * @param search optional search
+     *
+     * @return List of usernames
+     */
     suspend fun getUsers(search: String = ""): List<String>
 }
 
