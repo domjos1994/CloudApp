@@ -8,10 +8,12 @@ package de.domjos.cloudapp2.core.data.repository
 
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import de.domjos.cloudapp2.core.data.model.provisioning.UserDetails
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -65,5 +67,18 @@ class UserRepositoryTest  {
     fun testGetFields() = runTest(timeout = Duration.INFINITE) {
         val fields = userRepository.getFields()
         assertNotNull(fields)
+    }
+
+    @Test
+    fun testInsertUpdateDelete() = runTest(timeout = Duration.INFINITE) {
+        val userDetails = UserDetails("dojo", true, "developing@domjos.de")
+        var result = userRepository.insertOrUpdateUser(userDetails)
+        assertTrue(result)
+
+        result = userRepository.sendWelcome(userDetails.id)
+        assertTrue(result)
+
+        result = userRepository.delete(userDetails)
+        assertTrue(result)
     }
 }
