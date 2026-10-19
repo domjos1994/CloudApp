@@ -61,8 +61,22 @@ interface UserRepository {
      */
     suspend fun sendWelcome(id: String): Boolean
 
+    /**
+     * Insert Or Update a User
+     *
+     * @param userDetails the user-details
+     *
+     * @return state
+     */
     suspend fun insertOrUpdateUser(userDetails: UserDetails): Boolean
 
+    /**
+     * Delete a User
+     *
+     * @param userDetails the user-details
+     *
+     * @return state
+     */
     suspend fun delete(userDetails: UserDetails): Boolean
 }
 
