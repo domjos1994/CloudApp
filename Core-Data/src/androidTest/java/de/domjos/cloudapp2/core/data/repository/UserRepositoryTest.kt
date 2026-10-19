@@ -9,6 +9,7 @@ package de.domjos.cloudapp2.core.data.repository
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Rule
@@ -38,6 +39,13 @@ class UserRepositoryTest  {
         }
     }
 
+    @After
+    fun after() {
+        runTest {
+            AuthenticationRepositoryTest.deleteAuthentication(authenticationRepository)
+        }
+    }
+
     @Test
     fun testGetUsers() = runTest(timeout = Duration.INFINITE) {
         val users = userRepository.getUsers()
@@ -48,5 +56,11 @@ class UserRepositoryTest  {
 
         val details = userRepository.getUser(user!!)
         assertNotNull(details)
+    }
+
+    @Test
+    fun testGetFields() = runTest(timeout = Duration.INFINITE) {
+        val fields = userRepository.getFields()
+        assertNotNull(fields)
     }
 }
