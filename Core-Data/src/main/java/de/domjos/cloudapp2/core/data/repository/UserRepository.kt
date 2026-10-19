@@ -9,6 +9,8 @@ package de.domjos.cloudapp2.core.data.repository
 import de.domjos.cloudapp2.core.data.model.provisioning.UserDetails
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
+import de.domjos.cloudapp2.core.rest.model.provisioning.PostUser
+import de.domjos.cloudapp2.core.rest.model.provisioning.PutUser
 import de.domjos.cloudapp2.core.rest.requests.provisioning.UserProvisioningRequest
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
@@ -58,6 +60,8 @@ interface UserRepository {
      * @return true if sent, false if no email or other problem
      */
     suspend fun sendWelcome(id: String): Boolean
+
+    suspend fun insertOrUpdateUser(userDetails: UserDetails): Boolean
 }
 
 class DefaultUserRepository @Inject constructor(
@@ -125,4 +129,82 @@ class DefaultUserRepository @Inject constructor(
         }
     }
 
+    override suspend fun insertOrUpdateUser(userDetails: UserDetails): Boolean {
+        val auth = authenticationDAO.getSelectedItem() ?: return false
+        val ownDetails = this.getUser(auth.userName) ?: return false
+
+        // get informations for permissions
+        val isAdmin = ownDetails.groups.contains("admin")
+        val subAdminGroups = ownDetails.subadmin.toList()
+        val fields = this.getFields()
+
+        val isNew = this.getUsers(userDetails.id).isEmpty()
+
+        if(!isAdmin && subAdminGroups.isEmpty() && isNew) {
+            return false
+        }
+
+        val groups = if(isAdmin) userDetails.groups else this.filterGroups(userDetails, ownDetails).toTypedArray()
+
+        if(isNew && (isAdmin || groups.isNotEmpty())) {
+            val user = PostUser(
+                userid = userDetails.id,
+                password = userDetails.password,
+                email = userDetails.email,
+                displayName = if(isAdmin || fields.contains("displayname")) userDetails.displayname else "",
+                quota = if(isAdmin || fields.contains("quota")) userDetails.quota else 0,
+                language = if(isAdmin || fields.contains("language")) userDetails.language else "",
+                groups = groups,
+                subadmin = if(isAdmin) userDetails.subadmin else arrayOf()
+            )
+            this.userProvisioningRequest.addUser(user)
+        }
+
+        if(isAdmin || groups.isNotEmpty()) {
+            val oldData = this.getUser(userDetails.id)
+
+            val user = PutUser(
+                password = userDetails.password,
+                email = userDetails.email,
+                displayName = if (isAdmin || fields.contains("displayname")) userDetails.displayname else "",
+                quota = if (isAdmin || fields.contains("quota")) userDetails.quota else 0,
+                phone = if(isAdmin || fields.contains("phone")) userDetails.phone else "",
+                address = if(isAdmin || fields.contains("address")) userDetails.address else "",
+                website = if(isAdmin || fields.contains("website")) userDetails.website else "",
+                twitter = if(isAdmin || fields.contains("address")) userDetails.twitter else ""
+            )
+            this.userProvisioningRequest.updateUser(userDetails.id, user)
+
+            if(oldData != null) {
+                if(userDetails.enabled && !oldData.enabled) {
+                    this.userProvisioningRequest.enableUser(userDetails.id)
+                }
+                if(!userDetails.enabled && oldData.enabled) {
+                    this.userProvisioningRequest.disableUser(userDetails.id)
+                }
+
+                if(isAdmin && !isNew) {
+                    var newGroups = userDetails.groups.filter { group -> !oldData.groups.contains(group) }
+                    var oldGroups = oldData.groups.filter { group -> !userDetails.groups.contains(group) }
+
+                    oldGroups.forEach { this.userProvisioningRequest.removeUserFromGroup(userDetails.id, it) }
+                    newGroups.forEach { this.userProvisioningRequest.addUserToGroup(userDetails.id, it) }
+
+
+                    newGroups = userDetails.subadmin.filter { group -> !oldData.subadmin.contains(group) }
+                    oldGroups = oldData.subadmin.filter { group -> !userDetails.subadmin.contains(group) }
+
+                    oldGroups.forEach { this.userProvisioningRequest.demoteUserToSubadmin(userDetails.id, it) }
+                    newGroups.forEach { this.userProvisioningRequest.promoteUserToSubadmin(userDetails.id, it) }
+                }
+            }
+        }
+        return true
+    }
+
+    private fun filterGroups(userDetails: UserDetails, ownDetails: UserDetails): List<String> {
+        return userDetails.groups.filter { group ->
+            ownDetails.subadmin.contains(group)
+        }
+    }
 }

@@ -27,7 +27,9 @@ data class UserDetails(
     val profileEnabled: Int = 1,
     val groups: Array<String> = arrayOf(),
     val language: String = "",
-    val locale: String = ""
+    val locale: String = "",
+    val password: String = "",
+    val quota: Int = 0
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
