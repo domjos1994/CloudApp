@@ -10,7 +10,6 @@ import de.domjos.cloudapp2.core.data.model.provisioning.UserDetails
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.requests.provisioning.UserProvisioningRequest
-import de.domjos.cloudapp2.core.ui.model.CAListItem
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
@@ -35,6 +34,13 @@ interface UserRepository {
      */
     suspend fun getUsers(search: String = ""): List<String>
 
+    /**
+     * Get User-Detailf from username
+     *
+     * @param id username
+     *
+     * @return Details of User or null
+     */
     suspend fun getUser(id: String): UserDetails?
 }
 
