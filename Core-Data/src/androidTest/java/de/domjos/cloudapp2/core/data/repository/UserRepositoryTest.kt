@@ -42,5 +42,11 @@ class UserRepositoryTest  {
     fun testGetUsers() = runTest(timeout = Duration.INFINITE) {
         val users = userRepository.getUsers()
         assertNotNull(users)
+
+        val user = users.firstOrNull()
+        assertNotNull(user)
+
+        val details = userRepository.getUser(user!!)
+        assertNotNull(details)
     }
 }
