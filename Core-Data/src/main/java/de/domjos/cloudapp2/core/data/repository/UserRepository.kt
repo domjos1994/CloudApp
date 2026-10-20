@@ -79,8 +79,19 @@ interface UserRepository {
      */
     suspend fun delete(userDetails: UserDetails): Boolean
 
+    /**
+     * Checks if the current user is admin
+     *
+     * @return is admin
+     */
     suspend fun isAdmin(): Boolean
 
+    /**
+     * Checks the groups in which the user
+     * is subadmin
+     *
+     * @return list of subadmingroups
+     */
     suspend fun getSubAdminGroups(): List<String>
 }
 
