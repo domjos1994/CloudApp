@@ -108,6 +108,7 @@ class MainActivity : ComponentActivity() {
             val themeMobile by viewModel.themeMobile.collectAsStateWithLifecycle()
             val authentication by viewModel.authentication.collectAsStateWithLifecycle()
             val isEmulator by viewModel.isEmulator.collectAsStateWithLifecycle()
+            val canShowAdministration by viewModel.canShowAdministration.collectAsStateWithLifecycle()
 
             ConnectivityViewModel.Init(viewModel)
 
@@ -419,6 +420,7 @@ class MainActivity : ComponentActivity() {
                                             icon = icon,
                                             auth = authTitle,
                                             expanded = menuExpanded,
+                                            canShowAdministration = canShowAdministration
                                         ) {
                                             menuExpanded = false
                                         }

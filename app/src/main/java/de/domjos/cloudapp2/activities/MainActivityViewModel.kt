@@ -17,7 +17,6 @@ import de.domjos.cloudapp2.core.data.repository.CalendarRepository
 import de.domjos.cloudapp2.core.data.repository.ContactRepository
 import de.domjos.cloudapp2.core.data.repository.RoomRepository
 import de.domjos.cloudapp2.core.data.repository.ToDoRepository
-import de.domjos.cloudapp2.core.data.repository.UserRepository
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.sync.repositories.LocalAccountRepository
@@ -46,8 +45,7 @@ class MainActivityViewModel @Inject constructor(
     private val roomRepository: RoomRepository,
     private val settings: Settings,
     private val workManagerRepository: WorkManagerRepository,
-    private val localAccountRepository: LocalAccountRepository,
-    private val userRepository: UserRepository
+    private val localAccountRepository: LocalAccountRepository
 ) : ConnectivityViewModel() {
     val visibilities: StateFlow<Map<String, Boolean>>
         field = MutableStateFlow<Map<String, Boolean>>(mapOf())
@@ -186,8 +184,7 @@ class MainActivityViewModel @Inject constructor(
                     settings.getSetting(Settings.featureChats, true) && hasApp("spreed", isConnected)
                 visibilities.value = screenVisibilities
 
-                canShowAdministration.value = isConnected &&
-                        (userRepository.isAdmin() || userRepository.getSubAdminGroups().isNotEmpty())
+                canShowAdministration.value = isConnected
             } catch (ex: Exception) {
                 super.printException(ex, authentication)
             }
@@ -206,7 +203,6 @@ class MainActivityViewModel @Inject constructor(
                     bookmarkRepository.changeAccount(auth)
                     toDoRepository.changeAccount(auth)
                     roomRepository.changeAccount(auth)
-                    userRepository.changeAccount(auth)
                 }
             } catch (ex: Exception) {
                 super.printException(ex, authentication)

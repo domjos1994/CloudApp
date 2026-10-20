@@ -35,6 +35,7 @@ import de.domjos.cloudapp2.core.db.model.Authentication
 @Composable
 fun CloudAppMenu(
     navHostController: NavHostController,
+    canShowAdministration: Boolean,
     updateTheme: (Authentication?) -> Unit,
     updateNavBar: () -> Unit,
     colorForeground: Color,
@@ -111,6 +112,17 @@ fun CloudAppMenu(
             },
             modifier = Modifier.padding(3.dp)
         )
+        if(canShowAdministration) {
+            DropdownMenuItem(
+                text = { screenText(Screen.AdministrationScreen) },
+                leadingIcon = { screenIcon(Screen.AuthenticationScreen) },
+                onClick = {
+                    toScreen(Screen.AdministrationScreen)
+                    onDismissRequest()
+                },
+                modifier = Modifier.padding(3.dp)
+            )
+        }
         HorizontalDivider(thickness = 1.dp, color = colorForeground)
         DropdownMenuItem(
             text = {screenText(Screen.GroupScreen)},
