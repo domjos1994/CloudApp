@@ -57,7 +57,10 @@ class GroupRepositoryTest  {
         val group = groups.firstOrNull()
         assertNotNull(group)
 
-        val details = groupRepository.getGroups(group!!)
-        assertNotNull(details)
+        val subAdmins = groupRepository.getMembers(group!!, true)
+        assertNotNull(subAdmins)
+
+        val members = groupRepository.getMembers(group, false)
+        assertNotNull(members)
     }
 }
