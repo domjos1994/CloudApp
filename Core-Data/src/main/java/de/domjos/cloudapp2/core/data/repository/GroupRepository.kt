@@ -27,6 +27,8 @@ interface GroupRepository {
      * @return List of Groups
      */
     suspend fun getGroups(search: String = ""): List<String>
+
+    suspend fun getMembers(group: String, subadmin: Boolean = false): List<String>
 }
 
 class DefaultGroupRepository @Inject constructor(
@@ -49,6 +51,16 @@ class DefaultGroupRepository @Inject constructor(
     override suspend fun getGroups(search: String): List<String> {
         return this.groupProvisioningRequest.getGroups(search)
             .firstOrNull() ?: emptyList()
+    }
+
+    override suspend fun getMembers(group: String, subadmin: Boolean): List<String> {
+        if(subadmin) {
+            return this.groupProvisioningRequest.getSubadmins(group)
+                .firstOrNull() ?: emptyList()
+        } else {
+            return this.groupProvisioningRequest.getMembers(group)
+                .firstOrNull() ?: emptyList()
+        }
     }
 
 
