@@ -38,8 +38,20 @@ interface GroupRepository {
      */
     suspend fun getMembers(group: String, subadmin: Boolean = false): List<String>
 
+    /**
+     * Insert a group
+     * or update the displayname
+     *
+     * @param group ID of group
+     * @param displayName DisplayName of Group
+     */
     suspend fun insertOrUpdate(group: String, displayName: String = "")
 
+    /**
+     * Delete group by id
+     *
+     * @param group ID of group
+     */
     suspend fun delete(group: String)
 }
 
