@@ -11,7 +11,7 @@ data class UserDetails(
     val email: String = "",
     val displayname: String = "",
     val manager: String = "",
-    val subadmin: Array<String> = arrayOf(),
+    var subadmin: Array<String> = arrayOf(),
     val backend: String = "",
     val lastLogin: Long = 0L,
     val storageLocation: String = "",

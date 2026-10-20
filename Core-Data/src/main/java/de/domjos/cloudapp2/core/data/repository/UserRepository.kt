@@ -78,19 +78,26 @@ interface UserRepository {
      * @return state
      */
     suspend fun delete(userDetails: UserDetails): Boolean
+
+    suspend fun isAdmin(): Boolean
+
+    suspend fun getSubAdminGroups(): List<String>
 }
 
 class DefaultUserRepository @Inject constructor(
-    private val authenticationDAO: AuthenticationDAO
+    authenticationDAO: AuthenticationDAO
 ) : UserRepository {
     private var userProvisioningRequest: UserProvisioningRequest
+    private var authentication: Authentication?
 
     init {
-        val account = this.authenticationDAO.getSelectedItem()
+        val account = authenticationDAO.getSelectedItem()
+        this.authentication = account
         this.userProvisioningRequest = UserProvisioningRequest(account)
     }
 
     override suspend fun changeAccount(authentication: Authentication) {
+        this.authentication = authentication
         userProvisioningRequest = UserProvisioningRequest(authentication)
     }
 
@@ -146,19 +153,20 @@ class DefaultUserRepository @Inject constructor(
     }
 
     override suspend fun insertOrUpdateUser(userDetails: UserDetails): Boolean {
-        val auth = authenticationDAO.getSelectedItem() ?: return false
+        val auth = this.authentication ?: return false
         val ownDetails = this.getUser(auth.userName) ?: return false
 
         // get informations for permissions
-        val isAdmin = ownDetails.groups.contains("admin")
-        val subAdminGroups = ownDetails.subadmin.toList()
+        val isAdmin = this.isAdmin()
+        val subAdminGroups = this.getSubAdminGroups()
         val fields = this.getFields()
 
-        val isNew = this.getUsers(userDetails.id).isEmpty()
-
-        if(!isAdmin && subAdminGroups.isEmpty() && isNew) {
+        // is just a user
+        if(!isAdmin && subAdminGroups.isEmpty()) {
             return false
         }
+
+        val isNew = this.getUsers(userDetails.id).isEmpty()
 
         val groups = if(isAdmin) userDetails.groups else this.filterGroups(userDetails, ownDetails).toTypedArray()
 
@@ -219,7 +227,7 @@ class DefaultUserRepository @Inject constructor(
     }
 
     override suspend fun delete(userDetails: UserDetails): Boolean {
-        val auth = authenticationDAO.getSelectedItem() ?: return false
+        val auth = this.authentication ?: return false
         val ownDetails = this.getUser(auth.userName) ?: return false
 
         // get informations for permissions
@@ -233,6 +241,22 @@ class DefaultUserRepository @Inject constructor(
             return true
         }
         return false
+    }
+
+    override suspend fun isAdmin(): Boolean {
+        val auth = this.authentication ?: return false
+        val ownDetails = this.getUser(auth.userName) ?: return false
+
+        // get informations for permissions
+        return ownDetails.groups.contains("admin")
+    }
+
+    override suspend fun getSubAdminGroups(): List<String> {
+        val auth = this.authentication ?: return emptyList()
+        val ownDetails = this.getUser(auth.userName) ?: return emptyList()
+
+        // get informations for permissions
+        return ownDetails.subadmin.toList()
     }
 
     private fun filterGroups(userDetails: UserDetails, ownDetails: UserDetails): List<String> {
