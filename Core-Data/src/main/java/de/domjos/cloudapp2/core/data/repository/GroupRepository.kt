@@ -37,6 +37,10 @@ interface GroupRepository {
      * @return List of users
      */
     suspend fun getMembers(group: String, subadmin: Boolean = false): List<String>
+
+    suspend fun insertOrUpdate(group: String, displayName: String = "")
+
+    suspend fun delete(group: String)
 }
 
 class DefaultGroupRepository @Inject constructor(
@@ -69,6 +73,21 @@ class DefaultGroupRepository @Inject constructor(
             this.groupProvisioningRequest.getMembers(group)
                 .firstOrNull() ?: emptyList()
         }
+    }
+
+    override suspend fun insertOrUpdate(group: String, displayName: String) {
+        val groups = this.getGroups(group)
+        if(groups.isEmpty()) {
+            this.groupProvisioningRequest.createGroup(group)
+        }
+
+        if(displayName.isNotBlank()) {
+            this.groupProvisioningRequest.updateGroup(group, displayName)
+        }
+    }
+
+    override suspend fun delete(group: String) {
+        this.groupProvisioningRequest.deleteGroup(group)
     }
 
 
