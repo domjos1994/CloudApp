@@ -10,11 +10,14 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import de.domjos.cloudapp2.core.data.test.BuildConfig
 import de.domjos.cloudapp2.core.db.model.Authentication
+import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.util.UUID
 import javax.inject.Inject
 import kotlin.time.Duration
 
@@ -49,7 +52,7 @@ class GroupRepositoryTest  {
     }
 
     @Test
-    fun testGetUsers() = runTest(timeout = Duration.INFINITE) {
+    fun testGetGroups() = runTest(timeout = Duration.INFINITE) {
 
         val groups = groupRepository.getGroups()
         assertNotNull(groups)
@@ -62,5 +65,23 @@ class GroupRepositoryTest  {
 
         val members = groupRepository.getMembers(group, false)
         assertNotNull(members)
+    }
+
+    @Test
+    fun testInsertUpdateDeleteGroup() = runTest(timeout = Duration.INFINITE) {
+        val group = UUID.randomUUID().toString()
+
+        val groups = groupRepository.getGroups()
+        assertNotNull(groups)
+
+        groupRepository.insertOrUpdate(group, group)
+
+        var newGroups = groupRepository.getGroups()
+        assertNotEquals(groups.size, newGroups.size)
+
+        groupRepository.delete(group)
+
+        newGroups = groupRepository.getGroups()
+        assertEquals(groups.size, newGroups.size)
     }
 }
