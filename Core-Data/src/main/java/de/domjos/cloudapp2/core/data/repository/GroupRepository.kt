@@ -19,6 +19,13 @@ interface GroupRepository {
      */
     suspend fun changeAccount(authentication: Authentication)
 
+    /**
+     * Get a List of Groups
+     *
+     * @param search optional Search
+     *
+     * @return List of Groups
+     */
     suspend fun getGroups(search: String = ""): List<String>
 }
 
