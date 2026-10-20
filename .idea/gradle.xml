@@ -25,6 +25,7 @@
             <option value="$PROJECT_DIR$/Core-Dav" />
             <option value="$PROJECT_DIR$/Core-REST" />
             <option value="$PROJECT_DIR$/Core-UI" />
+            <option value="$PROJECT_DIR$/Feature-Administration" />
             <option value="$PROJECT_DIR$/Feature-Bookmark" />
             <option value="$PROJECT_DIR$/Feature-Calendar" />
             <option value="$PROJECT_DIR$/Feature-Chat" />
