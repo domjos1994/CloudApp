@@ -35,7 +35,7 @@
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="UserRepositoryTest">
+      <SelectionState runConfigName="GroupRepositoryTest">
         <option name="selectionMode" value="DROPDOWN" />
         <DropdownSelection timestamp="2026-10-09T11:16:09.764841900Z">
           <Target type="DEFAULT_BOOT">
