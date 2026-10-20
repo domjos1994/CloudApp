@@ -51,6 +51,30 @@
     <string name="administration_show_user">Show User</string>
     <string name="administration_users">Users</string>
     <string name="administration_groups">Groups</string>
+    <string name="administration_username">User-Name</string>
+    <string name="administration_displayname">Name</string>
+    <string name="administration_email">Email-Address</string>
+    <string name="administration_phone">Phone</string>
+    <string name="administration_address">Address</string>
+    <string name="administration_website">Website</string>
+    <string name="administration_twitter">X (Twitter)</string>
+    <string name="administration_fediverse">Fediverse</string>
+    <string name="administration_organisation">Organisation</string>
+    <string name="administration_role">Role</string>
+    <string name="administration_lastLogin">Last Login</string>
+    <string name="administration_storageLocation">Storage-Location</string>
+    <string name="administration_quota">Quota</string>
+    <string name="administration_send_welcome">Send Welcome again!</string>
+    <string name="administration_saved_user">User saved successfully!</string>
+    <string name="administration_welcome_succes">Send welcome successfully!</string>
+
+    <string name="administration_manager">Manager</string>
+    <string name="administration_backend">Backend</string>
+    <string name="administration_headline">Headline</string>
+    <string name="administration_biography">Biography</string>
+    <string name="administration_profileEnabled">Profile-Enabled</string>
+    <string name="administration_language">Language</string>
+    <string name="administration_subAdmin">Subadmin in</string>
 
     <string name="notification_app" translatable="false">App</string>
     <string name="notification_server" translatable="false">Server</string>

@@ -47,7 +47,10 @@ fun UserList(
     if(showDialog) {
         UserDialog(
             userDetails = selectedItem,
-            onDismiss = { showDialog = it},
+            onDismiss = {
+                showDialog = it
+                viewModel.init()
+            },
             colorForeground = colorForeground,
             colorBackground = colorBackground
         )
@@ -58,6 +61,9 @@ fun UserList(
         detailsPane = {
             UserListDetails(
                 details = details,
+                sendWelcome = {
+                    viewModel.sendWelcome(it)
+                },
                 colorForeground = colorForeground,
                 colorBackground = colorBackground
             )
@@ -87,8 +93,10 @@ fun UserList(
                 name = stringResource(R.string.auth_title_edit),
                 icon = Icons.Default.Edit,
                 action = {
-                    selectedItem = details
-                    showDialog = true
+                    viewModel.loadDetails(it.id) { result ->
+                        selectedItem = result
+                        showDialog = true
+                    }
                     true
                 }
             ),
@@ -96,10 +104,10 @@ fun UserList(
                 name = stringResource(R.string.sys_list_delete),
                 icon = Icons.Default.Delete,
                 action = {
-                    if(details != null) {
-                        viewModel.delete(details!!)
+                    viewModel.loadDetails(it.id) { result ->
+                        viewModel.delete(result)
                     }
-                    details != null
+                    true
                 }
             )
         ),

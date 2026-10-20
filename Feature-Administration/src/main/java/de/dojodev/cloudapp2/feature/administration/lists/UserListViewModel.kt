@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.domjos.cloudapp2.core.data.model.provisioning.UserDetails
 import de.domjos.cloudapp2.core.data.repository.UserRepository
+import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.core.ui.model.CAListItem
 import kotlinx.coroutines.Dispatchers
@@ -69,9 +70,19 @@ class UserListViewModel @Inject constructor(
         }
     }
 
-    fun loadDetails(id: String) {
+    fun loadDetails(id: String, onFinish: (UserDetails) -> Unit = {}) {
         viewModelScope.launch(Dispatchers.IO) {
             details.value = userRepository.getUser(id)
+            if(details.value != null) {
+                onFinish(details.value!!)
+            }
+        }
+    }
+
+    fun sendWelcome(details: UserDetails) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.sendWelcome(details.id)
+            super.printMessage(R.string.administration_send_welcome, details)
         }
     }
 

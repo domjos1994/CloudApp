@@ -6,30 +6,30 @@
 package de.domjos.cloudapp2.core.data.model.provisioning
 
 data class UserDetails(
-    val id: String = "",
-    val enabled: Boolean = false,
-    val email: String = "",
-    val displayname: String = "",
+    var id: String = "",
+    var enabled: Boolean = false,
+    var email: String = "",
+    var displayname: String = "",
     val manager: String = "",
     var subadmin: Array<String> = arrayOf(),
     val backend: String = "",
     val lastLogin: Long = 0L,
     val storageLocation: String = "",
-    val phone: String = "",
-    val address: String = "",
-    val website: String = "",
-    val twitter: String = "",
+    var phone: String = "",
+    var address: String = "",
+    var website: String = "",
+    var twitter: String = "",
     val fediverse: String = "",
     val organisation: String = "",
     val role: String = "",
     val headline: String = "",
     val biography: String = "",
     val profileEnabled: Int = 1,
-    val groups: Array<String> = arrayOf(),
-    val language: String = "",
+    var groups: Array<String> = arrayOf(),
+    var language: String = "",
     val locale: String = "",
-    val password: String = "",
-    val quota: Int = 0
+    var password: String = "",
+    var quota: Int = 0
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

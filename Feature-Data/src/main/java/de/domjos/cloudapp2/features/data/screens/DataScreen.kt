@@ -82,6 +82,7 @@ import de.domjos.cloudapp2.core.ui.model.CAActionItem
 import de.domjos.cloudapp2.core.ui.components.CAFilterElement
 import de.domjos.cloudapp2.core.ui.model.CAListItem
 import de.domjos.cloudapp2.core.ui.components.CAListView
+import de.domjos.cloudapp2.core.ui.extensions.bytesToHumanReadableSize
 import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 
@@ -543,12 +544,7 @@ fun pathToHumanReadableText(path: String): String {
         .replace("%c3%bc", "ü")
 }
 
-fun bytesToHumanReadableSize(bytes: Double) = when {
-    bytes >= 1 shl 30 -> "%.1f GB".format(bytes / (1 shl 30))
-    bytes >= 1 shl 20 -> "%.1f MB".format(bytes / (1 shl 20))
-    bytes >= 1 shl 10 -> "%.0f kB".format(bytes / (1 shl 10))
-    else -> "$bytes bytes"
-}
+
 
 @Composable
 fun dataItem(
@@ -650,7 +646,7 @@ fun dataItem(
 
     val key = stringResource(R.string.data_item_descr)
     val sdf = SimpleDateFormat(stringResource(R.string.sys_format), LocalLocale.current.platformLocale)
-    val size = bytesToHumanReadableSize(item.size.toDouble())
+    val size = item.size.bytesToHumanReadableSize()
     val dt = if(item.lastModified!=null) sdf.format(item.lastModified!!) else ""
     val description = if(item.name != "..") String.format(key, size, dt) else ""
 
