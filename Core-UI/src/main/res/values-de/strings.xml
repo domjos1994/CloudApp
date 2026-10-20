@@ -46,6 +46,8 @@
 
     <string name="administration">Administration</string>
     <string name="administration_show_user">Benutzer anzeigen</string>
+    <string name="administration_users">Benutzer</string>
+    <string name="administration_groups">Gruppen</string>
 
     <string name="notification_whole">Gesamt</string>
     <string name="notification_chat">Zum Chat</string>

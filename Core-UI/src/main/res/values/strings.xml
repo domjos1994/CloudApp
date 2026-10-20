@@ -49,6 +49,8 @@
 
     <string name="administration">Administration</string>
     <string name="administration_show_user">Show User</string>
+    <string name="administration_users">Users</string>
+    <string name="administration_groups">Groups</string>
 
     <string name="notification_app" translatable="false">App</string>
     <string name="notification_server" translatable="false">Server</string>
