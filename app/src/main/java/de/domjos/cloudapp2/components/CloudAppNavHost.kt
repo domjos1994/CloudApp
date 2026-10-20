@@ -320,6 +320,9 @@ fun CloudAppNavHost(
                 colorForeground = colorForeground,
                 onSelectedChange = { auth ->
                     updateTheme(auth)
+                },
+                toAdministration = { id ->
+                    navHostController.navigate("${Screen.AdministrationScreen.id}?type=user&id=$id")
                 }
             )
             headerChange(Screen.AuthenticationScreen.title)
@@ -373,7 +376,7 @@ fun CloudAppNavHost(
             arguments = listOf(
                 navArgument("type") {
                     type = NavType.StringType
-                    defaultValue = null
+                    defaultValue = ""
                 },
                 navArgument("id") {
                     type = NavType.StringType
@@ -381,7 +384,7 @@ fun CloudAppNavHost(
                 }
             )
         ) { stack ->
-            val type = stack.arguments?.getString("type")
+            val type = stack.arguments?.getString("type") ?: ""
             val id = stack.arguments?.getString("id") ?: ""
 
             AdministrationScreen(
@@ -390,6 +393,10 @@ fun CloudAppNavHost(
                 type = type,
                 id = id
             )
+            headerChange(Screen.AdministrationScreen.title)
+            breadCrumbChange("")
+            refreshVisibleChange(false)
+            searchAllow(null, null)
         }
 
         composable(Screen.PermissionScreen.id) {

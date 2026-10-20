@@ -13,8 +13,9 @@ import androidx.compose.ui.graphics.Color
 fun AdministrationScreen(
     colorBackground: Color,
     colorForeground: Color,
-    type: String? = null,
+    type: String = "",
     id: String = ""
 ) {
 
+    print(id)
 }

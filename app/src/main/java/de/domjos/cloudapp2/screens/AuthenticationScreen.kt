@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
@@ -79,7 +80,8 @@ fun AuthenticationScreen(
     viewModel: AuthenticationViewModel = hiltViewModel(),
     colorBackground: Color,
     colorForeground: Color,
-    onSelectedChange: (Authentication) -> Unit
+    onSelectedChange: (Authentication) -> Unit,
+    toAdministration: (id: String) -> Unit
 ) {
 
 
@@ -151,7 +153,8 @@ fun AuthenticationScreen(
             },
             onDeleteFiles = { authentication ->
                 viewModel.deleteLocalData(authentication)
-            }
+            },
+            toAdministration = toAdministration
         )
     }
 }
@@ -166,7 +169,8 @@ fun AuthenticationScreen(
     authentications: List<Authentication>,
     colorBackground: Color,
     colorForeground: Color,
-    checkConnection: (Authentication, (Boolean) -> Unit) -> Unit
+    checkConnection: (Authentication, (Boolean) -> Unit) -> Unit,
+    toAdministration: (id: String) -> Unit
 ) {
 
     val connection by connectivityState()
@@ -206,7 +210,8 @@ fun AuthenticationScreen(
                 colorForeground = colorForeground,
                 checkConnection = checkConnection,
                 onDeleteFiles = onDeleteFiles,
-                onDelete = onDelete
+                onDelete = onDelete,
+                toAdministration = toAdministration
             )
         }
         if(isConnected) {
@@ -243,7 +248,9 @@ fun AuthenticationList(
     onDeleteFiles: (Authentication) -> Unit,
     colorBackground: Color,
     colorForeground: Color,
-    checkConnection: (Authentication, (Boolean) -> Unit) -> Unit) {
+    checkConnection: (Authentication, (Boolean) -> Unit) -> Unit,
+    toAdministration: (id: String) -> Unit
+) {
 
     if(isConnected) {
         if(authentications.isEmpty()) {
@@ -260,7 +267,8 @@ fun AuthenticationList(
                     colorForeground = colorForeground,
                     checkConnection = checkConnection,
                     onDelete = onDelete,
-                    onDeleteFiles = onDeleteFiles
+                    onDeleteFiles = onDeleteFiles,
+                    toAdministration = toAdministration
                 )
             }
         }
@@ -281,7 +289,8 @@ fun AuthenticationItem(
     edit: (Authentication) -> Unit,
     onDelete: (Authentication) -> Unit,
     onDeleteFiles: (Authentication) -> Unit,
-    checkConnection: (Authentication, (Boolean) -> Unit) -> Unit
+    checkConnection: (Authentication, (Boolean) -> Unit) -> Unit,
+    toAdministration: (id: String) -> Unit
 ) {
     var canConnect by remember { mutableStateOf(authentication.canConnect) }
     var showBottomSheet by remember { mutableStateOf(false) }
@@ -478,6 +487,22 @@ fun AuthenticationItem(
                     HorizontalDivider(thickness = 1.dp, color = colorBackground)
                     DropdownMenuItem(
                         text = {
+                            Text(stringResource(R.string.administration_show_user), color = colorBackground)
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.AccountBox,
+                                contentDescription = stringResource(R.string.administration_show_user),
+                                tint = colorBackground
+                            )
+                        },
+                        onClick = {
+                            toAdministration(authentication.userName)
+                        }
+                    )
+                    HorizontalDivider(thickness = 1.dp, color = colorBackground)
+                    DropdownMenuItem(
+                        text = {
                             Text(stringResource(R.string.sys_list_show), color = colorBackground)
                         },
                         leadingIcon = {
@@ -634,7 +659,8 @@ private fun AuthenticationItemPreview() {
             select = {_,_->},
             onDelete = {},
             onDeleteFiles = {},
-            checkConnection = {_,_->}
+            checkConnection = {_,_->},
+            toAdministration = {}
         )
     }
 }
@@ -653,7 +679,8 @@ private fun AuthenticationItemSelectedPreview() {
             select = {_,_->},
             onDelete = {},
             onDeleteFiles = {},
-            checkConnection = {_,_->}
+            checkConnection = {_,_->},
+            toAdministration = {}
         )
     }
 }
@@ -671,6 +698,7 @@ private fun AuthenticationScreenPreview() {
             colorBackground = Color.Green,
             onDelete = {},
             onDeleteFiles = {},
+            toAdministration = {},
         )
     }
 }

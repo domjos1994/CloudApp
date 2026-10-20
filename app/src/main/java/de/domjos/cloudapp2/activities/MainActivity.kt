@@ -420,10 +420,9 @@ class MainActivity : ComponentActivity() {
                                             icon = icon,
                                             auth = authTitle,
                                             expanded = menuExpanded,
-                                            canShowAdministration = canShowAdministration
-                                        ) {
-                                            menuExpanded = false
-                                        }
+                                            canShowAdministration = canShowAdministration,
+                                            onDismissRequest = { menuExpanded = false }
+                                        )
                                     }
                                 )
                                 HorizontalDivider(color = colorForeground)
