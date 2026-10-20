@@ -28,6 +28,14 @@ interface GroupRepository {
      */
     suspend fun getGroups(search: String = ""): List<String>
 
+    /**
+     * Get Members or Subadmins of a Group
+     *
+     * @param group ID of group
+     * @param subadmin members or subadmins
+     *
+     * @return List of users
+     */
     suspend fun getMembers(group: String, subadmin: Boolean = false): List<String>
 }
 
@@ -54,11 +62,11 @@ class DefaultGroupRepository @Inject constructor(
     }
 
     override suspend fun getMembers(group: String, subadmin: Boolean): List<String> {
-        if(subadmin) {
-            return this.groupProvisioningRequest.getSubadmins(group)
+        return if(subadmin) {
+            this.groupProvisioningRequest.getSubadmins(group)
                 .firstOrNull() ?: emptyList()
         } else {
-            return this.groupProvisioningRequest.getMembers(group)
+            this.groupProvisioningRequest.getMembers(group)
                 .firstOrNull() ?: emptyList()
         }
     }
