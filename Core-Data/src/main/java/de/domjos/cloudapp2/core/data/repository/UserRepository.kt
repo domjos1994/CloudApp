@@ -87,6 +87,13 @@ interface UserRepository {
     suspend fun isAdmin(): Boolean
 
     /**
+     * Get the current user-name
+     *
+     * @return user-name
+     */
+    suspend fun getCurrentUser(): String
+
+    /**
      * Checks the groups in which the user
      * is subadmin
      *
@@ -238,8 +245,8 @@ class DefaultUserRepository @Inject constructor(
     }
 
     override suspend fun delete(userDetails: UserDetails): Boolean {
-        val auth = this.authentication ?: return false
-        val ownDetails = this.getUser(auth.userName) ?: return false
+        val ownDetails = this.getUser(this.getCurrentUser())
+            ?: return false
 
         // get informations for permissions
         val isAdmin = ownDetails.groups.contains("admin")
@@ -255,16 +262,21 @@ class DefaultUserRepository @Inject constructor(
     }
 
     override suspend fun isAdmin(): Boolean {
-        val auth = this.authentication ?: return false
-        val ownDetails = this.getUser(auth.userName) ?: return false
+        val ownDetails = this.getUser(this.getCurrentUser())
+            ?: return false
 
         // get informations for permissions
         return ownDetails.groups.contains("admin")
     }
 
+    override suspend fun getCurrentUser(): String {
+        val auth = this.authentication
+        return auth?.userName ?: ""
+    }
+
     override suspend fun getSubAdminGroups(): List<String> {
-        val auth = this.authentication ?: return emptyList()
-        val ownDetails = this.getUser(auth.userName) ?: return emptyList()
+        val ownDetails = this.getUser(this.getCurrentUser())
+            ?: return emptyList()
 
         // get informations for permissions
         return ownDetails.subadmin.toList()
