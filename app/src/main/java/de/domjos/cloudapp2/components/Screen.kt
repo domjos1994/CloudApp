@@ -9,12 +9,14 @@ package de.domjos.cloudapp2.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.AccountBox
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.DateRange
@@ -169,6 +171,14 @@ sealed class Screen(
         visibleInFooter = false
     )
 
+    object AdministrationScreen : Screen(
+        id = ADMINISTRATION,
+        title = R.string.administration,
+        selectedIcon = Icons.Filled.AccountBox,
+        unselectedIcon = Icons.Outlined.AccountBox,
+        visibleInFooter = false
+    )
+
     companion object {
         const val NOTIFICATIONS = "notifications"
         const val DATA = "data"
@@ -186,6 +196,7 @@ sealed class Screen(
         const val TASKS = "services"
         const val PERMISSIONS = "permissions"
         const val GROUPS = "groups"
+        const val ADMINISTRATION = "administration"
 
         val screens = listOf(
             NotificationScreen,

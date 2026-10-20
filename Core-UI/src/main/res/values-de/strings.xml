@@ -44,6 +44,8 @@
     <string name="settings_notifications_time_title">Ändere die Zeit, in den Benachrichtigungen angezeigt werden</string>
     <string name="settings_notifications_time_header">Ändere die Zeit (in Tage) in den App-Benachrichtigungen für Kalender und Kontakt-Geburtstage angezeigt werden!</string>
 
+    <string name="administration">Administration</string>
+
     <string name="notification_whole">Gesamt</string>
     <string name="notification_chat">Zum Chat</string>
 

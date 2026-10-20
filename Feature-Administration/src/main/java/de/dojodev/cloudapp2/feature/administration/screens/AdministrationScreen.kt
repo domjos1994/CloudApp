@@ -13,7 +13,8 @@ import androidx.compose.ui.graphics.Color
 fun AdministrationScreen(
     colorBackground: Color,
     colorForeground: Color,
-    search: String
+    type: String? = null,
+    id: String = ""
 ) {
 
 }

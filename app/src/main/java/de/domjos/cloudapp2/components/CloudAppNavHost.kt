@@ -15,6 +15,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import de.dojodev.cloudapp2.feature.administration.screens.AdministrationScreen
 import de.domjos.cloudapp2.core.dav.model.web.Item
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.db.model.bookmark.Bookmark
@@ -365,6 +366,30 @@ fun CloudAppNavHost(
             breadCrumbChange("")
             refreshVisibleChange(false)
             searchAllow(null, null)
+        }
+
+        composable(
+            route = "${Screen.AdministrationScreen.id}?type={type}&id={id}",
+            arguments = listOf(
+                navArgument("type") {
+                    type = NavType.StringType
+                    defaultValue = null
+                },
+                navArgument("id") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                }
+            )
+        ) { stack ->
+            val type = stack.arguments?.getString("type")
+            val id = stack.arguments?.getString("id") ?: ""
+
+            AdministrationScreen(
+                colorForeground = colorForeground,
+                colorBackground = colorBackground,
+                type = type,
+                id = id
+            )
         }
 
         composable(Screen.PermissionScreen.id) {

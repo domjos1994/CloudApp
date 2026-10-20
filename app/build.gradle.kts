@@ -78,6 +78,7 @@ dependencies {
     implementation(project(":Feature-Notification"))
     implementation(project(":Feature-Notes"))
     implementation(project(":Feature-Export"))
+    implementation(project(":Feature-Administration"))
 
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
