@@ -82,6 +82,8 @@
     <string name="notification_app" translatable="false">App</string>
     <string name="notification_server" translatable="false">Server</string>
     <string name="notification_whole">Whole</string>
+    <string name="notification_notifications">Notifications</string>
+    <string name="notification_activities">Activities</string>
     <string name="notification_chat">To Chat</string>
 
     <string name="bookmarks">Bookmarks</string>

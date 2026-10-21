@@ -61,4 +61,11 @@ interface NotificationDao {
      */
     @Query("DELETE FROM notifications WHERE authId=:authId")
     fun deleteNotifications(authId: Long)
+
+    /**
+     * Delete all activities
+     * @param authId id of authentication
+     */
+    @Query("DELETE FROM notifications WHERE authId=:authId and activity=1")
+    fun deleteActivities(authId: Long)
 }

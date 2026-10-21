@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 52,
-    "identityHash": "70595f8f4b38eee1ae73e5afcbf4e228",
+    "identityHash": "823f4982b4932c84775db5ea194e26ad",
     "entities": [
       {
         "tableName": "authentications",
@@ -1082,7 +1082,7 @@
       },
       {
         "tableName": "notifications",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL DEFAULT 0, `notification_id` INTEGER NOT NULL DEFAULT 0, `app` TEXT NOT NULL DEFAULT '', `user` TEXT NOT NULL DEFAULT '', `datetime` TEXT NOT NULL DEFAULT '', `objectType` TEXT NOT NULL DEFAULT '', `objectId` TEXT NOT NULL DEFAULT '', `subject` TEXT NOT NULL DEFAULT '', `message` TEXT NOT NULL DEFAULT '', `link` TEXT NOT NULL DEFAULT '', `icon` TEXT NOT NULL DEFAULT '', `shouldNotify` INTEGER NOT NULL DEFAULT false, `authId` INTEGER NOT NULL, FOREIGN KEY(`authId`) REFERENCES `authentications`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL DEFAULT 0, `notification_id` INTEGER NOT NULL DEFAULT 0, `app` TEXT NOT NULL DEFAULT '', `user` TEXT NOT NULL DEFAULT '', `datetime` TEXT NOT NULL DEFAULT '', `objectType` TEXT NOT NULL DEFAULT '', `objectId` TEXT NOT NULL DEFAULT '', `subject` TEXT NOT NULL DEFAULT '', `message` TEXT NOT NULL DEFAULT '', `link` TEXT NOT NULL DEFAULT '', `icon` TEXT NOT NULL DEFAULT '', `shouldNotify` INTEGER NOT NULL DEFAULT false, `authId` INTEGER NOT NULL, `activity` INTEGER NOT NULL DEFAULT false, FOREIGN KEY(`authId`) REFERENCES `authentications`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
         "fields": [
           {
             "fieldPath": "id",
@@ -1173,6 +1173,13 @@
             "columnName": "authId",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "isActivity",
+            "columnName": "activity",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "false"
           }
         ],
         "primaryKey": {
@@ -1636,7 +1643,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '70595f8f4b38eee1ae73e5afcbf4e228')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '823f4982b4932c84775db5ea194e26ad')"
     ]
   }
 }

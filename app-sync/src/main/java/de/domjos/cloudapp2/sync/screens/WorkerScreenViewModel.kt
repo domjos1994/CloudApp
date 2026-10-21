@@ -29,6 +29,7 @@ import de.domjos.cloudapp2.sync.work.ChatWorker
 import de.domjos.cloudapp2.sync.work.LocalCalendarWorker
 import de.domjos.cloudapp2.sync.work.LocalContactWorker
 import de.domjos.cloudapp2.sync.work.NoteWorker
+import de.domjos.cloudapp2.sync.work.NotificationWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,6 +54,8 @@ class WorkerScreenViewModel @Inject constructor(
     val carDavWorker: StateFlow<WorkerService?>
         field = MutableStateFlow<WorkerService?>(null)
     val noteWorker: StateFlow<WorkerService?>
+        field = MutableStateFlow<WorkerService?>(null)
+    val notificationsWorker: StateFlow<WorkerService?>
         field = MutableStateFlow<WorkerService?>(null)
     val chatWorker: StateFlow<WorkerService?>
         field = MutableStateFlow<WorkerService?>(null)
@@ -113,6 +116,13 @@ class WorkerScreenViewModel @Inject constructor(
                 workerClass = NoteWorker::class.java,
                 name = NoteWorker.NAME,
                 title = context.getString(de.domjos.cloudapp2.core.ui.R.string.services_rest_notes_title),
+                millis = millis, owner = owner, needsInternet = true
+            )
+            initWorker(
+                worker = notificationsWorker,
+                workerClass = NotificationWorker::class.java,
+                name = NotificationWorker.NAME,
+                title = context.getString(R.string.notifications_name),
                 millis = millis, owner = owner, needsInternet = true
             )
             initWorker(

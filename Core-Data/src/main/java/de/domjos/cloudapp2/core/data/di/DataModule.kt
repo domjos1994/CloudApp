@@ -46,6 +46,7 @@ import de.domjos.cloudapp2.core.data.repository.SearchRepository
 import de.domjos.cloudapp2.core.data.repository.ToDoRepository
 import de.domjos.cloudapp2.core.data.repository.UserRepository
 import de.domjos.cloudapp2.core.data.sync.ASyncRepository
+import de.domjos.cloudapp2.core.data.sync.NotificationSyncRepository
 import de.domjos.cloudapp2.core.data.sync.ToDoSyncRepository
 import javax.inject.Singleton
 
@@ -153,6 +154,12 @@ interface DataModule {
     @Binds
     fun bindsNoteSyncRepository(
         noteSyncRepository: NoteSyncRepository
+    ): ASyncRepository
+
+    @Singleton
+    @Binds
+    fun bindsNotificationSyncRepository(
+        notificationSyncRepository: NotificationSyncRepository
     ): ASyncRepository
 
     @Singleton

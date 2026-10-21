@@ -48,6 +48,8 @@ class NotificationViewModel @Inject constructor(
 ): ConnectivityViewModel() {
     val serverNotifications: StateFlow<List<NotificationItem>>
         field = MutableStateFlow(listOf<NotificationItem>())
+    val serverActivities: StateFlow<List<NotificationItem>>
+        field = MutableStateFlow(listOf<NotificationItem>())
     val appNotifications: StateFlow<List<NotificationItem>>
         field = MutableStateFlow(listOf<NotificationItem>())
     val filter: StateFlow<NotificationFilter>
@@ -69,7 +71,7 @@ class NotificationViewModel @Inject constructor(
                     .valueOf(
                         settings.getSetting(Settings.notificationSettingsKey, NotificationFilter.ALL.name)
                     )
-            } catch (_: Exception) { filter.value = NotificationFilter.NONE }
+            } catch (_: Exception) { filter.value = NotificationFilter.ALL }
         }
     }
 
@@ -89,7 +91,7 @@ class NotificationViewModel @Inject constructor(
                 notificationsRepository.reload(super.isConnected()).forEach { item ->
                     lst.add(
                         NotificationItem(
-                            type = NotificationItem.Type.Server,
+                            type = if(item.isActivity) NotificationItem.Type.ACTIVITY else NotificationItem.Type.NOTIFICATION,
                             notification = item,
                             icon = null,
                             imageBitmap = null,
@@ -97,7 +99,8 @@ class NotificationViewModel @Inject constructor(
                         )
                     )
                 }
-                serverNotifications.value = lst
+                serverNotifications.value = lst.filter { it.type == NotificationItem.Type.NOTIFICATION }
+                serverActivities.value = lst.filter { it.type == NotificationItem.Type.ACTIVITY }
 
                 lst = mutableListOf()
                 val days = settings.getSetting(Settings.notificationTimeKey, 7.0f)

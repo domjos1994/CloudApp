@@ -46,7 +46,9 @@ data class Notification(
     @ColumnInfo("shouldNotify", defaultValue = "false")
     val shouldNotify: Boolean = false,
     @ColumnInfo("authId", index = true)
-    val authId: Long
+    val authId: Long,
+    @ColumnInfo("activity", defaultValue = "false")
+    val isActivity: Boolean = false
 ) {
     @Ignore
     val actions = mutableListOf<Action>()

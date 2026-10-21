@@ -30,6 +30,7 @@ import de.domjos.cloudapp2.sync.work.ChatWorker
 import de.domjos.cloudapp2.sync.work.LocalCalendarWorker
 import de.domjos.cloudapp2.sync.work.LocalContactWorker
 import de.domjos.cloudapp2.sync.work.NoteWorker
+import de.domjos.cloudapp2.sync.work.NotificationWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -105,6 +106,10 @@ class MainActivityViewModel @Inject constructor(
             workManagerRepository.addPeriodicalRequest(
                 worker = NoteWorker::class.java,
                 interval = millis, name = NoteWorker.NAME, needsInternet = true
+            )
+            workManagerRepository.addPeriodicalRequest(
+                worker = NotificationWorker::class.java,
+                interval = millis, name = NotificationWorker.NAME, needsInternet = true
             )
 
             val sync = authentication.value?.localSync

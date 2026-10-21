@@ -35,6 +35,8 @@
     <string name="calendar_message_contact_delete" formatted="true">Lösche %s von lokalen Kalender!</string>
     <string name="calendar_message_finish">Synchronisierung der Kalender beendet!</string>
 
+    <string name="notifications_name">Nextcloud Benachrichtigungen synchronisieren</string>
+
     <string name="chat_name">Chat-Nachrichten automatisch empfangen!</string>
     <string name="chat_to_chat">Zum Chat-Raum</string>
     <string name="chat_reply">Antworten</string>

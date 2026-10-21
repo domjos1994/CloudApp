@@ -45,6 +45,7 @@ import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
 import de.domjos.cloudapp2.sync.work.CalDavToDoWorker
 import de.domjos.cloudapp2.sync.work.CarDavWorker
 import de.domjos.cloudapp2.sync.work.NoteWorker
+import de.domjos.cloudapp2.sync.work.NotificationWorker
 import kotlin.reflect.KClass
 
 private const val dlBase = "cloudapp://dojodev.de/"
@@ -83,6 +84,7 @@ fun CloudAppNavHost(
 
             NotificationScreen(
                 toAuths = navHostController::toAccounts,
+                onSyncFinished = { action -> onSyncFinish(action) },
                 colorBackground = colorBackground,
                 colorForeground = colorForeground,
                 onChatScreen = { y -> navHostController.toChat(y) },
@@ -91,8 +93,12 @@ fun CloudAppNavHost(
             )
             headerChange(Screen.NotificationScreen.title)
             breadCrumbChange("")
-            refreshVisibleChange(false)
+            refreshVisibleChange(true)
             searchAllow(Notification::class, null)
+
+            LaunchedEffect(id) {
+                progressChange(NotificationWorker.NAME)
+            }
         }
 
         composable(

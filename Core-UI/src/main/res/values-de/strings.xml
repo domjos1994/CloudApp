@@ -77,6 +77,8 @@
 
     <string name="notification_whole">Gesamt</string>
     <string name="notification_chat">Zum Chat</string>
+    <string name="notification_notifications">Benachrichtigungen</string>
+    <string name="notification_activities">Aktivitäten</string>
 
     <string name="bookmarks">Lesezeichen</string>
     <string name="bookmarks_tags">Tags</string>

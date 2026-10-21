@@ -27,6 +27,7 @@ data class NotificationItem(
 
     enum class Type {
         App,
-        Server
+        NOTIFICATION,
+        ACTIVITY
     }
 }

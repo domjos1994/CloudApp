@@ -7,6 +7,7 @@
 package de.domjos.cloudapp2.sync.repositories
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.LifecycleOwner
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -84,23 +85,27 @@ class WorkManagerRepository
 
     @OptIn(DelicateCoroutinesApi::class)
     fun onProgressChanged(name: String, owner: LifecycleOwner, onProgress: suspend (String, Int) -> Unit, onStateChanged: (Boolean) -> Unit) {
-        val liveData = this.workManager.getWorkInfosForUniqueWorkLiveData(name)
-        if(!liveData.hasActiveObservers()) {
-            liveData.observe(owner) { infos ->
-                if(infos.isNotEmpty()) {
-                    val info = infos.firstOrNull()
-                    if(info != null) {
-                        onStateChanged(info.state != WorkInfo.State.RUNNING)
+        try {
+            val liveData = this.workManager.getWorkInfosForUniqueWorkLiveData(name)
+            if(!liveData.hasActiveObservers()) {
+                liveData.observe(owner) { infos ->
+                    if(infos.isNotEmpty()) {
+                        val info = infos.firstOrNull()
+                        if(info != null) {
+                            onStateChanged(info.state != WorkInfo.State.RUNNING)
 
-                        val data = info.progress.keyValueMap
-                        if(data.isNotEmpty()) {
-                            GlobalScope.launch {
-                                onProgress(data.keys.first(), data.values.first() as Int)
+                            val data = info.progress.keyValueMap
+                            if(data.isNotEmpty()) {
+                                GlobalScope.launch {
+                                    onProgress(data.keys.first(), data.values.first() as Int)
+                                }
                             }
                         }
                     }
                 }
             }
+        } catch (ex: Exception) {
+            Log.e("WorkManagerRepository", ex.message!!, ex)
         }
     }
 }

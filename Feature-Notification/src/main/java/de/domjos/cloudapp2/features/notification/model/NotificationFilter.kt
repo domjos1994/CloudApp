@@ -9,6 +9,6 @@ package de.domjos.cloudapp2.features.notification.model
 enum class NotificationFilter {
     ALL,
     APP,
-    SERVER,
-    NONE
+    NOTIFICATIONS,
+    ACTIVITIES
 }
