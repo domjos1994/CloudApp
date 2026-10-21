@@ -26,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -71,8 +70,16 @@ fun ToDoDialog(
     var status by remember { mutableStateOf(toDoItem?.status?.getLabel(context) ?: "") }
     val rStatus = remember { mutableStateOf(toDoItem?.status ?: Status.IN_PROCESS) }
 
-    var priority by remember { mutableFloatStateOf(toDoItem?.priority?.toFloat() ?: 4f) }
-    var completed by remember { mutableFloatStateOf(toDoItem?.completed?.toFloat() ?: 30f) }
+    val priority = rememberSliderState(
+        value = toDoItem?.priority?.toFloat() ?: 4f,
+        steps = 10,
+        trackRange = 0f..9f
+    )
+    val completed = rememberSliderState(
+        value = toDoItem?.completed?.toFloat() ?: 30f,
+        steps = 101,
+        trackRange = 0f..100f
+    )
     var location by remember { mutableStateOf(TextFieldValue(toDoItem?.location ?: "")) }
     var url by remember { mutableStateOf(TextFieldValue(toDoItem?.url ?: "")) }
     var categories by remember { mutableStateOf(TextFieldValue(toDoItem?.categories ?: "")) }
@@ -87,8 +94,8 @@ fun ToDoDialog(
             val uid = toDoItem?.uid ?: ""
             val path = toDoItem?.path ?: ""
 
-            val intCompleted = completed.roundToInt()
-            val intPriority = priority.roundToInt()
+            val intCompleted = completed.value.roundToInt()
+            val intPriority = priority.value.roundToInt()
 
             val item = ToDoItem(
                 id = id,
@@ -231,12 +238,9 @@ fun ToDoDialog(
                 Modifier.weight(8f).height(40.dp)
             ) {
                 Slider(
-                    state = rememberSliderState(
-                        value = priority,
-                        steps = 10, trackRange = 0f..9f
-                    ),
+                    state = priority,
                     onValueChange = {
-                        priority = it
+                        priority.value = it
                     },
                     modifier = Modifier,
                     enabled = true,
@@ -250,7 +254,7 @@ fun ToDoDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text("%.0f".format(priority), color = colorForeground)
+                Text("%.0f".format(priority.value), color = colorForeground)
             }
         }
         Row {
@@ -265,11 +269,8 @@ fun ToDoDialog(
                 Modifier.weight(8f).height(40.dp)
             ) {
                 Slider(
-                    state = rememberSliderState(
-                        value = completed,
-                        steps = 101, trackRange = 0f..100f
-                    ),
-                    onValueChange = { completed = it },
+                    state = completed,
+                    onValueChange = { completed.value = it },
                     modifier = Modifier,
                     enabled = true,
                     onValueChangeFinished = null,
@@ -282,7 +283,7 @@ fun ToDoDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text("%.0f".format(completed) + "%", color = colorForeground)
+                Text("%.0f".format(completed.value) + "%", color = colorForeground)
             }
         }
         Row {
