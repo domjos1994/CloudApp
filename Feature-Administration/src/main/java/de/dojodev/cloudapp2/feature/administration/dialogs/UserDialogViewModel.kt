@@ -33,16 +33,20 @@ class UserDialogViewModel @Inject constructor(
 
     override fun init() {
         viewModelScope.launch(Dispatchers.IO) {
-            if(userRepository.isAdmin()) {
-                groups.value = groupRepository.getGroups()
-                subadmins.value = groupRepository.getGroups()
-                    .filter { it != "admin" }
-            } else {
-                val details = userRepository.getUser(userRepository.getCurrentUser())
-                groups.value = details?.subadmin?.toList() ?: listOf()
-                subadmins.value = listOf()
+            try {
+                if(userRepository.isAdmin()) {
+                    groups.value = groupRepository.getGroups()
+                    subadmins.value = groupRepository.getGroups()
+                        .filter { it != "admin" }
+                } else {
+                    val details = userRepository.getUser(userRepository.getCurrentUser())
+                    groups.value = details?.subadmin?.toList() ?: listOf()
+                    subadmins.value = listOf()
+                }
+                fields.value = userRepository.getFields()
+            } catch (ex: Exception) {
+                super.printException(ex, this)
             }
-            fields.value = userRepository.getFields()
         }
     }
 

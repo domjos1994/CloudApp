@@ -25,8 +25,12 @@ class AdministrationScreenViewModel @Inject constructor(
 
     override fun init() {
         viewModelScope.launch(Dispatchers.IO) {
-            if(super.isConnected()) {
-                isAdmin.value = userRepository.isAdmin()
+            try {
+                if(super.isConnected()) {
+                    isAdmin.value = userRepository.isAdmin()
+                }
+            } catch (ex: Exception) {
+                super.printException(ex, this)
             }
         }
     }

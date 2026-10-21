@@ -35,61 +35,75 @@ class UserListViewModel @Inject constructor(
 
     override fun init() {
         viewModelScope.launch(Dispatchers.IO) {
-            if(super.isConnected()) {
-                details.value = null
+            try {
+                if(super.isConnected()) {
+                    details.value = null
 
-                val normalUser =
-                    !(userRepository.isAdmin() ||
-                    userRepository.getSubAdminGroups().isNotEmpty())
-                canAddUser.value = !normalUser
+                    val normalUser =
+                        !(userRepository.isAdmin() ||
+                                userRepository.getSubAdminGroups().isNotEmpty())
+                    canAddUser.value = !normalUser
 
-                if(normalUser) {
-                    users.value = listOf(
-                        CAListItem(
-                            id = userRepository.getCurrentUser(),
-                            title = userRepository.getCurrentUser(),
-                            description = "",
-                            icon = Icons.Default.AccountBox
+                    if(normalUser) {
+                        users.value = listOf(
+                            CAListItem(
+                                id = userRepository.getCurrentUser(),
+                                title = userRepository.getCurrentUser(),
+                                description = "",
+                                icon = Icons.Default.AccountBox
+                            )
                         )
-                    )
-                } else {
-                    users.value =
-                        userRepository.getUsers()
-                            .map { user ->
-                                CAListItem(
-                                    id = user,
-                                    title = user,
-                                    description = "",
-                                    icon = Icons.Default.AccountBox
-                                )
-                            }
+                    } else {
+                        users.value =
+                            userRepository.getUsers()
+                                .map { user ->
+                                    CAListItem(
+                                        id = user,
+                                        title = user,
+                                        description = "",
+                                        icon = Icons.Default.AccountBox
+                                    )
+                                }
+                    }
                 }
+            } catch (ex: Exception) {
+                super.printException(ex, this)
             }
-
-
         }
     }
 
     fun loadDetails(id: String, onFinish: (UserDetails) -> Unit = {}) {
         viewModelScope.launch(Dispatchers.IO) {
-            details.value = userRepository.getUser(id)
-            if(details.value != null) {
-                onFinish(details.value!!)
+            try {
+                details.value = userRepository.getUser(id)
+                if(details.value != null) {
+                    onFinish(details.value!!)
+                }
+            } catch (ex: Exception) {
+                super.printException(ex, this)
             }
         }
     }
 
     fun sendWelcome(details: UserDetails) {
         viewModelScope.launch(Dispatchers.IO) {
-            userRepository.sendWelcome(details.id)
-            super.printMessage(R.string.administration_send_welcome, details)
+            try {
+                userRepository.sendWelcome(details.id)
+                super.printMessage(R.string.administration_send_welcome, details)
+            } catch (ex: Exception) {
+                super.printException(ex, details)
+            }
         }
     }
 
     fun delete(details: UserDetails) {
         viewModelScope.launch(Dispatchers.IO) {
-            userRepository.delete(details)
-            init()
+            try {
+                userRepository.delete(details)
+                init()
+            } catch (ex: Exception) {
+                super.printException(ex, details)
+            }
         }
     }
 }

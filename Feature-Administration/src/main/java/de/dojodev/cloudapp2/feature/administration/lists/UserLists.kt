@@ -77,7 +77,7 @@ fun UserList(
         toolbarMenu = if(canAddUser) {
             listOf(
                 CAToolbarItem(
-                    name = stringResource(R.string.auth_title_new),
+                    name = stringResource(R.string.login_add),
                     icon = Icons.Default.Add,
                     action = {
                         selectedItem = null
@@ -90,7 +90,7 @@ fun UserList(
         } else listOf(),
         contextMenu = listOf(
             CAActionItem(
-                name = stringResource(R.string.auth_title_edit),
+                name = stringResource(R.string.sys_list_edit),
                 icon = Icons.Default.Edit,
                 action = {
                     viewModel.loadDetails(it.id) { result ->
