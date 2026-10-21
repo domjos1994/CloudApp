@@ -6,6 +6,8 @@
 
 package de.dojodev.cloudapp2.feature.administration.lists
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.domjos.cloudapp2.core.data.repository.GroupRepository
@@ -45,7 +47,8 @@ class GroupListViewModel @Inject constructor(
                                 CAListItem(
                                     id = it,
                                     title = it,
-                                    description = ""
+                                    description = "",
+                                    icon = Icons.Default.AccountCircle
                                 )
                             }
                     } else {

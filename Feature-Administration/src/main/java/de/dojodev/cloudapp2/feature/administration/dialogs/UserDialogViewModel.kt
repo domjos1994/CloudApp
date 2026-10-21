@@ -53,9 +53,10 @@ class UserDialogViewModel @Inject constructor(
     fun insertOrUpdate(details: UserDetails, onSuccess: () -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                userRepository.insertOrUpdateUser(details)
-                super.printMessage(R.string.administration_saved_user, details)
-                onSuccess()
+                if(userRepository.insertOrUpdateUser(details)) {
+                    super.printMessage(R.string.administration_saved_user, details)
+                    onSuccess()
+                }
             } catch (ex: Exception) {
                 super.printException(ex, details)
             }

@@ -230,7 +230,12 @@ class UserProvisioningRequest(authentication: Authentication?) : BasicRequest(au
         if (user.address.isNotEmpty()) updates["address"] = user.address
         if (user.website.isNotEmpty()) updates["website"] = user.website
         if (user.twitter.isNotEmpty()) updates["twitter"] = user.twitter
-        if(user.quota != -1) updates["quota"] = "${user.quota}"
+        if (user.fediverse.isNotBlank()) updates["fediverse"] = user.fediverse
+        if (user.organisation.isNotBlank()) updates["organisation"] = user.organisation
+        if (user.role.isNotBlank()) updates["role"] = user.role
+        if (user.headline.isNotBlank()) updates["headline"] = user.headline
+        if (user.biography.isNotBlank()) updates["biography"] = user.biography
+        if(user.quota > 0) updates["quota"] = "${user.quota}"
 
         for ((key, value) in updates) {
             val payload = "key=$key&value=${java.net.URLEncoder.encode(value, "UTF-8")}"

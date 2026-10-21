@@ -20,9 +20,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,33 +50,49 @@ fun CAAccordion(
     colorBackground: Color,
     colorForeground: Color
 ) {
-    var selectedItem by remember { mutableStateOf(selected ?: items.keys.firstOrNull()) }
+    // Re-sync default selection when 'selected' or map keys change
+    var selectedItem by remember(selected, items.keys) {
+        mutableStateOf(selected ?: items.keys.firstOrNull())
+    }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+    ) {
         items.forEach { (title, content) ->
-            val degrees by animateFloatAsState(if (selectedItem == title) -90f else 90f)
-            Column(modifier = Modifier
-                .background(if(selectedItem == title) colorBackground else colorForeground)
+            val isSelected = selectedItem == title
+            val degrees by animateFloatAsState(
+                targetValue = if (isSelected) -90f else 90f,
+                label = "AccordionChevronRotation"
+            )
+
+            Column(
+                modifier = Modifier.background(
+                    if (isSelected) colorBackground else colorForeground
+                )
             ) {
-                Row(modifier = Modifier
-                    .clickable { selectedItem = title }
-                    .fillMaxWidth()
-                    .padding(16.dp),
+                Row(
+                    modifier = Modifier
+                        .clickable { selectedItem = title }
+                        .fillMaxWidth()
+                        .padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
                         text = title,
-                        color = if(selectedItem == title) colorForeground else colorBackground
+                        color = if (isSelected) colorForeground else colorBackground
                     )
                     Image(
                         painter = painterResource(R.drawable.baseline_chevron_right_24),
                         contentDescription = null,
                         modifier = Modifier.rotate(degrees),
-                        colorFilter = ColorFilter.tint(if(selectedItem == title) colorForeground else colorBackground)
+                        colorFilter = ColorFilter.tint(
+                            if (isSelected) colorForeground else colorBackground
+                        )
                     )
                 }
                 AnimatedVisibility(
-                    visible = selectedItem == title,
+                    visible = isSelected,
                     enter = expandVertically(
                         spring(
                             stiffness = Spring.StiffnessMediumLow,
@@ -82,11 +101,20 @@ fun CAAccordion(
                     ),
                     exit = shrinkVertically()
                 ) {
-                    Box(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
                         content()
                     }
                 }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(Color.Gray))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(Color.Gray)
+                )
             }
         }
     }
@@ -97,11 +125,19 @@ fun CAAccordion(
 private fun CAAccordionPreview() {
     CloudAppTheme {
         CAAccordion(
-            selected = "Test 3",
+            selected = "Test 1",
             items = mapOf(
-                "Test 1" to {Text("Test 1 Content")},
+                "Test 1" to {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().wrapContentHeight()
+                    ) {
+                        CAListView(items = listOf(), onLoadDetails = {}, onLoadList = {}, colorForeground = Color.White, colorBackground = Color.Blue,
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 500.dp))
+                    }
+                },
                 "Test 2" to {Text("Test 2 Content")},
-                "Test 3" to {Text("Test 3 Content")}
+                "Test 3" to {CAListView(items = listOf(), onLoadDetails = {}, onLoadList = {}, colorForeground = Color.White, colorBackground = Color.Blue,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 500.dp))}
             ),
             colorForeground = Color.White,
             colorBackground = Color.Blue

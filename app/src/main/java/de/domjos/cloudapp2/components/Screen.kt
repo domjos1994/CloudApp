@@ -218,11 +218,7 @@ sealed class Screen(
         )
 
         fun visible(screen: Screen, visibility: Map<String, Boolean>): Boolean {
-            return if(visibility.containsKey(screen.id)) {
-                visibility[screen.id] == true
-            } else {
-                false
-            }
+            return visibility.containsKey(screen.id) && visibility[screen.id] == true
         }
     }
 }

@@ -17,5 +17,10 @@ data class PutUser(
     val phone: String = "",
     val address: String = "",
     val website: String = "",
-    val twitter: String = ""
+    val twitter: String = "",
+    val fediverse: String = "",
+    val organisation: String = "",
+    val role: String = "",
+    val headline: String = "",
+    val biography: String = ""
 )

@@ -56,9 +56,14 @@ fun UserDialog(
     var groups by remember { mutableStateOf(userDetails?.groups?.toList() ?: listOf()) }
     var subAdmins by remember { mutableStateOf(userDetails?.subadmin?.toList() ?: listOf()) }
     var phone by remember { mutableStateOf(TextFieldValue(userDetails?.phone ?: "")) }
+    var organization by remember { mutableStateOf(TextFieldValue(userDetails?.organisation ?: "")) }
+    var role by remember { mutableStateOf(TextFieldValue(userDetails?.role ?: "")) }
     var address by remember { mutableStateOf(TextFieldValue(userDetails?.address ?: "")) }
     var twitter by remember { mutableStateOf(TextFieldValue(userDetails?.twitter ?: "")) }
     var website by remember { mutableStateOf(TextFieldValue(userDetails?.website ?: "")) }
+    var fediverse by remember { mutableStateOf(TextFieldValue(userDetails?.fediverse ?: "")) }
+    var headLine by remember { mutableStateOf(TextFieldValue(userDetails?.headline ?: "")) }
+    var about by remember { mutableStateOf(TextFieldValue(userDetails?.biography ?: "")) }
 
     var isNameValid by remember { mutableStateOf(isNameReadOnly || name.text.isNotEmpty()) }
     var isEmailValid by remember { mutableStateOf(userDetails != null || password.text.isNotEmpty() || (password.text.isEmpty() && email.text.isNotEmpty())) }
@@ -98,6 +103,21 @@ fun UserDialog(
             }
             if(fieldList.contains("twitter")) {
                 details.twitter = twitter.text
+            }
+            if(fieldList.contains("headline")) {
+                details.headline = headLine.text
+            }
+            if(fieldList.contains("biography")) {
+                details.biography = about.text
+            }
+            if(fieldList.contains("organisation")) {
+                details.organisation = organization.text
+            }
+            if(fieldList.contains("role")) {
+                details.role = role.text
+            }
+            if(fieldList.contains("fediverse")) {
+                details.fediverse = fediverse.text
             }
             if(subadminList.isNotEmpty()) {
                 details.subadmin = subAdmins.toTypedArray()
@@ -229,13 +249,25 @@ fun UserDialog(
                 colorBackground = colorBackground
             )
         }
-        if(fieldList.contains("twitter")) {
+        if(fieldList.contains("organisation")) {
             CATextBox(
-                value = twitter,
+                value = organization,
                 onValueChange = {
-                    twitter = it
+                    organization = it
                 },
-                label = stringResource(R.string.administration_twitter),
+                label = stringResource(R.string.administration_organisation),
+                modifier = Modifier.fillMaxWidth().padding(2.dp),
+                colorForeground = colorForeground,
+                colorBackground = colorBackground
+            )
+        }
+        if(fieldList.contains("role")) {
+            CATextBox(
+                value = role,
+                onValueChange = {
+                    role = it
+                },
+                label = stringResource(R.string.administration_role),
                 modifier = Modifier.fillMaxWidth().padding(2.dp),
                 colorForeground = colorForeground,
                 colorBackground = colorBackground
@@ -253,7 +285,55 @@ fun UserDialog(
                 colorBackground = colorBackground
             )
         }
+        if(fieldList.contains("twitter")) {
+            CATextBox(
+                value = twitter,
+                onValueChange = {
+                    twitter = it
+                },
+                label = stringResource(R.string.administration_twitter),
+                modifier = Modifier.fillMaxWidth().padding(2.dp),
+                colorForeground = colorForeground,
+                colorBackground = colorBackground
+            )
+        }
+        if(fieldList.contains("fediverse")) {
+            CATextBox(
+                value = fediverse,
+                onValueChange = {
+                    fediverse = it
+                },
+                label = stringResource(R.string.administration_fediverse),
+                modifier = Modifier.fillMaxWidth().padding(2.dp),
+                colorForeground = colorForeground,
+                colorBackground = colorBackground
+            )
+        }
 
+        if(fieldList.contains("headline")) {
+            CATextBox(
+                value = headLine,
+                onValueChange = {
+                    headLine = it
+                },
+                label = stringResource(R.string.administration_headline),
+                modifier = Modifier.fillMaxWidth().padding(2.dp),
+                colorForeground = colorForeground,
+                colorBackground = colorBackground
+            )
+        }
+        if(fieldList.contains("biography")) {
+            CATextBox(
+                value = about,
+                onValueChange = {
+                    about = it
+                },
+                label = stringResource(R.string.administration_biography),
+                modifier = Modifier.fillMaxWidth().padding(2.dp),
+                colorForeground = colorForeground,
+                colorBackground = colorBackground
+            )
+        }
     }
 
 }

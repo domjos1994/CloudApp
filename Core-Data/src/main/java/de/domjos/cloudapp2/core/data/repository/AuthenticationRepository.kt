@@ -173,9 +173,39 @@ class DefaultAuthenticationRepository @Inject constructor(
             authentication.notes = if(capabilities?.capabilities?.notes != null) "true" else "false"
             authentication.thUrl = capabilities?.capabilities?.theming?.url ?: ""
 
-            val request = AppRequest(authentication)
-            val apps = request.getApps().first()
-            authentication.apps = apps.joinToString(";")
+            try {
+                val request = AppRequest(authentication)
+                val apps = request.getApps().first()
+                authentication.apps = apps.joinToString(";")
+            } catch (_: Exception) {
+                try {
+                    val apps = mutableListOf<String>()
+                    if(capabilities?.capabilities?.notifications != null) {
+                        apps.add("notifications")
+                    }
+                    apps.add("data")
+                    if(capabilities?.capabilities?.notes != null) {
+                        apps.add("notes")
+                    }
+                    if(capabilities?.capabilities?.calendar != null) {
+                        apps.add("calendar")
+                    }
+                    apps.add("contacts")
+                    apps.add("tasks")
+                    if(capabilities?.capabilities?.bookmarks != null) {
+                        apps.add("bookmarks")
+                    }
+                    if(capabilities?.capabilities?.spreed != null) {
+                        apps.add("spreed")
+                    }
+                    authentication.apps = apps.joinToString(";")
+                } catch (_: Exception) {
+                    authentication.apps = listOf(
+                        "notifications", "data", "notes", "calendar", "contacts",
+                        "tasks", "bookmarks", "spreed"
+                    ).joinToString(";")
+                }
+            }
 
             val icon = capabilities?.capabilities?.theming?.logo ?: ""
             if(icon.isNotEmpty()) {

@@ -15,8 +15,10 @@ import de.domjos.cloudapp2.core.data.repository.AuthenticationRepository
 import de.domjos.cloudapp2.core.data.repository.BookmarkRepository
 import de.domjos.cloudapp2.core.data.repository.CalendarRepository
 import de.domjos.cloudapp2.core.data.repository.ContactRepository
+import de.domjos.cloudapp2.core.data.repository.GroupRepository
 import de.domjos.cloudapp2.core.data.repository.RoomRepository
 import de.domjos.cloudapp2.core.data.repository.ToDoRepository
+import de.domjos.cloudapp2.core.data.repository.UserRepository
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.sync.repositories.LocalAccountRepository
@@ -43,6 +45,8 @@ class MainActivityViewModel @Inject constructor(
     private val bookmarkRepository: BookmarkRepository,
     private val toDoRepository: ToDoRepository,
     private val roomRepository: RoomRepository,
+    private val userRepository: UserRepository,
+    private val groupRepository: GroupRepository,
     private val settings: Settings,
     private val workManagerRepository: WorkManagerRepository,
     private val localAccountRepository: LocalAccountRepository
@@ -203,6 +207,8 @@ class MainActivityViewModel @Inject constructor(
                     bookmarkRepository.changeAccount(auth)
                     toDoRepository.changeAccount(auth)
                     roomRepository.changeAccount(auth)
+                    userRepository.changeAccount(auth)
+                    groupRepository.changeAccount(auth)
                 }
             } catch (ex: Exception) {
                 super.printException(ex, authentication)

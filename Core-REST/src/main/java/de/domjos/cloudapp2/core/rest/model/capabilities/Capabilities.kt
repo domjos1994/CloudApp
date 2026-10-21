@@ -8,6 +8,7 @@
 
 package de.domjos.cloudapp2.core.rest.model.capabilities
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import lombok.Generated
 
@@ -15,7 +16,7 @@ import lombok.Generated
 data class Data(val version: Version, val capabilities: Capabilities)
 
 @Serializable
-data class Capabilities(val notifications: Notifications?, val notes: Notes?, val spreed: Spreed?, val theming: Theming)
+data class Capabilities(val notifications: Notifications?, val calendar: Calendar?, val notes: Notes?, val bookmarks: Bookmarks?, val spreed: Spreed?, val theming: Theming)
 
 @Serializable
 data class Version(val major: Int, val minor: Int, val micro: Int, val string: String, val edition: String, val extendedSupport: Boolean)
@@ -85,7 +86,7 @@ data class Notes(val api_version: Array<String>?, val version: String?) {
     @Generated
     override fun hashCode(): Int {
         var result = api_version?.contentHashCode() ?: 0
-        result = 31 * result + (version?.hashCode() ?: 0)
+        result = 31 * result + version.hashCode()
         return result
     }
 }
@@ -101,4 +102,36 @@ data class Theming(
     val `color-element-bright`: String,
     val `color-element-dark`: String,
     val logo: String,
-    val background: String)
+    val background: String
+)
+
+@Serializable
+data class Calendar(
+    val webUi: Boolean? = true
+)
+
+@Serializable
+data class Bookmarks(
+    @SerialName("javascript-bookmarks")
+    val javascriptBookmarks: Boolean? = true,
+    @SerialName("hash-functions")
+    val hashFunctions: Array<String>? = arrayOf()
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Bookmarks
+
+        if (javascriptBookmarks != other.javascriptBookmarks) return false
+        if (!hashFunctions.contentEquals(other.hashFunctions)) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = javascriptBookmarks.hashCode()
+        result = 31 * result + (hashFunctions?.contentHashCode() ?: 0)
+        return result
+    }
+}

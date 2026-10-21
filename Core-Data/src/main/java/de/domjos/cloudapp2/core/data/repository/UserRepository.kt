@@ -180,11 +180,11 @@ class DefaultUserRepository @Inject constructor(
         val fields = this.getFields()
 
         // is just a user
-        if(!isAdmin && subAdminGroups.isEmpty()) {
+        if(!isAdmin && subAdminGroups.isEmpty() && userDetails.id != ownDetails.id) {
             return false
         }
 
-        val isNew = this.getUsers(userDetails.id).isEmpty()
+        val isNew = !(!isAdmin && subAdminGroups.isEmpty()) && this.getUsers(userDetails.id).isEmpty()
 
         val groups = if(isAdmin) userDetails.groups else this.filterGroups(userDetails, ownDetails).toTypedArray()
 
@@ -202,7 +202,7 @@ class DefaultUserRepository @Inject constructor(
             this.userProvisioningRequest.addUser(user)
         }
 
-        if(isAdmin || groups.isNotEmpty()) {
+        if(isAdmin || groups.isNotEmpty() || userDetails.id == ownDetails.id) {
             val oldData = this.getUser(userDetails.id)
 
             val user = PutUser(
@@ -213,7 +213,12 @@ class DefaultUserRepository @Inject constructor(
                 phone = if(isAdmin || fields.contains("phone")) userDetails.phone else "",
                 address = if(isAdmin || fields.contains("address")) userDetails.address else "",
                 website = if(isAdmin || fields.contains("website")) userDetails.website else "",
-                twitter = if(isAdmin || fields.contains("address")) userDetails.twitter else ""
+                twitter = if(isAdmin || fields.contains("twitter")) userDetails.twitter else "",
+                fediverse = if(isAdmin || fields.contains("fediverse")) userDetails.fediverse else "",
+                organisation = if(isAdmin || fields.contains("organisation")) userDetails.organisation else "",
+                role = if(isAdmin || fields.contains("role")) userDetails.role else "",
+                headline = if(isAdmin || fields.contains("headline")) userDetails.headline else "",
+                biography = if(isAdmin || fields.contains("biography")) userDetails.biography else "",
             )
             this.userProvisioningRequest.updateUser(userDetails.id, user)
 
