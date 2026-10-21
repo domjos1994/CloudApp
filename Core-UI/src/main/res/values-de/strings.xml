@@ -73,6 +73,7 @@
     <string name="administration_send_welcome">Willkommen erneut senden!</string>
     <string name="administration_saved_user">Benuter erfolgreich gespeichert!</string>
     <string name="administration_welcome_succes">Willkommensnachricht gesendet!</string>
+    <string name="administration_groups_saved">Gruppe erfolgreich gespeichert!</string>
 
     <string name="notification_whole">Gesamt</string>
     <string name="notification_chat">Zum Chat</string>

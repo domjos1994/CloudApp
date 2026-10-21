@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.dojodev.cloudapp2.feature.administration.dialogs.GroupDialog
 import de.dojodev.cloudapp2.feature.administration.sheets.GroupListDetails
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.components.CAListView
@@ -45,7 +46,14 @@ fun GroupList(
     ConnectivityViewModel.Init(viewModel)
 
     if(showDialog) {
-
+        GroupDialog(
+            group = selectedItem,
+            onDismiss = {
+                showDialog = it
+            },
+            colorForeground = colorForeground,
+            colorBackground = colorBackground
+        )
     }
 
     CAListView(
