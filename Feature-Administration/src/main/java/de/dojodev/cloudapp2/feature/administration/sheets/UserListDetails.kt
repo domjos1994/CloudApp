@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.dojodev.cloudapp2.feature.administration.components.RowItem
 import de.domjos.cloudapp2.core.data.model.provisioning.UserDetails
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.extensions.bytesToHumanReadableSize
@@ -218,56 +219,5 @@ fun UserListDetails(
             value = details.language,
             colorForeground = colorForeground
         )
-    }
-}
-
-@Composable
-fun RowItem(
-    label: String,
-    value: String?,
-    colorForeground: Color,
-    onClick: ((String) -> Unit)? = null
-) {
-    if(!value.isNullOrBlank()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(2.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(4f)
-            ) {
-                Text(
-                    text = label,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = colorForeground,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .basicMarquee()
-                )
-            }
-            Column(
-                modifier = Modifier
-                    .weight(6f)
-            ) {
-                var modifier = Modifier.basicMarquee()
-                if(onClick != null) {
-                    modifier = modifier.clickable {
-                        onClick(value)
-                    }
-                }
-
-                Text(
-                    text = value,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Normal,
-                    color = colorForeground,
-                    maxLines = 1,
-                    modifier = modifier
-                )
-            }
-        }
     }
 }

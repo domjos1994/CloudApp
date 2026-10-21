@@ -68,6 +68,8 @@
     <string name="administration_language">Sprache</string>
     <string name="administration_quota">Quota</string>
     <string name="administration_subAdmin">Subadmin in</string>
+    <string name="administration_groups_subAdmins">SubAdmins</string>
+    <string name="administration_groups_members">Members</string>
     <string name="administration_send_welcome">Willkommen erneut senden!</string>
     <string name="administration_saved_user">Benuter erfolgreich gespeichert!</string>
     <string name="administration_welcome_succes">Willkommensnachricht gesendet!</string>

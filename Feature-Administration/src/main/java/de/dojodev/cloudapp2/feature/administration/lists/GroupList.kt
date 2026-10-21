@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.dojodev.cloudapp2.feature.administration.sheets.GroupListDetails
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.components.CAListView
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
@@ -50,10 +51,19 @@ fun GroupList(
     CAListView(
         items = groups,
         detailsPane = {
-
+            if(selectedItem != null) {
+                GroupListDetails(
+                    group = selectedItem!!,
+                    members = members,
+                    subAdmins = subAdmins,
+                    colorBackground = colorBackground,
+                    colorForeground = colorForeground
+                )
+            }
         },
         onLoadList = {},
         onLoadDetails = { item ->
+            selectedItem = item.id
             viewModel.loadDetails(item.id)
         },
         colorForeground = colorForeground,
