@@ -279,7 +279,6 @@ fun AuthenticationList(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AuthenticationItem(
     authentication: Authentication,

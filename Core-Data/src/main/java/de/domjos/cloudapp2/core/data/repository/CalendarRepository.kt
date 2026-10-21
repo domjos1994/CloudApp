@@ -201,13 +201,7 @@ class DefaultCalendarRepository @Inject constructor(
             val start = it.from
             val end = it.to
 
-            if(start.before(fStart) && end.before(fStart)) {
-                false
-            } else if(start.after(fEnd) && end.after(fEnd)) {
-                false
-            } else {
-                true
-            }
+            !(start.before(fStart) && end.before(fStart)) && !(start.after(fEnd) && end.after(fEnd))
         }.sortedBy { it.from }
         return tmp
     }

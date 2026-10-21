@@ -308,11 +308,7 @@ class DefaultBookmarkRepository @Inject constructor(
             } else {
                 val bookmarkAndFolders = bookmarkDAO.getBookmarks(authId)
                 bookmarks = bookmarkAndFolders.map { dbBookmarkToBookmark(it) }.filter {
-                    if(it.parent != null) {
-                        it.parent?.restId == folderId
-                    } else {
-                        true
-                    }
+                    it.parent == null || it.parent?.restId == folderId
                 }
             }
         }

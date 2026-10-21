@@ -240,13 +240,6 @@ private fun AuthenticationDialog(
     val context = LocalContext.current
 
     // maybe later
-    val nc = stringResource(R.string.auth_nextcloud)
-    val oc = stringResource(R.string.auth_owncloud)
-    val type by remember(authentication) {
-        mutableStateOf(
-            if(authentication?.type== Authentication.NEXTCLOUD) nc else oc
-        )
-    }
     val dialogTitle = if(authentication==null) {
         stringResource(R.string.auth_title_new)
     } else {
@@ -383,21 +376,6 @@ private fun AuthenticationDialog(
             }
         }
     ) { _ ->
-        if (type.isEmpty()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    type,
-                    fontSize = 16.sp,
-                    fontStyle = FontStyle.Normal,
-                    fontWeight = FontWeight.Bold,
-                    color = colorForeground
-                )
-            }
-        }
         Row {
             preview { code ->
                 val code = QRCode(code)

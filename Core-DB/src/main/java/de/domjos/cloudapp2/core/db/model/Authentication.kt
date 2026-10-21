@@ -36,14 +36,8 @@ data class Authentication(
     var serverVersion: String? = "",
     @ColumnInfo("slogan", defaultValue = "")
     var slogan: String? = "",
-    @ColumnInfo("spreed", defaultValue = "")
-    var spreed: String? = "",
-    @ColumnInfo("notes", defaultValue = "true")
-    var notes: String? = "true",
     @ColumnInfo("thUrl", defaultValue = "")
     var thUrl: String? = "",
-    @ColumnInfo("type", defaultValue = "NC")
-    var type: String = NEXTCLOUD,
     @ColumnInfo("apps", defaultValue = "")
     var apps: String? = "",
     @ColumnInfo("deleted", defaultValue = "0")
@@ -82,10 +76,7 @@ data class Authentication(
         if (colorForeground != other.colorForeground) return false
         if (colorBackground != other.colorBackground) return false
         if (slogan != other.slogan) return false
-        if (spreed != other.spreed) return false
-        if (notes != other.notes) return false
         if (thUrl != other.thUrl) return false
-        if(type != other.type) return false
         if(apps != other.apps) return false
         if(deleted != other.deleted) return false
         if(localSync != other.localSync) return false
@@ -104,10 +95,7 @@ data class Authentication(
         result = 31 * result + colorForeground.hashCode()
         result = 31 * result + colorBackground.hashCode()
         result = 31 * result + slogan.hashCode()
-        result = 31 * result + spreed.hashCode()
-        result = 31 * result + notes.hashCode()
         result = 31 * result + thUrl.hashCode()
-        result = 31 * result + type.hashCode()
         result = 31 * result + apps.hashCode()
         result = 31 * result + deleted.hashCode()
         result = 31 * result + localSync.hashCode()

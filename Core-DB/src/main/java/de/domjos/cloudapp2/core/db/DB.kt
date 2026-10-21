@@ -60,7 +60,7 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         Notification::class, Action::class, Item::class,
         Bookmark::class, Folder::class, FolderBookmark::class
    ],
-    version = 52,
+    version = 53,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -106,7 +106,8 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         AutoMigration(45, 46),
         AutoMigration(46, 47),
         AutoMigration(49, 50),
-        AutoMigration(51, 52)
+        AutoMigration(51, 52),
+        AutoMigration(52, 53, DeleteUnUsedAuthenticationColumns::class)
     ]
 )
 @TypeConverters(DateConverter::class, AddressTypeConverter::class, PhoneTypeConverter::class, ToDoStatusConverter::class)
@@ -157,6 +158,11 @@ class DeleteEventFromTo : AutoMigrationSpec
 @RenameColumn("calendarEvents", "attachment_path", "attachment_path_server")
 @DeleteColumn("calendarEvents", "attachment_data")
 class RenameDeleteAttachment : AutoMigrationSpec
+
+@DeleteColumn("authentications", "spreed")
+@DeleteColumn("authentications", "notes")
+@DeleteColumn("authentications", "type")
+class DeleteUnUsedAuthenticationColumns : AutoMigrationSpec
 
 class DeleteEvents : Migration(47, 48) {
 
