@@ -50,7 +50,8 @@ import de.domjos.cloudapp2.core.ui.extensions.printTime
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import java.util.Calendar
 import java.util.Date
-import kotlin.collections.mutableListOf
+import java.util.Random
+import kotlin.collections.plus
 
 @Composable
 fun DayScreen(
@@ -97,6 +98,15 @@ fun DayScreen(
             categories -> categoryMap
             else -> groupMap
         }
+    }
+
+    val getRest: (String) -> Set<CalendarEvent> = {
+        when(it) {
+            calendars -> locationMap.values.flatten() + categoryMap.values.flatten()
+            locations -> groupMap.values.flatten() + categoryMap.values.flatten()
+            categories -> groupMap.values.flatten() + locationMap.values.flatten()
+            else -> listOf()
+        }.toSet()
     }
 
     ConstraintLayout(
@@ -230,89 +240,87 @@ fun DayScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
 
-                        val filteredItems: (Int) -> MutableList<CalendarEvent> = { hour ->
-                            val filtered = mutableListOf<CalendarEvent>()
-                            var minHour = 24
-                            var maxHour = 0
-                            events.forEach {
-                                val start = Calendar.getInstance()
-                                start.time = it.from
-                                val end = Calendar.getInstance()
-                                end.time = it.to
+                        (0..23).forEach { hour ->
+                            val overlapped = getRest(selected).filter { i -> !events.any { it.id == i.id } }.any { event ->
+                                val start = Calendar.getInstance().apply { time = event.from }
+                                val end = Calendar.getInstance().apply { time = event.to }
+                                hour in start.get(Calendar.HOUR_OF_DAY)..end.get(Calendar.HOUR_OF_DAY)
+                            }
 
-                                if(minHour > start.get(Calendar.HOUR_OF_DAY)) {
-                                    minHour = start.get(Calendar.HOUR_OF_DAY)
-                                    if(filtered.count { current -> it.id == current.id } == 0) {
-                                        filtered.add(it)
-                                    }
+                            val eventsInThisHour = events.filter { event ->
+                                val start = Calendar.getInstance().apply { time = event.from }
+                                val end = Calendar.getInstance().apply { time = event.to }
+                                hour in start.get(Calendar.HOUR_OF_DAY)..end.get(Calendar.HOUR_OF_DAY)
+                            }
+
+                            var startMinute = 0
+                            var endMinute = 60
+                            val hasEvent = eventsInThisHour.isNotEmpty()
+
+                            if (hasEvent) {
+                                val relevantStarts = eventsInThisHour
+                                    .map { Calendar.getInstance().apply { time = it.from } }
+                                    .filter { it.get(Calendar.HOUR_OF_DAY) == hour }
+                                    .map { it.get(Calendar.MINUTE) }
+
+                                val relevantEnds = eventsInThisHour
+                                    .map { Calendar.getInstance().apply { time = it.to } }
+                                    .filter { it.get(Calendar.HOUR_OF_DAY) == hour }
+                                    .map { it.get(Calendar.MINUTE) }
+
+                                val isStartedBefore = eventsInThisHour.any {
+                                    Calendar.getInstance().apply { time = it.from }.get(Calendar.HOUR_OF_DAY) < hour
                                 }
-                                if(maxHour < end.get(Calendar.HOUR_OF_DAY)) {
-                                    maxHour = end.get(Calendar.HOUR_OF_DAY)
-                                    if(filtered.count { current -> it.id == current.id } == 0) {
-                                        filtered.add(it)
-                                    }
+                                val isEndedAfter = eventsInThisHour.any {
+                                    Calendar.getInstance().apply { time = it.to }.get(Calendar.HOUR_OF_DAY) > hour
+                                }
+
+                                startMinute = if (isStartedBefore) 0 else (relevantStarts.minOrNull() ?: 0)
+                                endMinute = if (isEndedAfter) 60 else (relevantEnds.maxOrNull() ?: 60)
+
+                                if (isStartedBefore && isEndedAfter) {
+                                    startMinute = 0
+                                    endMinute = 60
                                 }
                             }
-                            filtered
-                        }
 
-                        var minHour = 24
-                        var minMinute = 59
-                        var maxHour = 0
-                        var maxMinute = 59
-                        events.forEach {
-                            val start = Calendar.getInstance()
-                            start.time = it.from
-                            val end = Calendar.getInstance()
-                            end.time = it.to
+                            val durationBefore = startMinute
+                            val durationEvent = if (hasEvent) endMinute - startMinute else 0
+                            val durationAfter = if (hasEvent) 60 - endMinute else 60
 
-                            if(minHour > start.get(Calendar.HOUR_OF_DAY)) {
-                                minHour = start.get(Calendar.HOUR_OF_DAY)
-                                minMinute = start.get(Calendar.MINUTE)
-                            }
-                            if(maxHour < end.get(Calendar.HOUR_OF_DAY)) {
-                                maxHour = end.get(Calendar.HOUR_OF_DAY)
-                                maxMinute = end.get(Calendar.MINUTE)
-                            }
-                        }
-
-                        (1..24).forEach { hour ->
                             Row(
-                                modifier = Modifier.height(60.dp),
+                                modifier = Modifier
+                                    .height(60.dp)
+                                    .fillMaxWidth()
+                                    .clickable(enabled = hasEvent) {
+                                        containedElements = eventsInThisHour
+                                        showBottomSheet = true
+                                    },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                if((hour > minHour && hour < maxHour) || (minMinute == 0 && maxMinute == 0 && (hour == minHour + 1 || hour == maxHour))) {
-                                    Column(modifier = Modifier.fillMaxSize().background(colorForeground).clickable {
-                                        containedElements = filteredItems(hour)
-                                        showBottomSheet = true
-                                    }) {  }
-                                } else if(hour == minHour + 1 && minMinute != 0) {
-                                    val before = 60 - minMinute
-                                    Column(modifier = Modifier.fillMaxSize().clickable {
-                                        containedElements = filteredItems(hour)
-                                        showBottomSheet = true
-                                    }) {
-                                        Text(text = "", modifier = Modifier.height(minMinute.dp).fillMaxWidth().background(colorBackground))
-                                        Text(text = "", modifier = Modifier.height(before.dp).fillMaxWidth().background(colorForeground))
+                                Column(modifier = Modifier.fillMaxSize()) {
+                                    if (!hasEvent) {
+                                        Column(modifier = Modifier.fillMaxSize().background(colorBackground)) {}
+                                    } else {
+                                        if (durationBefore > 0) {
+                                            Text(text = "", modifier = Modifier.height(durationBefore.dp).fillMaxWidth().background(colorBackground))
+                                        }
+                                        if (durationEvent > 0) {
+                                            Text(text = "", modifier = Modifier.height(durationEvent.dp).fillMaxWidth().background(if(overlapped) Color.Red else colorForeground))
+                                        }
+                                        if (durationAfter > 0) {
+                                            Text(text = "", modifier = Modifier.height(durationAfter.dp).fillMaxWidth().background(colorBackground))
+                                        }
                                     }
-                                } else if(hour == maxHour + 1 && maxMinute != 0) {
-                                    val after = 60 - maxMinute
-                                    Column(modifier = Modifier.fillMaxSize().clickable {
-                                        containedElements = filteredItems(hour)
-                                        showBottomSheet = true
-                                    }) {
-                                        Text(text = "", modifier = Modifier.height(maxMinute.dp).fillMaxWidth().background(colorForeground))
-                                        Text(text = "", modifier = Modifier.height(after.dp).fillMaxWidth().background(colorBackground))
-                                    }
-                                } else {
-                                    Column(modifier = Modifier.fillMaxSize().background(colorBackground)) {  }
                                 }
                             }
+
                             HorizontalDivider(
                                 thickness = 1.dp,
                                 color = colorForeground
                             )
                         }
+
                     }
                 }
             }
@@ -354,24 +362,28 @@ fun EventsBottomSheet(onDismiss: () -> Unit, colorBackground: Color, colorForegr
 @Preview(showBackground = true)
 @Composable
 private fun DayScreenPreview() {
-    val event1 = createEvent(1)
-    val event2 = createEvent(2)
-    val event3 = createEvent(3)
+    val event1 = createEvent(1, 30)
+    val event2 = createEvent(1, 40)
+    val event3 = createEvent(4, 50)
+    val event4 = createEvent(4, 120)
 
     val groupMap = mapOf(
         "Group 1" to listOf(event1),
         "Group 2" to listOf(event2),
-        "Group 3" to listOf(event3)
+        "Group 3" to listOf(event3),
+        "Group 4" to listOf(event4)
     )
     val categoryMap = mapOf(
         "Category 1" to listOf(event1),
         "Category 2" to listOf(event2),
-        "Category 3" to listOf(event3)
+        "Category 3" to listOf(event3),
+        "Category 4" to listOf(event4)
     )
     val locationMap = mapOf(
         "Location 1" to listOf(event1),
         "Location 2" to listOf(event2),
-        "Location 3" to listOf(event3)
+        "Location 3" to listOf(event3),
+        "Location 4" to listOf(event4)
     )
 
     CloudAppTheme {
@@ -385,16 +397,16 @@ private fun DayScreenPreview() {
     }
 }
 
-private fun createEvent(i: Int): CalendarEvent {
+private fun createEvent(i: Int, time: Int): CalendarEvent {
     val start = Calendar.getInstance()
     start.set(Calendar.HOUR_OF_DAY, i)
-    start.set(Calendar.MINUTE, 10 * i)
+    start.set(Calendar.MINUTE, i)
 
     val end = start.clone() as Calendar
-    end.add(Calendar.HOUR_OF_DAY, 1)
-    end.set(Calendar.MINUTE, i)
+    end.add(Calendar.MINUTE, time)
 
     return CalendarEvent(
+        id = Random().nextLong(),
         title = "Event $i",
         location = "Location $i",
         from = start.time,
