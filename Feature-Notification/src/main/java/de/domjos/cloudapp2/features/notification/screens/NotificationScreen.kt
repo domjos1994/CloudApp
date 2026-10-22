@@ -218,7 +218,14 @@ fun NotificationScreen(
                                         colorForeground = colorForeground,
                                         updateFilter = {
                                             onUpdateFilter(it)
-                                            onUpdate(NotificationFilter.valueOf(it.uppercase().ifEmpty { NotificationFilter.ALL.name }))
+                                            onUpdate(
+                                                NotificationFilter.fromLocale(
+                                                    context = context,
+                                                    key = it.ifEmpty {
+                                                        NotificationFilter.ALL.name
+                                                    }
+                                                )
+                                            )
 
                                         },
                                         isFiltered = isFilterActive
@@ -238,7 +245,14 @@ fun NotificationScreen(
                                         colorForeground = colorForeground,
                                         updateFilter = {
                                             onUpdateFilter(it)
-                                            onUpdate(NotificationFilter.valueOf(it.uppercase().ifEmpty { NotificationFilter.ALL.name }))
+                                            onUpdate(
+                                                NotificationFilter.fromLocale(
+                                                    context = context,
+                                                    key = it.ifEmpty {
+                                                        NotificationFilter.ALL.name
+                                                    }
+                                                )
+                                            )
                                         },
                                         isFiltered = isFilterActive
                                     )
@@ -257,7 +271,14 @@ fun NotificationScreen(
                                         colorForeground = colorForeground,
                                         updateFilter = {
                                             onUpdateFilter(it)
-                                            onUpdate(NotificationFilter.valueOf(it.uppercase().ifEmpty { NotificationFilter.ALL.name }))
+                                            onUpdate(
+                                                NotificationFilter.fromLocale(
+                                                    context = context,
+                                                    key = it.ifEmpty {
+                                                        NotificationFilter.ALL.name
+                                                    }
+                                                )
+                                            )
                                         },
                                         isFiltered = isFilterActive
                                     )
