@@ -20,10 +20,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Text
@@ -55,10 +53,7 @@ fun CAAccordion(
         mutableStateOf(selected ?: items.keys.firstOrNull())
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-    ) {
+    Column(Modifier.fillMaxWidth().wrapContentHeight()) {
         items.forEach { (title, content) ->
             val isSelected = selectedItem == title
             val degrees by animateFloatAsState(
@@ -131,13 +126,19 @@ private fun CAAccordionPreview() {
                     Column(
                         modifier = Modifier.fillMaxWidth().wrapContentHeight()
                     ) {
-                        CAListView(items = listOf(), onLoadDetails = {}, onLoadList = {}, colorForeground = Color.White, colorBackground = Color.Blue,
-                            modifier = Modifier.fillMaxWidth().heightIn(max = 500.dp))
+                        CAListView(
+                            items = listOf(),
+                            onLoadDetails = {},
+                            onLoadList = {},
+                            colorForeground = Color.White,
+                            colorBackground = Color.Blue,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 },
                 "Test 2" to {Text("Test 2 Content")},
                 "Test 3" to {CAListView(items = listOf(), onLoadDetails = {}, onLoadList = {}, colorForeground = Color.White, colorBackground = Color.Blue,
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 500.dp))}
+                    modifier = Modifier.fillMaxWidth())}
             ),
             colorForeground = Color.White,
             colorBackground = Color.Blue
