@@ -114,7 +114,7 @@ private fun extractWordRectangles(text: String, layoutResult: TextLayoutResult):
     var startIndex = 0
 
     for (word in words) {
-        while (word.first() != text[startIndex]) {
+        while (word.firstOrNull() != text[startIndex]) {
             // A little bit hacky, but we need to shift the index if the first character don't match
             // the character at given index. This ensures that the newline character is skipped
             // and we actually calculate the word range properly.

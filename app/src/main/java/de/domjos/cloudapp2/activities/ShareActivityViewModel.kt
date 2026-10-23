@@ -26,7 +26,7 @@ import de.domjos.cloudapp2.core.dav.model.web.Item
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.io.ByteArrayInputStream
 import java.util.Stack
@@ -74,8 +74,8 @@ class ShareActivityViewModel @Inject constructor(
     override fun init() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val accounts = authenticationRepository.authentications.first()
-                val auth = accounts.firstOrNull { it.selected }
+                val accounts = authenticationRepository.authentications.firstOrNull()
+                val auth = accounts?.firstOrNull { it.selected }
                 if(auth != null) {
                     colorForeground.value = Color(auth.colorForeground?.toColorInt() ?: 0)
                     colorBackground.value = Color(auth.colorBackground?.toColorInt() ?: 0)
@@ -93,14 +93,18 @@ class ShareActivityViewModel @Inject constructor(
 
     fun select(authentication: Authentication?) {
         viewModelScope.launch(Dispatchers.IO) {
-            if(authentication != null) {
-                dataRepository.changeAccount(authentication)
-                calendarRepository.changeAccount(authentication)
-                contactRepository.changeAccount(authentication)
-                bookmarkRepository.changeAccount(authentication)
+            try {
+                if(authentication != null) {
+                    dataRepository.changeAccount(authentication)
+                    calendarRepository.changeAccount(authentication)
+                    contactRepository.changeAccount(authentication)
+                    bookmarkRepository.changeAccount(authentication)
+                }
+                selectedAccount.value = authentication
+                init()
+            } catch (ex: Exception) {
+                printException(ex, authentication!!)
             }
-            selectedAccount.value = authentication
-            init()
         }
     }
 

@@ -14,7 +14,6 @@ import de.domjos.cloudapp2.core.rest.model.room.Type
 import de.domjos.cloudapp2.core.rest.model.shares.Types
 import de.domjos.cloudapp2.core.rest.requests.administration.AutocompleteRequest
 import de.domjos.cloudapp2.core.rest.requests.chats.RoomRequest
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import java.util.Date
 import javax.inject.Inject
@@ -140,7 +139,7 @@ class DefaultContactRepository @Inject constructor(
     override suspend fun getOrCreateChat(contact: Contact): String {
         try {
             val request = RoomRequest(context, this.authentication)
-            val rooms = request.getRooms().first()
+            val rooms = request.getRooms().firstOrNull() ?: listOf()
             var fRooms = rooms.filter {
                 it.type == Type.OneToOne.value &&
                         it.name == contact.familyName
@@ -155,11 +154,11 @@ class DefaultContactRepository @Inject constructor(
                     roomName = contact.familyName
                 )
                 request.addRoom(roomInput)
-                fRooms = request.getRooms().first().filter {
+                fRooms = request.getRooms().firstOrNull()?.filter {
                     it.type == Types.toInt(Types.User) &&
                             it.name == contact.familyName
 
-                }
+                } ?: listOf()
                 return if(fRooms.isNotEmpty()) {
                     fRooms[0].token
                 } else {

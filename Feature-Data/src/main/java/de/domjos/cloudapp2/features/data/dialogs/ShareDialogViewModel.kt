@@ -20,6 +20,7 @@ import de.domjos.cloudapp2.core.rest.model.autocomplete.Item as AutoItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -28,31 +29,27 @@ class ShareDialogViewModel @Inject constructor(
     private val dataRepository: DataRepository,
     private val roomRepository: RoomRepository
 ) : ConnectivityViewModel() {
-    private val _items = MutableStateFlow(listOf<AutoItem>())
-    val items: StateFlow<List<AutoItem>> get() = _items
+    val items: StateFlow<List<AutoItem>>
+        field = MutableStateFlow(listOf<AutoItem>())
 
     override fun init() {
         viewModelScope.launch(Dispatchers.IO) {
-            val items = mutableListOf<AutoItem>()
-            dataRepository.getGroups().collect { data ->
-                items.addAll(data)
+            try {
+                val autoItems = mutableListOf<AutoItem>()
+                autoItems.addAll(dataRepository.getGroups().firstOrNull() ?: listOf())
+                autoItems.addAll(dataRepository.getUsers().firstOrNull() ?: listOf())
+                autoItems.addAll(roomRepository.rooms.firstOrNull()?.map { room ->
+                    AutoItem(
+                        room.token,
+                        room.displayName ?: "",
+                        room.name ?: "",
+                        Types.Conversation
+                    )
+                } ?: listOf())
+                items.value = autoItems
+            } catch (ex: Exception) {
+                super.printException(ex, this)
             }
-            dataRepository.getUsers().collect { data ->
-                items.addAll(data)
-            }
-            roomRepository.rooms.collect { rooms ->
-                items.addAll(
-                    rooms.map { room ->
-                        AutoItem(
-                            room.token,
-                            room.displayName ?: "",
-                            room.name ?: "",
-                            Types.Conversation
-                        )
-                    }
-                )
-            }
-            _items.value = items
         }
     }
 

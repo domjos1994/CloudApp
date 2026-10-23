@@ -8,7 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user")
 
@@ -83,9 +83,13 @@ class Settings(private val context: Context) {
 
     @Suppress("UNCHECKED_CAST")
     suspend fun <T> getSetting(key: Preferences.Key<T>, default: T): T {
-        val data = this.context.dataStore.data.first()
-        val res = data[key] as T
-        return res ?: default
+        val data = this.context.dataStore.data.firstOrNull()
+        if(data != null) {
+            val res = data[key] as T
+            return res ?: default
+        } else {
+            return default
+        }
     }
 
     suspend fun <T> setSetting(key: Preferences.Key<T>, value: T) {

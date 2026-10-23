@@ -17,20 +17,20 @@ import javax.inject.Inject
 class NotesViewModel @Inject constructor(
     private val noteRepository: NoteRepository
 ): LogViewModel() {
-    private val _notes = MutableStateFlow(listOf<Note>())
-    val notes: StateFlow<List<Note>> get() = _notes
-    private val _categories = MutableStateFlow(mapOf<String, Int>())
-    val categories: StateFlow<Map<String, Int>> get() = _categories
-    private val _category = MutableStateFlow<String?>("")
-    val category: StateFlow<String?> get() = _category
+    val notes: StateFlow<List<Note>>
+        field = MutableStateFlow(listOf<Note>())
+    val categories: StateFlow<Map<String, Int>>
+        field = MutableStateFlow(mapOf<String, Int>())
+    val category: StateFlow<String?>
+        field = MutableStateFlow<String?>("")
 
-    private val _loading = MutableStateFlow(false)
-    val loading: StateFlow<Boolean> get() = _loading
+    val loading: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
     fun save(note: Note, context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 if(note.id == 0L) {
                     noteRepository.insertNote(note)
                 } else {
@@ -40,7 +40,7 @@ class NotesViewModel @Inject constructor(
             } catch (ex: Exception) {
                 super.printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -48,13 +48,13 @@ class NotesViewModel @Inject constructor(
     fun reload(category: String?, context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
-                _category.value = category
+                loading.value = true
+                this@NotesViewModel.category.value = category
                 load(context)
             } catch (ex: Exception) {
                 super.printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -62,13 +62,13 @@ class NotesViewModel @Inject constructor(
     fun delete(note: Note, context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 noteRepository.deleteNote(note)
                 load(context)
             } catch (ex: Exception) {
                 super.printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -90,12 +90,12 @@ class NotesViewModel @Inject constructor(
             }
         }
         categoryFilter[context.getString(R.string.notes_favorite)] = notes.count { it.favorite }
-        _categories.value = categoryFilter
+        categories.value = categoryFilter
 
-        if(_category.value != context.getString(R.string.notes_favorite)) {
-            _notes.value = notes.filter { it.category.contains(category.value ?: "") }
+        if(category.value != context.getString(R.string.notes_favorite)) {
+            this.notes.value = notes.filter { it.category.contains(category.value ?: "") }
         } else {
-            _notes.value = notes.filter { it.favorite }
+            this.notes.value = notes.filter { it.favorite }
         }
     }
 }

@@ -3,7 +3,6 @@ package de.domjos.cloudapp2.screens
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,23 +39,12 @@ import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.core.content.ContextCompat
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
 @Composable
-fun PermissionScreen(
-    viewModel: PermissionViewModel = hiltViewModel(),
-    onBack: () -> Unit) {
+fun PermissionScreen(onBack: () -> Unit) {
 
     ConstraintLayout(Modifier.fillMaxSize()) {
         val (header, permissions, footer) = createRefs()
-        val context = LocalContext.current
-
-        viewModel.message.observe(LocalLifecycleOwner.current) { msg ->
-            msg?.let {
-                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                viewModel.message.value = null
-            }
-        }
 
         Row(
             Modifier

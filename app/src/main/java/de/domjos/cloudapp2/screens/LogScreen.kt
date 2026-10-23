@@ -29,7 +29,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +45,7 @@ import de.domjos.cloudapp2.R
 import de.domjos.cloudapp2.core.db.model.Log
 import java.text.SimpleDateFormat
 import androidx.compose.ui.platform.LocalLocale
+import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 
 @Composable
 fun LogScreen(
@@ -54,9 +54,7 @@ fun LogScreen(
     colorForeground: Color) {
     val logs by viewModel.logs.collectAsStateWithLifecycle()
 
-    LaunchedEffect(true) {
-        viewModel.loadLogs()
-    }
+    ConnectivityViewModel.Init(viewModel)
 
     LogScreen(
         logs,

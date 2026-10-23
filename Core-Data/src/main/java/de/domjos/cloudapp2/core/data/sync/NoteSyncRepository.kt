@@ -16,7 +16,7 @@ import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncItem
 import de.domjos.cloudapp2.core.data.sync.ASyncRepository.StateSyncItem
 import de.domjos.cloudapp2.core.db.dao.NoteDAO
 import de.domjos.cloudapp2.core.rest.requests.NoteRequest
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import java.util.Date
 import javax.inject.Inject
 
@@ -71,7 +71,7 @@ class NoteSyncRepository @Inject constructor(
                 this.noteRequest = NoteRequest(this.auth)
 
                 this.serverNotes.clear()
-                serverNotes.addAll(noteRequest.getNotes().first())
+                serverNotes.addAll(noteRequest.getNotes().firstOrNull() ?: listOf())
             }
 
             onEnd()

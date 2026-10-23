@@ -9,14 +9,11 @@ package de.domjos.cloudapp2.core.rest.requests.polls
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.domjos.cloudapp2.core.rest.model.polls.InputPoll
 import de.domjos.cloudapp2.core.rest.model.polls.Poll
-import de.domjos.cloudapp2.core.rest.model.polls.PollData
 import de.domjos.cloudapp2.core.rest.model.polls.UpdatePoll
 import de.domjos.cloudapp2.core.rest.BasicTest
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNotNull
 import junit.framework.TestCase.assertNull
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotEquals
@@ -47,11 +44,11 @@ class PollRequestTest : BasicTest() {
             val result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll")).firstOrNull()
             assertNotNull(result)
 
-            assertNotEquals(polls.size, pollRequest.getPolls().first()?.size)
+            assertNotEquals(polls.size, pollRequest.getPolls().firstOrNull()?.size)
 
             pollRequest.deletePoll(result?.poll?.id ?: 0L).collect {  }
 
-            assertEquals(polls.size, pollRequest.getPolls().first()?.size)
+            assertEquals(polls.size, pollRequest.getPolls().firstOrNull()?.size)
         }
     }
 
@@ -69,21 +66,21 @@ class PollRequestTest : BasicTest() {
             assertNotNull(result)
 
             var poll = pollRequest.getPoll(result?.poll?.id?.toInt() ?: 0)
-            assertNotNull(poll.first()?.poll)
-            val p = poll.first()?.poll
-            val config = poll.first()?.poll?.configuration
+            assertNotNull(poll.firstOrNull()?.poll)
+            val p = poll.firstOrNull()?.poll
+            val config = poll.firstOrNull()?.poll?.configuration
             config?.description = "Test"
-            pollRequest.updatePoll(poll.first()?.poll?.id ?: 0, UpdatePoll(p!!, config!!)).first()
+            pollRequest.updatePoll(poll.firstOrNull()?.poll?.id ?: 0, UpdatePoll(p!!, config!!)).firstOrNull()
             poll = pollRequest.getPoll(result?.poll?.id?.toInt() ?: 0)
-            assertEquals("Test", poll.first()?.poll?.configuration?.description)
+            assertEquals("Test", poll.firstOrNull()?.poll?.configuration?.description)
 
-            assertNotEquals(polls.size, pollRequest.getPolls().first()?.size)
+            assertNotEquals(polls.size, pollRequest.getPolls().firstOrNull()?.size)
 
 
 
             pollRequest.deletePoll(result?.poll?.id ?: 0L).collect {  }
 
-            assertEquals(polls.size, pollRequest.getPolls().first()?.size)
+            assertEquals(polls.size, pollRequest.getPolls().firstOrNull()?.size)
         }
     }
 
@@ -100,8 +97,8 @@ class PollRequestTest : BasicTest() {
             assertNotEquals(0, newId)
             assertNotEquals(id, newId)
 
-            pollRequest.deletePoll(id).first()
-            pollRequest.deletePoll(newId).first()
+            pollRequest.deletePoll(id).firstOrNull()
+            pollRequest.deletePoll(newId).firstOrNull()
         }
     }
 

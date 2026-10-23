@@ -247,7 +247,7 @@ private fun ShareDialogContent(
         if(share != null) {
             if (share.share_with != null) {
                 val shareIds = share.share_with?.split(",")?.toSet() ?: setOf()
-                selectedShareName = visibleItems.firstOrNull { it.id == shareIds.first() }
+                selectedShareName = visibleItems.firstOrNull { it.id == shareIds.firstOrNull() }
             }
 
             // Permissions

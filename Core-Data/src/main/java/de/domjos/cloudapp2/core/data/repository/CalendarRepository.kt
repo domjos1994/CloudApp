@@ -245,8 +245,11 @@ class DefaultCalendarRepository @Inject constructor(
 
                     map.forEach { (_, events) ->
                         if(events.size == 1) {
-                            if(!this.isExcludedEvent(root, events.first())) {
-                                sequencedFiltered.add(events.first())
+                            val event = events.firstOrNull()
+                            if(event != null) {
+                                if(!this.isExcludedEvent(root, event)) {
+                                    sequencedFiltered.add(event)
+                                }
                             }
                         } else {
                             val item = events
@@ -259,8 +262,11 @@ class DefaultCalendarRepository @Inject constructor(
                         }
                     }
                 } else {
-                    if(!this.isExcludedEvent(root, events.first())) {
-                        sequencedFiltered.add(events.first())
+                    val event = events.firstOrNull()
+                    if(event != null) {
+                        if(!this.isExcludedEvent(root, event)) {
+                            sequencedFiltered.add(event)
+                        }
                     }
                 }
             } else {
@@ -314,8 +320,11 @@ class DefaultCalendarRepository @Inject constructor(
 
                     map.forEach { (_, events) ->
                         if(events.size == 1) {
-                            if(!this.isExcludedEvent(root, events.first())) {
-                                sequencedFiltered.add(events.first())
+                            val event = events.firstOrNull()
+                            if(event != null) {
+                                if(!this.isExcludedEvent(root, event)) {
+                                    sequencedFiltered.add(event)
+                                }
                             }
                         } else {
                             val item = events
@@ -328,8 +337,11 @@ class DefaultCalendarRepository @Inject constructor(
                         }
                     }
                 } else {
-                    if(!this.isExcludedEvent(root, events.first())) {
-                        sequencedFiltered.add(events.first())
+                    val event = events.firstOrNull()
+                    if(event != null) {
+                        if(!this.isExcludedEvent(root, event)) {
+                            sequencedFiltered.add(event)
+                        }
                     }
                 }
             } else {

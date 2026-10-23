@@ -271,11 +271,15 @@ class DataViewModel @Inject constructor(
 
     fun setClipBoard(data: String, clp: Clipboard) {
         viewModelScope.launch(Dispatchers.IO) {
-            clp.setClipEntry(
-                ClipEntry(
-                    ClipData.newPlainText("Copied Text", data)
+            try {
+                clp.setClipEntry(
+                    ClipEntry(
+                        ClipData.newPlainText("Copied Text", data)
+                    )
                 )
-            )
+            } catch (ex: Exception) {
+                printException(ex, R.string.data_element_add_error, this)
+            }
         }
     }
 

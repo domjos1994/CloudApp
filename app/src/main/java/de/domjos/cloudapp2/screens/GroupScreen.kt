@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults.ScreenOffset
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -42,7 +41,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,6 +66,7 @@ import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.components.CAToolbar
 import de.domjos.cloudapp2.core.ui.effects.rememberCAShimmerBrush
+import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 
 @Composable
@@ -85,9 +84,7 @@ fun GroupScreen(
     val owner = LocalLifecycleOwner.current
     val context = LocalContext.current
 
-    LaunchedEffect(true) {
-        viewModel.init()
-    }
+    ConnectivityViewModel.Init(viewModel)
 
     if(showDialog.value) {
         DavGroupDialog(
@@ -122,7 +119,6 @@ fun GroupScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GroupList(
     groups: List<Group>,
@@ -455,11 +451,7 @@ fun DavGroupDialog(
 }
 
 private fun isColorValid(color: String): Boolean {
-    return if(color.isEmpty()) {
-        true
-    } else {
-        stringToColor(color) != Color.Transparent
-    }
+    return color.isEmpty() || stringToColor(color) != Color.Transparent
 }
 
 private fun stringToColor(color: String): Color {

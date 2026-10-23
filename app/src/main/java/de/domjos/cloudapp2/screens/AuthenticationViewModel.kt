@@ -17,7 +17,7 @@ import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.sync.repositories.LocalAccountRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
 @HiltViewModel
@@ -129,9 +129,9 @@ class AuthenticationViewModel @Inject constructor(
             try {
                 // trim url
                 trimUrl(authentication)
-                val accounts = authenticationRepository.authentications.first()
-                val filtered = accounts.filter { it.title == authentication.title && it.id != authentication.id }
-                if(filtered.isNotEmpty()) {
+                val accounts = authenticationRepository.authentications.firstOrNull()
+                val filtered = accounts?.filter { it.title == authentication.title && it.id != authentication.id }
+                if(filtered?.isNotEmpty() == true) {
                     onSuccess(false, R.string.validate_auth)
                     return@launch
                 }

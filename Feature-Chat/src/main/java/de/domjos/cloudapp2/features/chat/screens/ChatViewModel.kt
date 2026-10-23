@@ -95,7 +95,11 @@ class ChatViewModel @Inject constructor(
 
     fun shareFile(path: String, label: String = "") {
         viewModelScope.launch(Dispatchers.IO) {
-            chatRepository.shareFile(path, label)
+            try {
+                chatRepository.shareFile(path, label)
+            } catch (ex: Exception) {
+                printException(ex, this)
+            }
         }
     }
 

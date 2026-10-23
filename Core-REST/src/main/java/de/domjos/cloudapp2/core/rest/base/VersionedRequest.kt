@@ -58,7 +58,7 @@ open class VersionedRequest(authentication: Authentication?, versionedPaths: Map
     protected fun buildRequest(endPoint: String, method: String, body: String?, headers: Map<String, String> = mapOf()): Request? {
         val filtered = this.urls.filter { version.startsWith(it.key) }
         val url = if(filtered.isNotEmpty()) {
-            filtered.values.first()
+            filtered.values.firstOrNull() ?: ""
         } else {
             ""
         }

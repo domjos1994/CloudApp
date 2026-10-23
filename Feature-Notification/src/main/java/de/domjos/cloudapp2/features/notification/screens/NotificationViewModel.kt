@@ -77,8 +77,12 @@ class NotificationViewModel @Inject constructor(
 
     fun updateSettings(filter: NotificationFilter) {
         viewModelScope.launch(Dispatchers.IO) {
-            settings.setSetting(Settings.notificationSettingsKey, filter.name)
-            loadSettings()
+            try {
+                settings.setSetting(Settings.notificationSettingsKey, filter.name)
+                loadSettings()
+            } catch (ex: Exception) {
+                printException(ex, this)
+            }
         }
     }
 

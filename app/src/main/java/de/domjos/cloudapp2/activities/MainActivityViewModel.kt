@@ -34,7 +34,7 @@ import de.domjos.cloudapp2.sync.work.NotificationWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -72,11 +72,10 @@ class MainActivityViewModel @Inject constructor(
     fun insertIfExists(onSelectedChange: (Authentication) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-
-                authenticationRepository.createDebugAccountsIfInEmulatorAndNotExists(onSelectedChange)
-
+                authenticationRepository
+                    .createDebugAccountsIfInEmulatorAndNotExists(onSelectedChange)
             } catch (ex: Exception) {
-                super.printException(ex, authentication)
+                super.printException(ex, this.javaClass)
             }
         }
     }
@@ -88,75 +87,91 @@ class MainActivityViewModel @Inject constructor(
         initialized = true
 
         viewModelScope.launch {
-            val millis = (settings.getSetting(Settings.serverSyncTime, 5.0f) * 60 * 1000).toLong()
-            workManagerRepository.init()
+            try {
+                val millis = (settings.getSetting(Settings.serverSyncTime, 5.0f) * 60 * 1000).toLong()
+                workManagerRepository.init()
 
-            workManagerRepository.addPeriodicalRequest(
-                worker = CalDavCalendarWorker::class.java,
-                interval = millis, name = CalDavCalendarWorker.NAME, needsInternet = true
-            )
-            workManagerRepository.addPeriodicalRequest(
-                worker = CalDavToDoWorker::class.java,
-                interval = millis, name = CalDavToDoWorker.NAME, needsInternet = true
-            )
-            workManagerRepository.addPeriodicalRequest(
-                worker = CarDavWorker::class.java,
-                interval = millis, name = CarDavWorker.NAME, needsInternet = true
-            )
-            workManagerRepository.addPeriodicalRequest(
-                worker = NoteWorker::class.java,
-                interval = millis, name = NoteWorker.NAME, needsInternet = true
-            )
-            workManagerRepository.addPeriodicalRequest(
-                worker = NotificationWorker::class.java,
-                interval = millis, name = NotificationWorker.NAME, needsInternet = true
-            )
+                workManagerRepository.addPeriodicalRequest(
+                    worker = CalDavCalendarWorker::class.java,
+                    interval = millis, name = CalDavCalendarWorker.NAME, needsInternet = true
+                )
+                workManagerRepository.addPeriodicalRequest(
+                    worker = CalDavToDoWorker::class.java,
+                    interval = millis, name = CalDavToDoWorker.NAME, needsInternet = true
+                )
+                workManagerRepository.addPeriodicalRequest(
+                    worker = CarDavWorker::class.java,
+                    interval = millis, name = CarDavWorker.NAME, needsInternet = true
+                )
+                workManagerRepository.addPeriodicalRequest(
+                    worker = NoteWorker::class.java,
+                    interval = millis, name = NoteWorker.NAME, needsInternet = true
+                )
+                workManagerRepository.addPeriodicalRequest(
+                    worker = NotificationWorker::class.java,
+                    interval = millis, name = NotificationWorker.NAME, needsInternet = true
+                )
 
-            val sync = authentication.value?.localSync
-            if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED && (sync == 1 || sync == 2)) {
-                workManagerRepository.addPeriodicalRequest(
-                    worker = LocalContactWorker::class.java,
-                    interval = millis, name = LocalContactWorker.NAME, needsInternet = true
-                )
-            }
-            if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED && (sync == 1 || sync == 3)) {
-                workManagerRepository.addPeriodicalRequest(
-                    worker = LocalCalendarWorker::class.java,
-                    interval = millis, name = LocalCalendarWorker.NAME, needsInternet = true
-                )
-            }
+                val sync = authentication.value?.localSync
+                if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED && (sync == 1 || sync == 2)) {
+                    workManagerRepository.addPeriodicalRequest(
+                        worker = LocalContactWorker::class.java,
+                        interval = millis, name = LocalContactWorker.NAME, needsInternet = true
+                    )
+                }
+                if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED && (sync == 1 || sync == 3)) {
+                    workManagerRepository.addPeriodicalRequest(
+                        worker = LocalCalendarWorker::class.java,
+                        interval = millis, name = LocalCalendarWorker.NAME, needsInternet = true
+                    )
+                }
 
-            if(ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
-                workManagerRepository.addPeriodicalRequest(
-                    worker = ChatWorker::class.java,
-                    interval = millis,
-                    name = ChatWorker.NAME,
-                    needsInternet = true
-                )
+                if(ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                    workManagerRepository.addPeriodicalRequest(
+                        worker = ChatWorker::class.java,
+                        interval = millis,
+                        name = ChatWorker.NAME,
+                        needsInternet = true
+                    )
+                }
+            } catch (ex: Exception) {
+                super.printException(ex, this.javaClass)
             }
         }
     }
 
     fun checkWorking(name: String?, owner: LifecycleOwner, onWorking: () -> Unit, onFinish: () -> Unit) {
-        if(name != null) {
-            workManagerRepository.onProgressChanged(
-                name,
-                owner,
-                onProgress = {_,_->},
-                onStateChanged = {
-                    if(it) {
-                        onFinish()
-                    } else {
-                        onWorking()
-                    }
+        viewModelScope.launch {
+            try {
+                if(name != null) {
+                    workManagerRepository.onProgressChanged(
+                        name,
+                        owner,
+                        onProgress = {_,_->},
+                        onStateChanged = {
+                            if(it) {
+                                onFinish()
+                            } else {
+                                onWorking()
+                            }
+                        }
+                    )
                 }
-            )
+            } catch (ex: Exception) {
+                super.printException(ex, this.javaClass)
+            }
         }
     }
 
     fun startWorker(name: String?) {
-        if(name != null) {
-            workManagerRepository.restartRequest(name)
+        viewModelScope.launch {
+            try {
+                if(name != null) {
+                    workManagerRepository.restartRequest(name)
+                }
+            } catch (ex: Exception) {
+                super.printException(ex, this.javaClass)
+            }
         }
     }
 
@@ -195,7 +210,7 @@ class MainActivityViewModel @Inject constructor(
 
                 canShowAdministration.value = isConnected
             } catch (ex: Exception) {
-                super.printException(ex, authentication)
+                super.printException(ex, this.javaClass)
             }
         }
     }
@@ -216,15 +231,19 @@ class MainActivityViewModel @Inject constructor(
                     groupRepository.changeAccount(auth)
                 }
             } catch (ex: Exception) {
-                super.printException(ex, authentication)
+                super.printException(ex, this.javaClass)
             }
         }
     }
 
     fun createAccountsIfNotExists() {
         viewModelScope.launch(Dispatchers.IO) {
-            authenticationRepository.authentications.first().forEach { authentication ->
-                localAccountRepository.insertLocalAccount(authentication)
+            try {
+                authenticationRepository.authentications.firstOrNull()?.forEach { authentication ->
+                    localAccountRepository.insertLocalAccount(authentication)
+                }
+            } catch (ex: Exception) {
+                super.printException(ex, this.javaClass)
             }
         }
     }
@@ -238,7 +257,7 @@ class MainActivityViewModel @Inject constructor(
                     widget.update(context, glanceId)
                 }
             } catch (ex: Exception) {
-                super.printException(ex, authentication)
+                super.printException(ex, this.javaClass)
             }
         }
     }
@@ -253,7 +272,7 @@ class MainActivityViewModel @Inject constructor(
                 theme.value = settings.getSetting(Settings.themeFromCloudKey, true)
                 themeMobile.value = settings.getSetting(Settings.themeFromCloudMobileKey, true)
             } catch (ex: Exception) {
-                super.printException(ex, authentication)
+                super.printException(ex, this.javaClass)
             }
         }
     }

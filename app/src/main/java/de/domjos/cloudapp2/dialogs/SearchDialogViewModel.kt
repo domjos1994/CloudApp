@@ -6,7 +6,6 @@
 
 package de.domjos.cloudapp2.dialogs
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.domjos.cloudapp2.core.data.repository.AuthenticationRepository
@@ -45,6 +44,8 @@ class SearchDialogViewModel @Inject constructor(
                         items.value = listOf()
                     }
                 }
+            } catch (ex: Exception) {
+                super.printException(ex, search)
             } finally {
                 loading.value = false
             }

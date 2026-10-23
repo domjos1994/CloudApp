@@ -7,11 +7,11 @@
 package de.domjos.cloudapp2.screens
 
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.domjos.cloudapp2.core.data.repository.DavGroupRepository
 import de.domjos.cloudapp2.core.dav.model.Group
+import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,21 +21,21 @@ import javax.inject.Inject
 @HiltViewModel
 class GroupScreenViewModel @Inject constructor(
     private val davGroupRepository: DavGroupRepository
-) : ViewModel() {
-    private val _groups = MutableStateFlow(listOf<Group>())
-    val groups: StateFlow<List<Group>> get() = _groups
-    private val _loading = MutableStateFlow(false)
-    val loading: StateFlow<Boolean> get() = _loading
+) : ConnectivityViewModel() {
+    val groups: StateFlow<List<Group>>
+        field = MutableStateFlow(listOf<Group>())
+    val loading: StateFlow<Boolean>
+        field = MutableStateFlow(false)
     val error = MutableLiveData<Exception?>(null)
 
-    fun init() {
+    override fun init() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 error.postValue(null)
                 davGroupRepository.init()
                 loadGroups()
             } catch (ex: Exception) {
-                error.postValue(ex)
+                super.printException(ex, this.javaClass)
             }
         }
     }
@@ -47,7 +47,7 @@ class GroupScreenViewModel @Inject constructor(
                 davGroupRepository.insertOrUpdateGroup(group)
                 loadGroups()
             } catch (ex: Exception) {
-                error.postValue(ex)
+               super.printException(ex, group)
             }
         }
     }
@@ -59,19 +59,13 @@ class GroupScreenViewModel @Inject constructor(
                 davGroupRepository.deleteGroup(group)
                 loadGroups()
             } catch (ex: Exception) {
-                error.postValue(ex)
+                super.printException(ex, group)
             }
         }
     }
 
     private fun loadGroups() {
-        try {
-            _loading.value = true
-            _groups.value = davGroupRepository.getGroups()
-        } catch (ex: Exception) {
-            print(ex)
-        } finally {
-            _loading.value = false
-        }
+        loading.value = true
+        groups.value = davGroupRepository.getGroups()
     }
 }

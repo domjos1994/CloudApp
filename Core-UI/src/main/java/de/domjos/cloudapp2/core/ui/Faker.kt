@@ -19,7 +19,7 @@ class Faker {
 
         fun fake(words: Int): String {
             val li = LoremIpsum(words)
-            return li.values.toList().first()
+            return li.values.toList().firstOrNull() ?: ""
         }
 
         fun rndInt(): Int {

@@ -18,7 +18,7 @@ import de.domjos.cloudapp2.core.rest.requests.administration.AppRequest
 import de.domjos.cloudapp2.core.rest.requests.administration.UserRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
 import java.net.URL
 import javax.inject.Inject
@@ -173,7 +173,7 @@ class DefaultAuthenticationRepository @Inject constructor(
 
             try {
                 val request = AppRequest(authentication)
-                val apps = request.getApps().first()
+                val apps = request.getApps().firstOrNull() ?: listOf()
                 authentication.apps = apps.joinToString(";")
             } catch (_: Exception) {
                 try {

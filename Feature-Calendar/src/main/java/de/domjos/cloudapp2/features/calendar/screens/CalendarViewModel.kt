@@ -20,19 +20,19 @@ class CalendarViewModel @Inject constructor(
     private val calendarRepository: CalendarRepository,
     private val fileSystemRepository: FileSystemRepository
 ) : LogViewModel() {
-    private val _events = MutableStateFlow(listOf<CalendarEvent>())
-    val events: StateFlow<List<CalendarEvent>> get() = _events
-    private val _days = MutableStateFlow(listOf<Int>())
-    val days: StateFlow<List<Int>> get() = _days
-    private val _groups = MutableStateFlow(listOf<Group>())
-    val groups: StateFlow<List<Group>> get() = _groups
-    private val _groupMap = MutableStateFlow(mutableMapOf<String, Int>())
-    val groupMap: StateFlow<Map<String, Int>> get() = _groupMap
+    val events: StateFlow<List<CalendarEvent>>
+        field = MutableStateFlow(listOf<CalendarEvent>())
+    val days: StateFlow<List<Int>>
+        field = MutableStateFlow(listOf<Int>())
+    val groups: StateFlow<List<Group>>
+        field = MutableStateFlow(listOf<Group>())
+    val groupMap: StateFlow<Map<String, Int>>
+        field = MutableStateFlow(mutableMapOf<String, Int>())
 
-    private val _date = MutableStateFlow(Date())
-    val date: StateFlow<Date> get() = _date
-    private val _loading = MutableStateFlow(false)
-    val loading: StateFlow<Boolean> get() = _loading
+    val date: StateFlow<Date>
+        field = MutableStateFlow(Date())
+    val loading: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
     private var group: Group? = null
     private var start: Long = 0L
@@ -41,7 +41,7 @@ class CalendarViewModel @Inject constructor(
     fun load(group: Group?, startTime: Long, endTime: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
 
                 this@CalendarViewModel.group = group
                 this@CalendarViewModel.start = startTime
@@ -55,19 +55,19 @@ class CalendarViewModel @Inject constructor(
                     newGroupMap[item.label] = allEventsInRange.count { it.groupId == item.id }
                 }
 
-                _groups.value = groupsList
-                _groupMap.value = newGroupMap
-                _events.value = calendarRepository.loadData(group?.id?.toInt() ?: 0, startTime, endTime)
+                groups.value = groupsList
+                groupMap.value = newGroupMap
+                events.value = calendarRepository.loadData(group?.id?.toInt() ?: 0, startTime, endTime)
 
-                _days.value = calendarRepository.countData().toList()
+                days.value = calendarRepository.countData().toList()
 
                 val moreThanADay = (endTime - startTime) > (1000 * 60 * 60 * 24)
-                _date.value = if(moreThanADay) Date() else Date(startTime)
+                date.value = if(moreThanADay) Date() else Date(startTime)
 
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -75,7 +75,7 @@ class CalendarViewModel @Inject constructor(
     fun load(id: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
 
                 this@CalendarViewModel.group = null
                 val item = calendarRepository.getEvent(id)
@@ -99,19 +99,19 @@ class CalendarViewModel @Inject constructor(
                     newGroupMap[item.label] = allEventsInRange.count { it.groupId == item.id }
                 }
 
-                _groups.value = groupsList
-                _groupMap.value = newGroupMap
-                _events.value = calendarRepository.loadData(group?.id?.toInt() ?: 0, start.time.time, end.time.time)
+                groups.value = groupsList
+                groupMap.value = newGroupMap
+                events.value = calendarRepository.loadData(group?.id?.toInt() ?: 0, start.time.time, end.time.time)
 
-                _days.value = calendarRepository.countData().toList()
+                days.value = calendarRepository.countData().toList()
 
                 val moreThanADay = (end.time.time - start.time.time) > (1000 * 60 * 60 * 24)
-                _date.value = if(moreThanADay) Date() else Date(start.time.time)
+                date.value = if(moreThanADay) Date() else Date(start.time.time)
 
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -119,7 +119,7 @@ class CalendarViewModel @Inject constructor(
     fun insertCalendar(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 if(calendarEvent.id != 0L) {
                     calendarRepository.update(calendarEvent, allEventsInCaseOfSeries)
                 } else {
@@ -129,7 +129,7 @@ class CalendarViewModel @Inject constructor(
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }
@@ -142,13 +142,13 @@ class CalendarViewModel @Inject constructor(
     fun deleteCalendar(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                _loading.value = true
+                loading.value = true
                 calendarRepository.delete(calendarEvent, allEventsInCaseOfSeries)
                 load(group, start, end)
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
-                _loading.value = false
+                loading.value = false
             }
         }
     }

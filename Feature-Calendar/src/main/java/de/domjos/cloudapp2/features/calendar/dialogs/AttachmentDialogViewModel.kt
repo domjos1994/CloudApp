@@ -24,9 +24,13 @@ class AttachmentDialogViewModel @Inject constructor(
 
     fun save(path: String, calendarEvent: CalendarEvent) {
         viewModelScope.launch(Dispatchers.IO) {
-            if(File(path).exists()) {
-                calendarEvent.attachmentPathLocal = path
-                calendarRepository.update(calendarEvent, false)
+            try {
+                if(File(path).exists()) {
+                    calendarEvent.attachmentPathLocal = path
+                    calendarRepository.update(calendarEvent, false)
+                }
+            } catch (ex: Exception) {
+                super.printException(ex, this.javaClass)
             }
         }
     }

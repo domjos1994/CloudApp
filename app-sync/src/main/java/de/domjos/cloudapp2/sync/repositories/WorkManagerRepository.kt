@@ -97,7 +97,8 @@ class WorkManagerRepository
                             val data = info.progress.keyValueMap
                             if(data.isNotEmpty()) {
                                 GlobalScope.launch {
-                                    onProgress(data.keys.first(), data.values.first() as Int)
+                                    val progress = data.values.firstOrNull() ?: 0
+                                    onProgress(data.keys.firstOrNull() ?: "", progress as Int)
                                 }
                             }
                         }

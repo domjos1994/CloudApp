@@ -7,11 +7,9 @@
 package de.domjos.cloudapp2.core.rest.requests.polls
 
 import de.domjos.cloudapp2.core.rest.model.polls.InputPoll
-import de.domjos.cloudapp2.core.rest.model.polls.Option
 import de.domjos.cloudapp2.core.rest.model.polls.PollData
 import de.domjos.cloudapp2.core.rest.BasicTest
 import junit.framework.TestCase.assertNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -36,7 +34,7 @@ class OptionsRequestTest : BasicTest() {
     @After
     fun after() {
         runBlocking {
-            pollRequest.deletePoll(pollData?.poll?.id ?: 0L).first()
+            pollRequest.deletePoll(pollData?.poll?.id ?: 0L).firstOrNull()
         }
     }
 

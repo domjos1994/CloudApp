@@ -68,22 +68,32 @@ class BookmarkViewModel @Inject constructor(
 
     fun click(uriHandler: UriHandler, url: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            uriHandler.openUri(url)
-            bookmarkRepository.clickBookmark(url)
-            getFolders(if(lastFolders.isEmpty()) null else lastFolders.last())
+            try {
+                uriHandler.openUri(url)
+                bookmarkRepository.clickBookmark(url)
+                getFolders(if(lastFolders.isEmpty()) null else lastFolders.last())
+            } catch (ex: Exception) {
+                super.printException(ex, this.javaClass)
+            }
         }
     }
 
     fun back(selectFolder: (Folder?) -> Unit) {
-        if(lastFolders.isNotEmpty()) {
-            lastFolders.pop()
-            if(lastFolders.isEmpty()) {
-                getFolders(null)
-                selectFolder(null)
-            } else {
-                val f = lastFolders.pop()
-                getFolders(f)
-                selectFolder(f)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                if(lastFolders.isNotEmpty()) {
+                    lastFolders.pop()
+                    if(lastFolders.isEmpty()) {
+                        getFolders(null)
+                        selectFolder(null)
+                    } else {
+                        val f = lastFolders.pop()
+                        getFolders(f)
+                        selectFolder(f)
+                    }
+                }
+            } catch (ex: Exception) {
+                super.printException(ex, this.javaClass)
             }
         }
     }
@@ -94,8 +104,12 @@ class BookmarkViewModel @Inject constructor(
 
     fun loadBookmarksById(id: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            val folder = bookmarkRepository.getFolderByBookmarkId(id)
-            getFolders(folder)
+            try {
+                val folder = bookmarkRepository.getFolderByBookmarkId(id)
+                getFolders(folder)
+            } catch (ex: Exception) {
+                super.printException(ex, this.javaClass)
+            }
         }
     }
 
@@ -109,11 +123,15 @@ class BookmarkViewModel @Inject constructor(
 
     fun getShares(folder: Folder) {
         viewModelScope.launch(Dispatchers.IO) {
-            shares.value = bookmarkRepository.getShares(folder.restId, isConnected())
-            if(isConnected()) {
-                users.value = bookmarkRepository.getUsers()
-                groups.value = bookmarkRepository.getGroups()
-                getOrCreatePublicToken(folder)
+            try {
+                shares.value = bookmarkRepository.getShares(folder.restId, isConnected())
+                if(isConnected()) {
+                    users.value = bookmarkRepository.getUsers()
+                    groups.value = bookmarkRepository.getGroups()
+                    getOrCreatePublicToken(folder)
+                }
+            } catch (ex: Exception) {
+                super.printException(ex, this.javaClass)
             }
         }
     }
@@ -256,7 +274,8 @@ class BookmarkViewModel @Inject constructor(
     fun getOrCreatePublicToken(folder: Folder, ifNotExistsCreate: Boolean = false) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                token.value = bookmarkRepository.getPublicLink(folder, isConnected(), ifNotExistsCreate)
+                token.value = bookmarkRepository
+                    .getPublicLink(folder, isConnected(), ifNotExistsCreate)
             } catch (ex: Exception) {
                 printException(ex, folder)
             }
@@ -266,7 +285,8 @@ class BookmarkViewModel @Inject constructor(
     fun deletePublicToken(folder: Folder) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                bookmarkRepository.deletePublicLink(folder, isConnected())
+                bookmarkRepository
+                    .deletePublicLink(folder, isConnected())
                 token.value = null
             } catch (ex: Exception) {
                 printException(ex, folder)

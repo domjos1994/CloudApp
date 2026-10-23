@@ -252,7 +252,7 @@ private fun SearchDialog(
         ) {
             CADropDown(
                 items = supportedTypes.keys.toList(),
-                initial = if(selectedClass == null) supportedTypes.keys.first() else supportedTypes.filter { it.value == selectedClass }.keys.firstOrNull() ?: "",
+                initial = if(selectedClass == null) supportedTypes.keys.firstOrNull() ?: "" else supportedTypes.filter { it.value == selectedClass }.keys.firstOrNull() ?: "",
                 label = stringResource(R.string.search_type),
                 onSelected = {
                     selectedClass = supportedTypes[it]

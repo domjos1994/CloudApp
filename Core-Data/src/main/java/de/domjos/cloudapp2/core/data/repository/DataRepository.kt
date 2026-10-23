@@ -15,7 +15,7 @@ import de.domjos.cloudapp2.core.dav.model.web.Item
 import de.domjos.cloudapp2.core.rest.model.shares.Types
 import de.domjos.cloudapp2.core.dav.model.web.Share as DavShare
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import java.io.File
 import java.io.InputStream
@@ -115,7 +115,7 @@ class DefaultDataRepository @Inject constructor(
         return if(connected) {
             var items = webDav!!.getList()
             if(shares != null) {
-                shares?.first()?.forEach { share ->
+                shares?.firstOrNull()?.forEach { share ->
                     items = items.map { item ->
                         if(share.path.endsWith("/${item.name}")) {
                             val newItem = item.copy()
@@ -136,7 +136,7 @@ class DefaultDataRepository @Inject constructor(
                 }
             }
             if(sharesByMe != null) {
-                sharesByMe?.first()?.forEach { share ->
+                sharesByMe?.firstOrNull()?.forEach { share ->
                     items = items.map { item ->
                         if(share.path.endsWith("/${item.name}")) {
                             val newItem = item.copy()
