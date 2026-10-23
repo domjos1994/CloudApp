@@ -205,6 +205,7 @@ class DefaultFileSystemRepository @Inject constructor(
             // create intent and open file
             val intent = Intent(Intent.ACTION_VIEW)
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val type: String
             when(f.extension.lowercase()) {
                 "pdf" -> type = "application/pdf"

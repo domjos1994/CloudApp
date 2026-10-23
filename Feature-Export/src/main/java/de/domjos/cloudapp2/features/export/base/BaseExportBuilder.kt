@@ -6,29 +6,35 @@
 
 package de.domjos.cloudapp2.features.export.base
 
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Environment
+import android.provider.MediaStore
+import android.webkit.MimeTypeMap
+import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
-import de.domjos.cloudapp2.core.ui.R
+import de.domjos.cloudapp2.core.dav.WebDav
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.dao.ContactDAO
 import de.domjos.cloudapp2.core.db.dao.ToDoItemDAO
-import de.domjos.cloudapp2.features.export.model.SerializedBookmark
-import de.domjos.cloudapp2.features.export.model.SerializedBookmarkItems
-import de.domjos.cloudapp2.features.export.model.SerializedShare
 import de.domjos.cloudapp2.core.rest.requests.NoteRequest
-import de.domjos.cloudapp2.core.rest.requests.notifications.NotificationRequest
 import de.domjos.cloudapp2.core.rest.requests.bookmarks.BookmarkRequest
 import de.domjos.cloudapp2.core.rest.requests.bookmarks.FolderRequest
 import de.domjos.cloudapp2.core.rest.requests.bookmarks.ShareRequest
 import de.domjos.cloudapp2.core.rest.requests.chats.AvatarRequest
 import de.domjos.cloudapp2.core.rest.requests.chats.ChatRequest
 import de.domjos.cloudapp2.core.rest.requests.chats.RoomRequest
-import de.domjos.cloudapp2.core.dav.WebDav
+import de.domjos.cloudapp2.core.rest.requests.notifications.NotificationRequest
+import de.domjos.cloudapp2.core.ui.R
+import de.domjos.cloudapp2.features.export.model.SerializedBookmark
+import de.domjos.cloudapp2.features.export.model.SerializedBookmarkItems
+import de.domjos.cloudapp2.features.export.model.SerializedShare
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import java.nio.charset.StandardCharsets
 
 
 abstract class BaseExportBuilder(private val context: Context) : ExportBuilder {
@@ -43,6 +49,7 @@ abstract class BaseExportBuilder(private val context: Context) : ExportBuilder {
 
     protected var id: Long? = null
     protected var name: String = ""
+    protected var extension: String = ""
 
     protected lateinit var path: String
     protected lateinit var contactDAO: ContactDAO
@@ -102,6 +109,7 @@ abstract class BaseExportBuilder(private val context: Context) : ExportBuilder {
 
     override fun generatePath(name: String, ext: String) {
         this.name = name
+        this.extension = ext
         val downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         this.path = "${downloadDir}/${this.name}.${ext}"
     }
@@ -129,13 +137,22 @@ abstract class BaseExportBuilder(private val context: Context) : ExportBuilder {
         this.shareRequest = ShareRequest(context, auth)
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     protected fun writeFile(content: String) {
-        val file = File(path)
-        if(!file.exists()) {
-            file.createNewFile()
+        val resolver = context.contentResolver
+        val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "application/octet-stream"
+        val contentValues = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, "${name}.${extension}")
+            put(MediaStore.Downloads.MIME_TYPE, mimeType)
+            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
         }
-        file.bufferedWriter().use { out ->
-            out.write(content)
+
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
+        uri?.let { destinationUri ->
+            resolver.openOutputStream(destinationUri)?.use { outputStream ->
+                val bytes = content.toByteArray(StandardCharsets.UTF_8)
+                outputStream.write(bytes)
+            }
         }
     }
 
