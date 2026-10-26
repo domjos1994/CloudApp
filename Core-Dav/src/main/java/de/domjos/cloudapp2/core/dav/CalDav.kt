@@ -8,6 +8,7 @@ package de.domjos.cloudapp2.core.dav
 
 import de.domjos.cloudapp2.core.dav.model.Group
 import net.fortuna.ical4j.model.DateTime
+import net.fortuna.ical4j.model.TimeZoneRegistryFactory
 import okhttp3.Credentials
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -20,6 +21,7 @@ import java.io.StringWriter
 import java.time.Duration
 import java.util.Calendar
 import java.util.Date
+import java.util.TimeZone
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.transform.OutputKeys
 import javax.xml.transform.TransformerFactory
@@ -656,11 +658,18 @@ open class CalDav(
         val c = Calendar.getInstance()
         c.time = this
         return if(c.get(Calendar.HOUR_OF_DAY) != 0 || c.get(Calendar.MINUTE) != 0) {
-            val dt = DateTime(this)
-            dt.isUtc = true
+            val dt = DateTime(this, getTimeZone())
             dt
         } else {
            net.fortuna.ical4j.model.Date(this)
         }
+    }
+
+    protected fun getTimeZone(): net.fortuna.ical4j.model.TimeZone {
+        val tz = TimeZone.getDefault()
+        val tzr = TimeZoneRegistryFactory
+            .getInstance()
+            .createRegistry()
+        return tzr.getTimeZone(tz.id)
     }
 }

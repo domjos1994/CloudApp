@@ -117,11 +117,7 @@ class ToDoCalDav(url: String, private val userName: String, private val password
             uid = toDo.uid,
             group = toDo.group
         )
-        return if(serverPerson == null) {
-            false
-        } else {
-            serverPerson == toDo
-        }
+        return serverPerson != null && serverPerson == toDo
     }
 
     private fun getToDoByPath(path: String, uid: String, group: Group): Todo? {
@@ -221,6 +217,7 @@ class ToDoCalDav(url: String, private val userName: String, private val password
             vToDo.properties.add(Categories(todo.categories))
             val cal = Calendar()
             cal.components.add(vToDo)
+            cal.components.add(getTimeZone().vTimeZone)
             return cal
         } catch (ex: Exception) {
             Log.e("Error", ex.message, ex)

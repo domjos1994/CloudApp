@@ -468,6 +468,9 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             if(!found) {
                 cal.components.add(vEvent)
             }
+
+            cal.components.add(getTimeZone().vTimeZone)
+
             return cal
         } catch (ex: Exception) {
             Log.e("Error", ex.message, ex)
