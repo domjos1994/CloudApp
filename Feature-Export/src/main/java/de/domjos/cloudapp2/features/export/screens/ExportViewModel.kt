@@ -85,15 +85,16 @@ class ExportViewModel @Inject constructor(
         }
     }
 
-    fun doExport(type: String, name: String, open: Boolean = false, id: Long?) {
+    fun doExport(type: String, name: String, open: Boolean = false, overwrite: Boolean, id: Long?) {
         this.type = type
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 exportBuilder.forEach { builder ->
                     if(builder.getExtension().contains(ext)) {
+                        builder.setOverWrite(overwrite)
                         builder.generatePath(name, ext)
                         builder.initData(contactDAO, calendarEventDAO, toDoItemDAO, authenticationDAO)
-                        val path = builder.doExport(id, type, open)
+                        val path = builder.doExport(id, type, open, overwrite)
                         printMessage(path, this)
                     }
                 }

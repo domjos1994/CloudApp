@@ -12,12 +12,12 @@ import de.domjos.cloudapp2.core.db.dao.ContactDAO
 import de.domjos.cloudapp2.core.db.dao.ToDoItemDAO
 
 interface ExportBuilder {
-
+    fun setOverWrite(overwrite: Boolean)
     fun getSupportedTypes(): List<String>
     fun getExtension(): List<String>
     fun generatePath(name: String, ext: String)
     fun initData(contactDAO: ContactDAO, calendarEventDAO: CalendarEventDAO, toDoItemDAO: ToDoItemDAO, authenticationDAO: AuthenticationDAO)
     fun setUpdateLabel(action: (String) -> Unit)
 
-    suspend fun doExport(id: Long?, type: String, open: Boolean = false): String
+    suspend fun doExport(id: Long?, type: String, open: Boolean = false, overwrite: Boolean = false): String
 }

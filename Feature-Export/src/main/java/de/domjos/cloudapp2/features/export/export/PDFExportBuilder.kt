@@ -46,10 +46,10 @@ class PDFExportBuilder(private val context: Context) : BaseExportBuilder(context
     private val borderHeight = 40.0f
     private var y = borderHeight
 
-    override suspend fun doExport(id: Long?, type: String, open: Boolean): String {
+    override suspend fun doExport(id: Long?, type: String, open: Boolean, overwrite: Boolean): String {
         update(context.getString(R.string.export_fetch))
         this.document = this.openPdf()
-        val result = super.doExport(id, type, open)
+        val result = super.doExport(id, type, open,overwrite)
         this.closePdf(this.document)
         update(context.getString(R.string.export_success))
         return result

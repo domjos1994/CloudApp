@@ -204,6 +204,7 @@
     <string name="export_extensions">Erweiterungen</string>
     <string name="export_types">Typen</string>
     <string name="export_open">Datei nach dem Export öffnen</string>
+    <string name="export_overwrite">Existierende Dateien überschreiben</string>
     <string name="export_do">Exportieren</string>
     <string name="export_success">Daten wurden erfolgreich exportiert!</string>
     <string name="export_fetch">Daten holen…</string>

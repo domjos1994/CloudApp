@@ -210,6 +210,7 @@
     <string name="export_extensions">Extensions</string>
     <string name="export_types">Types</string>
     <string name="export_open">Open File after export</string>
+    <string name="export_overwrite">Overwrite existing files</string>
     <string name="export_do">Export</string>
     <string name="export_success">Data exported successfully!</string>
     <string name="export_fetch">Fetch Data…</string>

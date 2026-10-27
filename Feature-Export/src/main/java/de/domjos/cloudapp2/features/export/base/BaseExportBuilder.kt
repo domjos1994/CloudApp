@@ -49,6 +49,7 @@ abstract class BaseExportBuilder(private val context: Context) : ExportBuilder {
 
     protected var id: Long? = null
     protected var name: String = ""
+    protected var overwrite: Boolean = false
     protected var extension: String = ""
 
     protected lateinit var path: String
@@ -67,6 +68,10 @@ abstract class BaseExportBuilder(private val context: Context) : ExportBuilder {
     protected lateinit var webDav: WebDav
     private var updateLabel: (String) -> Unit = {}
 
+    override fun setOverWrite(overwrite: Boolean) {
+        this.overwrite = overwrite
+    }
+
     override fun setUpdateLabel(action: (String) -> Unit) {
         this.updateLabel = action
     }
@@ -75,8 +80,9 @@ abstract class BaseExportBuilder(private val context: Context) : ExportBuilder {
         this.updateLabel(label)
     }
 
-    override suspend fun doExport(id: Long?, type: String, open: Boolean): String {
+    override suspend fun doExport(id: Long?, type: String, open: Boolean, overwrite: Boolean): String {
         this.id = id
+        this.overwrite = overwrite
 
         val path = when(type) {
             this.notifications -> exportNotifications()
@@ -111,7 +117,25 @@ abstract class BaseExportBuilder(private val context: Context) : ExportBuilder {
         this.name = name
         this.extension = ext
         val downloadDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        this.path = "${downloadDir}/${this.name}.${ext}"
+        this.path = getPath(downloadDir.path, this.name)
+    }
+
+    private fun getPath(base: String, name: String): String {
+        val fullPath = "$base/$name.${this.extension}"
+        val f = File(fullPath)
+
+        if(this.overwrite) {
+            if(f.exists()) {
+               f.delete()
+            }
+            return f.path
+        } else {
+            return if(f.exists()) {
+                this.getPath(base, "_$name")
+            } else {
+                f.path
+            }
+        }
     }
 
     override fun initData(

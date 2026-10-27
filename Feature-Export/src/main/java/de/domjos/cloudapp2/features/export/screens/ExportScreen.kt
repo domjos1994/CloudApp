@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -81,7 +82,7 @@ fun ExportScreen(
         extensions = extensions,
         types = types,
         getTypes = {type -> viewModel.getTypes(type)},
-        doExport = {type, name, open -> viewModel.doExport(type, name, open, id)},
+        doExport = {type, name, open, overwrite -> viewModel.doExport(type, name, open, overwrite, id)},
         label = valLabel,
         colorBackground = colorBackground,
         colorForeground = colorForeground,
@@ -95,7 +96,7 @@ fun ExportScreen(
     extensions: List<String>,
     types: List<String>,
     getTypes: (String) -> Unit,
-    doExport: (String, String, Boolean) -> Unit,
+    doExport: (String, String, Boolean, Boolean) -> Unit,
     label: String,
     colorBackground: Color,
     colorForeground: Color,
@@ -105,7 +106,7 @@ fun ExportScreen(
 
     ConstraintLayout(
         Modifier.fillMaxSize().background(colorBackground)) {
-        val (nameAndExt, rType, open, labelRef, export) = createRefs()
+        val (nameAndExt, rType, overwrite, open, labelRef, export) = createRefs()
 
         val notSet = stringResource(R.string.export_extensions_not_set)
         val extDescription = stringResource(R.string.export_extensions_description)
@@ -116,6 +117,7 @@ fun ExportScreen(
         var valExtension by remember { mutableStateOf(notSet) }
         var valType by remember { mutableStateOf(TextFieldValue("")) }
         var valOpen by remember { mutableStateOf(false) }
+        var valOverwrite by remember { mutableStateOf(false) }
         var isTypeValid by remember { mutableStateOf(false) }
 
         val calendarType = stringResource(R.string.calendars)
@@ -237,7 +239,8 @@ fun ExportScreen(
                     focusedBorderColor = colorForeground,
                     unfocusedBorderColor = colorForeground
                 ),
-                isError = !isTypeValid
+                isError = !isTypeValid,
+                readOnly = true
             )
             DropdownMenu(showTypeDropDown, {showTypeDropDown=false}) {
                 types.forEach { type ->
@@ -249,8 +252,25 @@ fun ExportScreen(
                 }
             }
         }
-        Row(Modifier.constrainAs(open) {
+        Row(Modifier.constrainAs(overwrite) {
             top.linkTo(rType.bottom)
+            start.linkTo(parent.start)
+            end.linkTo(parent.end)
+        }.padding(1.dp).height(40.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(
+                valOverwrite,
+                {valOverwrite = it},
+                colors = CheckboxDefaults.colors(
+                    checkedColor = colorForeground,
+                    uncheckedColor = colorForeground,
+                    checkmarkColor = colorBackground
+                )
+            )
+            Text(stringResource(R.string.export_overwrite), color = colorForeground)
+        }
+        Row(Modifier.constrainAs(open) {
+            top.linkTo(overwrite.bottom)
             start.linkTo(parent.start)
             end.linkTo(parent.end)
         }.padding(1.dp).height(40.dp),
@@ -272,7 +292,7 @@ fun ExportScreen(
             end.linkTo(parent.end)
         }.padding(1.dp),
             horizontalArrangement = Arrangement.Center) {
-            Text(text = label)
+            Text(text = label, color = colorForeground, fontWeight = FontWeight.Bold)
         }
         Row(Modifier.constrainAs(export) {
             bottom.linkTo(parent.bottom)
@@ -280,7 +300,7 @@ fun ExportScreen(
             end.linkTo(parent.end)
         }.padding(1.dp)) {
             Button(
-                onClick = {doExport(valType.text, valName.text, valOpen)},
+                onClick = {doExport(valType.text, valName.text, valOpen, valOverwrite)},
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = colorForeground,
@@ -305,7 +325,7 @@ fun ExportScreenPreview() {
             extensions = extensions,
             types = types,
             getTypes = {},
-            doExport = {_,_,_->},
+            doExport = {_,_,_,_->},
             label = "",
             colorBackground = Color.Blue,
             colorForeground = Color.White,
