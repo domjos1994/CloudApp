@@ -70,13 +70,13 @@ class WorkManagerRepository
             if (request is PeriodicWorkRequest) {
                 this.workManager.enqueueUniquePeriodicWork(
                     name,
-                    ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+                    ExistingPeriodicWorkPolicy.KEEP,
                     request
                 )
             } else if (request is OneTimeWorkRequest) {
                 this.workManager.enqueueUniqueWork(
                     name,
-                    ExistingWorkPolicy.REPLACE,
+                    ExistingWorkPolicy.KEEP,
                     request
                 )
             }
