@@ -89,6 +89,7 @@ import de.domjos.cloudapp2.core.ui.dialogs.CACalendarEventDeleteDialog
 import de.domjos.cloudapp2.core.ui.dialogs.CACalendarEventUpdateDialog
 import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.extensions.ReadFile
+import de.domjos.cloudapp2.core.ui.extensions.frontendTimespan
 import de.domjos.cloudapp2.features.calendar.components.CAAttachmentItem
 import kotlin.collections.set
 
@@ -1259,24 +1260,7 @@ fun eventItem(
 
     val context = LocalContext.current
     return remember(event) {
-        val content = if (event.from == event.to) {
-            event.from.frontend(context = context, false)
-        } else {
-            val cf = Calendar.getInstance()
-            cf.time = event.from
-            val isCF0 = cf.get(Calendar.HOUR) == 0 && cf.get(Calendar.MINUTE) == 0
-            val ct = Calendar.getInstance()
-            ct.time = event.to
-            val isCT0 = ct.get(Calendar.HOUR) == 0 && ct.get(Calendar.MINUTE) == 0
-
-            val from = event.from.frontend(context = context, isCF0)
-            if (isCF0 && isCT0) {
-                from
-            } else {
-                val to = event.to.frontend(context = context, isCT0)
-                "$from - $to"
-            }
-        }
+        val content = event.from.frontendTimespan(context, event.to)
 
         val tmp = CAListItem(
             id = event.id.toString(),

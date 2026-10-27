@@ -6,6 +6,7 @@ import de.domjos.cloudapp2.core.db.dao.GroupDAO
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
+import de.domjos.cloudapp2.core.ui.extensions.isWholeDay
 import de.domjos.cloudapp2.core.ui.extensions.readPath
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -195,16 +196,18 @@ class DefaultCalendarRepository @Inject constructor(
     private fun getRepeatedItems(calendar: Int, startTime: Long, endTime: Long): List<CalendarEvent> {
         val allEvents = this.getAllData(calendar, startTime, endTime)
         val fStart = Date(this.replaceMillis(startTime))
-        val fEnd = Date(this.replaceMillis(endTime + 1000))
+        val fEnd = Date(this.replaceMillis(endTime + 1000) - 1)
 
         val tmp =  allEvents.filter {
             val start = it.from
-            val end = it.to
+            val end = if(start.isWholeDay(it.to)) Date(it.to.time - 1) else it.to
 
             !(start.before(fStart) && end.before(fStart)) && !(start.after(fEnd) && end.after(fEnd))
         }.sortedBy { it.from }
         return tmp
     }
+
+
 
     fun getAllData(calendar: Long): List<CalendarEvent> {
         val groups = groupDAO.getGroups(this.authentication?.id!!, Type.Calendar.toString())

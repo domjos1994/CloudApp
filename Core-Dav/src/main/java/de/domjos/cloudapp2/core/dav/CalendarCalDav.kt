@@ -10,6 +10,7 @@ import net.fortuna.ical4j.data.CalendarBuilder
 import net.fortuna.ical4j.model.Calendar
 import net.fortuna.ical4j.model.Date
 import net.fortuna.ical4j.model.DateList
+import net.fortuna.ical4j.model.DateTime
 import net.fortuna.ical4j.model.MonthList
 import net.fortuna.ical4j.model.Parameter
 import net.fortuna.ical4j.model.ParameterBuilder
@@ -404,14 +405,19 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
 
     private fun modelToICal(event: CalendarEventModel, calendar: Calendar? = null): Calendar? {
         try {
-            val vEvent =
-                VEvent(
-                    event.from.toICal(),
-                    event.to.toICal(),
-                    event.name
-                )
+            val start = event.from.toICal()
+            val end = event.to.toICal()
 
+            if(!(start is DateTime || end is DateTime)) {
+                if(start.time == end.time) {
+                    val old = java.util.Calendar.getInstance()
+                    old.timeInMillis = end.time
+                    old.add(java.util.Calendar.DAY_OF_MONTH, 1)
+                    end.time = old.time.time
+                }
+            }
 
+            val vEvent = VEvent(start, end, event.name)
             vEvent.properties.add(Description(event.description))
             vEvent.properties.add(Location(event.location))
             vEvent.properties.add(Status(event.confirmation))

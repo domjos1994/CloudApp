@@ -25,12 +25,11 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-class WorkManagerRepository
-    @Inject
-    constructor(private val context: Context) {
+class WorkManagerRepository @Inject constructor(private val context: Context) {
 
-        private lateinit var workManager: WorkManager
-        private val requests = mutableMapOf<String, WorkRequest>()
+    private lateinit var workManager: WorkManager
+    private val requests = mutableMapOf<String, WorkRequest>()
+    private val lastRestartTimes = mutableMapOf<String, Long>()
 
     fun init() {
         this.workManager = WorkManager.getInstance(context)
@@ -63,6 +62,13 @@ class WorkManagerRepository
     }
 
     fun restartRequest(name: String) {
+        val currentTime = System.currentTimeMillis()
+        val lastTime = lastRestartTimes[name] ?: 0L
+        if (currentTime - lastTime < 2000L) {
+            return
+        }
+        lastRestartTimes[name] = currentTime
+
         if (this.requests.containsKey(name)) {
             val request = this.requests[name] ?: return
             this.workManager.cancelUniqueWork(name)

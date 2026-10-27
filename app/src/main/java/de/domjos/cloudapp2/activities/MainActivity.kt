@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -377,14 +378,19 @@ class MainActivity : ComponentActivity() {
                                         }
 
                                         if (refreshVisible && isConnected && hasAuthentications) {
-                                            IconButton(onClick = {
-                                                viewModel.startWorker(progress)
-                                                isRotating = true
-                                            }) {
+                                            IconButton(
+                                                onClick = {
+                                                    viewModel.startWorker(progress)
+                                                    isRotating = true
+                                                },
+                                                enabled = !isRotating,
+                                                colors = IconButtonDefaults.iconButtonColors(
+                                                    contentColor = colorForeground
+                                                )
+                                            ) {
                                                 Icon(
                                                     imageVector = Icons.Outlined.Refresh,
                                                     contentDescription = import,
-                                                    tint = colorForeground,
                                                     modifier = Modifier.rotate(rotation.value)
                                                 )
                                             }
