@@ -48,8 +48,9 @@ class BookmarkRepositoryTest {
             authentication = AuthenticationRepositoryTest.createAndSelect(authenticationRepository)
             bookmarkRepository.changeAccount(authentication)
 
-            bookmarkRepository.getBookmarks(-1, true).forEach { bookmarkRepository.deleteBookmark(it, true) }
-            bookmarkRepository.getFolders(-1, true).forEach { bookmarkRepository.deleteFolder(it, true) }
+            val content = bookmarkRepository.getFolderContent(-1, true)
+            content.children.forEach { bookmarkRepository.deleteFolder(it, true) }
+            content.bookmarks.forEach { bookmarkRepository.deleteBookmark(it, true) }
         }
     }
 
@@ -62,20 +63,20 @@ class BookmarkRepositoryTest {
 
     @Test
     fun testInsertDeleteBookmarkOnline() = runTest {
-        val bookmarks = bookmarkRepository.getBookmarks(-1, true)
+        val bookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(bookmarks)
 
         var bookmark = Bookmark(url = "https://google.com", title = UUID.randomUUID().toString())
         bookmark = bookmarkRepository.insertOrUpdateBookmark(bookmark, true)
         assertNotEquals(0, bookmark.id)
 
-        var newBookmarks = bookmarkRepository.getBookmarks(-1, true)
+        var newBookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(newBookmarks)
         assertNotEquals(bookmarks.size, newBookmarks.size)
 
         bookmarkRepository.deleteBookmark(bookmark, true)
 
-        newBookmarks = bookmarkRepository.getBookmarks(-1, true)
+        newBookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(newBookmarks)
         assertEquals(bookmarks.size, newBookmarks.size)
     }
@@ -84,46 +85,46 @@ class BookmarkRepositoryTest {
 
     @Test
     fun testInsertDeleteBookmarkOffline() = runTest {
-        val bookmarks = bookmarkRepository.getBookmarks(-1, false)
+        val bookmarks = bookmarkRepository.getFolderContent(-1, false).bookmarks
         assertNotNull(bookmarks)
 
         var bookmark = Bookmark(url = "https://google.com", title = UUID.randomUUID().toString())
         bookmark = bookmarkRepository.insertOrUpdateBookmark(bookmark, false)
         assertNotEquals(0, bookmark.id)
 
-        var newBookmarks = bookmarkRepository.getBookmarks(-1, false)
+        var newBookmarks = bookmarkRepository.getFolderContent(-1, false).bookmarks
         assertNotNull(newBookmarks)
         assertNotEquals(bookmarks.size, newBookmarks.size)
 
         bookmarkRepository.deleteBookmark(bookmark, false)
 
-        newBookmarks = bookmarkRepository.getBookmarks(-1, false)
+        newBookmarks = bookmarkRepository.getFolderContent(-1, false).bookmarks
         assertNotNull(newBookmarks)
         assertEquals(bookmarks.size, newBookmarks.size)
     }
 
     @Test
     fun testUpdateBookmarkOnline() = runTest {
-        val bookmarks = bookmarkRepository.getBookmarks(-1, true)
+        val bookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(bookmarks)
 
         var bookmark = Bookmark(url = "https://google.com", title = UUID.randomUUID().toString())
         bookmark = bookmarkRepository.insertOrUpdateBookmark(bookmark, true)
         assertNotEquals(0, bookmark.id)
 
-        var newBookmarks = bookmarkRepository.getBookmarks(-1, true)
+        var newBookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(newBookmarks)
         assertNotEquals(bookmarks.size, newBookmarks.size)
 
         bookmark.title = UUID.randomUUID().toString()
         bookmarkRepository.insertOrUpdateBookmark(bookmark, true)
-        newBookmarks = bookmarkRepository.getBookmarks(-1, true)
+        newBookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(newBookmarks)
         assertNotEquals(bookmarks.size, newBookmarks.size)
 
         bookmarkRepository.deleteBookmark(bookmark, true)
 
-        newBookmarks = bookmarkRepository.getBookmarks(-1, true)
+        newBookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(newBookmarks)
         assertEquals(bookmarks.size, newBookmarks.size)
     }
@@ -132,64 +133,64 @@ class BookmarkRepositoryTest {
 
     @Test
     fun testUpdateBookmarkOffline() = runTest {
-        val bookmarks = bookmarkRepository.getBookmarks(-1, false)
+        val bookmarks = bookmarkRepository.getFolderContent(-1, false).bookmarks
         assertNotNull(bookmarks)
 
         var bookmark = Bookmark(url = "https://google.com", title = UUID.randomUUID().toString())
         bookmark = bookmarkRepository.insertOrUpdateBookmark(bookmark, false)
         assertNotEquals(0, bookmark.id)
 
-        var newBookmarks = bookmarkRepository.getBookmarks(-1, false)
+        var newBookmarks = bookmarkRepository.getFolderContent(-1, false).bookmarks
         assertNotNull(newBookmarks)
         assertNotEquals(bookmarks.size, newBookmarks.size)
 
         bookmark.title = UUID.randomUUID().toString()
         bookmarkRepository.insertOrUpdateBookmark(bookmark, false)
-        newBookmarks = bookmarkRepository.getBookmarks(-1, false)
+        newBookmarks = bookmarkRepository.getFolderContent(-1, false).bookmarks
         assertNotNull(newBookmarks)
         assertNotEquals(bookmarks.size, newBookmarks.size)
 
         bookmarkRepository.deleteBookmark(bookmark, false)
 
-        newBookmarks = bookmarkRepository.getBookmarks(-1, false)
+        newBookmarks = bookmarkRepository.getFolderContent(-1, false).bookmarks
         assertNotNull(newBookmarks)
         assertEquals(bookmarks.size, newBookmarks.size)
     }
 
     @Test
     fun testInsertDeleteFolderOnline() = runTest(timeout = Duration.INFINITE) {
-        val folders = bookmarkRepository.getFolders(-1, true)
+        val folders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(folders)
 
         var folder = Folder(title = UUID.randomUUID().toString())
         folder = bookmarkRepository.insertOrUpdateFolder(folder, true)
         assertNotEquals(0, folder.id)
 
-        var newFolders = bookmarkRepository.getFolders(-1, true)
+        var newFolders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(newFolders)
         assertNotEquals(folders.size, newFolders.size)
 
         bookmarkRepository.deleteFolder(folder, true)
 
-        newFolders = bookmarkRepository.getFolders(-1, true)
+        newFolders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(newFolders)
         assertEquals(folders.size, newFolders.size)
     }
 
     @Test
     fun testInsertDeleteFolderBookmarkOnline() = runTest(timeout = Duration.INFINITE) {
-        val folders = bookmarkRepository.getFolders(-1, true)
+        val folders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(folders)
 
         var folder = Folder(title = UUID.randomUUID().toString())
         folder = bookmarkRepository.insertOrUpdateFolder(folder, true)
         assertNotEquals(0, folder.id)
 
-        var newFolders = bookmarkRepository.getFolders(-1, true)
+        var newFolders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(newFolders)
         assertNotEquals(folders.size, newFolders.size)
 
-        val bookmarks = bookmarkRepository.getBookmarks(folder.restId, true)
+        val bookmarks = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(bookmarks)
 
         var bookmark = Bookmark(url = "https://google.com", title = UUID.randomUUID().toString())
@@ -197,13 +198,13 @@ class BookmarkRepositoryTest {
         bookmark = bookmarkRepository.insertOrUpdateBookmark(bookmark, true)
         assertNotEquals(0, bookmark.id)
 
-        var newBookmarks = bookmarkRepository.getBookmarks(folder.restId, true)
+        var newBookmarks = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(newBookmarks)
         assertNotEquals(bookmarks.size, newBookmarks.size)
 
         bookmark.title = UUID.randomUUID().toString()
         bookmarkRepository.insertOrUpdateBookmark(bookmark, true)
-        newBookmarks = bookmarkRepository.getBookmarks(folder.restId, true)
+        newBookmarks = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(newBookmarks)
         assertNotEquals(bookmarks.size, newBookmarks.size)
 
@@ -211,25 +212,25 @@ class BookmarkRepositoryTest {
 
         bookmarkRepository.deleteFolder(folder, true)
 
-        newFolders = bookmarkRepository.getFolders(-1, true)
+        newFolders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(newFolders)
         assertEquals(folders.size, newFolders.size)
     }
 
     @Test
     fun testInsertDeleteFolderFolderOnline() = runTest(timeout = Duration.INFINITE) {
-        val folders = bookmarkRepository.getFolders(-1, true)
+        val folders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(folders)
 
         var folder = Folder(title = UUID.randomUUID().toString())
         folder = bookmarkRepository.insertOrUpdateFolder(folder, true)
         assertNotEquals(0, folder.id)
 
-        var newFolders = bookmarkRepository.getFolders(-1, true)
+        var newFolders = bookmarkRepository.getFolderContent(0, true).children
         assertNotNull(newFolders)
         assertNotEquals(folders.size, newFolders.size)
 
-        val subFolders = bookmarkRepository.getFolders(folder.restId, true)
+        val subFolders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(subFolders)
 
         var subFolder = Folder(title = UUID.randomUUID().toString())
@@ -237,13 +238,13 @@ class BookmarkRepositoryTest {
         subFolder = bookmarkRepository.insertOrUpdateFolder(subFolder, true)
         assertNotEquals(0, subFolder.id)
 
-        var newSubFolders = bookmarkRepository.getFolders(folder.restId, true)
+        var newSubFolders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(newSubFolders)
         assertNotEquals(subFolders.size, newSubFolders.size)
 
         subFolder.title = UUID.randomUUID().toString()
         bookmarkRepository.insertOrUpdateFolder(subFolder, true)
-        newSubFolders = bookmarkRepository.getFolders(folder.restId, true)
+        newSubFolders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(newSubFolders)
         assertNotEquals(subFolders.size, newSubFolders.size)
 
@@ -251,7 +252,7 @@ class BookmarkRepositoryTest {
 
         bookmarkRepository.deleteFolder(folder, true)
 
-        newFolders = bookmarkRepository.getFolders(-1, true)
+        newFolders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(newFolders)
         assertEquals(folders.size, newFolders.size)
     }
@@ -260,46 +261,46 @@ class BookmarkRepositoryTest {
 
     @Test
     fun testInsertDeleteFolderOffline() = runTest(timeout = Duration.INFINITE) {
-        val folders = bookmarkRepository.getFolders(-1, false)
+        val folders = bookmarkRepository.getFolderContent(-1, false).children
         assertNotNull(folders)
 
         var folder = Folder(title = UUID.randomUUID().toString())
         folder = bookmarkRepository.insertOrUpdateFolder(folder, false)
         assertNotEquals(0, folder.id)
 
-        var newFolders = bookmarkRepository.getFolders(-1, false)
+        var newFolders = bookmarkRepository.getFolderContent(-1, false).children
         assertNotNull(newFolders)
         assertNotEquals(folders.size, newFolders.size)
 
         bookmarkRepository.deleteFolder(folder, false)
 
-        newFolders = bookmarkRepository.getFolders(-1, false)
+        newFolders = bookmarkRepository.getFolderContent(-1, false).children
         assertNotNull(newFolders)
         assertEquals(folders.size, newFolders.size)
     }
 
     @Test
     fun testUpdateFolderOnline() = runTest(timeout = Duration.INFINITE) {
-        val folders = bookmarkRepository.getFolders(-1, true)
+        val folders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(folders)
 
         var folder = Folder(title = UUID.randomUUID().toString())
         folder = bookmarkRepository.insertOrUpdateFolder(folder, true)
         assertNotEquals(0, folder.id)
 
-        var newFolders = bookmarkRepository.getFolders(-1, true)
+        var newFolders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(newFolders)
         assertNotEquals(folders.size, newFolders.size)
 
         folder.title = UUID.randomUUID().toString()
         bookmarkRepository.insertOrUpdateFolder(folder, true)
-        newFolders = bookmarkRepository.getFolders(-1, true)
+        newFolders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(newFolders)
         assertNotEquals(folders.size, newFolders.size)
 
         bookmarkRepository.deleteFolder(folder, true)
 
-        newFolders = bookmarkRepository.getFolders(-1, true)
+        newFolders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(newFolders)
         assertEquals(folders.size, newFolders.size)
     }
@@ -308,33 +309,33 @@ class BookmarkRepositoryTest {
 
     @Test
     fun testUpdateFolderOffline() = runTest(timeout = Duration.INFINITE) {
-        val folders = bookmarkRepository.getFolders(-1, false)
+        val folders = bookmarkRepository.getFolderContent(-1, false).children
         assertNotNull(folders)
 
         var folder = Folder(title = UUID.randomUUID().toString())
         folder = bookmarkRepository.insertOrUpdateFolder(folder, false)
         assertNotEquals(0, folder.id)
 
-        var newFolders = bookmarkRepository.getFolders(-1, false)
+        var newFolders = bookmarkRepository.getFolderContent(-1, false).children
         assertNotNull(newFolders)
         assertNotEquals(folders.size, newFolders.size)
 
         folder.title = UUID.randomUUID().toString()
         bookmarkRepository.insertOrUpdateFolder(folder, false)
-        newFolders = bookmarkRepository.getFolders(-1, false)
+        newFolders = bookmarkRepository.getFolderContent(-1, false).children
         assertNotNull(newFolders)
         assertNotEquals(folders.size, newFolders.size)
 
         bookmarkRepository.deleteFolder(folder, false)
 
-        newFolders = bookmarkRepository.getFolders(-1, false)
+        newFolders = bookmarkRepository.getFolderContent(-1, false).children
         assertNotNull(newFolders)
         assertEquals(folders.size, newFolders.size)
     }
 
     @Test
     fun testInsertDeleteShareOnline() = runTest(timeout = Duration.INFINITE) {
-        val folders = bookmarkRepository.getFolders(-1, true)
+        val folders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(folders)
 
         var folder = Folder(title = UUID.randomUUID().toString())
@@ -365,7 +366,7 @@ class BookmarkRepositoryTest {
 
     @Test
     fun testUpdateShareOnline() = runTest(timeout = Duration.INFINITE) {
-        val folders = bookmarkRepository.getFolders(-1, true)
+        val folders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(folders)
 
         var folder = Folder(title = UUID.randomUUID().toString())
@@ -399,7 +400,7 @@ class BookmarkRepositoryTest {
 
     @Test
     fun testPublicLink() = runTest(timeout = Duration.INFINITE) {
-        val folders = bookmarkRepository.getFolders(-1, true)
+        val folders = bookmarkRepository.getFolderContent(-1, true).children
         assertNotNull(folders)
 
         var folder = Folder(title = UUID.randomUUID().toString())
@@ -430,42 +431,42 @@ class BookmarkRepositoryTest {
 
     @Test
     fun testClickBookmark() = runTest(timeout = Duration.INFINITE) {
-        val bookmarks = bookmarkRepository.getBookmarks(-1, true)
+        val bookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(bookmarks)
 
         var bookmark = Bookmark(url = "https://google.com", title = UUID.randomUUID().toString())
         bookmark = bookmarkRepository.insertOrUpdateBookmark(bookmark, true)
         assertNotEquals(0, bookmark.id)
 
-        var newBookmarks = bookmarkRepository.getBookmarks(-1, true)
+        var newBookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(newBookmarks)
         assertNotEquals(bookmarks.size, newBookmarks.size)
 
         val click = newBookmarks.find { it.restId == bookmark.restId }?.clickCount ?: 0
         bookmarkRepository.clickBookmark(bookmark.url)
 
-        newBookmarks = bookmarkRepository.getBookmarks(-1, true)
+        newBookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         val newClick = newBookmarks.find { it.restId == bookmark.restId }?.clickCount ?: 0
 
         assertNotEquals(click, newClick)
 
         bookmarkRepository.deleteBookmark(bookmark, true)
 
-        newBookmarks = bookmarkRepository.getBookmarks(-1, true)
+        newBookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(newBookmarks)
         assertEquals(bookmarks.size, newBookmarks.size)
     }
 
     @Test
     fun testOtherEndpoints() = runTest(timeout = Duration.INFINITE) {
-        val bookmarks = bookmarkRepository.getBookmarks(-1, true)
+        val bookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(bookmarks)
 
         var bookmark = Bookmark(url = "https://google.com", title = UUID.randomUUID().toString())
         bookmark = bookmarkRepository.insertOrUpdateBookmark(bookmark, true)
         assertNotEquals(0, bookmark.id)
 
-        var newBookmarks = bookmarkRepository.getBookmarks(-1, true)
+        var newBookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(newBookmarks)
         assertNotEquals(bookmarks.size, newBookmarks.size)
 
@@ -479,7 +480,7 @@ class BookmarkRepositoryTest {
 
         bookmarkRepository.deleteBookmark(bookmark, true)
 
-        newBookmarks = bookmarkRepository.getBookmarks(-1, true)
+        newBookmarks = bookmarkRepository.getFolderContent(-1, true).bookmarks
         assertNotNull(newBookmarks)
         assertEquals(bookmarks.size, newBookmarks.size)
     }

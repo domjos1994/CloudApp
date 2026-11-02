@@ -475,6 +475,19 @@
             </AndroidTestResultsTableState>
           </value>
         </entry>
+        <entry key="-206597947">
+          <value>
+            <AndroidTestResultsTableState>
+              <option name="preferredColumnWidths">
+                <map>
+                  <entry key="Duration" value="90" />
+                  <entry key="Tests" value="360" />
+                  <entry key="Xiaomi_15T" value="120" />
+                </map>
+              </option>
+            </AndroidTestResultsTableState>
+          </value>
+        </entry>
         <entry key="-198480752">
           <value>
             <AndroidTestResultsTableState>

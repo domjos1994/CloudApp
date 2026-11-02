@@ -33,8 +33,6 @@ interface BookmarkRepository {
     suspend fun changeAccount(authentication: Authentication)
     suspend fun getTags(): List<String>
     suspend fun getShares(folderId: Int = -1, hasInternet: Boolean): List<Share>
-    suspend fun getFolders(folderId: Int = -1, hasInternet: Boolean): List<Folder>
-    suspend fun getBookmarks(folderId: Int = -1, hasInternet: Boolean): List<Bookmark>
     suspend fun getBookmark(id: Int, hasInternet: Boolean): Bookmark?
     suspend fun getFolderContent(folderId: Int = -1, hasInternet: Boolean): Folder
     suspend fun clickBookmark(url: String)
@@ -230,92 +228,6 @@ class DefaultBookmarkRepository @Inject constructor(
         return lst
     }
 
-    override suspend fun getFolders(folderId: Int, hasInternet: Boolean): List<Folder> {
-        val items = mutableListOf<Folder>()
-        if(hasInternet) {
-            folderRequest.getHierarchy(folderId).collect { serverFolder ->
-                items.addAll(serverFolder.map {
-                    if(it.parentFolder == -1) {
-                        serverFolderToFolder(it, null)
-                    } else {
-                        var parent: ServerFolder? = null
-                        runBlocking {
-                            folderRequest.getFolder(it.parentFolder).collect { p ->
-                                parent = p
-                            }
-                        }
-                        serverFolderToFolder(it, parent)
-                    }
-                })
-                items.forEach { item ->
-                    val dbFolder = folderToDBFolder(item)
-                    val folders = bookmarkDAO.getFolders(authId)
-                    val found = folders.find { it.restParentFolderId ==  dbFolder.restParentFolderId && it.restId == dbFolder.restId }
-                    if(found == null) {
-                        bookmarkDAO.insertFolder(dbFolder)
-                    } else {
-                        dbFolder.id = found.id
-                        bookmarkDAO.updateFolder(dbFolder)
-                    }
-                }
-            }
-        } else {
-            val folder = bookmarkDAO.getFolders(authId)
-
-            val root = folder.filter { it.restParentFolderId == folderId }
-            if(root.isNotEmpty()) {
-                root.forEach { f ->
-                    items.add(getFromDb(f))
-                }
-            }
-        }
-        return items
-    }
-
-    override suspend fun getBookmarks(
-        folderId: Int,
-        hasInternet: Boolean
-    ): List<Bookmark> {
-        var bookmarks = listOf<Bookmark>()
-        if(hasInternet) {
-            bookmarkRequest.getBookmarks(folderId).collect {
-                bookmarks = it
-                    .map { m -> serverBookmarkToBookmark(m) }
-            }
-            bookmarks.forEach { item ->
-                val dbFolder = bookmarkDAO.getFolderByRestId(folderId)
-                val dbBookmarks = bookmarkToDBBookmark(item)
-                val bookmarks = bookmarkDAO.getBookmarks(authId)
-                val found = bookmarks.find { it.restId ==  dbBookmarks.restId  }
-
-                val id = if(found == null) {
-                    bookmarkDAO.insertBookmark(dbBookmarks)
-                } else {
-                    dbBookmarks.id = found.id
-                    bookmarkDAO.updateBookmark(dbBookmarks)
-                    dbBookmarks.id
-                }
-
-                val connection = FolderBookmark(folderId = dbFolder?.id ?: 0L, bookmarkId = id)
-                bookmarkDAO.insertBookmarkAndFolder(connection)
-            }
-            return bookmarks
-        } else {
-            val folder = bookmarkDAO.getFolderAndBookmarksByRestId(folderId)
-            if(folder != null) {
-                bookmarks = bookmarkDAO.getBookmarks(authId)
-                    .filter { folder.bookmarks.contains(it.id) }
-                    .map { dbBookmarkToBookmark(it) }
-            } else {
-                val bookmarkAndFolders = bookmarkDAO.getBookmarks(authId)
-                bookmarks = bookmarkAndFolders.map { dbBookmarkToBookmark(it) }.filter {
-                    it.parent == null || it.parent?.restId == folderId
-                }
-            }
-        }
-        return bookmarks
-    }
-
     override suspend fun getBookmark(
         id: Int,
         hasInternet: Boolean
@@ -351,8 +263,25 @@ class DefaultBookmarkRepository @Inject constructor(
                 }
             }
         } else {
-            currentFolder.bookmarks.addAll(this.getBookmarks(folderId, false))
-            currentFolder.children.addAll(this.getFolders(folderId, false))
+            val folder = bookmarkDAO.getFolders(authId)
+
+            val root = folder.filter { it.restParentFolderId == folderId }
+            if(root.isNotEmpty()) {
+                root.forEach { f ->
+                    currentFolder.children.add(dbFolderToFolder(f))
+                }
+            }
+            val f = bookmarkDAO.getFolderAndBookmarksByRestId(folderId)
+            if(f != null) {
+                currentFolder.bookmarks.addAll(bookmarkDAO.getBookmarks(authId)
+                    .filter { f.bookmarks.contains(it.id) }
+                    .map { dbBookmarkToBookmark(it) })
+            } else {
+                val bookmarkAndFolders = bookmarkDAO.getBookmarks(authId)
+                currentFolder.bookmarks.addAll(bookmarkAndFolders.map { dbBookmarkToBookmark(it) }.filter {
+                    it.parent == null || it.parent?.restId == folderId
+                })
+            }
         }
         return currentFolder
     }
