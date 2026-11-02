@@ -46,10 +46,13 @@ class BookmarkRequest(
      * @return Flow<List<Bookmark>>
      *     List of Bookmarks
      */
-    fun getBookmarks(): Flow<List<Bookmark>> {
+    fun getBookmarks(folder: Int? = null): Flow<List<Bookmark>> {
+        val param = if(folder != null) {
+            "?folder=$folder"
+        } else { "" }
 
         // send request
-        val request = buildRequest("bookmark", "get", null, useCache = true)
+        val request = buildRequest("bookmark$param", "get", null, useCache = true)
 
         return flow {
             if(request != null) {

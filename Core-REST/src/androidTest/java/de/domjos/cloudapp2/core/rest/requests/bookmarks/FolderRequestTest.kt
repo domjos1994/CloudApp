@@ -191,7 +191,7 @@ class FolderRequestTest : BasicTest() {
             assertNotEquals(0, folder.id)
 
             val bmRequest = BookmarkRequest(context!!, authentication)
-            var bm = Bookmark("http://test.de", "Test")
+            var bm = Bookmark("https://test.de", "Test")
             bmRequest.insertOrUpdateBookmark(bm).collect { bm = it }
 
             folderRequest?.addBookmark(folder, bm)

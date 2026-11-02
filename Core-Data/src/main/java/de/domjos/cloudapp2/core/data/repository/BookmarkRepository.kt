@@ -276,9 +276,8 @@ class DefaultBookmarkRepository @Inject constructor(
     ): List<Bookmark> {
         var bookmarks = listOf<Bookmark>()
         if(hasInternet) {
-            bookmarkRequest.getBookmarks().collect {
+            bookmarkRequest.getBookmarks(folderId).collect {
                 bookmarks = it
-                    .filter { l -> l.folders.contains(folderId) }
                     .map { m -> serverBookmarkToBookmark(m) }
             }
             bookmarks.forEach { item ->
