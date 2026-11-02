@@ -211,11 +211,14 @@ class BookmarkViewModel @Inject constructor(
     fun insertOrUpdateFolder(folder: Folder) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                loading.value = true
                 folder.parent = if(lastFolders.isEmpty()) null else lastFolders.last()
                 bookmarkRepository.insertOrUpdateFolder(folder, isConnected())
                 getFolders(if(lastFolders.isEmpty()) null else lastFolders.last())
             } catch (ex: Exception) {
                 printException(ex, folder)
+            } finally {
+                loading.value = false
             }
         }
     }
@@ -223,11 +226,14 @@ class BookmarkViewModel @Inject constructor(
     fun deleteFolder(folder: Folder) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                loading.value = true
                 folder.parent = if(lastFolders.isEmpty()) null else lastFolders.last()
                 bookmarkRepository.deleteFolder(folder, isConnected())
                 getFolders(if(lastFolders.isEmpty()) null else lastFolders.last())
             } catch (ex: Exception) {
                 printException(ex, folder)
+            } finally {
+                loading.value = false
             }
         }
     }
@@ -235,11 +241,14 @@ class BookmarkViewModel @Inject constructor(
     fun insertOrUpdateBookmark(bookmark: Bookmark) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                loading.value = true
                 bookmark.parent = if(lastFolders.isEmpty()) null else lastFolders.last()
                 bookmarkRepository.insertOrUpdateBookmark(bookmark, isConnected())
                 getFolders(if(lastFolders.isEmpty()) null else lastFolders.last())
             } catch (ex: Exception) {
                 printException(ex, bookmark)
+            } finally {
+                loading.value = false
             }
         }
     }
@@ -247,11 +256,14 @@ class BookmarkViewModel @Inject constructor(
     fun deleteBookmark(bookmark: Bookmark) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                loading.value = true
                 bookmark.parent = if(lastFolders.isEmpty()) null else lastFolders.last()
                 bookmarkRepository.deleteBookmark(bookmark, isConnected())
                 getFolders(if(lastFolders.isEmpty()) null else lastFolders.last())
             } catch (ex: Exception) {
                 printException(ex, bookmark)
+            } finally {
+                loading.value = false
             }
         }
     }
