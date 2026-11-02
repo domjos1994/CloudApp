@@ -39,7 +39,7 @@ class TagRequest(
      */
     fun getTags(): Flow<List<String>> {
 
-        val request = buildRequest("tag", "get", null)
+        val request = buildRequest("tag", "get", null, useCache = true)
 
         return flow {
             if(request != null) {

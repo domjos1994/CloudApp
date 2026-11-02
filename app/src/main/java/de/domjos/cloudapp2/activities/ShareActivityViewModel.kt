@@ -161,10 +161,10 @@ class ShareActivityViewModel @Inject constructor(
                     }
                 }
 
-                val items = bookmarkRepository.getFolders(
+                val items = bookmarkRepository.getFolderContent(
                     hasInternet = isConnected(),
                     folderId = folder?.restId ?: -1
-                ).toMutableList()
+                ).children.toMutableList()
                 if(!historyBookmarks.value.empty()) {
                     items.add(0, Folder(-1L, "..", 0))
                 }
