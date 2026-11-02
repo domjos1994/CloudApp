@@ -35,6 +35,8 @@ interface BookmarkRepository {
     suspend fun getShares(folderId: Int = -1, hasInternet: Boolean): List<Share>
     suspend fun getFolders(folderId: Int = -1, hasInternet: Boolean): List<Folder>
     suspend fun getBookmarks(folderId: Int = -1, hasInternet: Boolean): List<Bookmark>
+    suspend fun getBookmark(id: Int, hasInternet: Boolean): Bookmark?
+    suspend fun getFolderContent(folderId: Int = -1, hasInternet: Boolean): Folder
     suspend fun clickBookmark(url: String)
     suspend fun getUsers(): List<String>
     suspend fun getGroups(): List<String>
@@ -312,6 +314,47 @@ class DefaultBookmarkRepository @Inject constructor(
             }
         }
         return bookmarks
+    }
+
+    override suspend fun getBookmark(
+        id: Int,
+        hasInternet: Boolean
+    ): Bookmark? {
+        if(hasInternet) {
+            val bm = this.bookmarkRequest.getBookmark(id).firstOrNull()
+            return bm?.let { serverBookmarkToBookmark(it) }
+        } else {
+            val bm = bookmarkDAO.getBookmarkByRestId(id)
+            return bm?.let { dbBookmarkToBookmark(it) }
+        }
+    }
+
+    override suspend fun getFolderContent(
+        folderId: Int,
+        hasInternet: Boolean
+    ): Folder {
+        val currentFolder = Folder(
+            id = 0L,
+            title = "",
+            restId = folderId
+        )
+        if(hasInternet) {
+            val content =
+                this.folderRequest.getContent(folderToServerFolder(currentFolder)).firstOrNull()
+                    ?: return currentFolder
+
+            content.forEach { content ->
+                if(content.type == "folder") {
+                    currentFolder.children.add(Folder(id = 0L, title = content.title, restId = content.id))
+                } else if(content.type == "bookmark") {
+                    currentFolder.bookmarks.add(Bookmark(id = 0L, title = content.title, restId = content.id, url = content.url ?: ""))
+                }
+            }
+        } else {
+            currentFolder.bookmarks.addAll(this.getBookmarks(folderId, false))
+            currentFolder.children.addAll(this.getFolders(folderId, false))
+        }
+        return currentFolder
     }
 
     override suspend fun clickBookmark(url: String) {

@@ -12,6 +12,7 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -67,6 +68,7 @@ import de.domjos.cloudapp2.core.data.model.bookmarks.Folder
 import de.domjos.cloudapp2.core.data.model.bookmarks.Share
 import de.domjos.cloudapp2.core.ui.components.CAListView
 import de.domjos.cloudapp2.core.ui.dialogs.CADeleteDialog
+import de.domjos.cloudapp2.core.ui.effects.rememberCAShimmerBrush
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.core.ui.model.CAActionItem
 import de.domjos.cloudapp2.core.ui.model.CAListItem
@@ -88,6 +90,7 @@ fun BookmarkScreen(
     // get folders from viewmodel
     val folders by viewModel.folders.collectAsStateWithLifecycle()
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
+    val bookmark by viewModel.bookmark.collectAsStateWithLifecycle()
     val tags by viewModel.tags.collectAsStateWithLifecycle()
     val allTags by viewModel.allTags.collectAsStateWithLifecycle()
     val shares by viewModel.shares.collectAsStateWithLifecycle()
@@ -117,6 +120,7 @@ fun BookmarkScreen(
     BookmarkScreen(
         folders = folders,
         bookmarks = bookmarks,
+        bookmark = bookmark,
         loading = loading,
         shares = shares,
         tags = tags,
@@ -145,6 +149,9 @@ fun BookmarkScreen(
         },
         onDeleteBookmark = { bookmark: Bookmark ->
             viewModel.deleteBookmark(bookmark)
+        },
+        onLoadBookmark = {
+            viewModel.findBookmark(it)
         },
         onLoadShares = {folder ->
             viewModel.getShares(folder)
@@ -176,6 +183,7 @@ fun BookmarkScreen(
 fun BookmarkScreen(
     folders: List<Folder>,
     bookmarks: List<Bookmark>,
+    bookmark: Bookmark?,
     loading: Boolean,
     shares: List<Share>,
     tags: Map<String, Int>,
@@ -183,6 +191,7 @@ fun BookmarkScreen(
     users: List<String>,
     groups: List<String>,
     onSelect: (Folder?, String) -> Unit,
+    onLoadBookmark: (Int) -> Unit,
     isEmpty: () -> Boolean,
     onBack: (selectFolder: (Folder?) -> Unit) -> Unit,
     onSaveFolder: (Folder) -> Unit,
@@ -455,16 +464,15 @@ fun BookmarkScreen(
                         }
                     }
                     if(it.id.startsWith("bookmark:")) {
-                        val bookmark = bookmarks.find { f -> f.restId == it.id.removePrefix("bookmark:").toInt() }
-
-                        if(bookmark != null) {
-                            BookmarkContent(
-                                bookmark = bookmark,
-                                clickBookmark = onClickBookmark,
-                                colorForeground = colorForeground,
-                                colorBackground = colorBackground
-                            )
-                        }
+                        BookmarkContent(
+                            bookmark = bookmark,
+                            loadDetails = {
+                                onLoadBookmark(it.id.removePrefix("bookmark:").toInt())
+                            },
+                            clickBookmark = onClickBookmark,
+                            colorForeground = colorForeground,
+                            colorBackground = colorBackground
+                        )
                     }
                 },
                 onLoadList = {},
@@ -710,75 +718,87 @@ private fun FolderContent(
 @Composable
 private fun BookmarkContent(
     clickBookmark: (UriHandler, Bookmark) -> Unit,
-    bookmark: Bookmark,
+    loadDetails: () -> Unit,
+    bookmark: Bookmark?,
     colorBackground: Color,
     colorForeground: Color
 ) {
     val uriHandler = LocalUriHandler.current
 
-    Column(
-        modifier = Modifier.padding(10.dp).verticalScroll(rememberScrollState())
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.Center,
+    LaunchedEffect(Unit) {
+        loadDetails()
+    }
+
+    if(bookmark != null) {
+        Column(
+            modifier = Modifier.padding(10.dp).verticalScroll(rememberScrollState())
         ) {
-            Text(
-                text = bookmark.title,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                modifier = Modifier.basicMarquee(),
-                color = colorForeground
-            )
-        }
-        Row(
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = bookmark.url,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Thin,
-                maxLines = 1,
-                modifier = Modifier
-                    .basicMarquee()
-                    .clickable {
-                        clickBookmark(uriHandler, bookmark)
-                    },
-                color = colorForeground
-            )
-        }
-        Row {
-            bookmark.tags.split(",").forEach { tag ->
-                Column(
+            Row(
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = bookmark.title,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier.basicMarquee(),
+                    color = colorForeground
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = bookmark.url,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Thin,
+                    maxLines = 1,
                     modifier = Modifier
-                        .padding(end = 5.dp)
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(colorForeground)
-                ) {
-                    Text(
-                        text = tag,
-                        fontSize = 10.sp,
-                        color = colorBackground,
+                        .basicMarquee()
+                        .clickable {
+                            clickBookmark(uriHandler, bookmark)
+                        },
+                    color = colorForeground
+                )
+            }
+            Row {
+                bookmark.tags.split(",").forEach { tag ->
+                    Column(
                         modifier = Modifier
-                            .padding(start = 5.dp, end = 5.dp)
-                    )
+                            .padding(end = 5.dp)
+                            .clip(RoundedCornerShape(5.dp))
+                            .background(colorForeground)
+                    ) {
+                        Text(
+                            text = tag,
+                            fontSize = 10.sp,
+                            color = colorBackground,
+                            modifier = Modifier
+                                .padding(start = 5.dp, end = 5.dp)
+                        )
+                    }
                 }
             }
+            Row {
+                Text(
+                    text = bookmark.description,
+                    fontSize = 12.sp,
+                    color = colorForeground
+                )
+            }
+            Row {
+                Text(
+                    text = bookmark.content,
+                    fontSize = 12.sp,
+                    color = colorForeground
+                )
+            }
         }
-        Row {
-            Text(
-                text = bookmark.description,
-                fontSize = 12.sp,
-                color = colorForeground
-            )
-        }
-        Row {
-            Text(
-                text = bookmark.content,
-                fontSize = 12.sp,
-                color = colorForeground
-            )
-        }
+    } else {
+        Box(
+            modifier = Modifier.fillMaxWidth().height(50.dp).padding(2.dp)
+                .background(rememberCAShimmerBrush(), RoundedCornerShape(5.dp))
+        )
     }
 }
 
@@ -801,6 +821,7 @@ private fun BookmarkContentPreview(
 
         BookmarkContent(
             clickBookmark = { _, _ -> },
+            loadDetails = {},
             bookmark = bookmark,
             colorBackground = Color.Blue,
             colorForeground = Color.White

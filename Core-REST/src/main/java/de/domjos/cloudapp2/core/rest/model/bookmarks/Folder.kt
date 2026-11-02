@@ -49,6 +49,6 @@ data class Orders(val data: Array<Order>) {
 }
 
 @Serializable
-data class Content(var type: String, var id: Int, var title: String, var userId: String) {
+data class Content(var type: String, var id: Int, var title: String, var userId: String, var url: String? = null) {
     //var children: Array<Content> = arrayOf()
 }

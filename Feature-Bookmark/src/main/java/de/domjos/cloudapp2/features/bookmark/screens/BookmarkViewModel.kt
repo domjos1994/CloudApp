@@ -35,6 +35,8 @@ class BookmarkViewModel @Inject constructor(
         field = MutableStateFlow(listOf<Folder>())
     val bookmarks: StateFlow<List<Bookmark>>
         field = MutableStateFlow(listOf<Bookmark>())
+    val bookmark: StateFlow<Bookmark?>
+        field = MutableStateFlow(null)
     val shares: StateFlow<List<Share>>
         field = MutableStateFlow(listOf<Share>())
     val tags: StateFlow<Map<String, Int>>
@@ -113,6 +115,19 @@ class BookmarkViewModel @Inject constructor(
         }
     }
 
+    fun findBookmark(id: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                loading.value = true
+                bookmark.value = bookmarkRepository.getBookmark(id, isConnected())
+            } catch (ex: Exception) {
+                super.printException(ex, this.javaClass)
+            } finally {
+                loading.value = false
+            }
+        }
+    }
+
     fun loadTags() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -141,6 +156,7 @@ class BookmarkViewModel @Inject constructor(
             try {
                 loading.value = true
                 token.value = null
+                bookmark.value = null
 
                 if(folder != null) {
                     if(!lastFolders.contains(folder)) {
@@ -153,11 +169,11 @@ class BookmarkViewModel @Inject constructor(
                 val restId = folder?.restId ?: -1
                 val connected = isConnected()
 
-                val foldersDeferred = bookmarkRepository.getFolders(restId, connected)
-                val bookmarksDeferred = bookmarkRepository.getBookmarks(restId, connected)
+                val foldersDeferred = bookmarkRepository.getFolderContent(restId, connected)
+                //val bookmarksDeferred = bookmarkRepository.getBookmarks(restId, connected)
 
-                folders.value = foldersDeferred
-                bookmarks.value = bookmarksDeferred
+                folders.value = foldersDeferred.children
+                bookmarks.value = foldersDeferred.bookmarks
 
                 val mp = mutableMapOf<String, Int>()
                 bookmarkRepository.getTags().toSet().forEach { bm ->
