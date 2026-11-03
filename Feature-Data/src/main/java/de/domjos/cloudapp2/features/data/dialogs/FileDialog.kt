@@ -6,12 +6,21 @@
 
 package de.domjos.cloudapp2.features.data.dialogs
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -21,31 +30,81 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import de.domjos.cloudapp2.core.dav.model.web.Item
 import de.domjos.cloudapp2.core.ui.R
+import de.domjos.cloudapp2.core.ui.components.CARTEEditor
+import de.domjos.cloudapp2.core.ui.components.Format
 import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.helper.Validator
+import java.io.File
 
 @Composable
 fun FileDialog(
     file: Item? = null,
+    openTextContent: (Item, (String) -> Unit) -> Unit,
+    saveTextFile: (String, String, String, String, () -> Unit) -> Unit,
     showDialog: (Boolean) -> Unit,
     colorForeground: Color,
     colorBackground: Color
 ) {
-    var name by remember { mutableStateOf(TextFieldValue(file?.name ?: "")) }
+    var extension by remember { mutableStateOf("md") }
+    var mode by remember { mutableIntStateOf(1) }
+
+    var name by remember { mutableStateOf(TextFieldValue("newFile")) }
+    var content by remember { mutableStateOf("") }
     var isNameValid by remember { mutableStateOf(false) }
+    var showDropDown by remember { mutableStateOf(false) }
+    var header = R.string.data_file_add
+
+    LaunchedEffect(file) {
+        if(file != null) {
+            val f = File(file.name)
+            header = R.string.data_file_update
+            name = TextFieldValue(f.nameWithoutExtension)
+            extension = f.extension
+
+            isNameValid = Validator.check(false, 2, 255, name.text)
+        }
+    }
+
+    LaunchedEffect(extension) {
+        mode = when (extension) {
+            "md", "html", "txt" -> {
+                1
+            }
+            "jpg" -> {
+                2
+            }
+            "mp4" -> {
+                3
+            }
+            else -> {
+                -1
+            }
+        }
+
+        if(file != null) {
+            openTextContent(file) {
+                content = it
+            }
+        }
+    }
 
     CADialogWrapper(
-        title = stringResource(R.string.data_folder_add),
+        title = stringResource(header),
         onShowDialog = showDialog,
         onSave = {
-            //onSave(item, name.text)
-            showDialog(false)
+            if(mode == 1) {
+                saveTextFile(name.text, extension, file?.name ?: "", content) {
+                    showDialog(false)
+                }
+            }
         },
         colorForeground = colorForeground,
         colorBackground = colorBackground,
         enabled = isNameValid
     ) { scheme ->
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+        ) {
             OutlinedTextField(
                 value = name,
                 onValueChange = {
@@ -54,8 +113,80 @@ fun FileDialog(
                 },
                 label = { Text(stringResource(R.string.data_folder_name)) },
                 isError = !isNameValid,
-                colors = scheme
+                colors = scheme,
+                modifier = Modifier.fillMaxWidth(),
+                trailingIcon = {
+                    Row {
+                        Column {
+                            Text(extension, color = colorForeground)
+                        }
+                        Column {
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = extension,
+                                modifier = Modifier.clickable {
+                                    showDropDown = !showDropDown
+                                }
+                            )
+
+                            DropdownMenu(
+                                expanded = showDropDown,
+                                onDismissRequest = { showDropDown = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = {Text("md")},
+                                    onClick = {
+                                        extension = "md"
+                                        showDropDown = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = {Text("txt")},
+                                    onClick = {
+                                        extension = "txt"
+                                        showDropDown = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = {Text("html")},
+                                    onClick = {
+                                        extension = "html"
+                                        showDropDown = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = {Text("jpg")},
+                                    onClick = {
+                                        extension = "jpg"
+                                        showDropDown = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = {Text("mp4")},
+                                    onClick = {
+                                        extension = "mp4"
+                                        showDropDown = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
             )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            if(mode == 1) {
+                CARTEEditor(
+                    value = content,
+                    onValueChange = { content = it },
+                    isReadOnly = false,
+                    colorForeground = colorForeground,
+                    colorBackground = colorBackground,
+                    format = if(extension == "txt") Format.Text else if(extension == "html") Format.Html else Format.Markdown
+                )
+            }
         }
     }
 }

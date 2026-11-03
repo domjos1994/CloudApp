@@ -22,6 +22,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MenuItemColors
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -62,6 +64,7 @@ fun CARTEEditor(
     modifier: Modifier = Modifier,
     format: Format = Format.Markdown
 ) {
+    var editorContent by remember(value) { mutableStateOf(value) }
     var editor by remember { mutableStateOf(!isReadOnly) }
     val state = rememberRichTextState()
 
@@ -121,21 +124,20 @@ fun CARTEEditor(
         )
     }
 
-    LaunchedEffect(Unit) {
-        when(format) {
-            Format.Markdown -> state.setMarkdown(value)
-            Format.Text -> state.setText(value)
-            Format.Html -> state.setHtml(value)
+    LaunchedEffect(editorContent) {
+        when (format) {
+            Format.Markdown -> state.setMarkdown(editorContent)
+            Format.Text -> state.setText(editorContent)
+            Format.Html -> state.setHtml(editorContent)
         }
     }
 
-    LaunchedEffect(state.annotatedString) {
-        val formatted = when(format) {
-            Format.Markdown -> state.toMarkdown()
-            Format.Text -> state.toText()
-            Format.Html -> state.toHtml()
+    LaunchedEffect(format) {
+        when (format) {
+            Format.Markdown -> state.setMarkdown(editorContent)
+            Format.Text -> state.setText(editorContent)
+            Format.Html -> state.setHtml(editorContent)
         }
-        onValueChange(formatted)
     }
 
     Column(
@@ -240,7 +242,28 @@ fun CARTEEditor(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(250.dp)
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(rememberScrollState()),
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                val formatted = when(format) {
+                                    Format.Markdown -> state.toMarkdown()
+                                    Format.Text -> state.toText()
+                                    Format.Html -> state.toHtml()
+                                }
+                                onValueChange(formatted)
+                            },
+                            colors = IconButtonDefaults.iconButtonColors(
+                                containerColor = colorBackground,
+                                contentColor = colorForeground
+                            )
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.baseline_save_24),
+                                contentDescription = "Save"
+                            )
+                        }
+                    }
                 )
             }
         }

@@ -37,7 +37,7 @@ interface DataRepository {
 
     fun createOrUpdateFolder(item: Item?, name: String)
     fun delete(item: Item)
-    fun createFile(name: String, stream: InputStream)
+    fun createFile(name: String, stream: InputStream, oldName: String? = null)
     fun openResource(item: Item, path: String, isConnected: Boolean, onFinish: (String) -> Unit)
     fun back(onFinish: () -> Unit = {}, connected: Boolean = true)
 
@@ -193,8 +193,16 @@ class DefaultDataRepository @Inject constructor(
         this.webDav?.createOrUpdateFolder(item, name)
     }
 
-    override fun createFile(name: String, stream: InputStream) {
-        this.webDav?.uploadFile(name, stream)
+    override fun createFile(name: String, stream: InputStream, oldName: String?) {
+        if(oldName == null) {
+            this.webDav?.uploadFile(name, stream)
+        } else {
+            if(oldName == name) {
+                this.webDav?.uploadFile(name, stream)
+            } else {
+                this.webDav?.updateFile(name, oldName, stream)
+            }
+        }
     }
 
     override fun delete(item: Item) {

@@ -289,6 +289,13 @@ class WebDav(private val url: String, private val userName: String, private val 
         stream.close()
     }
 
+    fun updateFile(name: String, oldName: String, stream: InputStream) {
+        this.sardine.put("${this.currentUrl}/$oldName", stream.readBytes())
+        stream.close()
+
+        this.sardine.move("${this.currentUrl}/$oldName", "${this.currentUrl}/$name")
+    }
+
     private fun connect() {
         val client = OkHttpClient.Builder()
         client.callTimeout(Duration.ofMinutes(3))

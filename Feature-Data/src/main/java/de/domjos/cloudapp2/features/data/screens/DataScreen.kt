@@ -177,7 +177,9 @@ fun DataScreen(
         getSetting = viewModel::getSetting,
         onCopyOrPasteElement = {item, copy ->
             viewModel.copyOrMove(item, copy)
-        }
+        },
+        openTextContent = viewModel::openTextContent,
+        saveTextFile = viewModel::saveTextFile
     )
 }
 
@@ -290,6 +292,8 @@ fun DataScreen(
     getImage: (String) -> Bitmap?,
     loadUnknownFile: (String) -> Unit,
     openElement: (Item, (String) -> Unit) -> Unit,
+    openTextContent: (Item, (String) -> Unit) -> Unit,
+    saveTextFile: (String, String, String, String, () -> Unit) -> Unit,
     getSetting: suspend (Preferences.Key<Boolean>, Boolean) -> Boolean) {
 
     val connection by connectivityState()
@@ -315,7 +319,12 @@ fun DataScreen(
     if(showFileDialog) {
         FileDialog(
             file = file,
-            showDialog = { showFileDialog = it },
+            openTextContent = openTextContent,
+            saveTextFile = saveTextFile,
+            showDialog = {
+                showFileDialog = it
+                onClick(null) {}
+            },
             colorBackground = colorBackground,
             colorForeground = colorForeground
         )
@@ -423,6 +432,18 @@ fun DataScreen(
                         action = {
                             folder = null
                             showFolderDialog = true
+                            true
+                        }
+                    )
+                )
+                toolbarItems.add(
+                    CAToolbarItem(
+                        name = stringResource(R.string.data_file_add),
+                        painter = painterResource(R.drawable.outline_add_notes_24),
+                        enabled = parentItem?.canCreate ?: true,
+                        action = {
+                            file = null
+                            showFileDialog = true
                             true
                         }
                     )

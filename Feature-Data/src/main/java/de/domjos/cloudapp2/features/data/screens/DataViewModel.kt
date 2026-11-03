@@ -30,6 +30,9 @@ import de.domjos.cloudapp2.core.dav.model.web.Share
 import de.schnettler.datastore.manager.DataStoreManager
 import de.schnettler.datastore.manager.PreferenceRequest
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.io.FileInputStream
 
 @HiltViewModel
 class DataViewModel @Inject constructor(
@@ -75,6 +78,49 @@ class DataViewModel @Inject constructor(
             } finally {
                 loading.value = false
                 onFinish()
+            }
+        }
+    }
+
+    fun openTextContent(item: Item, onFinish: (String) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val dir = fileSystemRepository.getAbsolutePath(dataRepository.path.ifEmpty { "/" }.replace(fileSystemRepository.parentPath(), ""), true)
+            if(!exists(item) || size(item) == 0L) {
+                item.downloaded = true
+                dataRepository.openResource(item, dir, true) {
+                    onFinish(pathToContent(it))
+                }
+            } else {
+                item.downloaded = false
+                onFinish(pathToContent("$dir/${item.name}"))
+            }
+        }
+    }
+
+    private fun pathToContent(path: String): String {
+        return try {
+            val file = File(path)
+            val fis = FileInputStream(file)
+            var result = ""
+            var current: Char
+            while (fis.available() > 0) {
+                current = fis.read().toChar()
+                result += current.toString()
+            }
+            fis.close()
+            result
+        } catch (_: Exception) {""}
+    }
+
+    fun saveTextFile(name: String, extension: String, oldFullName: String, content: String, onFinish: () -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val data = content.encodeToByteArray()
+                val stream = ByteArrayInputStream(data)
+                dataRepository.createFile("$name.$extension", stream, oldFullName.ifEmpty { null })
+                onFinish()
+            } catch (ex: Exception) {
+                super.printException(ex, name)
             }
         }
     }
