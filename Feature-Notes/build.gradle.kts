@@ -74,10 +74,6 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
 
-    // markdown
-    implementation(libs.markdown.renderer)
-    implementation(libs.markdown.renderer.m3)
-
     // testing
     androidTestImplementation(libs.androidx.rules)
     androidTestImplementation(libs.androidx.junit)

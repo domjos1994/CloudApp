@@ -139,7 +139,7 @@ fun CARTEEditor(
     }
 
     Column(
-        modifier = modifier
+        modifier = if(!isReadOnly) modifier else Modifier
     ) {
         if(!isReadOnly) {
             Row(
@@ -245,14 +245,18 @@ fun CARTEEditor(
             }
         }
         if(!editor) {
-            HorizontalDivider(color = colorForeground)
+            if(!isReadOnly) {
+                HorizontalDivider(color = colorForeground)
+            }
             Row {
                 RichText(
                     state = state,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(250.dp)
-                        .verticalScroll(rememberScrollState()),
+                    modifier = if(!isReadOnly) {
+                        Modifier
+                            .fillMaxWidth()
+                            .height(250.dp)
+                            .verticalScroll(rememberScrollState())
+                    } else { modifier },
                     color = colorForeground
                 )
             }

@@ -45,8 +45,6 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mikepenz.markdown.m3.Markdown
-import com.mikepenz.markdown.m3.markdownColor
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.notes.Note
 import de.domjos.cloudapp2.core.ui.R
@@ -55,6 +53,7 @@ import de.domjos.cloudapp2.core.ui.model.CAActionItem
 import de.domjos.cloudapp2.core.ui.components.CAFilterElement
 import de.domjos.cloudapp2.core.ui.model.CAListItem
 import de.domjos.cloudapp2.core.ui.components.CAListView
+import de.domjos.cloudapp2.core.ui.components.CARTEEditor
 import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 import de.domjos.cloudapp2.features.note.dialogs.NoteDialog
@@ -267,12 +266,15 @@ fun NotesScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center) {
 
-                            Markdown(
-                                note.content,
-                                modifier =
-                                    Modifier.padding(2.dp)
-                                        .verticalScroll(rememberScrollState()),
-                                colors = markdownColor(text = colorForeground)
+
+                            CARTEEditor(
+                                value = note.content,
+                                onValueChange = {},
+                                isReadOnly = true,
+                                colorForeground = colorForeground,
+                                colorBackground = colorBackground,
+                                modifier = Modifier.fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
                             )
                         }
                     }
