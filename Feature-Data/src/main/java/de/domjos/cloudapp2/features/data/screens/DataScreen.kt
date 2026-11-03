@@ -179,7 +179,8 @@ fun DataScreen(
             viewModel.copyOrMove(item, copy)
         },
         openTextContent = viewModel::openTextContent,
-        saveTextFile = viewModel::saveTextFile
+        saveTextFile = viewModel::saveTextFile,
+        saveImageFile = viewModel::saveImageFile
     )
 }
 
@@ -294,6 +295,7 @@ fun DataScreen(
     openElement: (Item, (String) -> Unit) -> Unit,
     openTextContent: (Item, (String) -> Unit) -> Unit,
     saveTextFile: (String, String, String, String, () -> Unit) -> Unit,
+    saveImageFile: (String, String, String, ByteArray, () -> Unit) -> Unit,
     getSetting: suspend (Preferences.Key<Boolean>, Boolean) -> Boolean) {
 
     val connection by connectivityState()
@@ -321,6 +323,7 @@ fun DataScreen(
             file = file,
             openTextContent = openTextContent,
             saveTextFile = saveTextFile,
+            saveImageFile = saveImageFile,
             showDialog = {
                 showFileDialog = it
                 onClick(null) {}
@@ -426,24 +429,24 @@ fun DataScreen(
                 )
                 toolbarItems.add(
                     CAToolbarItem(
-                        name = stringResource(R.string.data_folder_add),
-                        painter = painterResource(R.drawable.baseline_create_new_folder_24),
-                        enabled = parentItem?.canCreate ?: true,
-                        action = {
-                            folder = null
-                            showFolderDialog = true
-                            true
-                        }
-                    )
-                )
-                toolbarItems.add(
-                    CAToolbarItem(
                         name = stringResource(R.string.data_file_add),
                         painter = painterResource(R.drawable.outline_add_notes_24),
                         enabled = parentItem?.canCreate ?: true,
                         action = {
                             file = null
                             showFileDialog = true
+                            true
+                        }
+                    )
+                )
+                toolbarItems.add(
+                    CAToolbarItem(
+                        name = stringResource(R.string.data_folder_add),
+                        painter = painterResource(R.drawable.baseline_create_new_folder_24),
+                        enabled = parentItem?.canCreate ?: true,
+                        action = {
+                            folder = null
+                            showFolderDialog = true
                             true
                         }
                     )

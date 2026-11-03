@@ -90,13 +90,6 @@ dependencies {
     implementation(libs.room.ktx)
     annotationProcessor(libs.room.compiler)
 
-    // camera
-    implementation(libs.camera)
-    implementation(libs.camera.lifecycle)
-    implementation(libs.camera.view)
-    implementation(libs.camera.barcode)
-    implementation(libs.camera.guava)
-
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.constraint)

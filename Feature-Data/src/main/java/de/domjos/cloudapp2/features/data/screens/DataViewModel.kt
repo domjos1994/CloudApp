@@ -125,6 +125,18 @@ class DataViewModel @Inject constructor(
         }
     }
 
+    fun saveImageFile(name: String, extension: String, oldFullName: String, content: ByteArray, onFinish: () -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val stream = ByteArrayInputStream(content)
+                dataRepository.createFile("$name.$extension", stream, oldFullName.ifEmpty { null })
+                onFinish()
+            } catch (ex: Exception) {
+                super.printException(ex, name)
+            }
+        }
+    }
+
     fun exists(item: Item, isLoading: Boolean = false): Boolean {
         return try {
             if(!isLoading) loading.value = true

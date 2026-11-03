@@ -64,7 +64,7 @@ import de.domjos.cloudapp2.core.ui.components.CATextBox
 import de.domjos.cloudapp2.core.ui.model.CAValidation
 import de.domjos.cloudapp2.screens.AuthenticationUiState
 import de.domjos.cloudapp2.screens.AuthenticationViewModel
-import de.domjos.cloudapp2.screens.CameraScreen
+import de.domjos.cloudapp2.core.ui.views.BarcodeScannerView
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
@@ -128,7 +128,7 @@ fun AuthenticationDialog(
             },
             preview = {
                 if(showPreview) {
-                    CameraScreen(
+                    BarcodeScannerView(
                         modifier = Modifier.fillMaxWidth().height(300.dp),
                         onSuccess = {code ->
                             showPreview = false

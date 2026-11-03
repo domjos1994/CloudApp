@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
@@ -28,12 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
 import de.domjos.cloudapp2.core.dav.model.web.Item
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.components.CARTEEditor
 import de.domjos.cloudapp2.core.ui.components.Format
 import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.helper.Validator
+import de.domjos.cloudapp2.core.ui.views.TakePictureView
 import java.io.File
 
 @Composable
@@ -41,6 +44,7 @@ fun FileDialog(
     file: Item? = null,
     openTextContent: (Item, (String) -> Unit) -> Unit,
     saveTextFile: (String, String, String, String, () -> Unit) -> Unit,
+    saveImageFile: (String, String, String, ByteArray, () -> Unit) -> Unit,
     showDialog: (Boolean) -> Unit,
     colorForeground: Color,
     colorBackground: Color
@@ -50,6 +54,7 @@ fun FileDialog(
 
     var name by remember { mutableStateOf(TextFieldValue("newFile")) }
     var content by remember { mutableStateOf("") }
+    var imgContent by remember { mutableStateOf(ByteArray(0)) }
     var isNameValid by remember { mutableStateOf(false) }
     var showDropDown by remember { mutableStateOf(false) }
     var header = R.string.data_file_add
@@ -94,6 +99,11 @@ fun FileDialog(
         onSave = {
             if(mode == 1) {
                 saveTextFile(name.text, extension, file?.name ?: "", content) {
+                    showDialog(false)
+                }
+            }
+            if(mode == 2) {
+                saveImageFile(name.text, extension, file?.name ?: "", imgContent) {
                     showDialog(false)
                 }
             }
@@ -185,6 +195,16 @@ fun FileDialog(
                     colorForeground = colorForeground,
                     colorBackground = colorBackground,
                     format = if(extension == "txt") Format.Text else if(extension == "html") Format.Html else Format.Markdown
+                )
+            }
+            if(mode == 2) {
+                TakePictureView(
+                    modifier = Modifier.fillMaxWidth().padding(5.dp),
+                    colorForeground = colorForeground,
+                    colorBackground = colorBackground,
+                    onSuccess = {
+                        imgContent = it
+                    }
                 )
             }
         }

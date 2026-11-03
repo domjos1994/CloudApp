@@ -75,6 +75,13 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
 
+    // camera
+    implementation(libs.camera)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.camera.barcode)
+    implementation(libs.camera.guava)
+
     // rte
     implementation(libs.rte.compose)
 
