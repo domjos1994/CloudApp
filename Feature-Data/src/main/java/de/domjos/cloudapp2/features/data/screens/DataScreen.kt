@@ -965,7 +965,8 @@ fun ShowFile(colorForeground: Color, colorBackground: Color, item: Item, loadUnk
                 if(md && all) {
                     MarkDownViewer(
                         path = path.value,
-                        colorForeground = colorForeground
+                        colorForeground = colorForeground,
+                        colorBackground = colorBackground
                     )
                 } else {
                     loadUnknownFile(path.value)

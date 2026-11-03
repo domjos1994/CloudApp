@@ -62,7 +62,6 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons)
@@ -73,10 +72,6 @@ dependencies {
     ksp(libs.hilt.android.compiler)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
-
-    // markdown
-    implementation(libs.markdown.renderer)
-    implementation(libs.markdown.renderer.m3)
 
     // media
     implementation(libs.androidx.media.exo)

@@ -42,7 +42,6 @@ splash = "1.2.0"
 workRuntimeKtx = "2.12.0"
 glance = "1.2.0"
 rte = "1.2.1"
-markdown = "0.46.0"
 # barcode
 camera = "1.6.2"
 barcode = "17.3.0"
@@ -128,8 +127,6 @@ ez-vcard = { group = "com.googlecode.ez-vcard", name = "ez-vcard", version.ref =
 accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanist" }
 
 # markdown
-markdown-renderer = { group = "com.mikepenz", name = "multiplatform-markdown-renderer", version.ref = "markdown" }
-markdown-renderer-m3 = { group = "com.mikepenz", name = "multiplatform-markdown-renderer-m3", version.ref = "markdown" }
 rte-compose = { module = "com.mohamedrejeb.richeditor:richeditor-compose", version.ref = "rte" }
 
 # barcode

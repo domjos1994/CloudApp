@@ -9,24 +9,31 @@ package de.domjos.cloudapp2.features.data.viewer
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.mikepenz.markdown.m3.Markdown
-import com.mikepenz.markdown.m3.markdownColor
+import de.domjos.cloudapp2.core.ui.components.CARTEEditor
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.features.data.R
 import java.io.File
 import java.io.FileInputStream
 
 @Composable
-fun MarkDownViewer(path: String, colorForeground: Color) {
+fun MarkDownViewer(
+    path: String,
+    colorForeground: Color,
+    colorBackground: Color
+) {
+
     Row(
         Modifier
             .fillMaxWidth()
@@ -47,7 +54,15 @@ fun MarkDownViewer(path: String, colorForeground: Color) {
         } catch (_: Exception) {
             stringResource(de.domjos.cloudapp2.core.ui.R.string.data_viewer_not_supported)
         }
-        Markdown(result, colors = markdownColor(text = colorForeground))
+        CARTEEditor(
+            value = result,
+            onValueChange = {},
+            isReadOnly = true,
+            colorForeground = colorForeground,
+            colorBackground = colorBackground,
+            modifier = Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+        )
     }
 }
 
@@ -55,7 +70,7 @@ fun MarkDownViewer(path: String, colorForeground: Color) {
 @Composable
 private fun MarkDownViewerPreview() {
     CloudAppTheme {
-        MarkDownViewer(readRaw(R.raw.test_md), Color.Blue)
+        MarkDownViewer(readRaw(R.raw.test_md), Color.White, Color.Blue)
     }
 }
 
@@ -63,6 +78,6 @@ private fun MarkDownViewerPreview() {
 @Composable
 private fun MarkDownViewerPreviewDark() {
     CloudAppTheme {
-        MarkDownViewer(readRaw(R.raw.test_md), Color.Blue)
+        MarkDownViewer(readRaw(R.raw.test_md), Color.White, Color.Blue)
     }
 }
