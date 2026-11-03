@@ -75,6 +75,9 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
 
+    // rte
+    implementation(libs.rte.compose)
+
     // testing
     androidTestImplementation(libs.androidx.rules)
     androidTestImplementation(libs.androidx.junit)

@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.core.rest.requests
 
+import android.util.Log
 import de.domjos.cloudapp2.core.rest.model.notes.Note
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.base.BasicRequest
@@ -87,7 +88,11 @@ class NoteRequest(authentication: Authentication?) : BasicRequest(authentication
 
         // send request
         val request = buildRequest("notes/${note.id}", "PUT", content)
-        this.client.newCall(request!!).execute()
+        this.client.newCall(request!!).execute().use { response ->
+            if(!response.isSuccessful) {
+                Log.d("Response", response.body.string())
+            }
+        }
     }
 
     /**

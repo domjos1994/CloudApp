@@ -6,15 +6,10 @@
 
 package de.domjos.cloudapp2.features.note.dialogs
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Checkbox
@@ -36,14 +31,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
-import com.mikepenz.markdown.m3.Markdown
-import com.mikepenz.markdown.m3.markdownColor
 import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.helper.Validator
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.features.note.screens.fake
 import de.domjos.cloudapp2.core.db.model.notes.Note
+import de.domjos.cloudapp2.core.ui.components.CARTEEditor
 
 @Composable
 fun NoteDialog(
@@ -121,29 +115,16 @@ fun NoteDialog(
             )
         }
         Row {
-            OutlinedTextField(
+            CARTEEditor(
                 value = content,
                 onValueChange = {
                     content = it
                     isValidContent = Validator.check(false, 3, 50000, it)
                 },
-                label = {Text(stringResource(id = R.string.notes_content))},
+                isReadOnly = false,
                 modifier = Modifier.fillMaxWidth(),
-                isError = !isValidContent,
-                colors = scheme
-            )
-        }
-        Row(modifier = Modifier
-            .wrapContentHeight()
-            .padding(top = 5.dp)
-            .border(1.dp, colorForeground)) {
-            Markdown(
-                content = content,
-                modifier =
-                    Modifier.padding(2.dp).height(250.dp)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                colors = markdownColor(text = colorForeground)
+                colorForeground = colorForeground,
+                colorBackground = colorBackground
             )
         }
         Row(
