@@ -37,6 +37,7 @@ import de.domjos.cloudapp2.core.ui.components.Format
 import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.helper.Validator
 import de.domjos.cloudapp2.core.ui.views.TakePictureView
+import de.domjos.cloudapp2.core.ui.views.TakeVideoView
 import java.io.File
 
 @Composable
@@ -55,6 +56,7 @@ fun FileDialog(
     var name by remember { mutableStateOf(TextFieldValue("newFile")) }
     var content by remember { mutableStateOf("") }
     var imgContent by remember { mutableStateOf(ByteArray(0)) }
+    var videoContent by remember { mutableStateOf(ByteArray(0)) }
     var isNameValid by remember { mutableStateOf(false) }
     var showDropDown by remember { mutableStateOf(false) }
     var header = R.string.data_file_add
@@ -104,6 +106,11 @@ fun FileDialog(
             }
             if(mode == 2) {
                 saveImageFile(name.text, extension, file?.name ?: "", imgContent) {
+                    showDialog(false)
+                }
+            }
+            if(mode == 3) {
+                saveImageFile(name.text, extension, file?.name ?: "", videoContent) {
                     showDialog(false)
                 }
             }
@@ -204,6 +211,16 @@ fun FileDialog(
                     colorBackground = colorBackground,
                     onSuccess = {
                         imgContent = it
+                    }
+                )
+            }
+            if(mode == 3) {
+                TakeVideoView(
+                    modifier = Modifier.fillMaxWidth().padding(5.dp),
+                    colorForeground = colorForeground,
+                    colorBackground = colorBackground,
+                    onSuccess = {
+                        videoContent = it
                     }
                 )
             }

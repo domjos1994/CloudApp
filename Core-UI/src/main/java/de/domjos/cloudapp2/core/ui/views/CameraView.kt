@@ -6,7 +6,13 @@
 
 package de.domjos.cloudapp2.core.ui.views
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresPermission
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
@@ -15,9 +21,17 @@ import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.video.FileOutputOptions
+import androidx.camera.video.VideoCapture
+import androidx.camera.video.Quality
+import androidx.camera.video.QualitySelector
+import androidx.camera.video.Recorder
+import androidx.camera.video.Recording
+import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Icon
@@ -41,6 +55,177 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import de.domjos.cloudapp2.core.ui.R
+import java.io.File
+
+@Composable
+fun TakeVideoView(
+    modifier: Modifier = Modifier,
+    onSuccess: (ByteArray) -> Unit,
+    colorForeground: Color,
+    colorBackground: Color
+) {
+    val context = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    val future = remember { ProcessCameraProvider.getInstance(context) }
+
+    // State-Variablen mit remember, damit sie Recompositions überleben
+    var activeRecording by remember { mutableStateOf<Recording?>(null) }
+    var toggleCapture by remember { mutableStateOf(false) }
+
+    val recorder = remember {
+        Recorder.Builder()
+            .setQualitySelector(QualitySelector.from(Quality.HIGHEST))
+            .build()
+    }
+    val videoCapture = remember { VideoCapture.withOutput(recorder) }
+
+    // Launcher für Kamera- UND Mikrofon-Berechtigung
+    val permissionsToRequest = arrayOf(
+        Manifest.permission.CAMERA,
+        Manifest.permission.RECORD_AUDIO
+    )
+
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { map ->
+        val allGranted = map.values.all { it }
+        if (allGranted) {
+            val tempFile = File(context.cacheDir, "temp_video_${System.currentTimeMillis()}.mp4")
+            val outputOptions = FileOutputOptions.Builder(tempFile).build()
+
+            activeRecording = record(
+                videoCapture = videoCapture,
+                context = context,
+                outputOptions = outputOptions,
+                tempVideoFile = tempFile,
+                onUpdateRecording = {
+                    activeRecording = null
+                },
+                onSuccess = onSuccess
+            )
+            toggleCapture = true
+        }
+    }
+
+    Column(modifier = modifier) {
+        if (toggleCapture) {
+            Row(modifier = Modifier.fillMaxWidth().height(300.dp)) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { ctx ->
+                        val previewView = PreviewView(ctx)
+
+                        future.addListener({
+                            val cameraProvider = future.get()
+                            val preview = Preview.Builder().build()
+                            val selector = CameraSelector.Builder()
+                                .requireLensFacing(CameraSelector.LENS_FACING_BACK)
+                                .build()
+
+                            preview.surfaceProvider = previewView.surfaceProvider
+
+                            try {
+                                cameraProvider.unbindAll()
+                                cameraProvider.bindToLifecycle(
+                                    owner,
+                                    selector,
+                                    preview,
+                                    videoCapture
+                                )
+                            } catch (_: Exception) {
+                            }
+                        }, ContextCompat.getMainExecutor(context))
+
+                        previewView
+                    }
+                )
+            }
+        }
+
+        Row(modifier = Modifier.fillMaxWidth()) {
+            IconButton(
+                onClick = {
+                    if (toggleCapture) {
+                        // Aufnahme stoppen
+                        activeRecording?.stop()
+                        activeRecording = null
+                        toggleCapture = false
+                    } else {
+                        // Prüfen ob Berechtigungen da sind
+                        val hasCameraPermission = ContextCompat.checkSelfPermission(
+                            context, Manifest.permission.CAMERA
+                        ) == PackageManager.PERMISSION_GRANTED
+
+                        val hasAudioPermission = ContextCompat.checkSelfPermission(
+                            context, Manifest.permission.RECORD_AUDIO
+                        ) == PackageManager.PERMISSION_GRANTED
+
+                        if (hasCameraPermission && hasAudioPermission) {
+                            val tempFile = File(context.cacheDir, "temp_video_${System.currentTimeMillis()}.mp4")
+                            val outputOptions = FileOutputOptions.Builder(tempFile).build()
+
+                            activeRecording = record(
+                                videoCapture = videoCapture,
+                                context = context,
+                                outputOptions = outputOptions,
+                                tempVideoFile = tempFile,
+                                onUpdateRecording = {
+                                    activeRecording = null
+                                    toggleCapture = false
+                                },
+                                onSuccess = onSuccess
+                            )
+                            toggleCapture = true
+                        } else {
+                            launcher.launch(permissionsToRequest)
+                        }
+                    }
+                },
+                colors = IconButtonDefaults.iconButtonColors(
+                    contentColor = colorForeground,
+                    containerColor = colorBackground
+                )
+            ) {
+                Icon(
+                    painter = if (!toggleCapture) painterResource(R.drawable.baseline_video_file_24) else painterResource(R.drawable.baseline_save_24),
+                    contentDescription = "Save"
+                )
+            }
+        }
+    }
+}
+
+@RequiresPermission(Manifest.permission.RECORD_AUDIO)
+fun record(
+    videoCapture: VideoCapture<Recorder>,
+    context: Context,
+    outputOptions: FileOutputOptions,
+    tempVideoFile: File,
+    onUpdateRecording: () -> Unit,
+    onSuccess: (ByteArray) -> Unit
+): Recording {
+    return videoCapture.output
+        .prepareRecording(context, outputOptions)
+        .withAudioEnabled()
+        .start(ContextCompat.getMainExecutor(context)) { recordEvent ->
+            when (recordEvent) {
+                is VideoRecordEvent.Finalize -> {
+                    if (!recordEvent.hasError()) {
+                        if (tempVideoFile.exists()) {
+                            val bytes = tempVideoFile.readBytes()
+                            onSuccess(bytes)
+                            tempVideoFile.delete()
+                        }
+                    } else {
+                        if (tempVideoFile.exists()) {
+                            tempVideoFile.delete()
+                        }
+                    }
+                    onUpdateRecording()
+                }
+            }
+        }
+}
 
 @Composable
 fun TakePictureView(
