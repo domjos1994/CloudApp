@@ -532,8 +532,8 @@ private fun ListItem(
                 verticalArrangement = Arrangement.Center) {
 
                 val showMenu = remember { mutableStateOf(false) }
-                val shownMenuItems = contextMenu.filter { !it.default && it.visible(element) }
-                val shownActions = element.actions.filter { !it.default && it.visible(element) }
+                var shownMenuItems = contextMenu.filter { !it.default && it.visible(element) }
+                var shownActions = element.actions.filter { !it.default && it.visible(element) }
 
                 DropdownMenu(
                     expanded = showMenu.value,
@@ -587,6 +587,8 @@ private fun ListItem(
                 if(shownActions.isNotEmpty() || shownMenuItems.isNotEmpty()) {
                     IconButton(
                         onClick = {
+                            shownMenuItems = contextMenu.filter { !it.default && it.visible(element) }
+                            shownActions = element.actions.filter { !it.default && it.visible(element) }
                             showMenu.value = true
                         }
                     ) {

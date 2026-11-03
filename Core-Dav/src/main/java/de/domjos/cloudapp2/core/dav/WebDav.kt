@@ -155,14 +155,24 @@ class WebDav(private val url: String, private val userName: String, private val 
                             if(ocPermissions.contains("D")) {
                                 canDelete = true
                             }
-                            if(ocPermissions.contains("NV")) {
+                            if(ocPermissions.contains("V")) {
                                 canMove = true
-                            }
-                            if(ocPermissions.contains("W")) {
-                                canUpdate = true
                             }
                             if(ocPermissions.contains("CK")) {
                                 canCreate = true
+                            }
+                            if(ocPermissions.contains("S")) {
+                                isShared = true
+                            }
+
+                            if(dContentType == null) {
+                                if(ocPermissions.contains("N")) {
+                                    canUpdate = true
+                                }
+                            } else {
+                                if(ocPermissions.contains("W")) {
+                                    canUpdate = true
+                                }
                             }
                         }
                     )

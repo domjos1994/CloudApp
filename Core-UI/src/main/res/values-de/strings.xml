@@ -223,6 +223,7 @@
     <string name="data_folder_add">Ordner hinzufügen</string>
     <string name="data_folder_rename">Ordner umbenennen</string>
     <string name="data_folder_name">Name</string>
+    <string name="data_file_update">Datei aktualisieren</string>
     <string name="data_element_delete_error">Element kann nicht gelöscht werden, vielleicht ist es geteilt!</string>
     <string name="data_element_cut_error">Element kann nicht ausgeschnitten werden, vielleicht ist es geteilt!</string>
     <string name="data_element_add_error">Element kann nicht hinzugefügt werden!</string>

@@ -85,6 +85,7 @@ import de.domjos.cloudapp2.core.ui.components.CAListView
 import de.domjos.cloudapp2.core.ui.extensions.bytesToHumanReadableSize
 import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
+import de.domjos.cloudapp2.features.data.dialogs.FileDialog
 
 
 @SuppressLint("StateFlowValueCalledInComposition")
@@ -243,6 +244,7 @@ fun DataDialog(
                     onDelete = {},
                     onInsertShare = {_,_->},
                     onShowFolderDialog = {},
+                    onShowFileDialog = {},
                     copyStringToClipBoard = {},
                     readOnly = true,
                     getImage = {null},
@@ -293,16 +295,27 @@ fun DataScreen(
     val connection by connectivityState()
     val isConnected = connection === ConnectionState.Available
 
-    val folder = remember { mutableStateOf<Item?>(null) }
     val can_edit = parentItem?.sharedWithMe?.can_edit != false
 
-    val showDialog = remember { mutableStateOf(false) }
+    var folder by remember { mutableStateOf<Item?>(null) }
+    var showFolderDialog by remember { mutableStateOf(false) }
+    var file by remember { mutableStateOf<Item?>(null) }
+    var showFileDialog by remember { mutableStateOf(false) }
 
-    if(showDialog.value) {
+    if(showFolderDialog) {
         FolderDialog(
-            item = folder.value,
-            showDialog = { showDialog.value = it },
+            item = folder,
+            showDialog = { showFolderDialog = it },
             onSave = onCreateFolder,
+            colorBackground = colorBackground,
+            colorForeground = colorForeground
+        )
+    }
+
+    if(showFileDialog) {
+        FileDialog(
+            file = file,
+            showDialog = { showFileDialog = it },
             colorBackground = colorBackground,
             colorForeground = colorForeground
         )
@@ -361,8 +374,12 @@ fun DataScreen(
                         onDelete = onDelete,
                         onInsertShare = onInsertShare,
                         onShowFolderDialog = { i ->
-                            folder.value = i
-                            showDialog.value = true
+                            folder = i
+                            showFolderDialog = true
+                        },
+                        onShowFileDialog = { i ->
+                            file = i
+                            showFileDialog = true
                         },
                         copyStringToClipBoard = copyStringToClipBoard,
                         getImage = getImage,
@@ -404,8 +421,8 @@ fun DataScreen(
                         painter = painterResource(R.drawable.baseline_create_new_folder_24),
                         enabled = parentItem?.canCreate ?: true,
                         action = {
-                            folder.value = null
-                            showDialog.value = true
+                            folder = null
+                            showFolderDialog = true
                             true
                         }
                     )
@@ -559,6 +576,7 @@ fun dataItem(
     onSetCopyOrMove: (Boolean, Item) -> Unit,
     onInsertShare: (InsertShare, onFinish: (Share?) -> Unit) -> Unit,
     onShowFolderDialog: (Item) -> Unit,
+    onShowFileDialog: (Item) -> Unit,
     getImage: (String) -> Bitmap?,
     copyStringToClipBoard: (String) -> Unit,
     isDialogItem: Boolean,
@@ -805,9 +823,24 @@ fun dataItem(
                 CAActionItem(
                     name = stringResource(R.string.data_folder_rename),
                     icon = Icons.Default.Edit,
-                    visible = { item.directory && item.canUpdate },
+                    visible = {
+                        item.directory && item.canUpdate
+                    },
                     action = {
                         onShowFolderDialog(item)
+                        true
+                    }
+                )
+            )
+            listItem.actions.add(
+                CAActionItem(
+                    name = stringResource(R.string.data_file_update),
+                    icon = Icons.Default.Edit,
+                    visible = {
+                        !item.directory && item.canUpdate && (item.type == "text/markdown" || item.type == "text/plain" || item.type == "text/html")
+                    },
+                    action = {
+                        onShowFileDialog(item)
                         true
                     }
                 )

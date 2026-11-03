@@ -20,6 +20,7 @@ data class Item(var name: String, var directory: Boolean, val type: String, val 
     var canMove: Boolean = false
     var canDelete: Boolean = false
     var canShare: Boolean = false
+    var isShared: Boolean = false
 
     var size: Long = 0L
 

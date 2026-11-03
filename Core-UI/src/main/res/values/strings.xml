@@ -229,6 +229,7 @@
     <string name="data_file_add">Add file</string>
     <string name="data_folder_add">Add Folder</string>
     <string name="data_folder_rename">Rename Folder</string>
+    <string name="data_file_update">Update File</string>
     <string name="data_folder_name">Name</string>
     <string name="data_element_delete_error">Can\'t delete element, maybe it is shared!</string>
     <string name="data_element_cut_error">Can\'t cut element, maybe it is shared!</string>

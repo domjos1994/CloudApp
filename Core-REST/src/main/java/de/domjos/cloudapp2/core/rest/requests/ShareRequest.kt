@@ -33,24 +33,52 @@ class ShareRequest(private val authentication: Authentication?) : BasicRequest(a
     @Throws(Exception::class)
     fun getShares(sharedWithMe: Boolean): Flow<List<Share>> {
 
-        // build request
         val request = buildRequest("shares?format=json${if(sharedWithMe) "&shared_with_me=true" else ""}", "GET", null)
 
         return flow {
             if(request!=null) {
-                client.newCall(request).execute().use { response ->
+                if(sharedWithMe && (sharedWithMeTS == null || (sharedWithMeTS ?: 0L) + (300 * 1000) <= System.currentTimeMillis())) {
+                    client.newCall(request).execute().use { response ->
 
-                    // string to object
-                    val content = response.body.string()
-                    val ocsObject =  super.json.decodeFromString<OCSObject>(content)
+                        // string to object
+                        val content = response.body.string()
+                        val ocsObject =  super.json.decodeFromString<OCSObject>(content)
 
-                    // check status
-                    if(ocsObject.ocs.meta.statuscode == 200) {
-                        emit(ocsObject.ocs.data.toList())
+                        // check status
+                        if(ocsObject.ocs.meta.statuscode == 200) {
+                            val result = ocsObject.ocs.data.toList()
+                            sharedWithMeList = result
+                            sharedWithMeTS = System.currentTimeMillis()
+                            emit(sharedWithMeList ?: listOf())
+                        }
                     }
+                } else if(!sharedWithMe && (sharedByMeTS == null || (sharedByMeTS ?: 0L) + (300 * 1000) <= System.currentTimeMillis())) {
+                    client.newCall(request).execute().use { response ->
+
+                        // string to object
+                        val content = response.body.string()
+                        val ocsObject =  super.json.decodeFromString<OCSObject>(content)
+
+                        // check status
+                        if(ocsObject.ocs.meta.statuscode == 200) {
+                            val result = ocsObject.ocs.data.toList()
+                            sharedByMeList = result
+                            sharedByMeTS = System.currentTimeMillis()
+                            emit(sharedByMeList ?: listOf())
+                        }
+                    }
+                } else {
+                    if(sharedWithMe) emit(sharedWithMeList ?: listOf()) else emit(sharedByMeList ?: listOf())
                 }
             }
         }
+    }
+
+    companion object {
+        private var sharedWithMeList: List<Share>? = null
+        private var sharedByMeList: List<Share>? = null
+        private var sharedWithMeTS: Long? = null
+        private var sharedByMeTS: Long? = null
     }
 
     /**
@@ -61,6 +89,8 @@ class ShareRequest(private val authentication: Authentication?) : BasicRequest(a
      */
     @Throws(Exception::class)
     fun addShare(share: InsertShare): Flow<Share?> {
+
+        sharedByMeTS = null
 
         // edit path and build request
         val user = authentication?.userName ?: ""
@@ -97,6 +127,8 @@ class ShareRequest(private val authentication: Authentication?) : BasicRequest(a
     @Throws(Exception::class)
     fun deleteShare(id: Long): Flow<String> {
 
+        sharedByMeTS = null
+
         // create request
         val request = buildRequest("shares/${id}?format=json", "DELETE", null)
 
@@ -122,6 +154,8 @@ class ShareRequest(private val authentication: Authentication?) : BasicRequest(a
      */
     @Throws(Exception::class)
     fun updateShare(id: Int, updateShare: UpdateShare): Flow<Share?> {
+
+        sharedByMeTS = null
 
         // create request
         val request = buildRequest("shares/${id}?format=json", "PUT", super.json.encodeToString<UpdateShare>(updateShare))
