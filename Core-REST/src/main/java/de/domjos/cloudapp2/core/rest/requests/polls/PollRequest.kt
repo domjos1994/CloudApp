@@ -200,6 +200,21 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
+    fun reopen(id: Long): Flow<PollData?> {
+
+        // build request
+        val request = buildRequest("poll/${id}/reopen?format=json", "post", null)
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    emit(getVersionedPollResponse(response))
+                }
+            }
+        }.catch { ex ->
+            setError(ex)
+        }
+    }
+
     fun trashOrUnTrashPoll(id: Long): Flow<PollData?> {
 
         // build request
