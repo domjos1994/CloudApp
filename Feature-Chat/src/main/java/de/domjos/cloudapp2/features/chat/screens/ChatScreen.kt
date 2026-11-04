@@ -13,16 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Face
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,9 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -45,11 +34,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
-import androidx.emoji2.emojipicker.EmojiPickerView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -58,9 +44,9 @@ import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.dialogs.CAInputDialog
 import de.domjos.cloudapp2.core.ui.components.CASearchableText
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
-import de.domjos.cloudapp2.core.ui.helper.txtDefaults
 import de.domjos.cloudapp2.features.data.screens.DataDialog
 import de.domjos.cloudapp2.core.rest.model.msg.Message
+import de.domjos.cloudapp2.core.ui.components.CAChatBox
 
 
 @Composable
@@ -118,9 +104,7 @@ fun ChatScreen(
 ) {
 
     var msg by remember { mutableStateOf(TextFieldValue("")) }
-    var showUsersDropdown by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
-    var showEmojiPicker by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
     LaunchedEffect(messages) {
@@ -152,26 +136,7 @@ fun ChatScreen(
         )
     }
 
-    if(showEmojiPicker) {
-        Dialog(
-            onDismissRequest = {showEmojiPicker = false}
-        ) {
-            Surface {
-                AndroidView(
-                    factory = { context ->
-                        EmojiPickerView(context).apply {
-                            setOnEmojiPickedListener { emojiViewItem ->
-                                val value = msg.text + emojiViewItem.emoji
-                                msg = TextFieldValue(value, selection = TextRange(value.length))
-                                showEmojiPicker = false
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-        }
-    }
+
 
     ConstraintLayout(Modifier.fillMaxSize()) {
         val (list, control) = createRefs()
@@ -210,89 +175,23 @@ fun ChatScreen(
                 Modifier
                     .fillMaxWidth()
                     .padding(5.dp)) {
-                OutlinedTextField(
-                    value = msg,
-                    enabled = !readOnly,
-                    onValueChange = {
-                        if(it.text.endsWith("@")) {
-                            showUsersDropdown = true
-                        }
-                        msg = it
-                    },
-                    label = {
-                        Text(stringResource(R.string.chats_msg),
-                            fontSize = 12.sp,
-                            color = colorForeground
+
+                CAChatBox(
+                    users = users,
+                    onSend = onSend,
+                    readOnly = readOnly,
+                    colorForeground = colorForeground,
+                    colorBackground = colorBackground,
+                    onShare = onShare,
+                    dataDialog = { onDismiss, onSelect ->
+                        DataDialog(
+                            onShowDialog = onDismiss,
+                            onFinish = onSelect,
+                            colorForeground = colorForeground,
+                            colorBackground = colorBackground
                         )
-                    },
-                    modifier =
-                        Modifier
-                            .fillMaxWidth(),
-                    colors = txtDefaults(colorForeground),
-                    leadingIcon = {
-                        Row {
-                            Column {
-                                IconButton(
-                                    onClick = {
-                                        showShareDialog = true
-                                    },
-                                    enabled = !readOnly
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.outline_attach_file_24),
-                                        contentDescription = "Attach File",
-                                        tint = colorForeground
-                                    )
-                                }
-                            }
-                            Column {
-                                IconButton(
-                                    onClick = {
-                                        showEmojiPicker = true
-                                    },
-                                    enabled = !readOnly
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Face,
-                                        contentDescription = "Emoji-Menu",
-                                        tint = colorForeground
-                                    )
-                                }
-                            }
-                        }
-                    },
-                    trailingIcon = {
-                        IconButton(
-                            onClick = {
-                                onSend(msg.text)
-                                msg = TextFieldValue("")
-                            },
-                            enabled = !readOnly
-                        ) {
-                            Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.chats_send), tint = colorForeground)
-                        }
                     }
                 )
-
-                DropdownMenu(
-                    expanded = showUsersDropdown,
-                    onDismissRequest = { showUsersDropdown = false }
-                ) {
-                    val index = msg.text.lastIndexOf("@")
-
-                    users.filter {
-                        val subst = msg.text.substring(index + 1)
-                        it.startsWith(subst)
-                    }.forEach {
-                        DropdownMenuItem(
-                            onClick = {
-                                msg = TextFieldValue(msg.text.substring(0, index + 1) + it)
-                                showUsersDropdown = false
-                            },
-                            text = {Text(it)}
-                        )
-                    }
-                }
             }
         }
     }

@@ -8,7 +8,6 @@ package de.domjos.cloudapp2.core.ui.components
 
 import androidx.compose.animation.core.animateOffsetAsState
 import androidx.compose.animation.core.animateSizeAsState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,7 +25,11 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
+import com.mohamedrejeb.richeditor.annotation.ExperimentalRichTextApi
+import com.mohamedrejeb.richeditor.model.rememberRichTextState
+import com.mohamedrejeb.richeditor.ui.material.RichText
 
+@OptIn(ExperimentalRichTextApi::class)
 @Composable
 fun CASearchableText(
     text: String,
@@ -65,8 +68,11 @@ fun CASearchableText(
         label = "currentRectSize"
     )
 
-    Text(
-        text = text,
+    val state = rememberRichTextState()
+    state.setMarkdown(text)
+
+    RichText(
+        state = state,
         modifier = modifier
             .drawBehind {
                 drawRoundRect(
@@ -77,9 +83,9 @@ fun CASearchableText(
                 )
             },
         onTextLayout = { textLayoutResult ->
-            wordRectangles = extractWordRectangles(text, textLayoutResult)
+            wordRectangles = extractWordRectangles(state.toMarkdown(), textLayoutResult)
             wordIndex = -1
-            if(search.isNotEmpty()) {
+            if (search.isNotEmpty()) {
                 wordRectangles.forEachIndexed { index, item ->
                     if (item.first.trim().lowercase().contains(search.trim().lowercase())) {
                         wordIndex = index
@@ -109,22 +115,27 @@ private fun TextLayoutResult.getBoundingBoxForRange(range: IntRange): Rect {
 }
 
 private fun extractWordRectangles(text: String, layoutResult: TextLayoutResult): List<Pair<String, Rect>> {
-    val words = text.split("\\s+".toRegex()) // Split text into words
-    val wordRectangles = mutableListOf<Pair<String, Rect>>()
-    var startIndex = 0
+    try {
+        val words = text.split("\\s+".toRegex()) // Split text into words
+        val wordRectangles = mutableListOf<Pair<String, Rect>>()
+        var startIndex = 0
 
-    for (word in words) {
-        while (word.firstOrNull() != text[startIndex]) {
-            // A little bit hacky, but we need to shift the index if the first character don't match
-            // the character at given index. This ensures that the newline character is skipped
-            // and we actually calculate the word range properly.
-            startIndex++
+        for (word in words) {
+            try {
+                while (word.firstOrNull() != text[startIndex]) {
+                    // A little bit hacky, but we need to shift the index if the first character don't match
+                    // the character at given index. This ensures that the newline character is skipped
+                    // and we actually calculate the word range properly.
+                    startIndex++
+                }
+                val wordRange = startIndex until (startIndex + word.length)
+                val rect = layoutResult.getBoundingBoxForRange(wordRange)
+                wordRectangles.add(word to rect)
+                startIndex += word.length + 1 // Move past the word and the following space
+            } catch (_: Exception) {}
         }
-        val wordRange = startIndex until (startIndex + word.length)
-        val rect = layoutResult.getBoundingBoxForRange(wordRange)
-        wordRectangles.add(word to rect)
-        startIndex += word.length + 1 // Move past the word and the following space
-    }
 
-    return wordRectangles
+        return wordRectangles
+    } catch (_: Exception) {}
+    return listOf()
 }

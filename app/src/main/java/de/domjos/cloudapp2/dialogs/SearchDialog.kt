@@ -191,7 +191,7 @@ private fun SearchDialog(
                     IconButton(
                         onClick = {
                             if(selectedClass == String::class) {
-                                nacController.navigate("${Screen.ChatScreen.id}/0/$id?search=${search.text}")
+                                nacController.navigate("${Screen.ChatScreen.id}/$id?search=${search.text}")
                                 onDismiss()
                             } else {
                                 onSearch(search.text, showDeleted, selectedClass)

@@ -85,6 +85,9 @@ dependencies {
     // rte
     implementation(libs.rte.compose)
 
+    // emojis
+    implementation(libs.androidx.emoji.picker)
+
     // testing
     androidTestImplementation(libs.androidx.rules)
     androidTestImplementation(libs.androidx.junit)
