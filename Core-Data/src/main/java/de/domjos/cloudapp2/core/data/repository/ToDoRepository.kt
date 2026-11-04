@@ -20,6 +20,7 @@ interface ToDoRepository {
     fun getToDoItems(id: Long): List<ToDoItem>
     fun insertToDoItem(toDoItem: ToDoItem)
     fun updateToDoItem(toDoItem: ToDoItem)
+    fun copyToDoItem(toDoItem: ToDoItem): ToDoItem
     fun deleteToDoItem(toDoItem: ToDoItem)
     fun getAuthId(): Long
 }
@@ -79,6 +80,17 @@ class DefaultToDoRepository @Inject constructor(
 
     override fun updateToDoItem(toDoItem: ToDoItem) {
         toDoItemDAO.updateToDoItem(toDoItem)
+    }
+
+    override fun copyToDoItem(toDoItem: ToDoItem): ToDoItem {
+        val item = toDoItem.copy()
+        item.id = 0L
+        item.uid = ""
+        item.path = null
+        item.lastUpdatedEventApp = -1L
+        item.lastUpdatedEventPhone = System.currentTimeMillis()
+        item.lastUpdatedEventServer = -1L
+        return item
     }
 
     override fun deleteToDoItem(toDoItem: ToDoItem) {

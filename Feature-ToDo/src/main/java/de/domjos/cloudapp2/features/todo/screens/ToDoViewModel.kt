@@ -81,6 +81,12 @@ class ToDoViewModel @Inject constructor(
         }
     }
 
+    fun copyToDo(toDoItem: ToDoItem, onResult: (ToDoItem) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            onResult(toDoRepository.copyToDoItem(toDoItem))
+        }
+    }
+
     fun deleteToDo(toDoItem: ToDoItem) {
         viewModelScope.launch(Dispatchers.IO) {
             try {

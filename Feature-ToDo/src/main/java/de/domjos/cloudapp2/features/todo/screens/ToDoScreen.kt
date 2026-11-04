@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -103,6 +104,7 @@ fun ToDoScreen(
         items = items,
         onInsertOrUpdateToDo = {todo:ToDoItem? -> viewModel.insertOrUpdateToDo(todo)},
         onDeleteToDo = { todo:ToDoItem -> viewModel.deleteToDo(todo) },
+        onCopy = {item, onResult -> viewModel.copyToDo(item, onResult)},
         colorBackground = colorBackground,
         colorForeground = colorForeground,
         hasNoAuthentications = {viewModel.hasNoAuthentications()},
@@ -119,6 +121,7 @@ fun ToDoScreen(
     selected: Group?,
     items: List<ToDoItem>,
     onInsertOrUpdateToDo: (ToDoItem?) -> Unit,
+    onCopy: (ToDoItem, (ToDoItem) -> Unit) -> Unit,
     onDeleteToDo: (ToDoItem) -> Unit,
     colorBackground: Color,
     colorForeground: Color,
@@ -159,6 +162,12 @@ fun ToDoScreen(
                     item.value = it
                     dialog.value = true
                 },
+                onCopy = {
+                    onCopy(it) { r ->
+                        item.value = r
+                        dialog.value = true
+                    }
+                },
                 toGroups = toGroups,
                 syncFinished = syncFinished
             )
@@ -176,6 +185,7 @@ fun ToDoList(
     colorForeground: Color,
     onDelete: (ToDoItem) -> Unit,
     onClick: (ToDoItem?) -> Unit,
+    onCopy: (ToDoItem) -> Unit,
     toGroups: () -> Unit,
     syncFinished: Boolean
 ) {
@@ -301,6 +311,19 @@ fun ToDoList(
                         val item = items.find { l.id == "${it.id}:${it.groupId}" }
                         if (item != null) {
                             onClick(item)
+                        }
+                        true
+                    }
+                ),
+                CAActionItem(
+                    name = stringResource(R.string.sys_list_copy),
+                    painter = painterResource(R.drawable.outline_content_copy_24),
+                    default = false,
+                    action = { l ->
+                        searchId = 0
+                        val item = items.find { l.id == "${it.id}:${it.groupId}" }
+                        if (item != null) {
+                            onCopy(item)
                         }
                         true
                     }
@@ -573,6 +596,7 @@ fun ToDoListPreview() {
             colorForeground = Color.White,
             onClick = {},
             onDelete = {},
+            onCopy = {},
             toGroups = {},
             syncFinished = false,
             id = 0
@@ -605,6 +629,7 @@ fun ToDoScreenPreview() {
             toAuths = {},
             toGroups = {},
             syncFinished = false,
+            onCopy = {_,_->},
             id = 0
         )
     }
