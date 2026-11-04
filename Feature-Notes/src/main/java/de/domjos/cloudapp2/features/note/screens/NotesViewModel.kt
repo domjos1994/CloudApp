@@ -59,6 +59,10 @@ class NotesViewModel @Inject constructor(
         }
     }
 
+    fun copy(note: Note): Note {
+        return noteRepository.copyNote(note)
+    }
+
     fun delete(note: Note, context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             try {

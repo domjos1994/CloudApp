@@ -10,6 +10,7 @@ interface NoteRepository {
     fun reload(category: String?, favorites: Boolean?): List<Note>
     suspend fun insertNote(note: Note)
     suspend fun updateNote(note: Note)
+    fun copyNote(note: Note): Note
     suspend fun deleteNote(note: Note)
     fun hasAuthentications(): Boolean
 }
@@ -46,6 +47,15 @@ class DefaultNoteRepository @Inject constructor(
         note.authId = authenticationDAO.getSelectedItem()?.id ?: 0L
         note.lastUpdatedNotePhone = Date().time
         noteDAO.updateNote(note)
+    }
+
+    override fun copyNote(note: Note): Note {
+        val item = note.copy()
+        item.id = 0L
+        item.noteId = null
+        item.lastUpdatedNotePhone = System.currentTimeMillis()
+        item.lastUpdatedNoteServer = -1L
+        return item
     }
 
     @Throws(Exception::class)

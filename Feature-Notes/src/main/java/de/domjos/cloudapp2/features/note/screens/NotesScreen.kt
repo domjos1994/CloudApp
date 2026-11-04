@@ -97,6 +97,7 @@ fun NotesScreen(
         },
         onSaveClick = {viewModel.save(it, context)},
         onDeleteClick = {viewModel.delete(it, context)},
+        onCopy = viewModel::copy,
         colorBackground = colorBackground,
         colorForeground = colorForeground,
         id = id
@@ -113,6 +114,7 @@ fun NotesScreen(
     items: List<CAListItem>,
     onReload: (String?) -> Unit,
     onSaveClick: (Note) -> Unit,
+    onCopy: (Note) -> Note,
     onDeleteClick: (Note) -> Unit,
     colorBackground: Color,
     colorForeground: Color,
@@ -218,6 +220,21 @@ fun NotesScreen(
                         }
                     ),
                     CAActionItem(
+                        name = stringResource(R.string.sys_list_copy),
+                        painter = painterResource(R.drawable.outline_content_copy_24),
+                        action = { listItem ->
+                            searchId = 0
+                            val note = notes.find { it.id.toString() == listItem.id }
+                            if (note != null) {
+                                selectedItem = onCopy(note)
+                                showDialog.value = true
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                    ),
+                    CAActionItem(
                         name = stringResource(R.string.sys_list_delete),
                         icon = Icons.Default.Delete,
                         action = { listItem ->
@@ -301,6 +318,7 @@ fun NotesScreenPreview() {
             onReload = {},
             items = items.map { CAListItem("", it.title, it.category) },
             onSaveClick = {},
+            onCopy = {it},
             onDeleteClick = {},
             colorBackground = Color.Blue,
             colorForeground = Color.White,
