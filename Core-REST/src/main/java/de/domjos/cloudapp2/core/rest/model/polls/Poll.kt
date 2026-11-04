@@ -24,6 +24,59 @@ data class OCSPollsResponse(
 
 @Generated
 @Serializable
+data class OCSTransferResponse(
+    var ocs: TransferResponse
+)
+
+@Generated
+@Serializable
+data class OCSTransfersResponse(
+    var ocs: TransfersResponse
+)
+
+@Generated
+@Serializable
+data class TransferResponse(
+    var meta: Meta? = null,
+    var data: Transfer
+)
+
+@Generated
+@Serializable
+data class TransfersResponse(
+    var meta: Meta? = null,
+    var data: Transfers
+)
+
+@Generated
+@Serializable
+data class Transfers(
+    val transferred: Array<PollData>
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Transfers
+
+        if (!transferred.contentEquals(other.transferred)) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        return transferred.contentHashCode()
+    }
+}
+
+@Generated
+@Serializable
+data class Transfer(
+    val transferred: PollData?
+)
+
+@Generated
+@Serializable
 data class PollResponse(
     var meta: Meta? = null,
     var data: PollData

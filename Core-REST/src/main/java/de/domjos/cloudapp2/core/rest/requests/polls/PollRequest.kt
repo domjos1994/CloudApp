@@ -16,6 +16,8 @@ import de.domjos.cloudapp2.core.rest.model.polls.UpdatePoll
 import de.domjos.cloudapp2.core.rest.base.VersionedRequest
 import de.domjos.cloudapp2.core.rest.model.polls.AddressesData
 import de.domjos.cloudapp2.core.rest.model.polls.OCSAddressesResponse
+import de.domjos.cloudapp2.core.rest.model.polls.OCSTransferResponse
+import de.domjos.cloudapp2.core.rest.model.polls.OCSTransfersResponse
 import de.domjos.cloudapp2.core.rest.model.polls.PollsData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -232,6 +234,36 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
+    fun transferOwnershipOfPoll(id: Long, userName: String): Flow<PollData?> {
+        // build request
+        val request = buildRequest("poll/${id}/transfer/$userName?format=json", "post", null)
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    val obj = json.decodeFromString<OCSTransferResponse>(response.body.string())
+                    emit(obj.ocs.data.transferred)
+                }
+            }
+        }.catch { ex ->
+            setError(ex)
+        }
+    }
+
+    fun transferOwnership(currentUser: String, userName: String): Flow<List<PollData>> {
+        // build request
+        val request = buildRequest("poll/transfer/$currentUser/$userName?format=json", "post", null)
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    val obj = json.decodeFromString<OCSTransfersResponse>(response.body.string())
+                    emit(obj.ocs.data.transferred.toList())
+                }
+            }
+        }.catch { ex ->
+            setError(ex)
+        }
+    }
+
     fun trashOrUnTrashPoll(id: Long): Flow<PollData?> {
 
         // build request
@@ -241,25 +273,6 @@ class PollRequest(authentication: Authentication?) :
             if(request != null) {
                 client.newCall(request).execute().use { response ->
                     emit(getVersionedPollResponse(response))
-                }
-            }
-        }.catch { ex ->
-            setError(ex)
-        }
-    }
-
-    fun getEnums(): Flow<List<String>?> {
-
-        // build request
-        val request = buildRequest("enums/poll?format=json", "get", null)
-
-        return flow {
-            if(request != null) {
-                client.newCall(request).execute().use { response ->
-                    if(response.code == 200) {
-                        val data = json.decodeFromString<Array<String>>(response.body.string())
-                        emit(data.toList())
-                    }
                 }
             }
         }.catch { ex ->
