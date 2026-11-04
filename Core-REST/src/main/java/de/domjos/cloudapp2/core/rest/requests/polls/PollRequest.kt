@@ -37,6 +37,11 @@ class PollRequest(authentication: Authentication?) :
         )
     ) {
 
+    /**
+     * Get a List of Polls
+     *
+     * @return flow with list of polls
+     */
     fun getPolls(): Flow<List<Poll>?> {
 
         // send request
@@ -66,6 +71,13 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
+    /**
+     * Get the poll with the id
+     *
+     * @param id ID of the poll
+     *
+     * @return flow with poll
+     */
     fun getPoll(id: Int): Flow<PollData?> {
         // send request
         val request = buildRequest("poll/${id}?format=json", "get", null)
@@ -81,27 +93,13 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
-    private fun getVersionedPollResponse(response: Response): PollData? {
-        return when {
-            version.startsWith("28") || version.startsWith("29") -> {
-                if(response.code in 200..<300) {
-                    val data = json.decodeFromString<PollData>(response.body.string())
-                    data
-                } else {
-                    null
-                }
-            }
-            else -> {
-                if(response.code in 200..<300) {
-                    val data = json.decodeFromString<OCSPollResponse>(response.body.string())
-                    data.ocs.data
-                } else {
-                    null
-                }
-            }
-        }
-    }
-
+    /**
+     * Insert a new poll
+     *
+     * @param poll params to insert
+     *
+     * @return flow with poll-data
+     */
     fun insertPoll(poll: InputPoll): Flow<PollData?> {
 
         // create String-Data
@@ -121,6 +119,14 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
+    /**
+     * Update an existing poll with more data
+     *
+     * @param id id of the poll to update
+     * @param poll params to update
+     *
+     * @return flow with poll-data
+     */
     fun updatePoll(id: Long, poll: UpdatePoll): Flow<PollData?> {
         // create String-Data
         val body = json.encodeToString(poll)
@@ -139,6 +145,13 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
+    /**
+     * Delete an existing poll
+     *
+     * @param id id of the poll
+     *
+     * @return flow with poll-data
+     */
     fun deletePoll(id: Long): Flow<PollData?> {
 
         // send request
@@ -155,6 +168,13 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
+    /**
+     * Clone an existing poll
+     *
+     * @param id id of the poll
+     *
+     * @return flow with poll-data
+     */
     fun clonePoll(id: Long): Flow<PollData?> {
 
         // build request
@@ -172,6 +192,13 @@ class PollRequest(authentication: Authentication?) :
 
     }
 
+    /**
+     * Toggle-Archive state
+     *
+     * @param id id of the poll
+     *
+     * @return flow with poll-data
+     */
     fun toggleArchived(id: Long): Flow<PollData?> {
 
         // build request
@@ -187,6 +214,13 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
+    /**
+     * Close poll
+     *
+     * @param id of the poll
+     *
+     * @return flow with poll-data
+     */
     fun close(id: Long): Flow<PollData?> {
 
         // build request
@@ -202,6 +236,13 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
+    /**
+     * Reopen poll
+     *
+     * @param id of the poll
+     *
+     * @return flow with poll-data
+     */
     fun reopen(id: Long): Flow<PollData?> {
 
         // build request
@@ -217,6 +258,13 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
+    /**
+     * List email-Addresses of the poll
+     *
+     * @param id of the poll
+     *
+     * @return flow with email-addresses
+     */
     fun listEmailAddresses(id: Long): Flow<Addresses?> {
         // build request
         val request = buildRequest("poll/${id}/addresses?format=json", "get", null)
@@ -236,6 +284,14 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
+    /**
+     * Transfer the ownership of a poll
+     *
+     * @param id id of the poll
+     * @param userName user to transfer to
+     *
+     * @return flow with state
+     */
     fun transferOwnershipOfPoll(id: Long, userName: String): Flow<Boolean> {
         // build request
         val request = buildRequest("poll/${id}/transfer/$userName?format=json", "put", null)
@@ -250,6 +306,14 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
+    /**
+     * Transfer the ownership of all polls of a user
+     *
+     * @param currentUser user of the old polls
+     * @param userName user to transfer to
+     *
+     * @return flow with state
+     */
     fun transferOwnership(currentUser: String, userName: String): Flow<Boolean> {
         // build request
         val request = buildRequest("poll/transfer/$currentUser/$userName?format=json", "put", null)
@@ -264,6 +328,13 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
+    /**
+     * trash or un-trash a poll
+     *
+     * @param id id of the poll
+     *
+     * @return flow with poll
+     */
     fun trashOrUnTrashPoll(id: Long): Flow<PollData?> {
 
         // build request
@@ -277,6 +348,34 @@ class PollRequest(authentication: Authentication?) :
             }
         }.catch { ex ->
             setError(ex)
+        }
+    }
+
+    /**
+     * Returns poll-data changed by version
+     *
+     * @param response the Response-body
+     *
+     * @return the poll-data
+     */
+    private fun getVersionedPollResponse(response: Response): PollData? {
+        return when {
+            version.startsWith("28") || version.startsWith("29") -> {
+                if(response.code in 200..<300) {
+                    val data = json.decodeFromString<PollData>(response.body.string())
+                    data
+                } else {
+                    null
+                }
+            }
+            else -> {
+                if(response.code in 200..<300) {
+                    val data = json.decodeFromString<OCSPollResponse>(response.body.string())
+                    data.ocs.data
+                } else {
+                    null
+                }
+            }
         }
     }
 }
