@@ -20,16 +20,12 @@ data class OCSAddressesResponse(
 @Serializable
 data class AddressesResponse(
     var meta: Meta? = null,
-    var data: AddressesData
+    var data: Addresses
 )
 
 @Generated
 @Serializable
-data class AddressesData(val data: Addresses)
-
-@Generated
-@Serializable
-data class Addresses(val addresses: Array<Address>) {
+data class Addresses(val addresses: Array<Address>?) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false

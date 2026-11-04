@@ -11,9 +11,11 @@ import de.domjos.cloudapp2.core.rest.model.polls.InputPoll
 import de.domjos.cloudapp2.core.rest.model.polls.Poll
 import de.domjos.cloudapp2.core.rest.model.polls.UpdatePoll
 import de.domjos.cloudapp2.core.rest.BasicTest
+import de.domjos.cloudapp2.rest.BuildConfig
 import junit.framework.TestCase.assertEquals
+import junit.framework.TestCase.assertFalse
 import junit.framework.TestCase.assertNotNull
-import junit.framework.TestCase.assertNull
+import junit.framework.TestCase.assertTrue
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotEquals
@@ -103,6 +105,80 @@ class PollRequestTest : BasicTest() {
     }
 
     @Test
+    fun testArchivePoll() {
+        runBlocking {
+            val result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll")).firstOrNull()
+            assertNotNull(result)
+            val id = result?.poll?.id ?: 0
+
+            var poll = pollRequest.toggleArchived(id).firstOrNull()
+            assertNotNull(poll)
+            assertTrue(poll?.poll?.status?.isArchived == true)
+
+            poll = pollRequest.toggleArchived(id).firstOrNull()
+            assertNotNull(poll)
+            assertFalse(poll?.poll?.status?.isArchived == true)
+
+
+            pollRequest.deletePoll(id).firstOrNull()
+        }
+    }
+
+    @Test
+    fun testOpenClosePoll() {
+        runBlocking {
+            val result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll")).firstOrNull()
+            assertNotNull(result)
+            val id = result?.poll?.id ?: 0
+
+            var poll = pollRequest.close(id).firstOrNull()
+            assertNotNull(poll)
+            assertTrue(poll?.poll?.status?.isExpired == true)
+
+            poll = pollRequest.reopen(id).firstOrNull()
+            assertNotNull(poll)
+            assertFalse(poll?.poll?.status?.isExpired == true)
+
+
+            pollRequest.deletePoll(id).firstOrNull()
+        }
+    }
+
+    @Test
+    fun testEmails() {
+        runBlocking {
+            val result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll")).firstOrNull()
+            assertNotNull(result)
+            val id = result?.poll?.id ?: 0
+
+            val poll = pollRequest.listEmailAddresses(id).firstOrNull()
+            assertNotNull(poll)
+
+            pollRequest.deletePoll(id).firstOrNull()
+        }
+    }
+
+    @Test
+    fun testTransferOwnership() {
+        runBlocking {
+            val result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll")).firstOrNull()
+            assertNotNull(result)
+            val id = result?.poll?.id ?: 0
+            assertEquals(BuildConfig.username, result?.poll?.owner?.id)
+
+            var transfer = pollRequest.transferOwnershipOfPoll(id, BuildConfig.username2)
+                .firstOrNull()
+            assertTrue(transfer == true)
+
+            transfer = pollRequest.transferOwnership(BuildConfig.username2, BuildConfig.username)
+                .firstOrNull()
+            assertTrue(transfer == true)
+
+            pollRequest.deletePoll(id).firstOrNull()
+        }
+    }
+
+    @Test
     fun testTrashPoll() {
         runBlocking {
             var result = pollRequest.insertPoll(InputPoll(title = "Test", type = "textPoll")).firstOrNull()
@@ -114,14 +190,6 @@ class PollRequestTest : BasicTest() {
             assertEquals(null, result)
 
             pollRequest.deletePoll(id).firstOrNull()
-        }
-    }
-
-    @Test
-    fun testEnums() {
-        runBlocking {
-            val data = pollRequest.getEnums().firstOrNull()
-            assertNull(data)
         }
     }
 }

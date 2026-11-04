@@ -100,6 +100,7 @@ open class VersionedRequest(authentication: Authentication?, versionedPaths: Map
                     Request.Builder()
                         .url("${url}$endPoint")
                         .addHeader("OCS-APIRequest", "true")
+                        .put(RequestBody.EMPTY)
                 }
             } else {
                 null

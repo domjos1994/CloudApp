@@ -14,10 +14,8 @@ import de.domjos.cloudapp2.core.rest.model.polls.Poll
 import de.domjos.cloudapp2.core.rest.model.polls.PollData
 import de.domjos.cloudapp2.core.rest.model.polls.UpdatePoll
 import de.domjos.cloudapp2.core.rest.base.VersionedRequest
-import de.domjos.cloudapp2.core.rest.model.polls.AddressesData
+import de.domjos.cloudapp2.core.rest.model.polls.Addresses
 import de.domjos.cloudapp2.core.rest.model.polls.OCSAddressesResponse
-import de.domjos.cloudapp2.core.rest.model.polls.OCSTransferResponse
-import de.domjos.cloudapp2.core.rest.model.polls.OCSTransfersResponse
 import de.domjos.cloudapp2.core.rest.model.polls.PollsData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -177,7 +175,7 @@ class PollRequest(authentication: Authentication?) :
     fun toggleArchived(id: Long): Flow<PollData?> {
 
         // build request
-        val request = buildRequest("poll/${id}/archive/toggle?format=json", "post", null)
+        val request = buildRequest("poll/${id}/archive/toggle?format=json", "put", null)
         return flow {
             if(request != null) {
                 client.newCall(request).execute().use { response ->
@@ -192,7 +190,7 @@ class PollRequest(authentication: Authentication?) :
     fun close(id: Long): Flow<PollData?> {
 
         // build request
-        val request = buildRequest("poll/${id}/close?format=json", "post", null)
+        val request = buildRequest("poll/${id}/close?format=json", "put", null)
         return flow {
             if(request != null) {
                 client.newCall(request).execute().use { response ->
@@ -207,7 +205,7 @@ class PollRequest(authentication: Authentication?) :
     fun reopen(id: Long): Flow<PollData?> {
 
         // build request
-        val request = buildRequest("poll/${id}/reopen?format=json", "post", null)
+        val request = buildRequest("poll/${id}/reopen?format=json", "put", null)
         return flow {
             if(request != null) {
                 client.newCall(request).execute().use { response ->
@@ -219,14 +217,18 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
-    fun listEmailAddresses(id: Long): Flow<AddressesData?> {
+    fun listEmailAddresses(id: Long): Flow<Addresses?> {
         // build request
-        val request = buildRequest("poll/${id}/addresses?format=json", "post", null)
+        val request = buildRequest("poll/${id}/addresses?format=json", "get", null)
         return flow {
             if(request != null) {
                 client.newCall(request).execute().use { response ->
-                    val obj = json.decodeFromString<OCSAddressesResponse>(response.body.string())
-                    emit(obj.ocs.data)
+                    try {
+                        val obj = json.decodeFromString<OCSAddressesResponse>(response.body.string())
+                        emit(obj.ocs.data)
+                    } catch (ex: Exception) {
+                        print(ex)
+                    }
                 }
             }
         }.catch { ex ->
@@ -234,14 +236,13 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
-    fun transferOwnershipOfPoll(id: Long, userName: String): Flow<PollData?> {
+    fun transferOwnershipOfPoll(id: Long, userName: String): Flow<Boolean> {
         // build request
-        val request = buildRequest("poll/${id}/transfer/$userName?format=json", "post", null)
+        val request = buildRequest("poll/${id}/transfer/$userName?format=json", "put", null)
         return flow {
             if(request != null) {
                 client.newCall(request).execute().use { response ->
-                    val obj = json.decodeFromString<OCSTransferResponse>(response.body.string())
-                    emit(obj.ocs.data.transferred)
+                    emit(response.code == 200)
                 }
             }
         }.catch { ex ->
@@ -249,14 +250,13 @@ class PollRequest(authentication: Authentication?) :
         }
     }
 
-    fun transferOwnership(currentUser: String, userName: String): Flow<List<PollData>> {
+    fun transferOwnership(currentUser: String, userName: String): Flow<Boolean> {
         // build request
-        val request = buildRequest("poll/transfer/$currentUser/$userName?format=json", "post", null)
+        val request = buildRequest("poll/transfer/$currentUser/$userName?format=json", "put", null)
         return flow {
             if(request != null) {
                 client.newCall(request).execute().use { response ->
-                    val obj = json.decodeFromString<OCSTransfersResponse>(response.body.string())
-                    emit(obj.ocs.data.transferred.toList())
+                    emit(response.code == 200)
                 }
             }
         }.catch { ex ->
