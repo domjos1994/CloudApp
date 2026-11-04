@@ -134,6 +134,10 @@ class CalendarViewModel @Inject constructor(
         }
     }
 
+    fun copyCalendar(calendarEvent: CalendarEvent): CalendarEvent {
+        return calendarRepository.copy(calendarEvent)
+    }
+
     fun createAttachment(path: String, data: ByteArray): String {
         fileSystemRepository.create(path, true, data)
         return fileSystemRepository.getAbsolutePath("/$path", true)

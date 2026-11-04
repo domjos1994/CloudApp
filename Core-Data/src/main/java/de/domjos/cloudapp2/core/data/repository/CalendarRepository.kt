@@ -23,6 +23,7 @@ interface CalendarRepository {
     fun countData(): LinkedList<Int>
     fun insert(calendarEvent: CalendarEvent): Long
     fun update(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean)
+    fun copy(calendarEvent: CalendarEvent): CalendarEvent
     fun delete(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean)
     fun getAuthenticationId(): Long
 }
@@ -137,6 +138,18 @@ class DefaultCalendarRepository @Inject constructor(
                 }
             }
         }
+    }
+
+    override fun copy(calendarEvent: CalendarEvent): CalendarEvent {
+        val copy = calendarEvent.copy()
+        copy.id = 0L
+        copy.uid = ""
+        copy.eventId = ""
+        copy.path = ""
+        copy.lastUpdatedEventServer = -1L
+        copy.lastUpdatedEventApp = System.currentTimeMillis()
+        copy.lastUpdatedEventPhone = -1L
+        return copy
     }
 
     override fun delete(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean) {

@@ -212,6 +212,7 @@ fun CalendarScreen(
         toAuths = toAuths,
         onChange = onChange,
         onSave = { item, all -> viewModel.insertCalendar(item, all) },
+        onCopy = viewModel::copyCalendar,
         onDelete = { item, all -> viewModel.deleteCalendar(item, all)},
         onCreateFile = onCreateFile,
         id = id,
@@ -236,6 +237,7 @@ fun CalendarScreen(
     toAuths: () -> Unit,
     onChange: (Int, Calendar, Int) -> String,
     onSave: (CalendarEvent, Boolean) -> Unit,
+    onCopy: (CalendarEvent) -> CalendarEvent,
     onDelete: (CalendarEvent, Boolean) -> Unit,
     onCreateFile: (CalendarEvent) -> String,
     id: Int,
@@ -344,7 +346,8 @@ fun CalendarScreen(
             toGroups = toGroups,
             format = format,
             id = searchId,
-            toExport = exportToIcs
+            toExport = exportToIcs,
+            onCopy = onCopy
         )
     } else {
         LandScapeScreen(
@@ -376,7 +379,8 @@ fun CalendarScreen(
             toGroups = toGroups,
             format = format,
             id = searchId,
-            toExport = exportToIcs
+            toExport = exportToIcs,
+            onCopy = onCopy
         )
     }
 }
@@ -392,6 +396,7 @@ fun PortraitScreen(
     hasAuths: Boolean,
     onChange: (Int, Calendar, Int) -> String,
     onEdit: (CalendarEvent?) -> Unit,
+    onCopy: (CalendarEvent) -> CalendarEvent,
     onDelete: (CalendarEvent) -> Unit,
     onGroupSelected: (Group?) -> Unit,
     colorForeground: Color,
@@ -491,6 +496,7 @@ fun PortraitScreen(
                                     eventItem(
                                         event = it,
                                         onEdit = onEdit,
+                                        onCopy = onCopy,
                                         onDelete = onDelete,
                                         colorForeground = colorForeground,
                                         colorBackground = colorBackground
@@ -535,6 +541,7 @@ fun LandScapeScreen(
     hasAuths: Boolean,
     onChange: (Int, Calendar, Int) -> String,
     onEdit: (CalendarEvent?) -> Unit,
+    onCopy: (CalendarEvent) -> CalendarEvent,
     onDelete: (CalendarEvent) -> Unit,
     onGroupSelected: (Group?) -> Unit,
     colorForeground: Color,
@@ -647,6 +654,7 @@ fun LandScapeScreen(
                                     eventItem(
                                         event = it,
                                         onEdit = onEdit,
+                                        onCopy = onCopy,
                                         onDelete = onDelete,
                                         colorForeground = colorForeground,
                                         colorBackground = colorBackground
@@ -1239,6 +1247,7 @@ fun eventItem(
     event: CalendarEvent,
     onEdit: (CalendarEvent?) -> Unit,
     onDelete: (CalendarEvent) -> Unit,
+    onCopy: (CalendarEvent) -> CalendarEvent,
     colorBackground: Color,
     colorForeground: Color): CAListItem {
 
@@ -1255,6 +1264,8 @@ fun eventItem(
 
     val resAttachment = stringResource(R.string.calendar_menu_attachments)
     val painterAttachment = painterResource(R.drawable.outline_attach_file_24)
+    val resCopy = stringResource(R.string.sys_list_copy)
+    val painterCopy = painterResource(R.drawable.outline_content_copy_24)
     val resEdit = stringResource(R.string.calendar_menu_edit)
     val resDelete = stringResource(R.string.calendar_menu_delete)
 
@@ -1299,6 +1310,16 @@ fun eventItem(
                 icon = Icons.Default.Edit,
                 action = { _ ->
                     onEdit(event)
+                    true
+                }
+            )
+        )
+        tmp.actions.add(
+            CAActionItem(
+                name = resCopy,
+                painter = painterCopy,
+                action = { _ ->
+                    onEdit(onCopy(event))
                     true
                 }
             )
@@ -1350,6 +1371,7 @@ private fun ScreenPreview() {
         onGroupSelected = {},
         onDelete = {_,_->},
         onSave = {_,_->},
+        onCopy = {it},
         onCreateFile = { _: CalendarEvent -> "" },
         id = 0,
         loading = false,
@@ -1376,6 +1398,7 @@ private fun LandscapeScreenPreview() {
             onChange = {_,_,_->""},
             onEdit = {},
             onDelete = {},
+            onCopy = {it},
             colorForeground = Color.White,
             colorBackground = Color.Blue,
             loading = false,
@@ -1404,6 +1427,7 @@ private fun PortraitScreenPreview() {
             onChange = {_,_,_->""},
             onEdit = {},
             onDelete = {},
+            onCopy = {it},
             colorForeground = Color.White,
             colorBackground = Color.Blue,
             loading = false,
