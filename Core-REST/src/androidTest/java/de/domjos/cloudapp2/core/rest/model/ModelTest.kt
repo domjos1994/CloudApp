@@ -28,7 +28,7 @@ class ModelTest {
         val configuration1 = Configuration(
             access = "", allowComment = false, allowMayBe = false, allowProposals = "", anonymous = false, autoReminder = false,
             description = "", hideBookedUp = true, expire = 0, forcedDisplayMode = "", maxVotesPerUser = 0, maxVotesPerOption = 0,
-            proposalsExpire = 0, showResults = "", title = "", useNo = false
+            proposalsExpire = 0, showResults = "", title = "", useNo = false, timeZoneName = null
         )
         val configuration2 = configuration1.copy(hideBookedUp = false)
         assertFalse(configuration1 == configuration2)

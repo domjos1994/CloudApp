@@ -151,24 +151,63 @@ data class Poll(
 @Generated
 @Serializable
 data class Configuration(
+    /**
+     * Access: private or open possible
+     * private: only the user can access the poll in nextCloud
+     * open: all users can access the poll in nextCloud
+     */
     var access: String,
     var allowComment: Boolean,
+    /**
+     * Comments only visible for me and author
+     */
+    var forceConfidentialComments: Boolean? = false,
     var allowMayBe: Boolean?,
-    var allowProposals: String,
+    /**
+     * Explicit for no
+     */
+    var useNo: Boolean,
     var anonymous: Boolean,
-    var autoReminder: Boolean,
+    /**
+     * allow suggestions
+     * allow, disallow
+     */
+    var allowProposals: String,
+    var proposalsExpire: Int,
     var collapseDescription: Boolean? = false,
     var description: String,
+    /**
+     * End of poll (timestamp)
+     */
     var expire: Int,
-    var forceConfidentialComments: Boolean? = false,
+    /**
+     * Activate reminder if end is set
+     */
+    var autoReminder: Boolean,
+    /**
+     * user-pref, table-view, list-view
+     */
     var forcedDisplayMode: String?,
-    var hideBookedUp: Boolean,
     var maxVotesPerOption: Int,
+    /**
+     * If maxVotesPerOption
+     * hide not available options
+     */
+    var hideBookedUp: Boolean,
+    /**
+     * Type: textPoll
+     */
     var maxVotesPerUser: Int,
-    var proposalsExpire: Int,
+    /**
+     * always, closed, never
+     */
     var showResults: String,
     var title: String,
-    var useNo: Boolean
+    /**
+     * Name of Timezone
+     * Type: datePoll
+     */
+    var timeZoneName: String?
 )
 
 @Generated
