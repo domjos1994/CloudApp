@@ -47,6 +47,9 @@ import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.features.data.screens.DataDialog
 import de.domjos.cloudapp2.core.rest.model.msg.Message
 import de.domjos.cloudapp2.core.ui.components.CAChatBox
+import de.domjos.cloudapp2.core.ui.extensions.frontend
+import java.util.Calendar
+import java.util.Date
 
 
 @Composable
@@ -149,9 +152,12 @@ fun ChatScreen(
             height = Dimension.fillToConstraints
             width = Dimension.fillToConstraints
         }) {
+            var lastDate = 0L
             LazyColumn(state = listState, modifier =  Modifier.fillMaxHeight()) {
                 itemsIndexed(messages, {_, item -> item.id}) { _, message ->
+                    DateItem(message, lastDate, colorBackground, colorForeground)
                     ChatItem(userName, colorBackground, colorForeground, message, search, onDate, onEdit)
+                    lastDate = message.timestamp
                 }
             }
             
@@ -191,6 +197,40 @@ fun ChatScreen(
                             colorBackground = colorBackground
                         )
                     }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun DateItem(message: Message, lastDate: Long, colorBackground: Color, colorForeground: Color) {
+    val oldDate = Calendar.getInstance().apply { time = Date(lastDate * 1000) }
+    val newDate = Calendar.getInstance().apply { time = Date(message.timestamp * 1000) }
+
+    if(oldDate.get(Calendar.DAY_OF_MONTH) == newDate.get(Calendar.DAY_OF_MONTH)) {
+        return
+    }
+
+    Row(modifier = Modifier
+        .fillMaxWidth()
+        .wrapContentHeight()
+        .padding(2.dp)) {
+        Column(modifier =
+            Modifier
+                .weight(3f)
+                .clip(RoundedCornerShape(5.dp))
+                .background(colorBackground)
+                .padding(2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row {
+                Text(
+                    newDate.time.frontend(true),
+                    modifier = Modifier.padding(2.dp),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colorForeground
                 )
             }
         }
