@@ -110,6 +110,10 @@ class ContactViewModel @Inject constructor(
         }
     }
 
+    fun copyContact(contact: Contact): Contact {
+        return contactRepository.copyContact(contact)
+    }
+
     fun deleteAddress(contact: Contact) {
         viewModelScope.launch(Dispatchers.IO) {
             try {

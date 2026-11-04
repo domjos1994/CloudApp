@@ -116,6 +116,7 @@ fun ContactScreen(
             viewModel.addOrUpdateAddress(contact)
             viewModel.loadAddresses()
         },
+        onCopy = viewModel::copyContact,
         onDelete = {contact: Contact ->
             viewModel.deleteAddress(contact)
             viewModel.loadAddresses()
@@ -147,6 +148,7 @@ fun ContactScreen(
     toAuths: () -> Unit,
     onSelectedGroup: (Group?) -> Unit,
     onSave: (Contact) -> Unit,
+    onCopy: (Contact) -> Contact,
     onDelete: (Contact) -> Unit,
     openEmail: (String) -> Unit,
     openPhone: (String) -> Unit,
@@ -371,6 +373,27 @@ fun ContactScreen(
                                     }
                                 ),
                                 CAActionItem(
+                                    name = stringResource(R.string.sys_list_copy),
+                                    painter = painterResource(R.drawable.outline_content_copy_24),
+                                    action = { item ->
+                                        val c = contacts.find { it.id == item.id }
+                                        if (c != null) {
+                                            contact = onCopy(c.data as Contact)
+                                            showDialog = true
+                                            true
+                                        } else {
+                                            false
+                                        }
+                                    },
+                                    visible = { item ->
+                                        val c = contacts.find { it.id == item.id }
+                                        val book = groups.values.find {
+                                            return@find c?.data != null && it.id == (c.data as Contact).groupId
+                                        }
+                                        book?.writeContent == 1
+                                    }
+                                ),
+                                CAActionItem(
                                     name = stringResource(R.string.sys_list_delete),
                                     icon = Icons.Default.Delete,
                                     action = { item ->
@@ -448,6 +471,7 @@ fun ContactScreenPreview() {
             searchId = -1L,
             onSelectedGroup = {},
             onSave = {},
+            onCopy = {it},
             onDelete = {},
             openEmail = {},
             openPhone = {},

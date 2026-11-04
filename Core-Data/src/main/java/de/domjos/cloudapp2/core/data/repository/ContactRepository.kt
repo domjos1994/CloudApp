@@ -27,6 +27,7 @@ interface ContactRepository {
     suspend fun loadAllContacts(): List<Contact>
     suspend fun getOrCreateChat(contact: Contact): String
     fun insertOrUpdateContact(contact: Contact)
+    fun copyContact(contact: Contact): Contact
     fun deleteContact(contact: Contact)
     fun getAuthenticationId(): Long
 }
@@ -206,6 +207,33 @@ class DefaultContactRepository @Inject constructor(
             contact.emailAddresses[i].contactId = id
             contact.emailAddresses[i].id = contactDAO.insertEmail(contact.emailAddresses[i])
         }
+    }
+
+    override fun copyContact(contact: Contact): Contact {
+        val item = contact.copy()
+        item.id = 0L
+        item.uid = ""
+        item.contactId = null
+        item.path = ""
+        item.lastUpdatedContactPhone = -1L
+        item.lastUpdatedContactApp = System.currentTimeMillis()
+        item.lastUpdatedContactServer = -1L
+        item.emailAddresses = item.emailAddresses.map {
+            it.contactId = 0L
+            it.uid = ""
+            it
+        }
+        item.addresses = item.addresses.map {
+            it.contactId = 0L
+            it.uid = ""
+            it
+        }
+        item.phoneNumbers = item.phoneNumbers.map {
+            it.contactId = 0L
+            it.uid = ""
+            it
+        }
+        return item
     }
 
     override fun deleteContact(contact: Contact) {
