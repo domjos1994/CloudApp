@@ -14,6 +14,8 @@ import de.domjos.cloudapp2.core.rest.model.polls.Poll
 import de.domjos.cloudapp2.core.rest.model.polls.PollData
 import de.domjos.cloudapp2.core.rest.model.polls.UpdatePoll
 import de.domjos.cloudapp2.core.rest.base.VersionedRequest
+import de.domjos.cloudapp2.core.rest.model.polls.AddressesData
+import de.domjos.cloudapp2.core.rest.model.polls.OCSAddressesResponse
 import de.domjos.cloudapp2.core.rest.model.polls.PollsData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -208,6 +210,21 @@ class PollRequest(authentication: Authentication?) :
             if(request != null) {
                 client.newCall(request).execute().use { response ->
                     emit(getVersionedPollResponse(response))
+                }
+            }
+        }.catch { ex ->
+            setError(ex)
+        }
+    }
+
+    fun listEmailAddresses(id: Long): Flow<AddressesData?> {
+        // build request
+        val request = buildRequest("poll/${id}/addresses?format=json", "post", null)
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    val obj = json.decodeFromString<OCSAddressesResponse>(response.body.string())
+                    emit(obj.ocs.data)
                 }
             }
         }.catch { ex ->
