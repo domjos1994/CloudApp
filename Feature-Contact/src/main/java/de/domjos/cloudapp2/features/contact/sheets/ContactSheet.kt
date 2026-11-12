@@ -7,6 +7,7 @@
 package de.domjos.cloudapp2.features.contact.sheets
 
 import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -35,6 +36,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -263,8 +266,17 @@ fun ContactSheet(
                     Modifier
                         .weight(1f)
                         .padding(1.dp)) {
-                    IconButton(onClick = { openPhone(number.value) }, enabled = hasPhone()) {
-                        Icon(Icons.Filled.Phone, number.value, tint = colorForeground)
+                    OutlinedIconButton(
+                        onClick = { openPhone(number.value) },
+                        enabled = hasPhone(),
+                        colors = IconButtonDefaults.outlinedIconButtonColors(
+                            contentColor = colorForeground,
+                            containerColor = colorBackground
+                        ),
+                        border = BorderStroke(1.dp, colorForeground),
+                        modifier = Modifier.padding(2.dp)
+                    ) {
+                        Icon(Icons.Filled.Phone, number.value)
                     }
                 }
                 Column(
