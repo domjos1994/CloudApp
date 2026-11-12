@@ -129,6 +129,7 @@ fun ContactScreen(
             }
         }},
         hasPhone = {viewModel.hasPhoneFeature(context)},
+        hasEmail = {viewModel.hasEmail(it, context)},
         loading = loading,
         toGroups = toGroups,
         toExport = toExport
@@ -154,6 +155,7 @@ fun ContactScreen(
     openPhone: (String) -> Unit,
     openChat: (Contact) -> Unit,
     hasPhone: () -> Boolean,
+    hasEmail: (String) -> Boolean,
     loading: Boolean,
     toGroups: () -> Unit,
     toExport: () -> Unit
@@ -263,13 +265,14 @@ fun ContactScreen(
                             detailsPane = {
                                 val locale = LocalLocale.current.platformLocale
                                 ContactSheet(
-                                    it.data as Contact,
-                                    locale,
-                                    openPhone,
-                                    openEmail,
-                                    hasPhone,
-                                    colorForeground,
-                                    colorBackground
+                                    contact = it.data as Contact,
+                                    locale = locale,
+                                    openPhone = openPhone,
+                                    openEmail = openEmail,
+                                    hasPhone = hasPhone,
+                                    hasEmail = hasEmail,
+                                    colorForeground = colorForeground,
+                                    colorBackground = colorBackground
                                 )
                             },
                             loading = loading,
@@ -477,6 +480,7 @@ fun ContactScreenPreview() {
             openPhone = {},
             openChat = {},
             hasPhone = {true},
+            hasEmail = {true},
             loading = false,
             toGroups = {},
             toExport = {}

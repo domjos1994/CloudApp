@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
@@ -74,6 +73,7 @@ fun ContactSheet(
     openPhone: (String) -> Unit,
     openEmail: (String) -> Unit,
     hasPhone: () -> Boolean,
+    hasEmail: (String) -> Boolean,
     colorForeground: Color,
     colorBackground: Color
 ) {
@@ -322,8 +322,17 @@ fun ContactSheet(
                     Modifier
                         .weight(2f)
                         .padding(1.dp)) {
-                    IconButton(onClick = { openEmail(email.value) }) {
-                        Icon(Icons.Filled.Email, email.value, tint = colorForeground)
+                    OutlinedIconButton(
+                        onClick = { openEmail(email.value) },
+                        enabled = hasEmail(email.value),
+                        colors = IconButtonDefaults.outlinedIconButtonColors(
+                            contentColor = colorForeground,
+                            containerColor = colorBackground
+                        ),
+                        border = BorderStroke(1.dp, colorForeground),
+                        modifier = Modifier.padding(2.dp)
+                    ) {
+                        Icon(Icons.Filled.Email, email.value)
                     }
                 }
                 Column(
@@ -607,7 +616,16 @@ private fun Tag(item: String, colorBackground: Color, colorForeground: Color) {
 @Composable
 private fun BottomSheetPreview() {
     CloudAppTheme {
-        ContactSheet(contact = fakeContact(0), locale = LocalLocale.current.platformLocale, {}, {}, {true}, Color.Green, Color.Blue)
+        ContactSheet(
+            contact = fakeContact(0),
+            locale = LocalLocale.current.platformLocale,
+            openPhone = {},
+            openEmail = {},
+            hasPhone = {true},
+            hasEmail = {true},
+            Color.Green,
+            Color.Blue
+        )
     }
 }
 

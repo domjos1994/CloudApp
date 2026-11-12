@@ -14,6 +14,7 @@ import de.domjos.cloudapp2.core.data.repository.ContactRepository
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.core.db.model.Group
+import de.domjos.cloudapp2.core.ui.extensions.hasEmail
 import de.domjos.cloudapp2.core.ui.model.CAListItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -164,6 +165,10 @@ class ContactViewModel @Inject constructor(
                 loading.value = false
             }
         }
+    }
+
+    fun hasEmail(email: String, context: Context): Boolean {
+        return context.hasEmail(email)
     }
 
     fun openChat(contact: Contact, onOpen: (String) -> Unit) {
