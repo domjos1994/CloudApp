@@ -190,6 +190,15 @@ fun Context.openContact(uid: String) {
     this.startActivity(intent)
 }
 
+fun Context.openNavigation(address: String) {
+    this.startActivity(createNavigationIntent(address))
+}
+
+fun Context.hasNavigation(address: String): Boolean {
+    val intent = createNavigationIntent(address)
+    return hasIntent(intent, this)
+}
+
 fun Context.getFileNameFromUri(uri: Uri): String? {
     var name: String? = null
     val cursor = this.contentResolver.query(uri, null, null, null, null)
@@ -217,6 +226,16 @@ fun Context.convertImageToByte(uri: Uri?): ByteArray? {
         e.printStackTrace()
     }
     return data
+}
+
+private fun createNavigationIntent(address: String): Intent {
+    val encodedAddress = Uri.encode(address)
+    val gmmIntentUri = "geo:0,0?q=$encodedAddress".toUri()
+
+    val intent = Intent(Intent.ACTION_VIEW, gmmIntentUri).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    return intent
 }
 
 private fun createPhoneIntent(phone: String): Intent {

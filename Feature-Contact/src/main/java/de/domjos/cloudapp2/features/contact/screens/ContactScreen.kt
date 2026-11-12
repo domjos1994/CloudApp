@@ -123,6 +123,7 @@ fun ContactScreen(
         },
         openEmail = {mail: String -> viewModel.openEmail(mail, context)},
         openPhone = {phone: String -> viewModel.openPhone(phone, toPermissions, context)},
+        openNavigation = {address -> viewModel.openNavigation(address, context)},
         openChat = {contact: Contact -> viewModel.openChat(contact) {token ->
             if(token.isNotEmpty()) {
                 toChat(token)
@@ -130,6 +131,7 @@ fun ContactScreen(
         }},
         hasPhone = {viewModel.hasPhoneFeature(context)},
         hasEmail = {viewModel.hasEmail(it, context)},
+        hasNavigation = {viewModel.hasNavigation(it, context)},
         loading = loading,
         toGroups = toGroups,
         toExport = toExport
@@ -153,9 +155,11 @@ fun ContactScreen(
     onDelete: (Contact) -> Unit,
     openEmail: (String) -> Unit,
     openPhone: (String) -> Unit,
+    openNavigation: (String) -> Unit,
     openChat: (Contact) -> Unit,
     hasPhone: () -> Boolean,
     hasEmail: (String) -> Boolean,
+    hasNavigation: (String) -> Boolean,
     loading: Boolean,
     toGroups: () -> Unit,
     toExport: () -> Unit
@@ -269,8 +273,10 @@ fun ContactScreen(
                                     locale = locale,
                                     openPhone = openPhone,
                                     openEmail = openEmail,
+                                    openNavigation = openNavigation,
                                     hasPhone = hasPhone,
                                     hasEmail = hasEmail,
+                                    hasNavigation = hasNavigation,
                                     colorForeground = colorForeground,
                                     colorBackground = colorBackground
                                 )
@@ -478,9 +484,11 @@ fun ContactScreenPreview() {
             onDelete = {},
             openEmail = {},
             openPhone = {},
+            openNavigation = {},
             openChat = {},
             hasPhone = {true},
             hasEmail = {true},
+            hasNavigation = {true},
             loading = false,
             toGroups = {},
             toExport = {}

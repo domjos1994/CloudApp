@@ -15,6 +15,8 @@ import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.ui.extensions.hasEmail
+import de.domjos.cloudapp2.core.ui.extensions.hasNavigation
+import de.domjos.cloudapp2.core.ui.extensions.openNavigation
 import de.domjos.cloudapp2.core.ui.model.CAListItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -169,6 +171,23 @@ class ContactViewModel @Inject constructor(
 
     fun hasEmail(email: String, context: Context): Boolean {
         return context.hasEmail(email)
+    }
+
+    fun openNavigation(address: String, context: Context) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                loading.value = true
+                context.openNavigation(address)
+            } catch (ex: Exception) {
+                printException(ex, this)
+            } finally {
+                loading.value = false
+            }
+        }
+    }
+
+    fun hasNavigation(address: String, context: Context): Boolean {
+        return context.hasNavigation(address)
     }
 
     fun openChat(contact: Contact, onOpen: (String) -> Unit) {

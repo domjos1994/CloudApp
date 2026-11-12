@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
@@ -72,8 +73,10 @@ fun ContactSheet(
     locale: Locale,
     openPhone: (String) -> Unit,
     openEmail: (String) -> Unit,
+    openNavigation: (String) -> Unit,
     hasPhone: () -> Boolean,
     hasEmail: (String) -> Boolean,
+    hasNavigation: (String) -> Boolean,
     colorForeground: Color,
     colorBackground: Color
 ) {
@@ -354,223 +357,262 @@ fun ContactSheet(
         }
 
         contact.addresses.forEach { address ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .wrapContentHeight()
-                    .padding(1.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically) {
-                FlowRow {
-                    address.types.forEach { type ->
-                        Tag(getAddressTypeLabel(type), colorForeground, colorBackground)
+            Row {
+                Column(
+                    modifier = Modifier
+                        .weight(1f),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    val navAddress = "${address.street}, ${address.postalCode} ${address.locality}, ${address.country}"
+
+                    OutlinedIconButton(
+                        onClick = { openNavigation(navAddress) },
+                        enabled = hasNavigation(navAddress),
+                        colors = IconButtonDefaults.outlinedIconButtonColors(
+                            contentColor = colorForeground,
+                            containerColor = colorBackground
+                        ),
+                        border = BorderStroke(1.dp, colorForeground),
+                        modifier = Modifier.padding(2.dp)
+                    ) {
+                        Icon(Icons.Filled.LocationOn, navAddress)
+                    }
+                }
+                Column(
+                    modifier = Modifier.weight(9f)
+                ) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .padding(1.dp),
+                        horizontalArrangement = Arrangement.Start,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        FlowRow {
+                            address.types.forEach { type ->
+                                Tag(getAddressTypeLabel(type), colorForeground, colorBackground)
+                            }
+                        }
+                    }
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .padding(1.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        if(address.postOfficeAddress?.isNotBlank() == true) {
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(1.dp),
+                                horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    stringResource(R.string.contact_addresses_postOfficeAddress),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp,
+                                    color = colorForeground,
+                                    modifier = Modifier.basicMarquee()
+                                )
+                            }
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(1.dp),
+                                horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    address.postOfficeAddress!!,
+                                    fontWeight = FontWeight.Normal,
+                                    fontSize = 18.sp,
+                                    color = colorForeground,
+                                    modifier = Modifier.basicMarquee()
+                                )
+                            }
+                        }
+                    }
+                    if(address.street.isNotBlank()) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight()
+                                .padding(1.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(1.dp),
+                                horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    stringResource(id = R.string.contact_addresses_street),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp,
+                                    color = colorForeground,
+                                    modifier = Modifier.basicMarquee()
+                                )
+                            }
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(1.dp),
+                                horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    address.street,
+                                    fontWeight = FontWeight.Normal,
+                                    fontSize = 18.sp,
+                                    color = colorForeground,
+                                    modifier = Modifier.basicMarquee()
+                                )
+                            }
+                        }
+                    }
+                    if(address.locality?.isNotBlank() == true) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight()
+                                .padding(1.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(1.dp),
+                                horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    stringResource(id = R.string.contact_addresses_locality),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp,
+                                    color = colorForeground,
+                                    modifier = Modifier.basicMarquee()
+                                )
+                            }
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(1.dp),
+                                horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    "${address.postalCode} ${address.locality}",
+                                    fontWeight = FontWeight.Normal,
+                                    fontSize = 18.sp,
+                                    color = colorForeground,
+                                    modifier = Modifier.basicMarquee()
+                                )
+                            }
+                        }
+                    }
+                    if(address.region?.isNotBlank() == true) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight()
+                                .padding(1.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(1.dp),
+                                horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    stringResource(id = R.string.contact_addresses_region),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp,
+                                    color = colorForeground,
+                                    modifier = Modifier.basicMarquee()
+                                )
+                            }
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(1.dp),
+                                horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    address.region!!,
+                                    fontWeight = FontWeight.Normal,
+                                    fontSize = 18.sp,
+                                    color = colorForeground,
+                                    modifier = Modifier.basicMarquee()
+                                )
+                            }
+                        }
+                    }
+                    if(address.country?.isNotBlank() == true) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight()
+                                .padding(1.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(1.dp),
+                                horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    stringResource(id = R.string.contact_addresses_country),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp,
+                                    color = colorForeground,
+                                    modifier = Modifier.basicMarquee()
+                                )
+                            }
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(1.dp),
+                                horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    address.country!!,
+                                    fontWeight = FontWeight.Normal,
+                                    fontSize = 18.sp,
+                                    color = colorForeground,
+                                    modifier = Modifier.basicMarquee()
+                                )
+                            }
+                        }
+                    }
+                    if(address.extendedAddress?.isNotBlank() == true) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight()
+                                .padding(top = 1.dp, start = 1.dp, end = 1.dp, bottom = 3.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(1.dp),
+                                horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    stringResource(id = R.string.contact_addresses_extended),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp,
+                                    color = colorForeground,
+                                    modifier = Modifier.basicMarquee()
+                                )
+                            }
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(1.dp),
+                                horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    address.extendedAddress!!,
+                                    fontWeight = FontWeight.Normal,
+                                    fontSize = 18.sp,
+                                    color = colorForeground,
+                                    modifier = Modifier.basicMarquee()
+                                )
+                            }
+                        }
                     }
                 }
             }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .wrapContentHeight()
-                    .padding(1.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically) {
-                if(address.postOfficeAddress?.isNotBlank() == true) {
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(1.dp),
-                        horizontalAlignment = Alignment.End) {
-                        Text(
-                            stringResource(R.string.contact_addresses_postOfficeAddress),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = colorForeground
-                        )
-                    }
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(1.dp),
-                        horizontalAlignment = Alignment.Start) {
-                        Text(
-                            address.postOfficeAddress!!,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 18.sp,
-                            color = colorForeground
-                        )
-                    }
-                }
-            }
-            if(address.street.isNotBlank()) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .padding(1.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(1.dp),
-                        horizontalAlignment = Alignment.End) {
-                        Text(
-                            stringResource(id = R.string.contact_addresses_street),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = colorForeground
-                        )
-                    }
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(1.dp),
-                        horizontalAlignment = Alignment.Start) {
-                        Text(
-                            address.street,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 18.sp,
-                            color = colorForeground
-                        )
-                    }
-                }
-            }
-            if(address.locality?.isNotBlank() == true) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .padding(1.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(1.dp),
-                        horizontalAlignment = Alignment.End) {
-                        Text(
-                            stringResource(id = R.string.contact_addresses_locality),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = colorForeground
-                        )
-                    }
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(1.dp),
-                        horizontalAlignment = Alignment.Start) {
-                        Text(
-                            "${address.postalCode} ${address.locality}",
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 18.sp,
-                            color = colorForeground
-                        )
-                    }
-                }
-            }
-            if(address.region?.isNotBlank() == true) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .padding(1.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(1.dp),
-                        horizontalAlignment = Alignment.End) {
-                        Text(
-                            stringResource(id = R.string.contact_addresses_region),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = colorForeground
-                        )
-                    }
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(1.dp),
-                        horizontalAlignment = Alignment.Start) {
-                        Text(
-                            address.region!!,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 18.sp,
-                            color = colorForeground
-                        )
-                    }
-                }
-            }
-            if(address.country?.isNotBlank() == true) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .padding(1.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(1.dp),
-                        horizontalAlignment = Alignment.End) {
-                        Text(
-                            stringResource(id = R.string.contact_addresses_country),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = colorForeground
-                        )
-                    }
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(1.dp),
-                        horizontalAlignment = Alignment.Start) {
-                        Text(
-                            address.country!!,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 18.sp,
-                            color = colorForeground
-                        )
-                    }
-                }
-            }
-            if(address.extendedAddress?.isNotBlank() == true) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight()
-                        .padding(top = 1.dp, start = 1.dp, end = 1.dp, bottom = 3.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(1.dp),
-                        horizontalAlignment = Alignment.End) {
-                        Text(
-                            stringResource(id = R.string.contact_addresses_extended),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = colorForeground
-                        )
-                    }
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(1.dp),
-                        horizontalAlignment = Alignment.Start) {
-                        Text(
-                            address.extendedAddress!!,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 18.sp,
-                            color = colorForeground
-                        )
-                    }
-                }
-            }
+            HorizontalDivider(modifier = Modifier.padding(bottom = 5.dp))
         }
 
         if(contact.contactId?.isNotBlank() == true) {
@@ -621,8 +663,10 @@ private fun BottomSheetPreview() {
             locale = LocalLocale.current.platformLocale,
             openPhone = {},
             openEmail = {},
+            openNavigation = {},
             hasPhone = {true},
             hasEmail = {true},
+            hasNavigation = {true},
             Color.Green,
             Color.Blue
         )
