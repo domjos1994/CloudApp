@@ -295,7 +295,14 @@ class ToDoSyncRepository @Inject constructor(
                                 if(entry.server != null) {
                                     val toDoItem = toDoToDatabase(entry.server!!, groups)
                                     toDoItem.authId = id
-                                    this.toDoItemDAO.insertToDoItem(toDoItem)
+
+                                    val found = toDoItems.find { it.uid == toDoItem.uid }
+                                    if(found != null) {
+                                        toDoItem.id = found.id
+                                        this.toDoItemDAO.updateToDoItem(toDoItem)
+                                    } else {
+                                        this.toDoItemDAO.insertToDoItem(toDoItem)
+                                    }
                                 }
                             }
                             SyncState.UpdateOnPhone -> {

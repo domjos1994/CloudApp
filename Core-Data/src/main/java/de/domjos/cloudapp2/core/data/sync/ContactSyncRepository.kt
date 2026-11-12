@@ -336,7 +336,14 @@ class ContactSyncRepository @Inject constructor(
                                 if(entry.server != null) {
                                     val contact = personToContact(entry.server!!, groups)
                                     contact.authId = id
-                                    contact.id = this.contactDAO.insertContact(contact)
+
+                                    val found = contacts.find { it.uid == contact.uid }
+                                    if(found != null) {
+                                        contact.id = found.id
+                                        this.contactDAO.updateContact(contact)
+                                    } else {
+                                        contact.id = this.contactDAO.insertContact(contact)
+                                    }
                                     this.updateData(contact)
                                 }
                             }

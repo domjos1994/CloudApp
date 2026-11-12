@@ -227,7 +227,13 @@ class NoteSyncRepository @Inject constructor(
                             }
                             SyncState.InsertOnPhone -> {
                                 if(serverNote != null) {
-                                    this.noteDAO.insertNote(dbItem)
+                                    val found = dbNotes.find { it.noteId == dbItem.noteId }
+                                    if(found != null) {
+                                        dbItem.id = found.id
+                                        this.noteDAO.updateNote(dbItem)
+                                    } else {
+                                        this.noteDAO.insertNote(dbItem)
+                                    }
                                 }
                             }
                             SyncState.UpdateOnPhone -> {

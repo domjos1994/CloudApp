@@ -407,7 +407,14 @@ class CalendarSyncRepository @Inject constructor(
                                             }
                                         }
                                     } catch (_: Exception) {}
-                                    this.calendarEventDAO.insertCalendarEvent(calendarEvent)
+
+                                    val found = events.find { it.uid == calendarEvent.uid }
+                                    if(found != null) {
+                                        calendarEvent.id = found.id
+                                        this.calendarEventDAO.updateCalendarEvent(calendarEvent)
+                                    } else {
+                                        this.calendarEventDAO.insertCalendarEvent(calendarEvent)
+                                    }
                                 }
                             }
                             SyncState.UpdateOnPhone -> {
