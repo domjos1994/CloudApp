@@ -9,9 +9,11 @@ package de.domjos.cloudapp2.core.db.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import androidx.room.Upsert
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEventWithGroup
 
@@ -92,7 +94,7 @@ interface CalendarEventDAO {
      * Insert new Event
      * @param calendarEvent event
      */
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertCalendarEvent(calendarEvent: CalendarEvent): Long
 
     /**

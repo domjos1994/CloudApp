@@ -60,7 +60,7 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         Notification::class, Action::class, Item::class,
         Bookmark::class, Folder::class, FolderBookmark::class
    ],
-    version = 53,
+    version = 54,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -107,7 +107,7 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         AutoMigration(46, 47),
         AutoMigration(49, 50),
         AutoMigration(51, 52),
-        AutoMigration(52, 53, DeleteUnUsedAuthenticationColumns::class)
+        AutoMigration(52, 53, DeleteUnUsedAuthenticationColumns::class),
     ]
 )
 @TypeConverters(DateConverter::class, AddressTypeConverter::class, PhoneTypeConverter::class, ToDoStatusConverter::class)
@@ -141,7 +141,8 @@ abstract class DB : RoomDatabase() {
                     migration4142,
                     DeleteEvents(),
                     DeleteEventsAndDate(),
-                    DeleteAllSyncData()
+                    DeleteAllSyncData(),
+                    DeleteAllSyncDataAgain()
                 )
                 .build()
         }
@@ -188,6 +189,14 @@ class DeleteAllSyncData : Migration(50, 51) {
         db.truncateEvents()
         db.truncateTasks()
         db.execSQL("ALTER TABLE groups ADD COLUMN deleted INT NOT NULL DEFAULT 0")
+    }
+}
+
+class DeleteAllSyncDataAgain : Migration(53, 54) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.truncateContacts()
+        db.truncateEvents()
+        db.truncateTasks()
     }
 }
 

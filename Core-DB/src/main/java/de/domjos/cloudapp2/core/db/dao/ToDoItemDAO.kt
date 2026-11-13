@@ -9,6 +9,7 @@ package de.domjos.cloudapp2.core.db.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
@@ -87,7 +88,7 @@ interface ToDoItemDAO {
      * @param toDoItem the todoobject
      * @return the id
      */
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertToDoItem(toDoItem: ToDoItem): Long
 
     /**

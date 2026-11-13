@@ -64,7 +64,9 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
         this.attachPath = path
     }
 
-    fun loadCalendarEvents(group: Group): List<CalendarEventModel> {
+    fun loadCalendarEvents(group: Group, minimum: Boolean = false): List<CalendarEventModel> {
+        val start = System.currentTimeMillis()
+
         val items = mutableListOf<CalendarEventModel>()
         if(this.sardine != null) {
             val lst = this.sardine?.list(group.path) ?: listOf()
@@ -73,15 +75,23 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             var item = 0
             lst.drop(1).forEach { element ->
                 try {
-                    val inputStream =
-                        this.sardine?.get(
-                            "${group.path}/${element.name}", Helper.buildHeaders(this.userName, this.password)
-                        )
-                    val modified = this.sardine?.list("${group.path}/${element.name}", 0)?.firstOrNull()?.modified?.time ?: -1
+                    if(element.isDirectory) return@forEach
 
-                    val builder = CalendarBuilder()
-                    val calendar = builder.build(inputStream)
-                    items.addAll(this.iCalToModel(calendar, name, "${group.path}/${element.name}", modified))
+                    val modified = element.modified?.time ?: -1
+                    val fileUrl = "${group.path}/${element.name}"
+
+                    if (minimum) {
+                        val inputStream = this.sardine?.get(fileUrl, Helper.buildHeaders(this.userName, this.password))
+                        val model = parseMinimalICal(inputStream, fileUrl, name, modified)
+                        if (model != null) {
+                            items.add(model)
+                        }
+                    } else {
+                        val inputStream = this.sardine?.get(fileUrl, Helper.buildHeaders(this.userName, this.password))
+                        val builder = CalendarBuilder()
+                        val calendar = builder.build(inputStream)
+                        items.addAll(this.iCalToModel(calendar, name, fileUrl, modified))
+                    }
                 } catch (ex: Throwable) {
                     Log.e("Error", ex.message, ex)
                 } finally {
@@ -89,7 +99,106 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
                 }
             }
         }
+        val end = System.currentTimeMillis()
+        Log.i("Time", "Time: ${end-start} ms")
+
         return items
+    }
+
+    private fun parseMinimalICal(inputStream: java.io.InputStream?, path: String, calendarName: String, modified: Long): CalendarEventModel? {
+        if (inputStream == null) return null
+        var uid = ""
+        var sequence = 0
+        var recurrenceId: java.util.Date? = null
+        var lastModified: java.util.Date? = null
+        var dtStamp: java.util.Date? = null
+
+        try {
+            inputStream.bufferedReader(Charsets.UTF_8).useLines { lines ->
+                for (line in lines) {
+                    val trimmed = line.trim()
+                    when {
+                        trimmed.startsWith("UID:") -> {
+                            uid = trimmed.substring(4).trim()
+                        }
+                        trimmed.startsWith("SEQUENCE:") -> {
+                            sequence = trimmed.substring(9).trim().toIntOrNull() ?: 0
+                        }
+                        trimmed.startsWith("RECURRENCE-ID") -> {
+                            val parts = trimmed.split(":")
+                            if (parts.size > 1) {
+                                recurrenceId = parseIcalDate(parts[1].trim())
+                            }
+                        }
+                        trimmed.startsWith("LAST-MODIFIED") -> {
+                            val parts = trimmed.split(":")
+                            if (parts.size > 1) {
+                                lastModified = parseIcalDate(parts[1].trim())
+                            }
+                        }
+                        trimmed.startsWith("DTSTAMP") -> {
+                            val parts = trimmed.split(":")
+                            if (parts.size > 1) {
+                                dtStamp = parseIcalDate(parts[1].trim())
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            return null
+        }
+
+        return CalendarEventModel(
+            uid = uid,
+            sequence = sequence,
+            recurrenceId = recurrenceId,
+            lastUpdated = lastModified?.time ?: dtStamp?.time ?: modified,
+            path = path,
+            calendar = calendarName,
+            name = "",
+            from = Date(0),
+            to = Date(0),
+            description = "",
+            location = "",
+            categories = "",
+            confirmation = "",
+            color = "",
+            recurrence = ""
+        )
+    }
+
+    private fun parseIcalDate(dateStr: String): java.util.Date? {
+        try {
+            val formats = arrayOf(
+                SimpleDateFormat("yyyyMMdd'T'HHmmss'Z'", Locale.getDefault()),
+                SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.getDefault()),
+                SimpleDateFormat("yyyyMMdd", Locale.getDefault())
+            )
+            for (fmt in formats) {
+                fmt.timeZone = java.util.TimeZone.getTimeZone("UTC")
+                val d = fmt.parse(dateStr)
+                if (d != null) return d
+            }
+        } catch (_: Exception) {}
+        return null
+    }
+
+    fun findCalendarEvent(group: Group, uid: String, path: String): CalendarEventModel? {
+        if(this.sardine != null) {
+            val name = group.name
+            val inputStream = this.sardine?.get(path, Helper.buildHeaders(this.userName, this.password))
+            val modified = this.sardine?.list(path, 0)?.firstOrNull()?.modified?.time ?: -1
+
+            val builder = CalendarBuilder()
+            val calendar = builder.build(inputStream)
+            val component = calendar.components.find { Helper.readPropertyToString<Uid>(it) == uid }
+
+            if(component is VEvent) {
+                return iCalComponentToModel(component, name, path, modified)
+            }
+        }
+        return null
     }
 
     fun updateCalendarEvent(group: Group, calendarEvent: CalendarEventModel): CalendarEventModel? {
@@ -201,8 +310,12 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
 
             val builder = CalendarBuilder()
             val calendar = builder.build(serverData)
-            val todos = this.iCalToModel(calendar, name, path, modified)
-            return todos.find { it.uid == uid }
+            val component = calendar.components.find { Helper.readPropertyToString<Uid>(it) == uid }
+            return if(component is VEvent) {
+                this.iCalComponentToModel(component, name, path, modified)
+            } else {
+                null
+            }
         } catch (_: Exception) {return null}
     }
 
@@ -218,58 +331,10 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
                 try {
                     if(component is VEvent) {
 
-                        // read data
-                        val uid = Helper.readPropertyToString<Uid>(component)
-                        eventName = Helper.readPropertyToString<Summary>(component)
-                        val description = Helper.readPropertyToString<Description>(component)
-                        val location = Helper.readPropertyToString<Location>(component)
-                        val categories = Helper.readPropertyToString<Categories>(component)
-                        val confirmation = Helper.readPropertyToString<Status>(component)
-                        val color = Helper.readPropertyToString<Color>(component)
-                        val lastModified = buildLastModified(component, modified)
-                        val from = Helper.readPropertyToDate<DtStart>(component)
-                        val to = Helper.readPropertyToDate<DtEnd>(component)
-                        val recurrence = buildRecurrence(component)
-                        val sequence = Helper.readPropertyToInt<Sequence>(component)
-                        val recurrenceId = Helper.readPropertyToDate<RecurrenceId>(component, "RECURRENCE-ID")
-
-                        if(from == null && to == null) {
-                            return@forEach
+                        val event = iCalComponentToModel(component, name, path, modified)
+                        if(event != null) {
+                            items.add(event)
                         }
-
-                        val event = CalendarEventModel(
-                            uid = uid,
-                            from = from ?: to ?: Date(),
-                            to = to ?: from ?: Date(),
-                            name = eventName,
-                            location = location,
-                            description = description,
-                            confirmation = confirmation,
-                            categories = categories,
-                            color = color,
-                            lastUpdated = lastModified,
-                            path = path,
-                            recurrence = recurrence,
-                            calendar = name,
-                            sequence = sequence,
-                            recurrenceId = recurrenceId
-                        )
-
-                        val df = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
-                        val dtf = SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.getDefault())
-                        event.exclusions = try {
-                            component.getProperties<ExDate>(ExDate::class.simpleName?.uppercase())
-                                .map {
-                                    if(it.value.contains("T")) {
-                                        dtf.parse(it.value)
-                                    } else {
-                                        df.parse(it.value)
-                                    }
-                                }
-                        } catch (_: Exception) {listOf()}
-                        buildAttachmentData(component, event)
-
-                        items.add(event)
                     }
                 } catch (ex:Exception) {
                     Log.e("Error", ex.message, ex)
@@ -280,6 +345,67 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
         }
         this.calDavModels[path] = items
         return items
+    }
+
+    private fun iCalComponentToModel(component: VEvent, name: String, path: String, modified: Long): CalendarEventModel? {
+        try {
+            // read data
+            val uid = Helper.readPropertyToString<Uid>(component)
+            eventName = Helper.readPropertyToString<Summary>(component)
+            val description = Helper.readPropertyToString<Description>(component)
+            val location = Helper.readPropertyToString<Location>(component)
+            val categories = Helper.readPropertyToString<Categories>(component)
+            val confirmation = Helper.readPropertyToString<Status>(component)
+            val color = Helper.readPropertyToString<Color>(component)
+            val lastModified = buildLastModified(component, modified)
+            val from = Helper.readPropertyToDate<DtStart>(component)
+            val to = Helper.readPropertyToDate<DtEnd>(component)
+            val recurrence = buildRecurrence(component)
+            val sequence = Helper.readPropertyToInt<Sequence>(component)
+            val recurrenceId = Helper.readPropertyToDate<RecurrenceId>(component, "RECURRENCE-ID")
+
+            if(from == null && to == null) {
+                return null
+            }
+
+            val event = CalendarEventModel(
+                uid = uid,
+                from = from ?: to ?: Date(),
+                to = to ?: from ?: Date(),
+                name = eventName,
+                location = location,
+                description = description,
+                confirmation = confirmation,
+                categories = categories,
+                color = color,
+                lastUpdated = lastModified,
+                path = path,
+                recurrence = recurrence,
+                calendar = name,
+                sequence = sequence,
+                recurrenceId = recurrenceId
+            )
+
+            val df = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
+            val dtf = SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.getDefault())
+            event.exclusions = try {
+                component.getProperties<ExDate>(ExDate::class.simpleName?.uppercase())
+                    .map {
+                        if (it.value.contains("T")) {
+                            dtf.parse(it.value)
+                        } else {
+                            df.parse(it.value)
+                        }
+                    }
+            } catch (_: Exception) {
+                listOf()
+            }
+            buildAttachmentData(component, event)
+
+            return event
+        } catch (_: Exception) {
+            return null
+        }
     }
 
     private fun buildAttachmentData(component: CalendarComponent, event: CalendarEventModel) {

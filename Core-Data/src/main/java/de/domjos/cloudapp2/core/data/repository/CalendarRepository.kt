@@ -175,7 +175,7 @@ class DefaultCalendarRepository @Inject constructor(
             if(rootItems != null) {
 
                 if(allEventsInCaseOfSeries) {
-                    this.calendarEventDAO.deleteCalendarEvent(rootItems)
+                    this.calendarEventDAO.deleteCalendarEvent(rootItems.id)
                     revisionItems.forEach { i -> this.calendarEventDAO.deleteCalendarEvent(i.id) }
                 } else {
                     val subItems = revisionItems.filter { it.recurrenceId == calendarEvent.recurrenceId }

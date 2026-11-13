@@ -9,6 +9,7 @@ package de.domjos.cloudapp2.core.db.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
@@ -171,7 +172,7 @@ interface ContactDAO {
      * Insert a contact
      * @param contact the contact
      */
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertContact(contact: Contact): Long
 
     /**

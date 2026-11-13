@@ -159,7 +159,7 @@ class CalendarSyncRepository @Inject constructor(
                     this.groups.clear()
                     this.groups.addAll(groups)
 
-                    this.eventModels.addAll(this.calendarCalDav.loadCalendarEvents(calendarModel))
+                    this.eventModels.addAll(this.calendarCalDav.loadCalendarEvents(calendarModel, true))
 
                     count++
                     onUpdate(this.davGroups.size, count, calendarModel.label)
@@ -396,7 +396,16 @@ class CalendarSyncRepository @Inject constructor(
                             }
                             SyncState.InsertOnPhone -> {
                                 if(entry.server != null) {
-                                    val calendarEvent = calendarEventModelToDatabase(entry.server!!, groups)
+                                    val group = this.davGroups.find { calendarModel -> calendarModel.name == entry.server?.calendar }
+                                    if(group == null || entry.server?.uid?.isBlank() == true) {
+                                        return@forEach
+                                    }
+                                    val tmp = calendarCalDav.findCalendarEvent(group, entry.server?.uid ?: "", entry.server?.path ?: "")
+                                    if(tmp == null) {
+                                        return@forEach
+                                    }
+
+                                    val calendarEvent = calendarEventModelToDatabase(tmp, groups)
                                     calendarEvent.authId = id
                                     try {
                                         if(calendarEvent.attachmentPathServer != null && calendarEvent.data != null) {
@@ -419,7 +428,16 @@ class CalendarSyncRepository @Inject constructor(
                             }
                             SyncState.UpdateOnPhone -> {
                                 if(entry.server != null) {
-                                    val calendarEvent = calendarEventModelToDatabase(entry.server!!, groups)
+                                    val group = this.davGroups.find { calendarModel -> calendarModel.name == entry.server?.calendar }
+                                    if(group == null || entry.server?.uid?.isBlank() == true) {
+                                        return@forEach
+                                    }
+                                    val tmp = calendarCalDav.findCalendarEvent(group, entry.server?.uid ?: "", entry.server?.path ?: "")
+                                    if(tmp == null) {
+                                        return@forEach
+                                    }
+
+                                    val calendarEvent = calendarEventModelToDatabase(tmp, groups)
                                     calendarEvent.id = entry.database?.id ?: 0L
                                     calendarEvent.authId = id
                                     try {
