@@ -112,11 +112,12 @@ fun <T> CAListView(
     var filter by remember { mutableStateOf(initialFilter) }
     var orderState by remember { mutableStateOf(order) }
     var page by remember { mutableIntStateOf(1) }
-    val perPage = 10
-    val loadedItems = remember { mutableStateOf<List<CAListItem>>(emptyList()) }
-    val maxSize = remember { mutableIntStateOf(1) }
+    var perPage by remember { mutableIntStateOf(20) }
+    var loadedItems by remember { mutableStateOf<List<CAListItem>>(emptyList()) }
+    var maxSize by remember { mutableIntStateOf(1) }
+    var selectedItem by remember { mutableStateOf<CAListItem?>(null) }
+
     val navigator = rememberListDetailPaneScaffoldNavigator<Any>()
-    val selectedItem = remember { mutableStateOf<CAListItem?>(null) }
     val co = rememberCoroutineScope()
 
     BackHandler(navigator.canNavigateBack()) {
@@ -133,12 +134,12 @@ fun <T> CAListView(
             }
         }
         if(item != null) {
-            selectedItem.value = item
+            selectedItem = item
             co.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail) }
         }
     }
 
-    LaunchedEffect(orderState, page, search, filter, items) {
+    LaunchedEffect(orderState, page, search, filter, items, perPage) {
         if (search.isNotEmpty()) delay(300.milliseconds)
 
         var filtered = if (search.isNotEmpty()) {
@@ -162,11 +163,11 @@ fun <T> CAListView(
         val startIndex = (page - 1) * perPage
         val endIndex = minOf(startIndex + perPage, filtered.size)
 
-        loadedItems.value = if (startIndex in filtered.indices) {
+        loadedItems = if (startIndex in filtered.indices) {
             filtered.subList(startIndex, endIndex).toList()
         } else emptyList()
 
-        maxSize.intValue = filtered.count { !it.excludedFromPagination }
+        maxSize = filtered.count { !it.excludedFromPagination }
     }
 
     ListDetailPaneScaffold(
@@ -177,9 +178,9 @@ fun <T> CAListView(
                 ListView(
                     loading = loading,
                     toolbarMenu = toolbarMenu,
-                    elements = loadedItems.value,
+                    elements = loadedItems,
                     contextMenu = contextMenu,
-                    maxItems = maxSize.intValue,
+                    maxItems = maxSize,
                     page = page,
                     perPage = perPage,
                     order = orderState,
@@ -189,7 +190,7 @@ fun <T> CAListView(
                     colorForeground = colorForeground,
                     colorBackground = colorBackground,
                     selectItem = { item ->
-                        selectedItem.value = item
+                        selectedItem = item
                         handleAction(
                             item = item,
                             showDetails = item.config?.detailsOnClick ?: config.detailsOnClick,
@@ -201,7 +202,7 @@ fun <T> CAListView(
                         )
                     },
                     onLongClick = { item ->
-                        selectedItem.value = item
+                        selectedItem = item
                         handleAction(
                             item = item,
                             showDetails = item.config?.detailsOnLongClick ?: config.detailsOnLongClick,
@@ -214,7 +215,10 @@ fun <T> CAListView(
                     },
                     updateState = { p, o -> page = p; orderState = o },
                     updateFilter = { s, f -> search = s; filter = f; page = 1 },
-                    customFilter = config.customFilter
+                    customFilter = config.customFilter,
+                    onPerPageChange = {
+                        perPage = it
+                    }
                 )
             }
         },
@@ -241,7 +245,7 @@ fun <T> CAListView(
                         }
                         HorizontalDivider(thickness = 1.dp, color = colorForeground)
                         Row {
-                            val value = selectedItem.value
+                            val value = selectedItem
                             if(value != null) {
                                 val item = onLoadDetails(value)
                                 if(item != null) {
@@ -300,10 +304,17 @@ private fun ListView(
     customFilter: Boolean,
     colorForeground: Color,
     colorBackground: Color,
-    onLongClick: (CAListItem) -> Unit
+    onLongClick: (CAListItem) -> Unit,
+    onPerPageChange: (Int) -> Unit
 ) {
-    val maxPage = if (maxItems <= 0) 1 else (maxItems + perPage - 1) / perPage
+    var itemsPerPage by remember { mutableIntStateOf(perPage) }
+    var maxPage by remember { mutableIntStateOf(1) }
     val expanded = remember { mutableStateOf(false) }
+
+    LaunchedEffect(itemsPerPage, maxItems) {
+        onPerPageChange(itemsPerPage)
+        maxPage = if (maxItems <= 0) 1 else (maxItems + itemsPerPage - 1) / itemsPerPage
+    }
 
     ConstraintLayout(modifier = Modifier.fillMaxSize()) {
         val (list, footer) = createRefs()
@@ -336,7 +347,7 @@ private fun ListView(
                 )
             ) {
                 if (loading) {
-                    items(10) {
+                    items(itemsPerPage) {
                         Box(
                             modifier = Modifier.fillMaxWidth().height(50.dp).padding(2.dp)
                                 .background(rememberCAShimmerBrush(), RoundedCornerShape(5.dp))
@@ -413,7 +424,53 @@ private fun ListView(
                     }
 
                     // Page Info
-                    Text("$page / $maxPage ($maxItems)", color = colorForeground, modifier = Modifier.weight(1f))
+                    Box(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        var dropdown by remember { mutableStateOf(false) }
+                        Text(
+                            text = "$page / $maxPage ($maxItems)",
+                            color = colorForeground,
+                            modifier = Modifier.clickable {
+                                dropdown = true
+                            }
+                        )
+
+                        DropdownMenu(
+                            expanded = dropdown,
+                            onDismissRequest = { dropdown = false }
+                        ) {
+                            DropdownMenuItem(
+                                onClick = {
+                                    itemsPerPage = 10
+                                    dropdown = false
+                                },
+                                text = {Text("10")}
+                            )
+                            DropdownMenuItem(
+                                onClick = {
+                                    itemsPerPage = 20
+                                    dropdown = false
+                                },
+                                text = {Text("20")}
+                            )
+                            DropdownMenuItem(
+                                onClick = {
+                                    itemsPerPage = 50
+                                    dropdown = false
+                                },
+                                text = {Text("50")}
+                            )
+                            DropdownMenuItem(
+                                onClick = {
+                                    itemsPerPage = 100
+                                    dropdown = false
+                                },
+                                text = {Text("100")}
+                            )
+                        }
+                    }
+
 
                     // Expand Filter
                     IconButton(onClick = { expanded.value = !expanded.value }) {
