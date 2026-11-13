@@ -18,9 +18,11 @@ import org.w3c.dom.Document
 import org.xml.sax.InputSource
 import java.io.StringReader
 import java.io.StringWriter
+import java.text.SimpleDateFormat
 import java.time.Duration
 import java.util.Calendar
 import java.util.Date
+import java.util.Locale
 import java.util.TimeZone
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.transform.OutputKeys
@@ -658,10 +660,10 @@ open class CalDav(
         val c = Calendar.getInstance()
         c.time = this
         return if(c.get(Calendar.HOUR_OF_DAY) != 0 || c.get(Calendar.MINUTE) != 0) {
-            val dt = DateTime(this, getTimeZone())
-            dt
+            DateTime(this, getTimeZone())
         } else {
-           net.fortuna.ical4j.model.Date(this)
+            val sdf = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
+            net.fortuna.ical4j.model.Date(sdf.format(this))
         }
     }
 

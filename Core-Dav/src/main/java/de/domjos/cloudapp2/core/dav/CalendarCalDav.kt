@@ -149,11 +149,21 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             return null
         }
 
+        val lastUpdated = if((lastModified?.time ?: -1L) != -1L) {
+            lastModified?.time ?: -1L
+        } else {
+            if((dtStamp?.time ?: modified) != -1L) {
+                dtStamp?.time ?: modified
+            } else {
+                modified
+            }
+        }
+
         return CalendarEventModel(
             uid = uid,
             sequence = sequence,
             recurrenceId = recurrenceId,
-            lastUpdated = lastModified?.time ?: dtStamp?.time ?: modified,
+            lastUpdated = lastUpdated,
             path = path,
             calendar = calendarName,
             name = "",

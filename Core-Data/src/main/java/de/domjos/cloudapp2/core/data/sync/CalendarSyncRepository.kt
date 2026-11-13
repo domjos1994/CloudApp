@@ -228,21 +228,13 @@ class CalendarSyncRepository @Inject constructor(
 
                     if(model != null) {
                         if((event.lastUpdatedEventApp ?: 0L) > model.lastUpdated) {
-                            if(!this.calendarCalDav.checkCalendarEvent(databaseToCalendarEventModel(event, group?.name ?: "", url), davGroup!!)) {
-                                if(list.writeContent) {
-                                    this.addOrAppend(items, SyncState.UpdateOnServer, SyncItem(event, model))
-                                } else {
-                                    this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, model))
-                                }
+                            if(list.writeContent) {
+                                this.addOrAppend(items, SyncState.UpdateOnServer, SyncItem(event, model))
                             } else {
                                 this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, model))
                             }
                         } else if((event.lastUpdatedEventApp ?: 0L) < model.lastUpdated) {
-                            if(!this.calendarCalDav.checkCalendarEvent(databaseToCalendarEventModel(event, group?.name ?: "", url), davGroup!!)) {
-                                this.addOrAppend(items, SyncState.UpdateOnPhone, SyncItem(event, model))
-                            } else {
-                                this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, model))
-                            }
+                            this.addOrAppend(items, SyncState.UpdateOnPhone, SyncItem(event, model))
                         } else {
                             this.addOrAppend(items, SyncState.NothingToChange, SyncItem(event, model))
                         }
@@ -366,6 +358,7 @@ class CalendarSyncRepository @Inject constructor(
                                         entry.database?.uid = eventModel.uid
                                         entry.database?.path = eventModel.path
                                         entry.database?.lastUpdatedEventServer = eventModel.lastUpdated
+                                        entry.database?.lastUpdatedEventApp = eventModel.lastUpdated
                                         calendarEventDAO.updateCalendarEvent(entry.database!!)
                                     }
                                 }
@@ -375,6 +368,7 @@ class CalendarSyncRepository @Inject constructor(
                                     val eventModel = this.calendarCalDav.updateCalendarEvent(list, databaseToCalendarEventModel(entry.database!!, (entry.server?.calendar ?: ""), url))
                                     if(eventModel != null) {
                                         entry.database?.lastUpdatedEventServer = eventModel.lastUpdated
+                                        entry.database?.lastUpdatedEventApp = eventModel.lastUpdated
                                         entry.database?.path = eventModel.path
                                         entry.database?.uid = eventModel.uid
                                         calendarEventDAO.updateCalendarEvent(entry.database!!)
