@@ -208,7 +208,7 @@ fun NotesScreen(
                         name = stringResource(R.string.sys_list_edit),
                         icon = Icons.Default.Edit,
                         action = { listItem ->
-                            searchId = 0
+                            searchId = -1
                             val note = notes.find { it.id.toString() == listItem.id }
                             if (note != null) {
                                 selectedItem = note
@@ -223,7 +223,7 @@ fun NotesScreen(
                         name = stringResource(R.string.sys_list_copy),
                         painter = painterResource(R.drawable.outline_content_copy_24),
                         action = { listItem ->
-                            searchId = 0
+                            searchId = -1
                             val note = notes.find { it.id.toString() == listItem.id }
                             if (note != null) {
                                 selectedItem = onCopy(note)
@@ -238,7 +238,7 @@ fun NotesScreen(
                         name = stringResource(R.string.sys_list_delete),
                         icon = Icons.Default.Delete,
                         action = { listItem ->
-                            searchId = 0
+                            searchId = -1
                             val note = notes.find { it.id.toString() == listItem.id }
                             if (note != null) {
                                 selectedItem = note
@@ -255,7 +255,7 @@ fun NotesScreen(
                         name = "Add",
                         icon = Icons.Default.Add,
                         action = {
-                            searchId = 0
+                            searchId = -1
                             selectedItem = null
                             showDialog.value = true
                             true
