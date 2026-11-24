@@ -91,48 +91,26 @@ class MainActivityViewModel @Inject constructor(
                 val millis = (settings.getSetting(Settings.serverSyncTime, 5.0f) * 60 * 1000).toLong()
                 workManagerRepository.init()
 
-                workManagerRepository.addPeriodicalRequest(
-                    worker = CalDavCalendarWorker::class.java,
-                    interval = millis, name = CalDavCalendarWorker.NAME, needsInternet = true
-                )
-                workManagerRepository.addPeriodicalRequest(
-                    worker = CalDavToDoWorker::class.java,
-                    interval = millis, name = CalDavToDoWorker.NAME, needsInternet = true
-                )
-                workManagerRepository.addPeriodicalRequest(
-                    worker = CarDavWorker::class.java,
-                    interval = millis, name = CarDavWorker.NAME, needsInternet = true
-                )
-                workManagerRepository.addPeriodicalRequest(
-                    worker = NoteWorker::class.java,
-                    interval = millis, name = NoteWorker.NAME, needsInternet = true
-                )
-                workManagerRepository.addPeriodicalRequest(
-                    worker = NotificationWorker::class.java,
-                    interval = millis, name = NotificationWorker.NAME, needsInternet = true
-                )
+                workManagerRepository.addPeriodicalRequest(interval = millis, name = CalDavCalendarWorker.NAME)
+                workManagerRepository.addPeriodicalRequest(interval = millis, name = CalDavToDoWorker.NAME)
+                workManagerRepository.addPeriodicalRequest(interval = millis, name = CarDavWorker.NAME)
+                workManagerRepository.addPeriodicalRequest(interval = millis, name = NoteWorker.NAME)
+                workManagerRepository.addPeriodicalRequest(interval = millis, name = NotificationWorker.NAME)
+                if(
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+                        == PackageManager.PERMISSION_GRANTED) {
+
+                    workManagerRepository.addPeriodicalRequest(interval = millis, name = ChatWorker.NAME)
+                }
 
                 val sync = authentication.value?.localSync
-                if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED && (sync == 1 || sync == 2)) {
-                    workManagerRepository.addPeriodicalRequest(
-                        worker = LocalContactWorker::class.java,
-                        interval = millis, name = LocalContactWorker.NAME, needsInternet = true
-                    )
+                if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS)
+                        == PackageManager.PERMISSION_GRANTED && (sync == 1 || sync == 2)) {
+                    workManagerRepository.addPeriodicalRequest(interval = millis, name = LocalContactWorker.NAME)
                 }
-                if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED && (sync == 1 || sync == 3)) {
-                    workManagerRepository.addPeriodicalRequest(
-                        worker = LocalCalendarWorker::class.java,
-                        interval = millis, name = LocalCalendarWorker.NAME, needsInternet = true
-                    )
-                }
-
-                if(ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
-                    workManagerRepository.addPeriodicalRequest(
-                        worker = ChatWorker::class.java,
-                        interval = millis,
-                        name = ChatWorker.NAME,
-                        needsInternet = true
-                    )
+                if(ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR)
+                        == PackageManager.PERMISSION_GRANTED && (sync == 1 || sync == 3)) {
+                    workManagerRepository.addPeriodicalRequest(interval = millis, name = LocalCalendarWorker.NAME)
                 }
             } catch (ex: Exception) {
                 super.printException(ex, this.javaClass)
@@ -167,7 +145,7 @@ class MainActivityViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 if(name != null) {
-                    workManagerRepository.restartRequest(name)
+                    workManagerRepository.triggerImmediateRequest(name)
                 }
             } catch (ex: Exception) {
                 super.printException(ex, this.javaClass)

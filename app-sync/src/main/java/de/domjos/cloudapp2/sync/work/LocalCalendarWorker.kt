@@ -14,7 +14,7 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import de.domjos.cloudapp2.core.data.Settings
-import de.domjos.cloudapp2.sync.annotations.SyncSemaphore
+import de.domjos.cloudapp2.sync.annotations.LocalSemaphore
 import de.domjos.cloudapp2.sync.repositories.LocalCalendarRepository
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -27,7 +27,7 @@ class LocalCalendarWorker @AssistedInject constructor(
     workerParameters: WorkerParameters,
     private val localCalendarRepository: LocalCalendarRepository,
     private val settings: Settings,
-    @SyncSemaphore
+    @LocalSemaphore
     private val semaphore: Semaphore
 ) : CoroutineWorker(context, workerParameters) {
 

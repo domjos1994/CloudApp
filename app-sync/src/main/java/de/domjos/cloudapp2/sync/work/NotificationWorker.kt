@@ -19,7 +19,7 @@ import de.domjos.cloudapp2.core.data.Settings
 import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncState
 import de.domjos.cloudapp2.core.data.sync.NotificationSyncRepository
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.sync.annotations.SyncSemaphore
+import de.domjos.cloudapp2.sync.annotations.NotificationsSemaphore
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
@@ -31,7 +31,7 @@ class NotificationWorker @AssistedInject constructor(
     workerParameters: WorkerParameters,
     private val notificationSyncRepository: NotificationSyncRepository,
     private val settings: Settings,
-    @SyncSemaphore
+    @NotificationsSemaphore
     private val semaphore: Semaphore
 ) : CoroutineWorker(context, workerParameters) {
 

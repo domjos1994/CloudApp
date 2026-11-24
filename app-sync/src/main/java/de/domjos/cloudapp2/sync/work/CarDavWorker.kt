@@ -19,7 +19,7 @@ import de.domjos.cloudapp2.core.data.Settings
 import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncState
 import de.domjos.cloudapp2.core.data.sync.ContactSyncRepository
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.sync.annotations.SyncSemaphore
+import de.domjos.cloudapp2.sync.annotations.CarDavSemaphore
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
@@ -31,7 +31,7 @@ class CarDavWorker @AssistedInject constructor(
     workerParameters: WorkerParameters,
     private val contactSyncRepository: ContactSyncRepository,
     private val settings: Settings,
-    @SyncSemaphore
+    @CarDavSemaphore
     private val semaphore: Semaphore
 ) : CoroutineWorker(context, workerParameters) {
 

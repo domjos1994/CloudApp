@@ -7,8 +7,11 @@
 package de.domjos.cloudapp2.sync.repositories
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -18,101 +21,130 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import androidx.work.WorkRequest
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.GlobalScope
+import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
+import de.domjos.cloudapp2.sync.work.CalDavToDoWorker
+import de.domjos.cloudapp2.sync.work.CarDavWorker
+import de.domjos.cloudapp2.sync.work.ChatWorker
+import de.domjos.cloudapp2.sync.work.LocalCalendarWorker
+import de.domjos.cloudapp2.sync.work.LocalContactWorker
+import de.domjos.cloudapp2.sync.work.NoteWorker
+import de.domjos.cloudapp2.sync.work.NotificationWorker
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class WorkManagerRepository @Inject constructor(private val context: Context) {
 
-    private lateinit var workManager: WorkManager
-    private val requests = mutableMapOf<String, WorkRequest>()
-    private val lastRestartTimes = mutableMapOf<String, Long>()
+    private val workManager: WorkManager by lazy {
+        WorkManager.getInstance(context.applicationContext)
+    }
+    private val lastTriggerTimes = mutableMapOf<String, Long>()
+    private data class Worker(val worker: Class<out ListenableWorker>, val needsInternet: Boolean)
+    private val workerMap = mutableMapOf<String, Worker>()
 
     fun init() {
-        this.workManager = WorkManager.getInstance(context)
+        workerMap[CalDavCalendarWorker.NAME] = Worker(CalDavCalendarWorker::class.java, true)
+        workerMap[CalDavToDoWorker.NAME] = Worker(CalDavToDoWorker::class.java, true)
+        workerMap[CarDavWorker.NAME] = Worker(CarDavWorker::class.java, true)
+
+        workerMap[NoteWorker.NAME] = Worker(NoteWorker::class.java, true)
+        workerMap[NotificationWorker.NAME] = Worker(NotificationWorker::class.java, true)
+
+        workerMap[ChatWorker.NAME] = Worker(ChatWorker::class.java, true)
+
+        workerMap[LocalContactWorker.NAME] = Worker(LocalContactWorker::class.java, false)
+        workerMap[LocalCalendarWorker.NAME] = Worker(LocalCalendarWorker::class.java, false)
     }
 
-    fun addPeriodicalRequest(worker: Class<out ListenableWorker>, interval: Long, name: String, needsInternet: Boolean = false) {
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(if(!needsInternet) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED)
-            .build()
+    fun addPeriodicalRequest(name: String, interval: Long) {
+        val worker = workerMap.getOrDefault(name, null)
 
-        val checkedInterval = if(PeriodicWorkRequest.MIN_PERIODIC_INTERVAL_MILLIS > interval)
-            PeriodicWorkRequest.MIN_PERIODIC_INTERVAL_MILLIS else interval
+        if(worker != null) {
+            val constraints = buildConstraints(worker.needsInternet)
+            val checkedInterval = interval.coerceAtLeast(PeriodicWorkRequest.MIN_PERIODIC_INTERVAL_MILLIS)
 
-        val request = PeriodicWorkRequest.Builder(worker, checkedInterval, TimeUnit.MILLISECONDS)
-            .setConstraints(constraints)
-            .setInitialDelay(0, TimeUnit.MILLISECONDS)
-            .build()
+            val request = PeriodicWorkRequest.Builder(worker.worker, checkedInterval, TimeUnit.MILLISECONDS)
+                .setConstraints(constraints)
+                .setInitialDelay(0, TimeUnit.MILLISECONDS)
+                .build()
 
-        this.requests[name] = request
-
-        this.workManager.enqueueUniquePeriodicWork(
-            name,
-            ExistingPeriodicWorkPolicy.KEEP,
-            request
-        )
+            workManager.enqueueUniquePeriodicWork(
+                name,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request
+            )
+        }
     }
 
     fun cancelRequest(name: String) {
         this.workManager.cancelUniqueWork(name)
     }
 
-    fun restartRequest(name: String) {
-        val currentTime = System.currentTimeMillis()
-        val lastTime = lastRestartTimes[name] ?: 0L
-        if (currentTime - lastTime < 2000L) {
-            return
-        }
-        lastRestartTimes[name] = currentTime
+    fun triggerImmediateRequest(name: String) {
+        val worker = workerMap.getOrDefault(name, null)
 
-        if (this.requests.containsKey(name)) {
-            val request = this.requests[name] ?: return
-            this.workManager.cancelUniqueWork(name)
+        if(worker != null) {
+            val now = System.currentTimeMillis()
+            val lastTime = lastTriggerTimes[name] ?: 0L
+            if (now - lastTime < 2000L) return
+            lastTriggerTimes[name] = now
 
-            if (request is PeriodicWorkRequest) {
-                this.workManager.enqueueUniquePeriodicWork(
-                    name,
-                    ExistingPeriodicWorkPolicy.KEEP,
-                    request
-                )
-            } else if (request is OneTimeWorkRequest) {
-                this.workManager.enqueueUniqueWork(
-                    name,
-                    ExistingWorkPolicy.KEEP,
-                    request
-                )
-            }
+            val request = OneTimeWorkRequest.Builder(worker.worker)
+                .setConstraints(buildConstraints(worker.needsInternet))
+                .build()
+
+            workManager.enqueueUniqueWork(
+                name,
+                ExistingWorkPolicy.REPLACE,
+                request
+            )
         }
     }
 
-    @OptIn(DelicateCoroutinesApi::class)
-    fun onProgressChanged(name: String, owner: LifecycleOwner, onProgress: suspend (String, Int) -> Unit, onStateChanged: (Boolean) -> Unit) {
-        try {
-            val liveData = this.workManager.getWorkInfosForUniqueWorkLiveData(name)
-            if(!liveData.hasActiveObservers()) {
+    fun onProgressChanged(
+        name: String,
+        owner: LifecycleOwner,
+        onProgress: suspend (String, Int) -> Unit,
+        onStateChanged: (Boolean) -> Unit
+    ) {
+        val attachObserver = Runnable {
+            try {
+                val liveData = workManager.getWorkInfosForUniqueWorkLiveData(name)
+                liveData.removeObservers(owner)
                 liveData.observe(owner) { infos ->
-                    if(infos.isNotEmpty()) {
-                        val info = infos.firstOrNull()
-                        if(info != null) {
-                            onStateChanged(info.state != WorkInfo.State.RUNNING)
+                    if (infos.isNullOrEmpty()) return@observe
 
-                            val data = info.progress.keyValueMap
-                            if(data.isNotEmpty()) {
-                                GlobalScope.launch {
-                                    val progress = data.values.firstOrNull() ?: 0
-                                    onProgress(data.keys.firstOrNull() ?: "", progress as Int)
-                                }
-                            }
+                    val info = infos.lastOrNull { it.state == WorkInfo.State.RUNNING }
+                        ?: infos.lastOrNull { it.state == WorkInfo.State.ENQUEUED }
+                        ?: infos.lastOrNull()
+                        ?: return@observe
+
+                    onStateChanged(info.state != WorkInfo.State.RUNNING)
+
+                    val data = info.progress.keyValueMap
+                    if (data.isNotEmpty()) {
+                        val key = data.keys.firstOrNull() ?: ""
+                        val progress = (data.values.firstOrNull() as? Int) ?: 0
+                        owner.lifecycleScope.launch {
+                            onProgress(key, progress)
                         }
                     }
                 }
+            } catch (ex: Exception) {
+                Log.e("WorkManagerRepository", ex.message ?: "Error observing work progress", ex)
             }
-        } catch (ex: Exception) {
-            Log.e("WorkManagerRepository", ex.message!!, ex)
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            attachObserver.run()
+        } else {
+            Handler(Looper.getMainLooper()).post(attachObserver)
         }
     }
+
+    private fun buildConstraints(needsInternet: Boolean): Constraints =
+        Constraints.Builder()
+            .setRequiredNetworkType(
+                if (!needsInternet) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED
+            )
+            .build()
 }

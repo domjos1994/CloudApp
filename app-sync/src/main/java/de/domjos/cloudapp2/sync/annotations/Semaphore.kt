@@ -10,4 +10,24 @@ import jakarta.inject.Qualifier
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
-annotation class SyncSemaphore
+annotation class CalDavSemaphore
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class CarDavSemaphore
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class NoteSemaphore
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class NotificationsSemaphore
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ChatSemaphore
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class LocalSemaphore

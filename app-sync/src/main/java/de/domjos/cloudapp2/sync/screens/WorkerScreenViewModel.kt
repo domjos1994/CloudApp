@@ -15,7 +15,6 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.work.ListenableWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.domjos.cloudapp2.core.data.Settings
 import de.domjos.cloudapp2.core.data.repository.AuthenticationRepository
@@ -74,9 +73,49 @@ class WorkerScreenViewModel @Inject constructor(
             val millis = (settings.getSetting(Settings.serverSyncTime, 5.0f) * 60 * 1000).toLong()
             workManagerRepository.init()
 
+
+            initWorker(
+                worker = caldavCalendarWorker,
+                name = CalDavCalendarWorker.NAME,
+                title = context.getString(de.domjos.cloudapp2.core.ui.R.string.services_caldav_calendars_title),
+                millis = millis, owner = owner
+            )
+            initWorker(
+                worker = caldavToDoWorker,
+                name = CalDavToDoWorker.NAME,
+                title = context.getString(de.domjos.cloudapp2.core.ui.R.string.services_caldav_todos_title),
+                millis = millis, owner = owner
+            )
+            initWorker(
+                worker = carDavWorker,
+                name = CarDavWorker.NAME,
+                title = context.getString(de.domjos.cloudapp2.core.ui.R.string.services_cardav_title),
+                millis = millis, owner = owner
+            )
+            initWorker(
+                worker = noteWorker,
+                name = NoteWorker.NAME,
+                title = context.getString(de.domjos.cloudapp2.core.ui.R.string.services_rest_notes_title),
+                millis = millis, owner = owner
+            )
+            initWorker(
+                worker = notificationsWorker,
+                name = NotificationWorker.NAME,
+                title = context.getString(R.string.notifications_name),
+                millis = millis, owner = owner
+            )
+            initWorker(
+                worker = chatWorker,
+                name = ChatWorker.NAME,
+                title = context.getString(de.domjos.cloudapp2.core.ui.R.string.chats),
+                millis = millis,
+                owner = owner,
+                hasPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            )
+
             initWorker(
                 worker = contactWorker,
-                workerClass = LocalContactWorker::class.java,
                 name = LocalContactWorker.NAME,
                 title = context.getString(R.string.local_contact_name),
                 millis = millis, owner = owner,
@@ -84,69 +123,20 @@ class WorkerScreenViewModel @Inject constructor(
             )
             initWorker(
                 worker = calendarWorker,
-                workerClass = LocalCalendarWorker::class.java,
                 name = LocalCalendarWorker.NAME,
                 title = context.getString(R.string.local_calendar_name),
                 millis = millis, owner = owner,
                 hasPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED && (localSync.value == 1 || localSync.value == 3)
-            )
-            initWorker(
-                worker = caldavCalendarWorker,
-                workerClass = CalDavCalendarWorker::class.java,
-                name = CalDavCalendarWorker.NAME,
-                title = context.getString(de.domjos.cloudapp2.core.ui.R.string.services_caldav_calendars_title),
-                millis = millis, owner = owner, needsInternet = true
-            )
-            initWorker(
-                worker = caldavToDoWorker,
-                workerClass = CalDavToDoWorker::class.java,
-                name = CalDavToDoWorker.NAME,
-                title = context.getString(de.domjos.cloudapp2.core.ui.R.string.services_caldav_todos_title),
-                millis = millis, owner = owner, needsInternet = true
-            )
-            initWorker(
-                worker = carDavWorker,
-                workerClass = CarDavWorker::class.java,
-                name = CarDavWorker.NAME,
-                title = context.getString(de.domjos.cloudapp2.core.ui.R.string.services_cardav_title),
-                millis = millis, owner = owner, needsInternet = true
-            )
-            initWorker(
-                worker = noteWorker,
-                workerClass = NoteWorker::class.java,
-                name = NoteWorker.NAME,
-                title = context.getString(de.domjos.cloudapp2.core.ui.R.string.services_rest_notes_title),
-                millis = millis, owner = owner, needsInternet = true
-            )
-            initWorker(
-                worker = notificationsWorker,
-                workerClass = NotificationWorker::class.java,
-                name = NotificationWorker.NAME,
-                title = context.getString(R.string.notifications_name),
-                millis = millis, owner = owner, needsInternet = true
-            )
-            initWorker(
-                worker = chatWorker,
-                workerClass = ChatWorker::class.java,
-                name = ChatWorker.NAME,
-                title = context.getString(de.domjos.cloudapp2.core.ui.R.string.chats),
-                millis = millis,
-                owner = owner,
-                needsInternet = true,
-                hasPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
             )
         }
     }
 
     private suspend fun initWorker(
         worker: MutableStateFlow<WorkerService?>,
-        workerClass: Class<out ListenableWorker>,
         name: String,
         title: String,
         millis: Long,
         owner: LifecycleOwner,
-        needsInternet: Boolean = false,
         hasPermission: Boolean = true
     ) {
         val lastSynced = settings.getSetting(
@@ -162,12 +152,7 @@ class WorkerScreenViewModel @Inject constructor(
             )
         } else { null }
 
-        workManagerRepository.addPeriodicalRequest(
-            worker = workerClass,
-            interval = millis,
-            name = name,
-            needsInternet = needsInternet
-        )
+        workManagerRepository.addPeriodicalRequest(interval = millis, name = name)
 
         workManagerRepository.onProgressChanged(
             name = name,
@@ -201,9 +186,53 @@ class WorkerScreenViewModel @Inject constructor(
         }
     }
 
-    fun restart(workerService: WorkerService) {
+    fun restart(
+        name: String,
+        owner: LifecycleOwner
+    ) {
         viewModelScope.launch(Dispatchers.IO) {
-            workManagerRepository.restartRequest(workerService.name)
+            val flow = when(name) {
+                CalDavCalendarWorker.NAME -> caldavCalendarWorker
+                CalDavToDoWorker.NAME -> caldavToDoWorker
+                CarDavWorker.NAME -> carDavWorker
+                NoteWorker.NAME -> noteWorker
+                NotificationWorker.NAME -> notificationsWorker
+                ChatWorker.NAME -> chatWorker
+                LocalCalendarWorker.NAME -> calendarWorker
+                LocalContactWorker.NAME -> contactWorker
+                else -> MutableStateFlow<WorkerService?>(null)
+            }
+
+            if(flow.value != null) {
+                workManagerRepository.triggerImmediateRequest(flow.value?.name ?: "")
+                workManagerRepository.onProgressChanged(
+                    name = flow.value?.name ?: "",
+                    owner = owner,
+                    onProgress = { message, progress ->
+                        flow.update { item ->
+                            val lastRun = settings.getSetting(
+                                longPreferencesKey(
+                                    "ts" + flow.value?.name?.replace(
+                                        "de.domjos.cloudapp2.sync.",
+                                        ""
+                                    )
+                                ),
+                                -1L
+                            )
+                            item?.copy(
+                                message = message,
+                                progress = progress,
+                                lastRun = lastRun
+                            )
+                        }
+                    },
+                    onStateChanged = {
+                        flow.update { item ->
+                            item?.copy(isFinished = it)
+                        }
+                    }
+                )
+            }
         }
     }
 }

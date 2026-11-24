@@ -19,7 +19,7 @@ import de.domjos.cloudapp2.core.data.Settings
 import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncState
 import de.domjos.cloudapp2.core.data.sync.CalendarSyncRepository
 import de.domjos.cloudapp2.core.ui.R
-import de.domjos.cloudapp2.sync.annotations.SyncSemaphore
+import de.domjos.cloudapp2.sync.annotations.CalDavSemaphore
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
@@ -31,7 +31,7 @@ class CalDavCalendarWorker @AssistedInject constructor(
     workerParameters: WorkerParameters,
     private val calendarSyncRepository: CalendarSyncRepository,
     private val settings: Settings,
-    @SyncSemaphore
+    @CalDavSemaphore
     private val semaphore: Semaphore
 ) : CoroutineWorker(context, workerParameters) {
 

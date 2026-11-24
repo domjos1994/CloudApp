@@ -14,7 +14,7 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import de.domjos.cloudapp2.core.data.Settings
-import de.domjos.cloudapp2.sync.annotations.SyncSemaphore
+import de.domjos.cloudapp2.sync.annotations.LocalSemaphore
 import de.domjos.cloudapp2.sync.repositories.LocalContactsRepository
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -25,7 +25,7 @@ class LocalContactWorker @AssistedInject constructor(
     @Assisted workerParameters: WorkerParameters,
     private val localContactsRepository: LocalContactsRepository,
     private val settings: Settings,
-    @SyncSemaphore
+    @LocalSemaphore
     private val semaphore: Semaphore
 ) : CoroutineWorker(context, workerParameters) {
 

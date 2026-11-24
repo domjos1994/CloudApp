@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
@@ -65,6 +66,7 @@ fun WorkerScreen(
     val calDavToDoWorker by workerScreenViewModel.caldavToDoWorker.collectAsStateWithLifecycle()
     val carDavWorker by workerScreenViewModel.carDavWorker.collectAsStateWithLifecycle()
     val noteWorker by workerScreenViewModel.noteWorker.collectAsStateWithLifecycle()
+    val notificationWorker by workerScreenViewModel.notificationsWorker.collectAsStateWithLifecycle()
     val chatWorker by workerScreenViewModel.chatWorker.collectAsStateWithLifecycle()
     val localSync by workerScreenViewModel.localSync.collectAsStateWithLifecycle()
     val owner = LocalLifecycleOwner.current
@@ -81,10 +83,16 @@ fun WorkerScreen(
         calDavToDoWorker = calDavToDoWorker,
         carDavWorker = carDavWorker,
         noteWorker = noteWorker,
+        notificationWorker = notificationWorker,
         chatWorker = chatWorker,
         localSync = localSync,
         onCancel = {workerScreenViewModel.cancel(it)},
-        onRestart = {workerScreenViewModel.restart(it)},
+        onRestart = {
+            workerScreenViewModel.restart(
+                name = it.name,
+                owner = owner
+            )
+        },
         colorForeground = colorForeground,
         colorBackground = colorBackground
     )
@@ -98,6 +106,7 @@ fun WorkerScreen(
     calDavToDoWorker: WorkerService?,
     carDavWorker: WorkerService?,
     noteWorker: WorkerService?,
+    notificationWorker: WorkerService?,
     chatWorker: WorkerService?,
     localSync: Int,
     onCancel: (WorkerService) -> Unit,
@@ -182,6 +191,22 @@ fun WorkerScreen(
                     onRestart = { onRestart(noteWorker) },
                     colorForeground = colorForeground,
                     icon = Icons.Default.Create
+                )
+            }
+            HorizontalDivider(color = colorForeground)
+        }
+        if(notificationWorker != null) {
+            Row(
+                modifier = Modifier
+                    .padding(2.dp)
+                    .height(70.dp)
+            ) {
+                WorkerItem(
+                    workerService = notificationWorker,
+                    onCancel = { onCancel(notificationWorker) },
+                    onRestart = { onRestart(notificationWorker) },
+                    colorForeground = colorForeground,
+                    icon = Icons.Default.Notifications
                 )
             }
             HorizontalDivider(color = colorForeground)
