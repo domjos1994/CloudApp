@@ -19,6 +19,9 @@ import de.domjos.cloudapp2.core.data.Settings
 import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncState
 import de.domjos.cloudapp2.core.data.sync.NotificationSyncRepository
 import de.domjos.cloudapp2.core.ui.R
+import de.domjos.cloudapp2.sync.annotations.SyncSemaphore
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 @HiltWorker
 class NotificationWorker @AssistedInject constructor(
@@ -27,7 +30,9 @@ class NotificationWorker @AssistedInject constructor(
     @Assisted
     workerParameters: WorkerParameters,
     private val notificationSyncRepository: NotificationSyncRepository,
-    private val settings: Settings
+    private val settings: Settings,
+    @SyncSemaphore
+    private val semaphore: Semaphore
 ) : CoroutineWorker(context, workerParameters) {
 
     override suspend fun doWork(): Result {
@@ -46,77 +51,85 @@ class NotificationWorker @AssistedInject constructor(
         this.notificationSyncRepository.loadDatabase(
             onStart = { progress(message = String.format(load, app)) },
             onEnd = {},
-            onError = {ex -> progress(message = ex.message)}
+            onError = { ex -> progress(message = ex.message) }
         )
         this.notificationSyncRepository.loadServer(
             onStart = { progress(message = String.format(load, cloud)) },
             onEnd = {},
-            onUpdate = {a,b,c -> progress(b.toFloat(), a.toFloat(), c)},
-            onError = {ex -> progress(message = ex.message)}
+            onUpdate = { a, b, c -> progress(b.toFloat(), a.toFloat(), c) },
+            onError = { ex -> progress(message = ex.message) }
         )
 
         var current = 0L
-        this.notificationSyncRepository.sync(
-            onStart = {},
-            onState = {state, item, max ->
-                val database = item.database
-                val server = item.server
+        this.semaphore.withPermit {
+            this.notificationSyncRepository.sync(
+                onStart = {},
+                onState = { state, item, max ->
+                    val database = item.database
+                    val server = item.server
 
-                when(state) {
-                    SyncState.UpdateOnServer -> {
-                        progress(
-                            current = current.toFloat(),
-                            max = max.toFloat(),
-                            message = String.format(update, database, cloud)
-                        )
+                    when (state) {
+                        SyncState.UpdateOnServer -> {
+                            progress(
+                                current = current.toFloat(),
+                                max = max.toFloat(),
+                                message = String.format(update, database, cloud)
+                            )
+                        }
+
+                        SyncState.UpdateOnPhone -> {
+                            this.progress(
+                                current = current.toFloat(),
+                                max = max.toFloat(),
+                                message = String.format(update, server, app)
+                            )
+                        }
+
+                        SyncState.InsertOnPhone -> {
+                            this.progress(
+                                current = current.toFloat(),
+                                max = max.toFloat(),
+                                message = String.format(insert, server, app)
+                            )
+                        }
+
+                        SyncState.InsertOnServer -> {
+                            this.progress(
+                                current = current.toFloat(),
+                                max = max.toFloat(),
+                                message = String.format(insert, database, cloud)
+                            )
+                        }
+
+                        SyncState.DeleteOnPhone -> {
+                            this.progress(
+                                current = current.toFloat(),
+                                max = max.toFloat(),
+                                message = String.format(delete, database, app)
+                            )
+                        }
+
+                        SyncState.DeleteOnServer -> {
+                            this.progress(
+                                current = current.toFloat(),
+                                max = max.toFloat(),
+                                message = String.format(delete, server, cloud)
+                            )
+                        }
+
+                        else -> {}
                     }
-                    SyncState.UpdateOnPhone -> {
-                        this.progress(
-                            current = current.toFloat(),
-                            max = max.toFloat(),
-                            message = String.format(update, server, app)
-                        )
-                    }
-                    SyncState.InsertOnPhone -> {
-                        this.progress(
-                            current = current.toFloat(),
-                            max = max.toFloat(),
-                            message = String.format(insert, server, app)
-                        )
-                    }
-                    SyncState.InsertOnServer -> {
-                        this.progress(
-                            current = current.toFloat(),
-                            max = max.toFloat(),
-                            message = String.format(insert, database, cloud)
-                        )
-                    }
-                    SyncState.DeleteOnPhone -> {
-                        this.progress(
-                            current = current.toFloat(),
-                            max = max.toFloat(),
-                            message = String.format(delete, database, app)
-                        )
-                    }
-                    SyncState.DeleteOnServer -> {
-                        this.progress(
-                            current = current.toFloat(),
-                            max = max.toFloat(),
-                            message = String.format(delete, server, cloud)
-                        )
-                    }
-                    else -> {}
+                    current += 1
+                },
+                onError = { ex ->
+                    progress(message = ex.message)
+                    result = Result.failure()
+                },
+                onEnd = {
+                    progress(message = finish)
                 }
-                current += 1
-            },
-            onError = {ex ->
-                progress(message = ex.message)
-                result = Result.failure()
-            },
-            onEnd = {
-                progress(message = finish)
-            }
-        )
+            )
+        }
         return result
     }
 

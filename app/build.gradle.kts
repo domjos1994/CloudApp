@@ -8,7 +8,11 @@ plugins {
 
 android {
     namespace = "de.domjos.cloudapp2"
-    compileSdk = rootProject.extra["sdk_compile"] as Int
+    compileSdk {
+        version = release(rootProject.extra["sdk_compile"] as Int) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "de.domjos.cloudapp2"

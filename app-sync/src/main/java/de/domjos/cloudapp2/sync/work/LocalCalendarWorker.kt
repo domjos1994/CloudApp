@@ -14,7 +14,10 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import de.domjos.cloudapp2.core.data.Settings
+import de.domjos.cloudapp2.sync.annotations.SyncSemaphore
 import de.domjos.cloudapp2.sync.repositories.LocalCalendarRepository
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 @HiltWorker
 class LocalCalendarWorker @AssistedInject constructor(
@@ -23,14 +26,18 @@ class LocalCalendarWorker @AssistedInject constructor(
     @Assisted
     workerParameters: WorkerParameters,
     private val localCalendarRepository: LocalCalendarRepository,
-    private val settings: Settings
+    private val settings: Settings,
+    @SyncSemaphore
+    private val semaphore: Semaphore
 ) : CoroutineWorker(context, workerParameters) {
 
     override suspend fun doWork(): Result {
         settings.setSetting(longPreferencesKey("ts4302"), System.currentTimeMillis())
 
-        return this.localCalendarRepository.sync { data ->
-            setProgress(data)
+        return this.semaphore.withPermit {
+            this.localCalendarRepository.sync { data ->
+                setProgress(data)
+            }
         }
     }
 
