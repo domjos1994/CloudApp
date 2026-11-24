@@ -69,12 +69,14 @@ class WorkManagerRepository @Inject constructor(private val context: Context) {
                 .build()
 
             workManager.enqueueUniquePeriodicWork(
-                name,
+                periodic(name),
                 ExistingPeriodicWorkPolicy.KEEP,
                 request
             )
         }
     }
+
+    private fun periodic(name: String) = "$name-peridic"
 
     fun cancelRequest(name: String) {
         this.workManager.cancelUniqueWork(name)
