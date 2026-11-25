@@ -10,7 +10,7 @@ android {
     namespace = "de.domjos.cloudapp2"
     compileSdk {
         version = release(rootProject.extra["sdk_compile"] as Int) {
-            minorApiLevel = 1
+            minorApiLevel = (rootProject.extra["sdk_compile_minor"] as Int).takeIf { it != 0 }
         }
     }
 

@@ -7,7 +7,11 @@ plugins {
 
 android {
     namespace = "de.domjos.cloudapp2.features.notification"
-    compileSdk = rootProject.extra["sdk_compile"] as Int
+    compileSdk {
+        version = release(rootProject.extra["sdk_compile"] as Int) {
+            minorApiLevel = (rootProject.extra["sdk_compile_minor"] as Int).takeIf { it != 0 }
+        }
+    }
 
     defaultConfig {
         minSdk = rootProject.extra["sdk_min"] as Int
