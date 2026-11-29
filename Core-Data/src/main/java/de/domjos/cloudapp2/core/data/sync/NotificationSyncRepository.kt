@@ -85,8 +85,6 @@ class NotificationSyncRepository @Inject constructor(
         } finally {
             onUpdate(1, 2, "activities")
         }
-
-        onEnd()
     }
 
     override suspend fun sync(
@@ -162,6 +160,8 @@ class NotificationSyncRepository @Inject constructor(
             }
         } catch (ex: Exception) {
             onError(ex)
+        } finally {
+            onEnd()
         }
 
         onEnd()

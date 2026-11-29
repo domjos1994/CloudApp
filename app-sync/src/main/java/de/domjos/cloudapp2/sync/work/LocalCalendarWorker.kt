@@ -31,9 +31,11 @@ class LocalCalendarWorker @AssistedInject constructor(
     override suspend fun doWork(): Result = SyncLocks.local.withLock {
         settings.setSetting(longPreferencesKey("ts4302"), System.currentTimeMillis())
 
-        return this.localCalendarRepository.sync { data ->
+        val result = this.localCalendarRepository.sync { data ->
             setProgress(data)
         }
+        settings.setSetting(longPreferencesKey("ts4302_end"), System.currentTimeMillis())
+        result
     }
 
     companion object {

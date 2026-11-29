@@ -12,5 +12,6 @@ data class WorkerService(
     var message: String,
     var progress: Int,
     var isFinished: Boolean,
-    var lastRun: Long = -1
+    var lastRun: Long = -1,
+    var lastRunEnd: Long = -1
 )

@@ -106,6 +106,8 @@ class ChatWorker @AssistedInject constructor(
         } catch (ex: Exception) {
             progress(message = ex.message)
             result = Result.failure()
+        } finally {
+            settings.setSetting(longPreferencesKey("ts4400_end"), System.currentTimeMillis())
         }
 
         return result

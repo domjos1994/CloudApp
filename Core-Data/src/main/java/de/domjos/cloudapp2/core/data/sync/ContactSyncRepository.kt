@@ -153,8 +153,6 @@ class ContactSyncRepository @Inject constructor(
                     onUpdate(this.davGroups.size, count, addressBook.label)
                 }
             }
-
-            onEnd()
         } catch (ex: Exception) {
             onError(ex)
         }
@@ -366,9 +364,10 @@ class ContactSyncRepository @Inject constructor(
                     }
                 }
             }
-            onEnd()
         } catch (ex: Exception) {
             onError(ex)
+        } finally {
+            onEnd()
         }
     }
 

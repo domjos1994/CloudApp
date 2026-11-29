@@ -123,6 +123,7 @@ class NotificationWorker @AssistedInject constructor(
             },
             onEnd = {
                 progress(message = finish)
+                settings.setSetting(longPreferencesKey("ts4205_end"), System.currentTimeMillis())
             }
         )
         return result

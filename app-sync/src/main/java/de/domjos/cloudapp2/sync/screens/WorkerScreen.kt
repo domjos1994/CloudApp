@@ -318,8 +318,16 @@ fun RowScope.WorkerItem(workerService: WorkerService, onCancel: () -> Unit, onRe
                 modifier = Modifier.weight(4f).height(20.dp)
             ) {
                 val context = LocalContext.current
+                val duration = if(workerService.lastRun == -1L && workerService.lastRunEnd == -1L) {
+                    ""
+                } else if(workerService.lastRun != -1L && workerService.lastRunEnd == -1L) {
+                    Date(workerService.lastRun).frontend(context, false)
+                } else {
+                    Date(workerService.lastRun).frontend(context, false) + " - " + Date(workerService.lastRunEnd).frontend(context, false)
+                }
+
                 Text(
-                    text = Date(workerService.lastRun).frontend(context, false),
+                    text = duration,
                     fontSize = 10.sp,
                     color = colorForeground,
                     maxLines = 1,

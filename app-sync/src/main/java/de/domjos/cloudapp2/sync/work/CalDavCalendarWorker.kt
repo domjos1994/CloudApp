@@ -41,7 +41,6 @@ class CalDavCalendarWorker @AssistedInject constructor(
         val update = context.getString(R.string.services_update)
         val delete = context.getString(R.string.services_delete)
         val finish = context.getString(R.string.services_finish)
-
         settings.setSetting(longPreferencesKey("ts4202"), System.currentTimeMillis())
 
         this.calendarSyncRepository.loadDatabase(
@@ -124,6 +123,7 @@ class CalDavCalendarWorker @AssistedInject constructor(
             },
             onEnd = {
                 progress(message = finish)
+                settings.setSetting(longPreferencesKey("ts4202_end"), System.currentTimeMillis())
             }
         )
         return result

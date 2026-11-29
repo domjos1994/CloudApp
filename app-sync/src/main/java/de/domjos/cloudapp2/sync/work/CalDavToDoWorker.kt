@@ -122,6 +122,7 @@ class CalDavToDoWorker @AssistedInject constructor(
             },
             onEnd = {
                 progress(message = finish)
+                settings.setSetting(longPreferencesKey("ts4204_end"), System.currentTimeMillis())
             }
         )
         return result

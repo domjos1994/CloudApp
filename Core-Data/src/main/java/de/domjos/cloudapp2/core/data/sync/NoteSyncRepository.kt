@@ -257,10 +257,10 @@ class NoteSyncRepository @Inject constructor(
                     }
                 }
             }
-
-            onEnd()
         } catch (ex: Exception) {
             onError(ex)
+        } finally {
+            onEnd()
         }
     }
 

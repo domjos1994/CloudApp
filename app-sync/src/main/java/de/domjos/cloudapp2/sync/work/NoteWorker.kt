@@ -123,6 +123,7 @@ class NoteWorker @AssistedInject constructor(
             },
             onEnd = {
                 progress(message = finish)
+                settings.setSetting(longPreferencesKey("ts4203_end"), System.currentTimeMillis())
             }
         )
         return result

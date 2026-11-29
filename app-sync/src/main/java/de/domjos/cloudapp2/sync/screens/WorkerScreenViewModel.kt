@@ -145,10 +145,17 @@ class WorkerScreenViewModel @Inject constructor(
             ),
             -1L
         )
+        val lastSyncedEnd = settings.getSetting(
+            longPreferencesKey(
+                "ts" + name.replace("de.domjos.cloudapp2.sync.", "") + "_end"
+            ),
+            -1L
+        )
+
 
         worker.value = if(hasPermission) {
             WorkerService(
-                name, title, "", 0, false, lastSynced
+                name, title, "", 0, false, lastSynced, lastSyncedEnd
             )
         } else { null }
 
@@ -165,10 +172,17 @@ class WorkerScreenViewModel @Inject constructor(
                         ),
                         -1L
                     )
+                    val lastRunEnd = settings.getSetting(
+                        longPreferencesKey(
+                            "ts" + name.replace("de.domjos.cloudapp2.sync.", "") + "_end"
+                        ),
+                        -1L
+                    )
                     item?.copy(
                         message = message,
                         progress = progress,
-                        lastRun = lastRun
+                        lastRun = lastRun,
+                        lastRunEnd = lastRunEnd
                     )
                 }
             },

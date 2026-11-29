@@ -122,6 +122,7 @@ class CarDavWorker @AssistedInject constructor(
             },
             onEnd = {
                 progress(message = finish)
+                settings.setSetting(longPreferencesKey("ts4201_end"), System.currentTimeMillis())
             }
         )
         return result

@@ -29,9 +29,11 @@ class LocalContactWorker @AssistedInject constructor(
     override suspend fun doWork(): Result = SyncLocks.local.withLock {
         settings.setSetting(longPreferencesKey("ts4301"), System.currentTimeMillis())
 
-        return this.localContactsRepository.sync { data ->
+        val result = this.localContactsRepository.sync { data ->
             setProgress(data)
         }
+        settings.setSetting(longPreferencesKey("ts4301_end"), System.currentTimeMillis())
+        result
     }
 
     companion object {
