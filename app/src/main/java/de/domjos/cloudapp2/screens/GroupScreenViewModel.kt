@@ -36,6 +36,8 @@ class GroupScreenViewModel @Inject constructor(
                 loadGroups()
             } catch (ex: Exception) {
                 super.printException(ex, this.javaClass)
+            } finally {
+                loading.value = false
             }
         }
     }
@@ -48,6 +50,8 @@ class GroupScreenViewModel @Inject constructor(
                 loadGroups()
             } catch (ex: Exception) {
                super.printException(ex, group)
+            } finally {
+                loading.value = false
             }
         }
     }
@@ -60,6 +64,8 @@ class GroupScreenViewModel @Inject constructor(
                 loadGroups()
             } catch (ex: Exception) {
                 super.printException(ex, group)
+            } finally {
+                loading.value = false
             }
         }
     }
