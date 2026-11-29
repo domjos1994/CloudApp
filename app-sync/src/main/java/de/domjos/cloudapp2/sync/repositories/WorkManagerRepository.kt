@@ -21,6 +21,7 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.WorkQuery
 import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
 import de.domjos.cloudapp2.sync.work.CalDavToDoWorker
 import de.domjos.cloudapp2.sync.work.CarDavWorker
@@ -38,7 +39,6 @@ class WorkManagerRepository @Inject constructor(private val context: Context) {
     private val workManager: WorkManager by lazy {
         WorkManager.getInstance(context.applicationContext)
     }
-    private val lastTriggerTimes = mutableMapOf<String, Long>()
     private data class Worker(val worker: Class<out ListenableWorker>, val needsInternet: Boolean)
     private val workerMap = mutableMapOf<String, Worker>()
 
@@ -78,27 +78,21 @@ class WorkManagerRepository @Inject constructor(private val context: Context) {
 
     fun cancelRequest(name: String) {
         this.workManager.cancelUniqueWork(name)
+        this.workManager.cancelUniqueWork(immediateName(name))
     }
 
     fun triggerImmediateRequest(name: String) {
-        val worker = workerMap.getOrDefault(name, null)
+        val worker = workerMap[name] ?: return
 
-        if(worker != null) {
-            val now = System.currentTimeMillis()
-            val lastTime = lastTriggerTimes[name] ?: 0L
-            if (now - lastTime < 2000L) return
-            lastTriggerTimes[name] = now
+        val request = OneTimeWorkRequest.Builder(worker.worker)
+            .setConstraints(buildConstraints(worker.needsInternet))
+            .build()
 
-            val request = OneTimeWorkRequest.Builder(worker.worker)
-                .setConstraints(buildConstraints(worker.needsInternet))
-                .build()
-
-            workManager.enqueueUniqueWork(
-                name,
-                ExistingWorkPolicy.REPLACE,
-                request
-            )
-        }
+        workManager.enqueueUniqueWork(
+            immediateName(name),
+            ExistingWorkPolicy.APPEND_OR_REPLACE,
+            request
+        )
     }
 
     fun onProgressChanged(
@@ -109,7 +103,9 @@ class WorkManagerRepository @Inject constructor(private val context: Context) {
     ) {
         val attachObserver = Runnable {
             try {
-                val liveData = workManager.getWorkInfosForUniqueWorkLiveData(name)
+                val liveData = workManager.getWorkInfosLiveData(
+                    WorkQuery.fromUniqueWorkNames(listOf(name, immediateName(name)))
+                )
                 liveData.removeObservers(owner)
                 liveData.observe(owner) { infos ->
                     if (infos.isNullOrEmpty()) return@observe
@@ -147,4 +143,6 @@ class WorkManagerRepository @Inject constructor(private val context: Context) {
                 if (!needsInternet) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED
             )
             .build()
+
+    private fun immediateName(name: String) = "$name-immediate"
 }

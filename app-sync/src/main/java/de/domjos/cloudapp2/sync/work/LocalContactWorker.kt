@@ -14,28 +14,23 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import de.domjos.cloudapp2.core.data.Settings
-import de.domjos.cloudapp2.sync.annotations.LocalSemaphore
+import de.domjos.cloudapp2.sync.model.SyncLocks
 import de.domjos.cloudapp2.sync.repositories.LocalContactsRepository
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.sync.withLock
 
 @HiltWorker
 class LocalContactWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParameters: WorkerParameters,
     private val localContactsRepository: LocalContactsRepository,
-    private val settings: Settings,
-    @LocalSemaphore
-    private val semaphore: Semaphore
+    private val settings: Settings
 ) : CoroutineWorker(context, workerParameters) {
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = SyncLocks.local.withLock {
         settings.setSetting(longPreferencesKey("ts4301"), System.currentTimeMillis())
 
-        return this.semaphore.withPermit {
-            this.localContactsRepository.sync { data ->
-                setProgress(data)
-            }
+        return this.localContactsRepository.sync { data ->
+            setProgress(data)
         }
     }
 

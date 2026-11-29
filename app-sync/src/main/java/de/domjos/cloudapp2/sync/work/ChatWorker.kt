@@ -25,10 +25,9 @@ import de.domjos.cloudapp2.core.data.Settings
 import de.domjos.cloudapp2.core.data.repository.NotificationRepository
 import de.domjos.cloudapp2.core.data.repository.RoomRepository
 import de.domjos.cloudapp2.sync.activities.ConversationActivity
-import de.domjos.cloudapp2.sync.annotations.ChatSemaphore
+import de.domjos.cloudapp2.sync.model.SyncLocks
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.sync.withLock
 import kotlin.reflect.KClass
 
 @HiltWorker
@@ -39,13 +38,11 @@ class ChatWorker @AssistedInject constructor(
     workerParameters: WorkerParameters,
     private val roomRepository: RoomRepository,
     private val notificationRepository: NotificationRepository,
-    private val settings: Settings,
-    @ChatSemaphore
-    private val semaphore: Semaphore
+    private val settings: Settings
 ) : CoroutineWorker(context, workerParameters) {
     private val lastIds = mutableListOf<Int>()
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = SyncLocks.chats.withLock {
         var result = Result.success()
         this.settings.setSetting(longPreferencesKey("ts4400"), System.currentTimeMillis())
 
@@ -57,60 +54,58 @@ class ChatWorker @AssistedInject constructor(
             return result
         }
 
-        semaphore.withPermit {
-            try {
-                lastIds.forEach { this.notificationRepository.stopNotification(it) }
-                lastIds.clear()
+        try {
+            lastIds.forEach { this.notificationRepository.stopNotification(it) }
+            lastIds.clear()
 
-                val messages = (roomRepository.reload().firstOrNull() ?: listOf())
-                    .filter { it.unreadMessages != 0 }.associateWith { it.lastMessage }
+            val messages = (roomRepository.reload().firstOrNull() ?: listOf())
+                .filter { it.unreadMessages != 0 }.associateWith { it.lastMessage }
 
-                if(messages.isNotEmpty()) {
-                    this.notificationRepository.updateOrCreateChannel(
-                        "4400",
-                        context.getString(R.string.chat_channel)
+            if(messages.isNotEmpty()) {
+                this.notificationRepository.updateOrCreateChannel(
+                    "4400",
+                    context.getString(R.string.chat_channel)
+                )
+
+                var messagesIndex = 1f
+                messages.forEach { pair ->
+                    val room = pair.key
+                    val message = pair.value
+                    lastIds.add(message.id)
+                    progress(messagesIndex, messages.size.toFloat(), room.name ?: room.displayName ?: "")
+
+                    @Suppress("UNCHECKED_CAST")
+                    this.notificationRepository.createBubbleNotification(
+                        id = room.id.toInt(),
+                        channelId = "4400",
+                        chatId = room.token,
+                        senderName = room.name ?: room.displayName ?: "",
+                        senderIcon = room.icon,
+                        messageText = message.message,
+                        resultActivity = ConversationActivity::class as KClass<Activity>
                     )
-
-                    var messagesIndex = 1f
-                    messages.forEach { pair ->
-                        val room = pair.key
-                        val message = pair.value
-                        lastIds.add(message.id)
-                        progress(messagesIndex, messages.size.toFloat(), room.name ?: room.displayName ?: "")
-
-                        @Suppress("UNCHECKED_CAST")
-                        this.notificationRepository.createBubbleNotification(
-                            id = room.id.toInt(),
-                            channelId = "4400",
-                            chatId = room.token,
-                            senderName = room.name ?: room.displayName ?: "",
-                            senderIcon = room.icon,
-                            messageText = message.message,
-                            resultActivity = ConversationActivity::class as KClass<Activity>
-                        )
-                        if(room.readOnly != 1) {
-                            this.notificationRepository.addReplyAction(
-                                id = room.id.toInt(),
-                                callbackId = 4400,
-                                title = room.name ?: room.displayName ?: "",
-                                remoteKey = room.token
-                            )
-                        }
-                        this.notificationRepository.addDeepLinkAction(
+                    if(room.readOnly != 1) {
+                        this.notificationRepository.addReplyAction(
                             id = room.id.toInt(),
                             callbackId = 4400,
-                            title = context.getString(R.string.chat_to_chat),
-                            url = "cloudapp://dojodev.de/chat/${room.token}"
+                            title = room.name ?: room.displayName ?: "",
+                            remoteKey = room.token
                         )
-                        this.notificationRepository.showNotification(room.id.toInt())
-
-                        messagesIndex++
                     }
+                    this.notificationRepository.addDeepLinkAction(
+                        id = room.id.toInt(),
+                        callbackId = 4400,
+                        title = context.getString(R.string.chat_to_chat),
+                        url = "cloudapp://dojodev.de/chat/${room.token}"
+                    )
+                    this.notificationRepository.showNotification(room.id.toInt())
+
+                    messagesIndex++
                 }
-            } catch (ex: Exception) {
-                progress(message = ex.message)
-                result = Result.failure()
             }
+        } catch (ex: Exception) {
+            progress(message = ex.message)
+            result = Result.failure()
         }
 
         return result
