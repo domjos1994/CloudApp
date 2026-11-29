@@ -334,14 +334,16 @@ class CalendarSyncRepository @Inject constructor(
             items.forEach { (key, entries) ->
                 entries.forEach { entry ->
                     try {
-                        onState(
-                            key,
-                            StateSyncItem(
-                                if(entry.database != null) "${entry.database?.title}" else "",
-                                if(entry.server != null) "${entry.server?.name}" else "",
-                            ),
-                            max
-                        )
+                        if(key != SyncState.InsertOnPhone && key != SyncState.UpdateOnPhone) {
+                            onState(
+                                key,
+                                StateSyncItem(
+                                    if(entry.database != null) "${entry.database?.title}" else "",
+                                    if(entry.server != null) "${entry.server?.name}" else "",
+                                ),
+                                max
+                            )
+                        }
                         val name = this.findName(groups, entry.database) ?:
                             this.findName(deletedGroups, entry.database) ?: ""
                         val list = this.davGroups.find { it.name == name || it.name == entry.server?.calendar }
@@ -398,6 +400,14 @@ class CalendarSyncRepository @Inject constructor(
                                     if(tmp == null) {
                                         return@forEach
                                     }
+                                    onState(
+                                        key,
+                                        StateSyncItem(
+                                            if(entry.database != null) "${entry.database?.title}" else "",
+                                            tmp.name,
+                                        ),
+                                        max
+                                    )
 
                                     val calendarEvent = calendarEventModelToDatabase(tmp, groups)
                                     calendarEvent.authId = id
@@ -430,6 +440,14 @@ class CalendarSyncRepository @Inject constructor(
                                     if(tmp == null) {
                                         return@forEach
                                     }
+                                    onState(
+                                        key,
+                                        StateSyncItem(
+                                            if(entry.database != null) "${entry.database?.title}" else "",
+                                            tmp.name
+                                        ),
+                                        max
+                                    )
 
                                     val calendarEvent = calendarEventModelToDatabase(tmp, groups)
                                     calendarEvent.id = entry.database?.id ?: 0L

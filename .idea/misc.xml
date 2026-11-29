@@ -2,7 +2,4 @@
 <project version="4">
   <component name="ExternalStorageConfigurationManager" enabled="true" />
   <component name="ProjectRootManager" version="2" languageLevel="JDK_21" default="true" project-jdk-name="jbr-21" project-jdk-type="JavaSDK" />
-  <component name="TaskProjectConfiguration">
-    <server type="YouTrack" url="https://dojodev.youtrack.cloud" />
-  </component>
 </project>

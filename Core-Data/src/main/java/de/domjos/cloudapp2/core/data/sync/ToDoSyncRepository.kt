@@ -23,7 +23,7 @@ import de.domjos.cloudapp2.core.data.sync.ASyncRepository.StateSyncItem
 import de.domjos.cloudapp2.core.db.converters.ToDoStatusConverter
 import javax.inject.Inject
 
-class ToDoSyncRepository @Inject constructor(
+class  ToDoSyncRepository @Inject constructor(
     private val authenticationDAO: AuthenticationDAO,
     private val groupDAO: GroupDAO,
     private val toDoItemDAO: ToDoItemDAO
