@@ -8,7 +8,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import de.domjos.cloudapp2.core.ui.extensions.openEvent
 import de.domjos.cloudapp2.core.ui.extensions.openPhone
 import de.domjos.cloudapp2.core.data.repository.ContactRepository
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
@@ -16,6 +15,7 @@ import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.ui.extensions.hasEmail
 import de.domjos.cloudapp2.core.ui.extensions.hasNavigation
+import de.domjos.cloudapp2.core.ui.extensions.openEmail
 import de.domjos.cloudapp2.core.ui.extensions.openNavigation
 import de.domjos.cloudapp2.core.ui.model.CAListItem
 import kotlinx.coroutines.Dispatchers
@@ -160,7 +160,7 @@ class ContactViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 loading.value = true
-                context.openEvent(email)
+                context.openEmail(email)
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
