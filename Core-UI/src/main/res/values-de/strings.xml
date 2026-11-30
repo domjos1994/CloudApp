@@ -331,6 +331,7 @@
     <string name="sys_clear_text">Text löschen</string>
     <string name="sys_list_show">Zeige Eintrag</string>
     <string name="sys_list_copy">Kopiere Eintrag</string>
+    <string name="sys_list_paste">Füge Eintrag ein</string>
     <string name="sys_list_edit">Bearbeite Eintrag</string>
     <string name="sys_list_delete">Lösche Eintrag/Einträge</string>
     <string name="sys_dropdown_open">Dropdown öffnen</string>

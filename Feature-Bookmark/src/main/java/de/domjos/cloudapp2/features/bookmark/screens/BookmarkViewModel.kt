@@ -104,6 +104,58 @@ class BookmarkViewModel @Inject constructor(
         return lastFolders.isEmpty()
     }
 
+    fun canPasteBookmark(): Boolean {
+        return this.bookmarkRepository.canPasteBookmark()
+    }
+
+    fun canPasteFolder(): Boolean {
+        return this.bookmarkRepository.canPasteFolder()
+    }
+
+    fun copyBookmark(bookmark: Bookmark) {
+        this.bookmarkRepository.copyBookmark(bookmark)
+    }
+
+    fun copyFolder(folder: Folder) {
+        this.bookmarkRepository.copyFolder(folder)
+    }
+
+    fun pasteBookmark(folder: Folder?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                loading.value = true
+                bookmarkRepository.pasteBookmark(folder?.restId ?: -1, isConnected())
+                if(lastFolders.isNotEmpty()) {
+                    getFolders(lastFolders.peek())
+                } else {
+                    getFolders(null)
+                }
+            } catch (ex: Exception) {
+                printException(ex, folder ?: "")
+            } finally {
+                loading.value = false
+            }
+        }
+    }
+
+    fun pasteFolder(folder: Folder?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                loading.value = true
+                bookmarkRepository.pasteFolder(folder?.restId ?: -1, isConnected())
+                if(lastFolders.isNotEmpty()) {
+                    getFolders(lastFolders.peek())
+                } else {
+                    getFolders(null)
+                }
+            } catch (ex: Exception) {
+                printException(ex, folder ?: "")
+            } finally {
+                loading.value = false
+            }
+        }
+    }
+
     fun loadBookmarksById(id: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             try {

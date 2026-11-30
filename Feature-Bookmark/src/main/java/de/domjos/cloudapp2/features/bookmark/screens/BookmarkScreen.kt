@@ -175,7 +175,20 @@ fun BookmarkScreen(
         colorForeground = colorForeground,
         toAuths = toAuths,
         hasAuths = {viewModel.hasAuths()},
-        id = id
+        id = id,
+        canPaste = {
+            viewModel.canPasteBookmark() || viewModel.canPasteFolder()
+        },
+        copyBookmark = { viewModel.copyBookmark(it) },
+        copyFolder = { viewModel.copyFolder(it) },
+        paste = {
+            if(viewModel.canPasteBookmark()) {
+                viewModel.pasteBookmark(it)
+            }
+            if(viewModel.canPasteFolder()) {
+                viewModel.pasteFolder(it)
+            }
+        }
     )
 }
 
@@ -210,7 +223,11 @@ fun BookmarkScreen(
     colorForeground: Color,
     toAuths: () -> Unit,
     hasAuths: () -> Boolean,
-    id: Int
+    id: Int,
+    canPaste: () -> Boolean,
+    copyFolder: (Folder) -> Unit,
+    copyBookmark: (Bookmark) -> Unit,
+    paste: (Folder) -> Unit
 ) {
 
     var searchId by remember { mutableIntStateOf(id) }
@@ -332,6 +349,39 @@ fun BookmarkScreen(
                         )
                         actions.add(
                             CAActionItem(
+                                name = stringResource(R.string.sys_list_copy),
+                                painter = painterResource(R.drawable.outline_content_copy_24),
+                                action = {
+                                    searchId = 0
+                                    val f = folders.find { c ->
+                                        c.restId == it.id.removePrefix("folder:").toInt()
+                                    }
+                                    if(f != null) {
+                                        copyFolder(f)
+                                    }
+                                    true
+                                }
+                            )
+                        )
+                        actions.add(
+                            CAActionItem(
+                                name = stringResource(R.string.sys_list_paste),
+                                painter = painterResource(R.drawable.baseline_content_paste_24),
+                                visible = {canPaste()},
+                                action = {
+                                    searchId = 0
+                                    val f = folders.find { c ->
+                                        c.restId == it.id.removePrefix("folder:").toInt()
+                                    }
+                                    if(f != null) {
+                                        paste(f)
+                                    }
+                                    true
+                                }
+                            )
+                        )
+                        actions.add(
+                            CAActionItem(
                                 name = stringResource(R.string.sys_list_edit),
                                 icon = Icons.Default.Edit,
                                 action = {
@@ -383,6 +433,22 @@ fun BookmarkScreen(
                                     true
                                 },
                                 default = true
+                            )
+                        )
+                        actions.add(
+                            CAActionItem(
+                                name = stringResource(R.string.sys_list_copy),
+                                painter = painterResource(R.drawable.outline_content_copy_24),
+                                action = {
+                                    searchId = 0
+                                    val b = bookmarks.find { c ->
+                                        c.restId == it.id.removePrefix("bookmark:").toInt()
+                                    }
+                                    if(b != null) {
+                                        copyBookmark(b)
+                                    }
+                                    true
+                                }
                             )
                         )
                         actions.add(

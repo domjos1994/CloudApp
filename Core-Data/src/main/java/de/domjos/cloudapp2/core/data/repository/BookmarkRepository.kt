@@ -52,6 +52,13 @@ interface BookmarkRepository {
 
     suspend fun getFolderByBookmarkId(id: Long): Folder?
 
+    suspend fun pasteBookmark(folderId: Int, hasInternet: Boolean)
+    suspend fun pasteFolder(folderId: Int, hasInternet: Boolean)
+
+    fun copyBookmark(bookmark: Bookmark)
+    fun copyFolder(folder: Folder)
+    fun canPasteBookmark(): Boolean
+    fun canPasteFolder(): Boolean
     fun hasAuths(): Boolean
 }
 
@@ -68,6 +75,10 @@ class DefaultBookmarkRepository @Inject constructor(
     private var tagRequest: TagRequest
     private var autocompleteRequest: AutocompleteRequest
     private val url: String
+
+
+    private var copiedBookmark: Bookmark? = null
+    private var copiedFolder: Folder? = null
 
 
     init {
@@ -404,6 +415,70 @@ class DefaultBookmarkRepository @Inject constructor(
                 dbFolderToFolder(f)
             } else { null }
         }
+    }
+
+    override suspend fun pasteBookmark(folderId: Int, hasInternet: Boolean) {
+        if(this.copiedBookmark == null) return
+
+        val currentFolder = Folder(
+            id = 0L,
+            title = "",
+            restId = folderId
+        )
+        val newBookmark = this.copiedBookmark?.copy(
+            id = 0L,
+            restId = 0
+        )?.apply { parent = currentFolder }
+
+        if(newBookmark != null) {
+            if(hasInternet) {
+                insertOnServer(newBookmark)
+            }
+            insertInDb(newBookmark)
+            this.copiedBookmark = null
+            this.copiedFolder = null
+        }
+    }
+
+    override suspend fun pasteFolder(folderId: Int, hasInternet: Boolean) {
+        if(this.copiedFolder == null) return
+
+        val currentFolder = Folder(
+            id = 0L,
+            title = "",
+            restId = folderId
+        )
+        val newFolder = this.copiedFolder?.copy(
+            id = 0L,
+            restId = 0
+        )?.apply { parent = currentFolder }
+
+        if(newFolder != null) {
+            if(hasInternet) {
+                insertOnServer(newFolder)
+            }
+            insertInDb(newFolder)
+            this.copiedBookmark = null
+            this.copiedFolder = null
+        }
+    }
+
+    override fun copyBookmark(bookmark: Bookmark) {
+        this.copiedBookmark = bookmark
+        this.copiedFolder = null
+    }
+
+    override fun copyFolder(folder: Folder) {
+        this.copiedBookmark = null
+        this.copiedFolder = folder
+    }
+
+    override fun canPasteBookmark(): Boolean {
+        return this.copiedBookmark != null
+    }
+
+    override fun canPasteFolder(): Boolean {
+        return this.copiedFolder != null
     }
 
     override fun hasAuths(): Boolean {
