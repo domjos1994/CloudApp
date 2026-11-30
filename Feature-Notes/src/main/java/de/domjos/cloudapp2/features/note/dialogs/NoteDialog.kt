@@ -46,7 +46,8 @@ fun NoteDialog(
     onSaveClick: (Note) -> Unit,
     onDeleteClick: (Note) -> Unit,
     colorForeground: Color,
-    colorBackground: Color) {
+    colorBackground: Color
+) {
 
     val id by remember { mutableLongStateOf(note?.id ?: 0L) }
     val noteId by remember { mutableLongStateOf(note?.noteId ?: -1L) }

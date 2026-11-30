@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
@@ -60,6 +61,8 @@ import com.mohamedrejeb.richeditor.ui.material3.RichTextEditor
 import com.mohamedrejeb.richeditor.ui.material3.RichTextEditorDefaults
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalRichTextApi::class)
 @Composable
@@ -132,21 +135,53 @@ fun CARTEEditor(
         )
     }
 
-    LaunchedEffect(editorContent) {
-        when (format) {
-            Format.Markdown -> state.setMarkdown(editorContent)
-            Format.Text -> state.setText(editorContent)
-            Format.Html -> state.setHtml(editorContent)
+    LaunchedEffect(editorContent, format) {
+        val currentFormatted = when (format) {
+            Format.Markdown -> state.toMarkdown()
+            Format.Text -> state.toText()
+            Format.Html -> state.toHtml()
+        }
+        if (currentFormatted != editorContent) {
+            when (format) {
+                Format.Markdown -> state.setMarkdown(editorContent)
+                Format.Text -> state.setText(editorContent)
+                Format.Html -> state.setHtml(editorContent)
+            }
         }
     }
 
-    LaunchedEffect(format) {
-        when (format) {
-            Format.Markdown -> state.setMarkdown(editorContent)
-            Format.Text -> state.setText(editorContent)
-            Format.Html -> state.setHtml(editorContent)
+    LaunchedEffect(state, format) {
+        snapshotFlow {
+            // Diese Snapshot-States triggern jede Änderung (Tippen, Löschen, Formatieren)
+            val text = state.annotatedString
+            val spanStyle = state.currentSpanStyle
+            val heading = state.currentHeadingStyle
+            Triple(text, spanStyle, heading)
         }
+            .map {
+                when (format) {
+                    Format.Markdown -> state.toMarkdown()
+                    Format.Text -> state.toText()
+                    Format.Html -> state.toHtml()
+                }
+            }
+            .distinctUntilChanged()
+            .collect { formatted ->
+                // Falls alles gelöscht wurde, sicherstellen, dass auch "" sauber gemeldet wird
+                val cleanValue =
+                    if (state.annotatedString.text.isEmpty() && format == Format.Text) {
+                        ""
+                    } else {
+                        formatted
+                    }
+
+                if (cleanValue != editorContent) {
+                    editorContent = cleanValue
+                    onValueChange(cleanValue)
+                }
+            }
     }
+
 
     Column(
         modifier = if(!isReadOnly) modifier else Modifier
@@ -250,28 +285,7 @@ fun CARTEEditor(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(250.dp)
-                        .verticalScroll(rememberScrollState()),
-                    trailingIcon = {
-                        IconButton(
-                            onClick = {
-                                val formatted = when(format) {
-                                    Format.Markdown -> state.toMarkdown()
-                                    Format.Text -> state.toText()
-                                    Format.Html -> state.toHtml()
-                                }
-                                onValueChange(formatted)
-                            },
-                            colors = IconButtonDefaults.iconButtonColors(
-                                containerColor = colorBackground,
-                                contentColor = colorForeground
-                            )
-                        ) {
-                            Icon(
-                                painterResource(R.drawable.baseline_save_24),
-                                contentDescription = "Save"
-                            )
-                        }
-                    }
+                        .verticalScroll(rememberScrollState())
                 )
             }
         }
