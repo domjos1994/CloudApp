@@ -242,6 +242,38 @@ fun TakePictureView(
     val imageCapture = remember { ImageCapture.Builder().build() }
     var toggleCapture by remember { mutableStateOf(false) }
 
+    val permissionsToRequest = arrayOf(Manifest.permission.CAMERA)
+
+    val hasCameraPermission = ContextCompat.checkSelfPermission(
+        context, Manifest.permission.CAMERA
+    ) == PackageManager.PERMISSION_GRANTED
+
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { map ->
+        val allGranted = map.values.all { it }
+        if (allGranted) {
+            if(toggleCapture) {
+                imageCapture.takePicture(
+                    ContextCompat.getMainExecutor(context),
+                    object : ImageCapture.OnImageCapturedCallback() {
+                        override fun onCaptureSuccess(image: ImageProxy) {
+                            val buffer = image.planes[0].buffer
+                            val bytes = ByteArray(buffer.remaining())
+                            buffer.get(bytes)
+                            image.close()
+                            onSuccess(bytes)
+                        }
+
+                        override fun onError(exception: ImageCaptureException) {
+                            Toast.makeText(context, exception.message, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                )
+            }
+            toggleCapture = !toggleCapture
+        }
+    }
 
     Column(modifier = modifier) {
         if(toggleCapture) {
@@ -279,25 +311,29 @@ fun TakePictureView(
         Row(modifier = Modifier.fillMaxWidth()) {
             IconButton(
                 onClick = {
-                    if(toggleCapture) {
-                        imageCapture.takePicture(
-                            ContextCompat.getMainExecutor(context),
-                            object : ImageCapture.OnImageCapturedCallback() {
-                                override fun onCaptureSuccess(image: ImageProxy) {
-                                    val buffer = image.planes[0].buffer
-                                    val bytes = ByteArray(buffer.remaining())
-                                    buffer.get(bytes)
-                                    image.close()
-                                    onSuccess(bytes)
-                                }
+                    if(hasCameraPermission) {
+                        if(toggleCapture) {
+                            imageCapture.takePicture(
+                                ContextCompat.getMainExecutor(context),
+                                object : ImageCapture.OnImageCapturedCallback() {
+                                    override fun onCaptureSuccess(image: ImageProxy) {
+                                        val buffer = image.planes[0].buffer
+                                        val bytes = ByteArray(buffer.remaining())
+                                        buffer.get(bytes)
+                                        image.close()
+                                        onSuccess(bytes)
+                                    }
 
-                                override fun onError(exception: ImageCaptureException) {
-                                    Toast.makeText(context, exception.message, Toast.LENGTH_LONG).show()
+                                    override fun onError(exception: ImageCaptureException) {
+                                        Toast.makeText(context, exception.message, Toast.LENGTH_LONG).show()
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
+                        toggleCapture = !toggleCapture
+                    } else {
+                        launcher.launch(permissionsToRequest)
                     }
-                    toggleCapture = !toggleCapture
                 },
                 colors = IconButtonDefaults.iconButtonColors(
                     contentColor = colorForeground,
