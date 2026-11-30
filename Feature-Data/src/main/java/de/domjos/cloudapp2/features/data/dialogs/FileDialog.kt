@@ -217,7 +217,7 @@ fun FileDialog(
                 }
                 if(mode == 2) {
                     TakePictureView(
-                        modifier = Modifier.fillMaxWidth().padding(5.dp),
+                        modifier = Modifier.fillMaxWidth().height(410.dp).padding(5.dp),
                         colorForeground = colorForeground,
                         colorBackground = colorBackground,
                         onSuccess = {
@@ -227,7 +227,7 @@ fun FileDialog(
                 }
                 if(mode == 3) {
                     TakeVideoView(
-                        modifier = Modifier.fillMaxWidth().padding(5.dp),
+                        modifier = Modifier.fillMaxWidth().height(410.dp).padding(5.dp),
                         colorForeground = colorForeground,
                         colorBackground = colorBackground,
                         onSuccess = {
@@ -238,7 +238,7 @@ fun FileDialog(
             }
         } else {
             Row(
-                modifier = Modifier.fillMaxWidth().height(300.dp),
+                modifier = Modifier.fillMaxWidth().height(410.dp).padding(5.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {

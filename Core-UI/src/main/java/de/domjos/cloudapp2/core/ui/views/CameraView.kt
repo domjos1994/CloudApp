@@ -29,25 +29,27 @@ import androidx.camera.video.Recorder
 import androidx.camera.video.Recording
 import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
@@ -55,6 +57,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import de.domjos.cloudapp2.core.ui.R
+import de.domjos.cloudapp2.core.ui.extensions.formatTimeByNano
 import java.io.File
 
 @Composable
@@ -67,6 +70,7 @@ fun TakeVideoView(
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val future = remember { ProcessCameraProvider.getInstance(context) }
+    var duration by remember { mutableStateOf("") }
 
     // State-Variablen mit remember, damit sie Recompositions überleben
     var activeRecording by remember { mutableStateOf<Recording?>(null) }
@@ -101,6 +105,9 @@ fun TakeVideoView(
                 onUpdateRecording = {
                     activeRecording = null
                 },
+                onProgress = { nano ->
+                    duration = nano.formatTimeByNano()
+                },
                 onSuccess = onSuccess
             )
             toggleCapture = true
@@ -109,9 +116,14 @@ fun TakeVideoView(
 
     Column(modifier = modifier) {
         if (toggleCapture) {
-            Row(modifier = Modifier.fillMaxWidth().height(300.dp)) {
+            Box(
+                modifier = Modifier.fillMaxWidth().height(50.dp).zIndex(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = duration, color = colorForeground)
+            }
+            Box(modifier = Modifier.fillMaxWidth().height(300.dp).zIndex(0f)) {
                 AndroidView(
-                    modifier = Modifier.fillMaxSize(),
                     factory = { ctx ->
                         val previewView = PreviewView(ctx)
 
@@ -142,7 +154,10 @@ fun TakeVideoView(
             }
         }
 
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier.fillMaxWidth().height(50.dp).zIndex(2f),
+            contentAlignment = Alignment.Center
+        ) {
             IconButton(
                 onClick = {
                     if (toggleCapture) {
@@ -173,6 +188,9 @@ fun TakeVideoView(
                                     activeRecording = null
                                     toggleCapture = false
                                 },
+                                onProgress = { nano ->
+                                    duration = nano.formatTimeByNano()
+                                },
                                 onSuccess = onSuccess
                             )
                             toggleCapture = true
@@ -201,6 +219,7 @@ fun record(
     context: Context,
     outputOptions: FileOutputOptions,
     tempVideoFile: File,
+    onProgress: (Long) -> Unit,
     onUpdateRecording: () -> Unit,
     onSuccess: (ByteArray) -> Unit
 ): Recording {
@@ -209,6 +228,9 @@ fun record(
         .withAudioEnabled()
         .start(ContextCompat.getMainExecutor(context)) { recordEvent ->
             when (recordEvent) {
+                is VideoRecordEvent.Status -> {
+                    onProgress(recordEvent.recordingStats.recordedDurationNanos)
+                }
                 is VideoRecordEvent.Finalize -> {
                     if (!recordEvent.hasError()) {
                         if (tempVideoFile.exists()) {
@@ -277,7 +299,7 @@ fun TakePictureView(
 
     Column(modifier = modifier) {
         if(toggleCapture) {
-            Row(modifier = Modifier.fillMaxWidth().height(300.dp)) {
+            Box(modifier = Modifier.fillMaxWidth().height(300.dp).zIndex(0f)) {
                 AndroidView(
                     factory = { ctx ->
                         val previewView = PreviewView(ctx)
@@ -308,7 +330,10 @@ fun TakePictureView(
                 )
             }
         }
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier.fillMaxWidth().height(50.dp).zIndex(2f),
+            contentAlignment = Alignment.Center
+        ) {
             IconButton(
                 onClick = {
                     if(hasCameraPermission) {
