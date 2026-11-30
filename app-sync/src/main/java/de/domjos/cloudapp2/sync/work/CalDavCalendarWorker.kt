@@ -41,7 +41,8 @@ class CalDavCalendarWorker @AssistedInject constructor(
         val update = context.getString(R.string.services_update)
         val delete = context.getString(R.string.services_delete)
         val finish = context.getString(R.string.services_finish)
-        settings.setSetting(longPreferencesKey("ts4202"), System.currentTimeMillis())
+        settings.setSetting(longPreferencesKey("ts${getNumber()}"), System.currentTimeMillis())
+        settings.setSetting(longPreferencesKey("ts${getNumber()}_end"), -1)
 
         this.calendarSyncRepository.loadDatabase(
             onStart = {
@@ -123,7 +124,7 @@ class CalDavCalendarWorker @AssistedInject constructor(
             },
             onEnd = {
                 progress(message = finish)
-                settings.setSetting(longPreferencesKey("ts4202_end"), System.currentTimeMillis())
+                settings.setSetting(longPreferencesKey("ts${getNumber()}_end"), System.currentTimeMillis())
             }
         )
         return result
@@ -141,8 +142,8 @@ class CalDavCalendarWorker @AssistedInject constructor(
         } catch (_: Exception) {}
     }
 
-    companion object {
-        const val NAME = "de.domjos.cloudapp2.sync.4202"
+    companion object : WorkerExt() {
+        override val NAME = "de.domjos.cloudapp2.sync.4202"
     }
 
 }

@@ -43,7 +43,8 @@ class NoteWorker @AssistedInject constructor(
         val finish = context.getString(R.string.services_finish)
 
 
-        settings.setSetting(longPreferencesKey("ts4203"), System.currentTimeMillis())
+        settings.setSetting(longPreferencesKey("ts${getNumber()}"), System.currentTimeMillis())
+        settings.setSetting(longPreferencesKey("ts${getNumber()}_end"), -1)
 
         this.noteSyncRepository.loadDatabase(
             onStart = { progress(message = String.format(load, app)) },
@@ -123,7 +124,7 @@ class NoteWorker @AssistedInject constructor(
             },
             onEnd = {
                 progress(message = finish)
-                settings.setSetting(longPreferencesKey("ts4203_end"), System.currentTimeMillis())
+                settings.setSetting(longPreferencesKey("ts${getNumber()}_end"), System.currentTimeMillis())
             }
         )
         return result
@@ -141,8 +142,8 @@ class NoteWorker @AssistedInject constructor(
         } catch (_: Exception) {}
     }
 
-    companion object {
-        const val NAME = "de.domjos.cloudapp2.sync.4203"
+    companion object : WorkerExt() {
+        override val NAME = "de.domjos.cloudapp2.sync.4203"
     }
 
 }

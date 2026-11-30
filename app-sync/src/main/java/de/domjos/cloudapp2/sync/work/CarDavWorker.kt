@@ -42,7 +42,8 @@ class CarDavWorker @AssistedInject constructor(
         val delete = context.getString(R.string.services_delete)
         val finish = context.getString(R.string.services_finish)
 
-        settings.setSetting(longPreferencesKey("ts4201"), System.currentTimeMillis())
+        settings.setSetting(longPreferencesKey("ts${getNumber()}"), System.currentTimeMillis())
+        settings.setSetting(longPreferencesKey("ts${getNumber()}_end"), -1)
 
         this.contactSyncRepository.loadDatabase(
             onStart = { progress(message = String.format(load, app)) },
@@ -122,7 +123,7 @@ class CarDavWorker @AssistedInject constructor(
             },
             onEnd = {
                 progress(message = finish)
-                settings.setSetting(longPreferencesKey("ts4201_end"), System.currentTimeMillis())
+                settings.setSetting(longPreferencesKey("ts${getNumber()}_end"), System.currentTimeMillis())
             }
         )
         return result
@@ -140,8 +141,8 @@ class CarDavWorker @AssistedInject constructor(
         } catch (_: Exception) {}
     }
 
-    companion object {
-        const val NAME = "de.domjos.cloudapp2.sync.4201"
+    companion object : WorkerExt() {
+        override val NAME = "de.domjos.cloudapp2.sync.4201"
     }
 
 }

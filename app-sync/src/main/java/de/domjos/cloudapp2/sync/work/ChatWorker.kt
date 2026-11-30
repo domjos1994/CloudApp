@@ -44,7 +44,8 @@ class ChatWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result = SyncLocks.chats.withLock {
         var result = Result.success()
-        this.settings.setSetting(longPreferencesKey("ts4400"), System.currentTimeMillis())
+        this.settings.setSetting(longPreferencesKey("ts${getNumber()}"), System.currentTimeMillis())
+        this.settings.setSetting(longPreferencesKey("ts${getNumber()}_end"), -1)
 
         val notifications =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -107,7 +108,7 @@ class ChatWorker @AssistedInject constructor(
             progress(message = ex.message)
             result = Result.failure()
         } finally {
-            settings.setSetting(longPreferencesKey("ts4400_end"), System.currentTimeMillis())
+            settings.setSetting(longPreferencesKey("ts${getNumber()}_end"), System.currentTimeMillis())
         }
 
         return result
@@ -125,8 +126,8 @@ class ChatWorker @AssistedInject constructor(
         } catch (_: Exception) {}
     }
 
-    companion object {
-        const val NAME = "de.domjos.cloudapp2.sync.4400"
+    companion object : WorkerExt() {
+        override val NAME = "de.domjos.cloudapp2.sync.4400"
     }
 
 }

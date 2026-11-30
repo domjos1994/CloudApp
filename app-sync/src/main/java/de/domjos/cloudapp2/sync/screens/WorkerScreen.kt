@@ -52,9 +52,8 @@ import de.domjos.cloudapp2.core.ui.effects.caTurnAround
 import de.domjos.cloudapp2.core.ui.extensions.frontend
 import de.domjos.cloudapp2.sync.R
 import de.domjos.cloudapp2.sync.model.WorkerService
-import java.text.SimpleDateFormat
 import java.util.Date
-import androidx.compose.ui.platform.LocalLocale
+import de.domjos.cloudapp2.core.ui.extensions.frontendTimespan
 
 @Composable
 fun WorkerScreen(
@@ -320,13 +319,14 @@ fun RowScope.WorkerItem(workerService: WorkerService, onCancel: () -> Unit, onRe
                 modifier = Modifier.weight(4f).height(20.dp)
             ) {
                 val context = LocalContext.current
-                val duration = if(workerService.lastRun == -1L && workerService.lastRunEnd == -1L) {
-                    ""
-                } else if(workerService.lastRun != -1L && workerService.lastRunEnd == -1L) {
+                val duration = if(workerService.lastRun != -1L && workerService.lastRunEnd == -1L) {
                     Date(workerService.lastRun).frontend(context, false)
+                } else if(workerService.lastRun != -1L) {
+                    val start = Date(workerService.lastRun)
+                    val end = Date(workerService.lastRunEnd)
+                    start.frontendTimespan(context, end)
                 } else {
-                    val time = SimpleDateFormat("HH:mm", LocalLocale.current.platformLocale).format(Date(workerService.lastRunEnd).frontend(context, false))
-                    Date(workerService.lastRun).frontend(context, false) + " - " + time
+                    ""
                 }
 
                 Text(

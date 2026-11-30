@@ -29,16 +29,17 @@ class LocalCalendarWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, workerParameters) {
 
     override suspend fun doWork(): Result = SyncLocks.local.withLock {
-        settings.setSetting(longPreferencesKey("ts4302"), System.currentTimeMillis())
+        settings.setSetting(longPreferencesKey("ts${getNumber()}"), System.currentTimeMillis())
+        settings.setSetting(longPreferencesKey("ts${getNumber()}_end"), -1)
 
         val result = this.localCalendarRepository.sync { data ->
             setProgress(data)
         }
-        settings.setSetting(longPreferencesKey("ts4302_end"), System.currentTimeMillis())
+        settings.setSetting(longPreferencesKey("ts${getNumber()}_end"), System.currentTimeMillis())
         result
     }
 
-    companion object {
-        const val NAME = "de.domjos.cloudapp2.sync.4302"
+    companion object : WorkerExt() {
+        override val NAME = "de.domjos.cloudapp2.sync.4302"
     }
 }
