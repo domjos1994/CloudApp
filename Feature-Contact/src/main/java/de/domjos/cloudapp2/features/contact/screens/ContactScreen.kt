@@ -35,8 +35,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.views.CANoAuthenticationItem
 import de.domjos.cloudapp2.core.ui.dialogs.CADeleteDialog
-import de.domjos.cloudapp2.core.ui.extensions.hasEmail
-import de.domjos.cloudapp2.core.ui.extensions.hasPhone
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.Group
@@ -68,8 +66,6 @@ fun ContactScreen(
     onSyncFinished: (() -> Unit) -> Unit,
     toGroups: () -> Unit
 ) {
-
-    val context = LocalContext.current
     val contacts by viewModel.contacts.collectAsStateWithLifecycle()
     val groups by viewModel.groups.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
@@ -121,17 +117,17 @@ fun ContactScreen(
             viewModel.deleteAddress(contact)
             viewModel.loadAddresses()
         },
-        openEmail = {mail: String -> viewModel.openEmail(mail, context)},
-        openPhone = {phone: String -> viewModel.openPhone(phone, toPermissions, context)},
-        openNavigation = {address -> viewModel.openNavigation(address, context)},
+        openEmail = {mail: String -> viewModel.openEmail(mail)},
+        openPhone = {phone: String -> viewModel.openPhone(phone, toPermissions)},
+        openNavigation = {address -> viewModel.openNavigation(address)},
         openChat = {contact: Contact -> viewModel.openChat(contact) {token ->
             if(token.isNotEmpty()) {
                 toChat(token)
             }
         }},
-        hasPhone = {viewModel.hasPhoneFeature(context)},
-        hasEmail = {viewModel.hasEmail(it, context)},
-        hasNavigation = {viewModel.hasNavigation(it, context)},
+        hasPhone = {viewModel.hasPhoneFeature(it)},
+        hasEmail = {viewModel.hasEmail(it)},
+        hasNavigation = {viewModel.hasNavigation(it)},
         loading = loading,
         toGroups = toGroups,
         toExport = toExport
@@ -157,7 +153,7 @@ fun ContactScreen(
     openPhone: (String) -> Unit,
     openNavigation: (String) -> Unit,
     openChat: (Contact) -> Unit,
-    hasPhone: () -> Boolean,
+    hasPhone: (String) -> Boolean,
     hasEmail: (String) -> Boolean,
     hasNavigation: (String) -> Boolean,
     loading: Boolean,
@@ -251,7 +247,6 @@ fun ContactScreen(
             width = Dimension.fillToConstraints
         }) {
             Column {
-                val context = LocalContext.current
                 if(hasAuths) {
                     key(currentGroup) {
                         CAListView(
@@ -337,7 +332,7 @@ fun ContactScreen(
                                     visible = { item ->
                                         val c = contacts.find { it.id == item.id }
                                         c != null && (c.data as Contact).phoneNumbers.isNotEmpty() &&
-                                                context.hasPhone((c.data as Contact).phoneNumbers[0].value)
+                                                hasPhone((c.data as Contact).phoneNumbers[0].value)
                                     }
                                 ),
                                 CAActionItem(
@@ -357,7 +352,7 @@ fun ContactScreen(
                                     visible = { item ->
                                         val c = contacts.find { it.id == item.id }
                                         c != null && (c.data as Contact).emailAddresses.isNotEmpty() &&
-                                                context.hasEmail((c.data as Contact).emailAddresses[0].value)
+                                                hasEmail((c.data as Contact).emailAddresses[0].value)
                                     }
                                 ),
                                 CAActionItem(

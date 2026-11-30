@@ -1,13 +1,11 @@
 package de.domjos.cloudapp2.features.contact.screens
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import de.domjos.cloudapp2.core.ui.extensions.openPhone
 import de.domjos.cloudapp2.core.data.repository.ContactRepository
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
@@ -15,6 +13,7 @@ import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.ui.extensions.hasEmail
 import de.domjos.cloudapp2.core.ui.extensions.hasNavigation
+import de.domjos.cloudapp2.core.ui.extensions.hasPhone
 import de.domjos.cloudapp2.core.ui.extensions.openEmail
 import de.domjos.cloudapp2.core.ui.extensions.openNavigation
 import de.domjos.cloudapp2.core.ui.model.CAListItem
@@ -27,7 +26,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ContactViewModel @Inject constructor(
-    private val contactRepository: ContactRepository
+    private val contactRepository: ContactRepository,
+    @ApplicationContext
+    private val context: Context
 ): LogViewModel() {
     val groups: StateFlow<Map<Long, Group>>
         field = MutableStateFlow(mapOf<Long, Group>())
@@ -137,7 +138,7 @@ class ContactViewModel @Inject constructor(
         return contactRepository.getAuthenticationId() != 0L
     }
 
-    fun openPhone(phone: String, toPermissions: () -> Unit, context: Context) {
+    fun openPhone(phone: String, toPermissions: () -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 loading.value = true
@@ -152,11 +153,11 @@ class ContactViewModel @Inject constructor(
         }
     }
 
-    fun hasPhoneFeature(context: Context): Boolean {
-        return hasPermission(Manifest.permission.CALL_PHONE, context)
+    fun hasPhoneFeature(phone: String): Boolean {
+        return this.context.hasPhone(phone = phone)
     }
 
-    fun openEmail(email: String, context: Context) {
+    fun openEmail(email: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 loading.value = true
@@ -169,11 +170,11 @@ class ContactViewModel @Inject constructor(
         }
     }
 
-    fun hasEmail(email: String, context: Context): Boolean {
-        return context.hasEmail(email)
+    fun hasEmail(email: String): Boolean {
+        return this.context.hasEmail(email)
     }
 
-    fun openNavigation(address: String, context: Context) {
+    fun openNavigation(address: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 loading.value = true
@@ -186,7 +187,7 @@ class ContactViewModel @Inject constructor(
         }
     }
 
-    fun hasNavigation(address: String, context: Context): Boolean {
+    fun hasNavigation(address: String): Boolean {
         return context.hasNavigation(address)
     }
 
@@ -205,11 +206,6 @@ class ContactViewModel @Inject constructor(
                 loading.value = false
             }
         }
-    }
-
-    @Suppress("SameParameterValue")
-    private fun hasPermission(permission: String, context: Context): Boolean {
-        return ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
     }
 
     private fun Contact.toListItem(): CAListItem {

@@ -13,7 +13,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -66,7 +65,6 @@ import java.util.Date
 import java.util.Locale
 import androidx.compose.ui.platform.LocalLocale
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ContactSheet(
     contact: Contact,
@@ -74,7 +72,7 @@ fun ContactSheet(
     openPhone: (String) -> Unit,
     openEmail: (String) -> Unit,
     openNavigation: (String) -> Unit,
-    hasPhone: () -> Boolean,
+    hasPhone: (String) -> Boolean,
     hasEmail: (String) -> Boolean,
     hasNavigation: (String) -> Boolean,
     colorForeground: Color,
@@ -271,7 +269,7 @@ fun ContactSheet(
                         .padding(1.dp)) {
                     OutlinedIconButton(
                         onClick = { openPhone(number.value) },
-                        enabled = hasPhone(),
+                        enabled = hasPhone(number.value),
                         colors = IconButtonDefaults.outlinedIconButtonColors(
                             contentColor = colorForeground,
                             containerColor = colorBackground

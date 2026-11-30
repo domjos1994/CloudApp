@@ -8,10 +8,12 @@
 
 package de.domjos.cloudapp2.core.ui.extensions
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -23,6 +25,7 @@ import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import java.io.ByteArrayOutputStream
@@ -168,8 +171,12 @@ fun Context.hasEmail(email: String): Boolean {
 }
 
 fun Context.hasPhone(phone: String): Boolean {
-    val intent = createPhoneIntent(phone)
-    return hasIntent(intent, this)
+    val permission = ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE)
+    if(permission == PackageManager.PERMISSION_GRANTED) {
+        val intent = createPhoneIntent(phone)
+        return hasIntent(intent, this)
+    }
+    return false
 }
 
 fun Context.openEvent(uid: String) {
