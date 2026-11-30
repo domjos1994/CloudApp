@@ -218,17 +218,20 @@ class DefaultContactRepository @Inject constructor(
         item.lastUpdatedContactPhone = -1L
         item.lastUpdatedContactApp = System.currentTimeMillis()
         item.lastUpdatedContactServer = -1L
-        item.emailAddresses = item.emailAddresses.map {
+        item.emailAddresses = contact.emailAddresses.map {
+            it.id = 0L
             it.contactId = 0L
             it.uid = ""
             it
         }
-        item.addresses = item.addresses.map {
+        item.addresses = contact.addresses.map {
+            it.id = 0L
             it.contactId = 0L
             it.uid = ""
             it
         }
-        item.phoneNumbers = item.phoneNumbers.map {
+        item.phoneNumbers = contact.phoneNumbers.map {
+            it.id = 0L
             it.contactId = 0L
             it.uid = ""
             it
