@@ -66,4 +66,42 @@ class OptionRequest(authentication: Authentication?) :
             setError(ex)
         }
     }
+
+    fun addOptionByText(id: Long, text: String): Flow<List<Option>?> {
+        val body = "{\"text\": \"$text\" }"
+
+        // build request
+        val request = buildRequest("poll/${id}/options?format=json", "post", body)
+
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    when {
+                        version.startsWith("28") || version.startsWith("29") -> {
+                            if(response.code == 200) {
+                                val result = json.decodeFromString<OptionData>(response.body.string())
+                                emit(result.options.toList())
+                            } else {
+                                error.postValue(response.message)
+                                emit(null)
+                            }
+                        }
+                        else -> {
+                            if(response.code == 200) {
+                                val result = json.decodeFromString<OCSOptionsResponse>(response.body.string())
+                                emit(result.ocs.data.options.toList())
+                            } else {
+                                error.postValue(response.message)
+                                emit(null)
+                            }
+                        }
+                    }
+                }
+            } else {
+                emit(null)
+            }
+        }.catch { ex ->
+            setError(ex)
+        }
+    }
 }
