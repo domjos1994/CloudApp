@@ -7,9 +7,11 @@
 package de.domjos.cloudapp2.features.data.dialogs
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -25,6 +27,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -32,6 +35,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import de.domjos.cloudapp2.core.dav.model.web.Item
 import de.domjos.cloudapp2.core.ui.R
+import de.domjos.cloudapp2.core.ui.components.CALoadingIcon
 import de.domjos.cloudapp2.core.ui.components.CARTEEditor
 import de.domjos.cloudapp2.core.ui.components.Format
 import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
@@ -57,7 +61,7 @@ fun FileDialog(
     var content by remember { mutableStateOf("") }
     var imgContent by remember { mutableStateOf(ByteArray(0)) }
     var videoContent by remember { mutableStateOf(ByteArray(0)) }
-    var isNameValid by remember { mutableStateOf(false) }
+    var isNameValid by remember { mutableStateOf(Validator.check(false, 2, 255, name.text)) }
     var showDropDown by remember { mutableStateOf(false) }
     var header = R.string.data_file_add
 
@@ -95,22 +99,28 @@ fun FileDialog(
         }
     }
 
+    var saving by remember { mutableStateOf(false) }
+
     CADialogWrapper(
         title = stringResource(header),
         onShowDialog = showDialog,
         onSave = {
+            saving = true
             if(mode == 1) {
                 saveTextFile(name.text, extension, file?.name ?: "", content) {
+                    saving = false
                     showDialog(false)
                 }
             }
             if(mode == 2) {
                 saveImageFile(name.text, extension, file?.name ?: "", imgContent) {
+                    saving = false
                     showDialog(false)
                 }
             }
             if(mode == 3) {
                 saveImageFile(name.text, extension, file?.name ?: "", videoContent) {
+                    saving = false
                     showDialog(false)
                 }
             }
@@ -119,110 +129,120 @@ fun FileDialog(
         colorBackground = colorBackground,
         enabled = isNameValid
     ) { scheme ->
-        Row(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            OutlinedTextField(
-                value = name,
-                onValueChange = {
-                    name = it
-                    isNameValid = Validator.check(false, 2, 255, it.text)
-                },
-                label = { Text(stringResource(R.string.data_folder_name)) },
-                isError = !isNameValid,
-                colors = scheme,
-                modifier = Modifier.fillMaxWidth(),
-                trailingIcon = {
-                    Row {
-                        Column {
-                            Text(extension, color = colorForeground)
-                        }
-                        Column {
-                            Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = extension,
-                                modifier = Modifier.clickable {
-                                    showDropDown = !showDropDown
-                                }
-                            )
+        if(!saving) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = {
+                        name = it
+                        isNameValid = Validator.check(false, 2, 255, it.text)
+                    },
+                    label = { Text(stringResource(R.string.data_folder_name)) },
+                    isError = !isNameValid,
+                    colors = scheme,
+                    modifier = Modifier.fillMaxWidth(),
+                    trailingIcon = {
+                        Row {
+                            Column {
+                                Text(extension, color = colorForeground)
+                            }
+                            Column {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowDropDown,
+                                    contentDescription = extension,
+                                    modifier = Modifier.clickable {
+                                        showDropDown = !showDropDown
+                                    }
+                                )
 
-                            DropdownMenu(
-                                expanded = showDropDown,
-                                onDismissRequest = { showDropDown = false }
-                            ) {
-                                DropdownMenuItem(
-                                    text = {Text("md")},
-                                    onClick = {
-                                        extension = "md"
-                                        showDropDown = false
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = {Text("txt")},
-                                    onClick = {
-                                        extension = "txt"
-                                        showDropDown = false
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = {Text("html")},
-                                    onClick = {
-                                        extension = "html"
-                                        showDropDown = false
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = {Text("jpg")},
-                                    onClick = {
-                                        extension = "jpg"
-                                        showDropDown = false
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = {Text("mp4")},
-                                    onClick = {
-                                        extension = "mp4"
-                                        showDropDown = false
-                                    }
-                                )
+                                DropdownMenu(
+                                    expanded = showDropDown,
+                                    onDismissRequest = { showDropDown = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        text = {Text("md")},
+                                        onClick = {
+                                            extension = "md"
+                                            showDropDown = false
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = {Text("txt")},
+                                        onClick = {
+                                            extension = "txt"
+                                            showDropDown = false
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = {Text("html")},
+                                        onClick = {
+                                            extension = "html"
+                                            showDropDown = false
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = {Text("jpg")},
+                                        onClick = {
+                                            extension = "jpg"
+                                            showDropDown = false
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = {Text("mp4")},
+                                        onClick = {
+                                            extension = "mp4"
+                                            showDropDown = false
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if(mode == 1) {
+                    CARTEEditor(
+                        value = content,
+                        onValueChange = { content = it },
+                        isReadOnly = false,
+                        colorForeground = colorForeground,
+                        colorBackground = colorBackground,
+                        format = if(extension == "txt") Format.Text else if(extension == "html") Format.Html else Format.Markdown
+                    )
                 }
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            if(mode == 1) {
-                CARTEEditor(
-                    value = content,
-                    onValueChange = { content = it },
-                    isReadOnly = false,
-                    colorForeground = colorForeground,
-                    colorBackground = colorBackground,
-                    format = if(extension == "txt") Format.Text else if(extension == "html") Format.Html else Format.Markdown
-                )
+                if(mode == 2) {
+                    TakePictureView(
+                        modifier = Modifier.fillMaxWidth().padding(5.dp),
+                        colorForeground = colorForeground,
+                        colorBackground = colorBackground,
+                        onSuccess = {
+                            imgContent = it
+                        }
+                    )
+                }
+                if(mode == 3) {
+                    TakeVideoView(
+                        modifier = Modifier.fillMaxWidth().padding(5.dp),
+                        colorForeground = colorForeground,
+                        colorBackground = colorBackground,
+                        onSuccess = {
+                            videoContent = it
+                        }
+                    )
+                }
             }
-            if(mode == 2) {
-                TakePictureView(
-                    modifier = Modifier.fillMaxWidth().padding(5.dp),
-                    colorForeground = colorForeground,
-                    colorBackground = colorBackground,
-                    onSuccess = {
-                        imgContent = it
-                    }
-                )
-            }
-            if(mode == 3) {
-                TakeVideoView(
-                    modifier = Modifier.fillMaxWidth().padding(5.dp),
-                    colorForeground = colorForeground,
-                    colorBackground = colorBackground,
-                    onSuccess = {
-                        videoContent = it
-                    }
-                )
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(300.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CALoadingIcon(colorForeground)
             }
         }
     }
