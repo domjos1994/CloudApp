@@ -254,6 +254,10 @@ class OptionRequest(authentication: Authentication?) :
         }
     }
 
+    /**
+     * Always ends up in status: 400
+     * No permission, can't set permission confirm-options in the polls request
+     */
     fun switchConfirmOption(id: Long): Flow<List<Option>?> {
         // build request
         val request = buildRequest("option/${id}/confirm?format=json", "put", null)
