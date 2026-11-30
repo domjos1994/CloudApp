@@ -287,4 +287,40 @@ class OptionRequest(authentication: Authentication?) :
             setError(ex)
         }
     }
+
+    fun setOrderOfOption(id: Long, position: Int): Flow<List<Option>?> {
+        // build request
+        val request = buildRequest("option/${id}/order/$position?format=json", "put", null)
+
+        return flow {
+            if(request != null) {
+                client.newCall(request).execute().use { response ->
+                    when {
+                        version.startsWith("28") || version.startsWith("29") -> {
+                            if(response.code == 200) {
+                                val result = json.decodeFromString<OptionData>(response.body.string())
+                                emit(result.options.toList())
+                            } else {
+                                error.postValue(response.message)
+                                emit(null)
+                            }
+                        }
+                        else -> {
+                            if(response.code == 200) {
+                                val result = json.decodeFromString<OCSOptionsResponse>(response.body.string())
+                                emit(result.ocs.data.options.toList())
+                            } else {
+                                error.postValue(response.message)
+                                emit(null)
+                            }
+                        }
+                    }
+                }
+            } else {
+                emit(null)
+            }
+        }.catch { ex ->
+            setError(ex)
+        }
+    }
 }
