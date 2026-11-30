@@ -16,39 +16,52 @@ data class OCSOptionsResponse(
 )
 
 @Serializable
+data class OCSOptionResponse(
+    var ocs: OptionResponse
+)
+
+@Serializable
 data class OptionsResponse(
+    var meta: Meta? = null,
+    var data: OptionsData
+)
+
+@Serializable
+data class OptionResponse(
     var meta: Meta? = null,
     var data: OptionData
 )
 
 @Serializable
-open class Option {}
+data class Option(
+    val id: Long,
+    val pollId: Long,
+    val text: String? = "",
+    val timestamp: Long? = 0,
+    val duration: Long? = 0,
+    val isoTimestamp: String? = "",
+    val isoDuration: String? = "",
+    val deleted: Int? = 0,
+    val order: Int,
+    val confirmed: Int? = 0,
+    val locked: Boolean? = false,
+    val hash: String,
+    val isOwner: Boolean = false,
+    val votes: VoteStat,
+    val owner: Owner? = null,
+)
 
 @Serializable
-class TextOption : Option() {
-    var pollOptionText: String = ""
-}
-
-@Serializable
-class DateOption : Option() {
-    var timestamp: Long = 0L
-    var duration: Int = 0
-}
-
-
-@Serializable
-data class OptionData(val options: Array<Option>) {
+data class OptionsData(val options: Array<Option>) {
 
     @Generated
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as OptionData
+        other as OptionsData
 
-        if (!options.contentEquals(other.options)) return false
-
-        return true
+        return options.contentEquals(other.options)
     }
 
     @Generated
@@ -56,3 +69,31 @@ data class OptionData(val options: Array<Option>) {
         return options.contentHashCode()
     }
 }
+
+@Serializable
+data class OptionData(val option: Option, val repetitions: Array<Option>?, val votes: Array<Vote>?, val options: Array<Option>?) {
+
+    @Generated
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as OptionsData
+
+        return option.equals(other.options)
+    }
+
+    @Generated
+    override fun hashCode(): Int {
+        return option.hashCode()
+    }
+}
+
+@Serializable
+data class InputOption(
+    val text: String? = "",
+    val timestamp: Long? = 0L,
+    val isoDuration: String? = "",
+    val duration: Long? = 0L,
+    val isoTimestamp: String? = ""
+)

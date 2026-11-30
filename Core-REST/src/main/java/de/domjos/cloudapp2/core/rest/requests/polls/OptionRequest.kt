@@ -10,8 +10,10 @@ import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.model.polls.Option
 import de.domjos.cloudapp2.core.rest.base.VersionedRequest
 import de.domjos.cloudapp2.core.rest.model.polls.InputOption
+import de.domjos.cloudapp2.core.rest.model.polls.OCSOptionResponse
 import de.domjos.cloudapp2.core.rest.model.polls.OCSOptionsResponse
 import de.domjos.cloudapp2.core.rest.model.polls.OptionData
+import de.domjos.cloudapp2.core.rest.model.polls.OptionsData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
@@ -42,7 +44,7 @@ class OptionRequest(authentication: Authentication?) :
                     when {
                         version.startsWith("28") || version.startsWith("29") -> {
                             if(response.code == 200) {
-                                val result = json.decodeFromString<OptionData>(response.body.string())
+                                val result = json.decodeFromString<OptionsData>(response.body.string())
                                 emit(result.options.toList())
                             } else {
                                 error.postValue(response.message)
@@ -80,7 +82,7 @@ class OptionRequest(authentication: Authentication?) :
                     when {
                         version.startsWith("28") || version.startsWith("29") -> {
                             if(response.code == 200) {
-                                val result = json.decodeFromString<OptionData>(response.body.string())
+                                val result = json.decodeFromString<OptionsData>(response.body.string())
                                 emit(result.options.toList())
                             } else {
                                 error.postValue(response.message)
@@ -88,7 +90,7 @@ class OptionRequest(authentication: Authentication?) :
                             }
                         }
                         else -> {
-                            if(response.code == 200) {
+                            if(response.code == 201) {
                                 val result = json.decodeFromString<OCSOptionsResponse>(response.body.string())
                                 emit(result.ocs.data.options.toList())
                             } else {
@@ -119,16 +121,16 @@ class OptionRequest(authentication: Authentication?) :
                         version.startsWith("28") || version.startsWith("29") -> {
                             if(response.code == 200) {
                                 val result = json.decodeFromString<OptionData>(response.body.string())
-                                emit(result.options.toList())
+                                emit(listOf(result.option))
                             } else {
                                 error.postValue(response.message)
                                 emit(null)
                             }
                         }
                         else -> {
-                            if(response.code == 200) {
-                                val result = json.decodeFromString<OCSOptionsResponse>(response.body.string())
-                                emit(result.ocs.data.options.toList())
+                            if(response.code == 201) {
+                                val result = json.decodeFromString<OCSOptionResponse>(response.body.string())
+                                emit(listOf(result.ocs.data.option))
                             } else {
                                 error.postValue(response.message)
                                 emit(null)
@@ -155,7 +157,7 @@ class OptionRequest(authentication: Authentication?) :
                         version.startsWith("28") || version.startsWith("29") -> {
                             if(response.code == 200) {
                                 val result = json.decodeFromString<OptionData>(response.body.string())
-                                emit(result.options.toList())
+                                emit(listOf(result.option))
                             } else {
                                 error.postValue(response.message)
                                 emit(null)
@@ -163,8 +165,8 @@ class OptionRequest(authentication: Authentication?) :
                         }
                         else -> {
                             if(response.code == 200) {
-                                val result = json.decodeFromString<OCSOptionsResponse>(response.body.string())
-                                emit(result.ocs.data.options.toList())
+                                val result = json.decodeFromString<OCSOptionResponse>(response.body.string())
+                                emit(listOf(result.ocs.data.option))
                             } else {
                                 error.postValue(response.message)
                                 emit(null)
@@ -191,7 +193,7 @@ class OptionRequest(authentication: Authentication?) :
                         version.startsWith("28") || version.startsWith("29") -> {
                             if(response.code == 200) {
                                 val result = json.decodeFromString<OptionData>(response.body.string())
-                                emit(result.options.toList())
+                                emit(listOf(result.option))
                             } else {
                                 error.postValue(response.message)
                                 emit(null)
@@ -199,8 +201,8 @@ class OptionRequest(authentication: Authentication?) :
                         }
                         else -> {
                             if(response.code == 200) {
-                                val result = json.decodeFromString<OCSOptionsResponse>(response.body.string())
-                                emit(result.ocs.data.options.toList())
+                                val result = json.decodeFromString<OCSOptionResponse>(response.body.string())
+                                emit(listOf(result.ocs.data.option))
                             } else {
                                 error.postValue(response.message)
                                 emit(null)
@@ -227,7 +229,7 @@ class OptionRequest(authentication: Authentication?) :
                         version.startsWith("28") || version.startsWith("29") -> {
                             if(response.code == 200) {
                                 val result = json.decodeFromString<OptionData>(response.body.string())
-                                emit(result.options.toList())
+                                emit(listOf(result.option))
                             } else {
                                 error.postValue(response.message)
                                 emit(null)
@@ -235,8 +237,8 @@ class OptionRequest(authentication: Authentication?) :
                         }
                         else -> {
                             if(response.code == 200) {
-                                val result = json.decodeFromString<OCSOptionsResponse>(response.body.string())
-                                emit(result.ocs.data.options.toList())
+                                val result = json.decodeFromString<OCSOptionResponse>(response.body.string())
+                                emit(listOf(result.ocs.data.option))
                             } else {
                                 error.postValue(response.message)
                                 emit(null)
@@ -263,7 +265,7 @@ class OptionRequest(authentication: Authentication?) :
                         version.startsWith("28") || version.startsWith("29") -> {
                             if(response.code == 200) {
                                 val result = json.decodeFromString<OptionData>(response.body.string())
-                                emit(result.options.toList())
+                                emit(listOf(result.option))
                             } else {
                                 error.postValue(response.message)
                                 emit(null)
@@ -271,8 +273,8 @@ class OptionRequest(authentication: Authentication?) :
                         }
                         else -> {
                             if(response.code == 200) {
-                                val result = json.decodeFromString<OCSOptionsResponse>(response.body.string())
-                                emit(result.ocs.data.options.toList())
+                                val result = json.decodeFromString<OCSOptionResponse>(response.body.string())
+                                emit(listOf(result.ocs.data.option))
                             } else {
                                 error.postValue(response.message)
                                 emit(null)
@@ -298,7 +300,7 @@ class OptionRequest(authentication: Authentication?) :
                     when {
                         version.startsWith("28") || version.startsWith("29") -> {
                             if(response.code == 200) {
-                                val result = json.decodeFromString<OptionData>(response.body.string())
+                                val result = json.decodeFromString<OptionsData>(response.body.string())
                                 emit(result.options.toList())
                             } else {
                                 error.postValue(response.message)

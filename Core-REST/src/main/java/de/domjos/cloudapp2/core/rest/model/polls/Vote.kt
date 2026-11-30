@@ -13,3 +13,13 @@ data class Vote(
     var optionId: Int,
     var setTo: String
 )
+
+
+@Serializable
+data class VoteStat(
+    val no: Int? = 0,
+    val yes: Int? = 0,
+    val maybe: Int? = 0,
+    val count: Int? = 0,
+    val currentUser: String? = ""
+)
