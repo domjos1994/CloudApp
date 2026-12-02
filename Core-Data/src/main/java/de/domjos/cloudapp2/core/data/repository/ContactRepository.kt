@@ -23,6 +23,7 @@ interface ContactRepository {
 
     suspend fun changeAccount(authentication: Authentication)
     suspend fun loadGroups(): List<Group>
+    fun listCategories(): List<String>
     suspend fun loadContacts(addressBook: Long = 0): List<Contact>
     suspend fun loadAllContacts(): List<Contact>
     suspend fun getOrCreateChat(contact: Contact): String
@@ -46,6 +47,7 @@ class DefaultContactRepository @Inject constructor(
     } else {
         listOf()
     }
+    private var groupLists = mutableListOf<String>()
     private var autocompleteRequest: AutocompleteRequest = AutocompleteRequest(authentication)
 
     override suspend fun changeAccount(authentication: Authentication) {
@@ -78,6 +80,10 @@ class DefaultContactRepository @Inject constructor(
         return groups
     }
 
+    override fun listCategories(): List<String> {
+        return this.groupLists
+    }
+
     override fun getAuthenticationId(): Long {
         return authentication?.id ?: 0L
     }
@@ -94,6 +100,7 @@ class DefaultContactRepository @Inject constructor(
         val addresses = contactDAO.getAddressBookWithAddresses(addressBook.toInt(), authentication!!.id)
         val emails = contactDAO.getAddressBookWithEmails(addressBook.toInt(), authentication!!.id)
 
+        this.groupLists.clear()
         return this.contacts.map { contact ->
             contact.phoneNumbers = phones
                 .find { it.contact.uid == contact.uid }
@@ -106,6 +113,11 @@ class DefaultContactRepository @Inject constructor(
                 ?.emails ?: listOf()
 
             contact.contactToChat = items.any { it.label == contact.familyName }
+
+            contact.categories.forEach { category ->
+                if(!this.groupLists.contains(category)) this.groupLists.add(category)
+            }
+
             contact
         }
     }
