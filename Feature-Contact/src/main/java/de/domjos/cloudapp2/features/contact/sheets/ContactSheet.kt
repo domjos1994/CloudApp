@@ -28,6 +28,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
@@ -210,6 +211,39 @@ fun ContactSheet(
                     horizontalAlignment = Alignment.Start) {
                     Text(
                         contact.organization!!,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 18.sp,
+                        color = colorForeground
+                    )
+                }
+            }
+        }
+        if(contact.categories.isNotEmpty()) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight()
+                    .padding(2.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .padding(2.dp),
+                    horizontalAlignment = Alignment.End) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Default.List,
+                        contentDescription = "Lists",
+                        tint = colorForeground
+                    )
+                }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .padding(2.dp),
+                    horizontalAlignment = Alignment.Start) {
+                    Text(
+                        contact.categories.joinToString(", "),
                         fontWeight = FontWeight.Normal,
                         fontSize = 18.sp,
                         color = colorForeground
