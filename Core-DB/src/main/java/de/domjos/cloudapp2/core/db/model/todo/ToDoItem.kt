@@ -11,24 +11,15 @@ import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
-import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 import de.domjos.cloudapp2.core.db.R
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.db.model.Group
-import de.domjos.cloudapp2.core.db.model.contacts.AddressType.domestic
-import de.domjos.cloudapp2.core.db.model.contacts.AddressType.home
-import de.domjos.cloudapp2.core.db.model.contacts.AddressType.international
-import de.domjos.cloudapp2.core.db.model.contacts.AddressType.parcel
-import de.domjos.cloudapp2.core.db.model.contacts.AddressType.postal
 import java.util.Date
 
 @Entity(
     tableName = "todoItems",
-    indices = [
-        Index(value = ["authId", "uid"], unique = true)
-    ],
     foreignKeys = [
         ForeignKey(entity = Group::class, parentColumns = arrayOf("id"), childColumns = arrayOf("groupId")),
         ForeignKey(entity = Authentication::class, parentColumns = arrayOf("id"), childColumns = arrayOf("authId"))

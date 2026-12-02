@@ -48,7 +48,7 @@ class DefaultToDoRepository @Inject constructor(
         fun getGroups(authenticationDAO: AuthenticationDAO, groupDAO: GroupDAO): List<Group> {
             val auth = authenticationDAO.getSelectedItem()
             if(auth != null) {
-                groups = groupDAO.getGroups(auth.id, Type.ToDo.toString())
+                groups = DefaultDavGroupRepository.syncGroupsByDav(auth, groupDAO, Type.ToDo)
                 return groups!!
             }
             return listOf()
@@ -79,7 +79,7 @@ class DefaultToDoRepository @Inject constructor(
     }
 
     override fun updateToDoItem(toDoItem: ToDoItem) {
-        toDoItemDAO.updateToDoItem(toDoItem)
+        insertOrUpdate(toDoItem)
     }
 
     override fun copyToDoItem(toDoItem: ToDoItem): ToDoItem {
@@ -95,6 +95,30 @@ class DefaultToDoRepository @Inject constructor(
 
     override fun deleteToDoItem(toDoItem: ToDoItem) {
         toDoItemDAO.deleteToDoItemTemporary(toDoItem.id)
+    }
+
+    private fun insertOrUpdate(toDoItem: ToDoItem): Long {
+        if(toDoItem.id > 0L) {
+            val group = groups?.find { it.id == toDoItem.groupId }
+            if(group != null) {
+                if(toDoItem.path != null) {
+                    if(!toDoItem.path!!.startsWith(group.path)) {
+                        val tmpToDoItem = toDoItem.copy(
+                            id = 0L,
+                            uid = "",
+                            path = "",
+                            lastUpdatedEventServer = -1L
+                        )
+                        this.toDoItemDAO.deleteToDoItemTemporary(toDoItem.id)
+                        return this.toDoItemDAO.insertToDoItem(tmpToDoItem)
+                    }
+                }
+            }
+            this.toDoItemDAO.updateToDoItem(toDoItem)
+            return toDoItem.id
+        } else {
+            return this.toDoItemDAO.insertToDoItem(toDoItem)
+        }
     }
 
 }

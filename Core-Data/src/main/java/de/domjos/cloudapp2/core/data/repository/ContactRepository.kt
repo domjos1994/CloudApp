@@ -60,7 +60,7 @@ class DefaultContactRepository @Inject constructor(
 
         fun getGroups(authentication: Authentication?, groupDAO: GroupDAO): List<Group> {
             if(authentication != null) {
-                groups = groupDAO.getGroups(authentication.id, GroupType.Contact.toString())
+                groups = DefaultDavGroupRepository.syncGroupsByDav(authentication, groupDAO, GroupType.Contact)
                 return groups!!
             }
             return listOf()
@@ -177,7 +177,7 @@ class DefaultContactRepository @Inject constructor(
 
         var id = contact.id
         try {
-            if(this.authentication != null && id.toInt() != 0) {
+            if(this.authentication != null && id != 0L) {
                 val tmp = this.contactDAO.getAll(this.authentication!!.id, id.toInt())
                 if(tmp != null) {
                     contact.contactId = tmp.contactId
@@ -190,11 +190,8 @@ class DefaultContactRepository @Inject constructor(
             }
         } catch (_: Exception) {}
 
-        if(contact.id > 0L) {
-            this.contactDAO.updateContact(contact)
-        } else {
-            id = this.contactDAO.insertContact(contact)
-        }
+        id = this.insertOrUpdate(contact)
+
         for(i in contact.addresses.indices) {
             contact.addresses[i].contactId = id
             contact.addresses[i].id = contactDAO.insertAddress(contact.addresses[i])
@@ -206,6 +203,31 @@ class DefaultContactRepository @Inject constructor(
         for(i in contact.emailAddresses.indices) {
             contact.emailAddresses[i].contactId = id
             contact.emailAddresses[i].id = contactDAO.insertEmail(contact.emailAddresses[i])
+        }
+    }
+
+    private fun insertOrUpdate(contact: Contact): Long {
+        if(contact.id > 0L) {
+            val group = groups?.find { it.id == contact.groupId }
+            if(group != null) {
+                if(contact.path != null) {
+                    if(!contact.path!!.startsWith(group.path)) {
+                        val tmpContact = contact.copy(
+                            id = 0L,
+                            uid = "",
+                            path = "",
+                            contactId = "",
+                            lastUpdatedContactServer = -1L
+                        )
+                        this.contactDAO.deleteContact(contact.id)
+                        return this.contactDAO.insertContact(tmpContact)
+                    }
+                }
+            }
+            this.contactDAO.updateContact(contact)
+            return contact.id
+        } else {
+            return this.contactDAO.insertContact(contact)
         }
     }
 

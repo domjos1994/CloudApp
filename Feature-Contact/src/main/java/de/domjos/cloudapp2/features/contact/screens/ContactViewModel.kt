@@ -42,13 +42,36 @@ class ContactViewModel @Inject constructor(
     val loading: StateFlow<Boolean>
         field = MutableStateFlow(false)
 
-    fun getGroups() {
+    fun reload() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                loading.value = true
                 groups.value = contactRepository.loadGroups()
                     .associateBy { it.id }
+
+                val filterMap = mutableMapOf<String, Int>()
+
+                contacts.value = contactRepository.loadAllContacts()
+                    .filter {
+                        if(filterMap.containsKey(groups.value[it.groupId]?.label)) {
+                            filterMap[groups.value[it.groupId]?.label ?: ""] = (filterMap[groups.value[it.groupId]?.label]?: 0) + 1
+                        } else {
+                            filterMap[groups.value[it.groupId]?.label ?: ""] = 1
+                        }
+                        if(_group.value != null && _group.value!!.id == it.groupId) {
+                            true
+                        } else {
+                            _group.value == null
+                        }
+                    }
+                    .map {
+                        it.toListItem()
+                    }
+                filter.value = filterMap
             } catch (ex: Exception) {
                 printException(ex, this)
+            } finally {
+                loading.value = false
             }
         }
     }

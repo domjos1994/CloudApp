@@ -46,7 +46,7 @@ class DefaultCalendarRepository @Inject constructor(
 
         fun getGroups(authentication: Authentication?, groupDAO: GroupDAO): List<Group> {
             if(authentication != null) {
-                groups = groupDAO.getGroups(authentication.id, Type.Calendar.toString())
+                groups = DefaultDavGroupRepository.syncGroupsByDav(authentication, groupDAO, Type.Calendar)
                 return groups!!
             }
             return listOf()
@@ -96,7 +96,7 @@ class DefaultCalendarRepository @Inject constructor(
         if(item != null) {
             if(calendarEvent.recurrence.isBlank() && calendarEvent.recurrenceId == null) {
                 calendarEvent.lastUpdatedEventApp = Date().time
-                this.calendarEventDAO.updateCalendarEvent(calendarEvent)
+                this.insertOrUpdate(calendarEvent)
             } else {
                 val items = this.calendarEventDAO.getAll(authentication?.id ?: 0L)
                 val pItem = items.find { item -> item.groupId == calendarEvent.groupId && item.uid == calendarEvent.uid && item.recurrence.isNotBlank() }
@@ -111,7 +111,7 @@ class DefaultCalendarRepository @Inject constructor(
                             sequence = pItem.sequence,
                             lastUpdatedEventApp = Date().time
                         )
-                        this.calendarEventDAO.updateCalendarEvent(event)
+                        this.insertOrUpdate(event)
                     } else {
                         val item = items.find { item ->
                             item.groupId == calendarEvent.groupId &&
@@ -125,18 +125,41 @@ class DefaultCalendarRepository @Inject constructor(
                                 recurrence = "",
                                 lastUpdatedEventApp = Date().time,
                             )
-                            this.calendarEventDAO.updateCalendarEvent(event)
+                            this.insertOrUpdate(event)
                         } else {
                             val event = item.copy(
                                 sequence = item.sequence + 1,
                                 recurrence = "",
                                 lastUpdatedEventApp = Date().time,
                             )
-                            this.calendarEventDAO.updateCalendarEvent(event)
+                            this.insertOrUpdate(event)
                         }
                     }
                 }
             }
+        }
+    }
+
+    private fun insertOrUpdate(event: CalendarEvent): Long {
+        if(event.id > 0L) {
+            val group = groups?.find { it.id == event.groupId }
+            if(group != null) {
+                if(!event.path.startsWith(group.path)) {
+                    val calendarEvent = event.copy(
+                        id = 0L,
+                        uid = "",
+                        path = "",
+                        eventId = "",
+                        lastUpdatedEventServer = -1L
+                    )
+                    this.calendarEventDAO.deleteCalendarEvent(event.id)
+                    return this.calendarEventDAO.insertCalendarEvent(calendarEvent)
+                }
+            }
+            this.calendarEventDAO.updateCalendarEvent(event)
+            return event.id
+        } else {
+            return this.calendarEventDAO.insertCalendarEvent(event)
         }
     }
 

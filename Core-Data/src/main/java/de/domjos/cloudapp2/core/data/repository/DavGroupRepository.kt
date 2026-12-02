@@ -9,6 +9,7 @@ package de.domjos.cloudapp2.core.data.repository
 import de.domjos.cloudapp2.core.dav.CalDav
 import de.domjos.cloudapp2.core.dav.CalDav.Companion.V_ALL
 import de.domjos.cloudapp2.core.dav.model.Group
+import de.domjos.cloudapp2.core.db.model.Group as DBGroup
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.dao.ContactDAO
@@ -158,6 +159,112 @@ class DefaultDavGroupRepository @Inject constructor(
         }
     }
 
+    companion object {
+
+        fun syncGroupsByDav(authentication: Authentication, groupDAO: GroupDAO, type: Type): List<DBGroup> {
+            try {
+                val calDav = CalDav(
+                    url = authentication.url,
+                    userName = authentication.userName,
+                    password = authentication.password,
+                    type = V_ALL
+                )
+
+                val calDavGroups = calDav.getAllGroups()
+                val dbToDoGroups = groupDAO.getGroups(authentication.id, Type.ToDo.toString())
+                val dbEventGroups = groupDAO.getGroups(authentication.id, Type.Calendar.toString())
+                val dbContactGroups = groupDAO.getGroups(authentication.id, Type.Contact.toString())
+
+                calDavGroups.forEach { calDavGroup ->
+                    if(calDavGroup.isEvent) {
+                        val found = dbEventGroups.find { it.path == calDavGroup.path }
+                        if(found == null) {
+                            val newGroup = DBGroup(
+                                id = 0L,
+                                name = calDavGroup.name,
+                                label = calDavGroup.label,
+                                path = calDavGroup.path,
+                                color = calDavGroup.color,
+                                writeContent = if(calDavGroup.writeContent) 1 else 0,
+                                authId = authentication.id,
+                                deleted = 0,
+                                type = Type.Calendar.toString()
+                            )
+                            groupDAO.insert(newGroup)
+                        } else {
+                            val newGroup = found.copy(
+                                label = calDavGroup.label,
+                                color = calDavGroup.color,
+                                writeContent = if(calDavGroup.writeContent) 1 else 0,
+                                authId = authentication.id,
+                                type = Type.Calendar.toString()
+                            )
+                            groupDAO.update(newGroup)
+                        }
+                    }
+
+                    if(calDavGroup.isToDo) {
+                        val found = dbToDoGroups.find { it.path == calDavGroup.path }
+                        if(found == null) {
+                            val newGroup = DBGroup(
+                                id = 0L,
+                                name = calDavGroup.name,
+                                label = calDavGroup.label,
+                                path = calDavGroup.path,
+                                color = calDavGroup.color,
+                                writeContent = if(calDavGroup.writeContent) 1 else 0,
+                                authId = authentication.id,
+                                deleted = 0,
+                                type = Type.ToDo.toString()
+                            )
+                            groupDAO.insert(newGroup)
+                        } else {
+                            val newGroup = found.copy(
+                                label = calDavGroup.label,
+                                color = calDavGroup.color,
+                                writeContent = if(calDavGroup.writeContent) 1 else 0,
+                                authId = authentication.id,
+                                type = Type.ToDo.toString()
+                            )
+                            groupDAO.update(newGroup)
+                        }
+                    }
+
+                    if(calDavGroup.isContact) {
+                        val found = dbContactGroups.find { it.path == calDavGroup.pathContacts }
+                        if(found == null) {
+                            val newGroup = DBGroup(
+                                id = 0L,
+                                name = calDavGroup.name,
+                                label = calDavGroup.label,
+                                path = calDavGroup.pathContacts,
+                                color = calDavGroup.color,
+                                writeContent = if(calDavGroup.writeContent) 1 else 0,
+                                authId = authentication.id,
+                                deleted = 0,
+                                type = Type.Contact.toString()
+                            )
+                            groupDAO.insert(newGroup)
+                        } else {
+                            val newGroup = found.copy(
+                                label = calDavGroup.label,
+                                color = calDavGroup.color,
+                                writeContent = if(calDavGroup.writeContent) 1 else 0,
+                                authId = authentication.id,
+                                type = Type.Contact.toString()
+                            )
+                            groupDAO.update(newGroup)
+                        }
+                    }
+                }
+                return groupDAO.getGroups(authentication.id, type.toString())
+            } catch (ex: Exception) {
+                println(ex)
+            }
+            return listOf()
+        }
+
+    }
 }
 
 enum class Type {

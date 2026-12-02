@@ -4,7 +4,7 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-11-30T13:59:08.390494200Z">
+        <DropdownSelection timestamp="2026-12-02T09:48:49.803437800Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\JoasD\.android\avd\Small_Phone_4.avd" />
@@ -15,10 +15,10 @@
       </SelectionState>
       <SelectionState runConfigName="Tests in 'de.domjos.cloudapp2.core.rest.requests.polls'">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-11-30T13:59:08.390494200Z">
+        <DropdownSelection timestamp="2026-11-30T15:31:39.638918800Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\JoasD\.android\avd\Small_Phone_4.avd" />
+              <DeviceId pluginId="PhysicalDevice" identifier="serial=UWTGDQVS854T7X55" />
             </handle>
           </Target>
         </DropdownSelection>

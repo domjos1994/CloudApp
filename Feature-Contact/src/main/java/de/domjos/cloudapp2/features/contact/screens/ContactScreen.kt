@@ -77,8 +77,7 @@ fun ContactScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.getGroups()
-                viewModel.loadAddresses()
+                viewModel.reload()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -88,8 +87,7 @@ fun ContactScreen(
     }
 
     onSyncFinished {
-        viewModel.getGroups()
-        viewModel.loadAddresses()
+        viewModel.reload()
     }
 
     ContactScreen(
@@ -97,8 +95,7 @@ fun ContactScreen(
         contacts = contacts,
         filter = filter,
         reload = {
-            viewModel.getGroups()
-            viewModel.loadAddresses()
+            viewModel.reload()
         },
         colorBackground = colorBackground,
         colorForeground = colorForeground,
