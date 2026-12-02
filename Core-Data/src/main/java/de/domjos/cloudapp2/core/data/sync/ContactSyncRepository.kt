@@ -426,7 +426,7 @@ class ContactSyncRepository @Inject constructor(
                 photo = contact.photo,
                 path = contact.path ?: "",
                 addressBook = addressBook
-            )
+            ).apply { categories = contact.categories }
             contact.addresses.forEach { addr ->
                 val address = CarAddress(
                     locality = addr.locality ?: "",
@@ -486,7 +486,7 @@ class ContactSyncRepository @Inject constructor(
                 lastUpdatedContactServer = person.lastUpdated,
                 authId = 0L,
                 deleted = 0
-            )
+            ).apply { categories = person.categories }
             contact.addresses = person.addresses.map { addr ->
                 val address = Address(
                     contactId = 0L,
