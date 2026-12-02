@@ -4,18 +4,7 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-12-02T09:48:49.803437800Z">
-          <Target type="DEFAULT_BOOT">
-            <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\JoasD\.android\avd\Small_Phone_4.avd" />
-            </handle>
-          </Target>
-        </DropdownSelection>
-        <DialogSelection />
-      </SelectionState>
-      <SelectionState runConfigName="Tests in 'de.domjos.cloudapp2.core.rest.requests.polls'">
-        <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-11-30T15:31:39.638918800Z">
+        <DropdownSelection timestamp="2026-12-02T15:05:09.159480Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="PhysicalDevice" identifier="serial=UWTGDQVS854T7X55" />
@@ -24,12 +13,23 @@
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
-      <SelectionState runConfigName="getContactsTest()">
+      <SelectionState runConfigName="getCategoriesTest()">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-12-02T09:48:49.803437800Z">
+        <DropdownSelection timestamp="2026-12-02T14:13:17.877682700Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\JoasD\.android\avd\Small_Phone_4.avd" />
+              <DeviceId pluginId="PhysicalDevice" identifier="serial=UWTGDQVS854T7X55" />
+            </handle>
+          </Target>
+        </DropdownSelection>
+        <DialogSelection />
+      </SelectionState>
+      <SelectionState runConfigName="All Data-Tests">
+        <option name="selectionMode" value="DROPDOWN" />
+        <DropdownSelection timestamp="2026-12-02T14:13:17.877682700Z">
+          <Target type="DEFAULT_BOOT">
+            <handle>
+              <DeviceId pluginId="PhysicalDevice" identifier="serial=UWTGDQVS854T7X55" />
             </handle>
           </Target>
         </DropdownSelection>

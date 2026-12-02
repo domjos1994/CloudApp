@@ -20,6 +20,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import de.domjos.cloudapp2.core.db.converters.AddressTypeConverter
 import de.domjos.cloudapp2.core.db.converters.DateConverter
+import de.domjos.cloudapp2.core.db.converters.ListConverter
 import de.domjos.cloudapp2.core.db.converters.PhoneTypeConverter
 import de.domjos.cloudapp2.core.db.converters.ToDoStatusConverter
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
@@ -60,7 +61,7 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         Notification::class, Action::class, Item::class,
         Bookmark::class, Folder::class, FolderBookmark::class
    ],
-    version = 55,
+    version = 56,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -109,9 +110,16 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         AutoMigration(51, 52),
         AutoMigration(52, 53, DeleteUnUsedAuthenticationColumns::class),
         AutoMigration(54, 55),
+        AutoMigration(55, 56),
     ]
 )
-@TypeConverters(DateConverter::class, AddressTypeConverter::class, PhoneTypeConverter::class, ToDoStatusConverter::class)
+@TypeConverters(
+    DateConverter::class,
+    AddressTypeConverter::class,
+    PhoneTypeConverter::class,
+    ToDoStatusConverter::class,
+    ListConverter::class
+)
 abstract class DB : RoomDatabase() {
     abstract fun authenticationDao(): AuthenticationDAO
     abstract fun calendarEventDao(): CalendarEventDAO

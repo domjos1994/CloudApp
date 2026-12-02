@@ -63,11 +63,12 @@ data class Contact(
     var authId: Long,
     @ColumnInfo("groupId", defaultValue = "0", index = true)
     var groupId: Long,
+    @ColumnInfo("categories", defaultValue = "")
+    var categories: List<String> = listOf()
 ) {
     @Ignore var addresses = listOf<Address>()
     @Ignore var phoneNumbers = listOf<Phone>()
     @Ignore var emailAddresses = listOf<Email>()
-    @Ignore var categories: MutableList<String> = mutableListOf()
     @Ignore var contactToChat: Boolean = false
 
     override fun equals(other: Any?): Boolean {

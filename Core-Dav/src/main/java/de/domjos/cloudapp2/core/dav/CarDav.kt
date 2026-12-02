@@ -121,11 +121,7 @@ class CarDav(url: String, private val userName: String, private val password: St
             uid = person.uid,
             addressBook = person.addressBook ?: ""
         )
-        return if(serverPerson == null) {
-            false
-        } else {
-            serverPerson == person
-        }
+        return serverPerson != null && serverPerson == person
     }
 
     @Throws(Exception::class)

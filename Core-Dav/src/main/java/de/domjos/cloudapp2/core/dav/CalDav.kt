@@ -35,7 +35,8 @@ open class CalDav(
     private val url: String,
     private val userName: String,
     private val password: String,
-    private val type: String) {
+    private val type: String
+) {
 
     companion object {
         protected const val V_EVENT = "VEVENT"
