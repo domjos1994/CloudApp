@@ -68,6 +68,7 @@ fun ContactScreen(
 ) {
     val contacts by viewModel.contacts.collectAsStateWithLifecycle()
     val groups by viewModel.groups.collectAsStateWithLifecycle()
+    val lists by viewModel.lists.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val filter by viewModel.filter.collectAsStateWithLifecycle()
 
@@ -100,6 +101,7 @@ fun ContactScreen(
         colorBackground = colorBackground,
         colorForeground = colorForeground,
         groups = groups,
+        lists = lists,
         hasAuths = viewModel.hasAuthentications(),
         toAuths = toAuths,
         onSelectedGroup = { group: Group? ->
@@ -140,6 +142,7 @@ fun ContactScreen(
     colorBackground: Color,
     colorForeground: Color,
     groups: Map<Long, Group>,
+    lists: List<String>,
     hasAuths: Boolean,
     toAuths: () -> Unit,
     onSelectedGroup: (Group?) -> Unit,
@@ -197,6 +200,7 @@ fun ContactScreen(
             colorForeground = colorForeground,
             colorBackground = colorBackground,
             groups = groups.values.toList(),
+            lists = lists,
             currentGroup = currentGroup
         )
     }
@@ -467,6 +471,7 @@ fun ContactScreenPreview() {
             colorForeground = Color.White,
             colorBackground = Color.Blue,
             groups = mapOf(),
+            lists = listOf(),
             hasAuths = true,
             toAuths = {},
             searchId = -1L,

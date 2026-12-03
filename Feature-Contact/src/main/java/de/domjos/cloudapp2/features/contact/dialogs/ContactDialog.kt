@@ -76,7 +76,9 @@ fun ContactDialog(
     colorBackground: Color,
     colorForeground: Color,
     groups: List<Group>,
-    currentGroup: Group?) {
+    lists: List<String>,
+    currentGroup: Group?
+) {
 
     val all = stringResource(R.string.contacts_all)
 
@@ -89,6 +91,8 @@ fun ContactDialog(
 
     var lastName by remember { mutableStateOf(TextFieldValue(contact?.familyName ?: "")) }
     var isLastNameValid by remember { mutableStateOf(true) }
+
+    var categories by remember { mutableStateOf(TextFieldValue(contact?.categories?.joinToString(", ") ?: "")) }
 
     var additional by remember { mutableStateOf(TextFieldValue(contact?.additional ?: "")) }
     var birthDate by remember { mutableStateOf(contact?.birthDay) }
@@ -109,6 +113,7 @@ fun ContactDialog(
         )
     }
     var showAddressBookDropDown by remember { mutableStateOf(false) }
+    var showCategoriesDropDown by remember { mutableStateOf(false) }
     val showAddressBookSelection = (currentGroup?.label ?: all) == all
     var isAddressBookValid by remember { mutableStateOf(!showAddressBookSelection || addressBook.text.isNotEmpty()) }
 
@@ -150,6 +155,7 @@ fun ContactDialog(
                 contactId = contactId,
                 lastUpdatedContactPhone = phoneUpdate,
                 lastUpdatedContactServer = serverUpdate,
+                categories = categories.text.split(", "),
                 authId = auth
             )
             new.addresses = addresses
@@ -245,6 +251,39 @@ fun ContactDialog(
                 }
 
             }
+        }
+        HorizontalDivider(thickness = 1.dp, color = colorForeground, modifier = Modifier.padding(top = 2.dp, bottom = 2.dp))
+        Row {
+            OutlinedTextField(
+                value = categories,
+                onValueChange = {
+                    categories = it
+                },
+                label = { Text(stringResource(R.string.contacts_book))},
+                modifier = Modifier
+                    .padding(2.dp)
+                    .fillMaxWidth(),
+                colors = scheme,
+                trailingIcon = {
+                    IconButton(onClick = {
+                        showCategoriesDropDown = true
+                    }) {
+                        Icon(Icons.Default.ArrowDropDown, "Open Address-books")
+                    }
+                }
+            )
+            DropdownMenu(showCategoriesDropDown, { showCategoriesDropDown = false }) {
+                lists.forEach { list ->
+                    DropdownMenuItem(
+                        text = {Text(list)},
+                        onClick = {
+                            addressBook = TextFieldValue(addressBook.text + ", " + list)
+                            showCategoriesDropDown = false
+                        }
+                    )
+                }
+            }
+
         }
         HorizontalDivider(thickness = 1.dp, color = colorForeground, modifier = Modifier.padding(top = 2.dp, bottom = 2.dp))
         TabControl(
@@ -835,7 +874,7 @@ private fun EditDialogPreview() {
         val book2 = Group(0, "test1", "Test 1", "").apply { writeContent = 1 }
         val book3 = Group(0, "test2", "", "").apply { writeContent = 0 }
 
-        ContactDialog(contact = fakeContact(1), {}, {}, {}, Color.Blue, Color.White, listOf(book1, book2, book3), book1)
+        ContactDialog(contact = fakeContact(1), {}, {}, {}, Color.Blue, Color.White, listOf(book1, book2, book3), listOf(), book1)
     }
 }
 

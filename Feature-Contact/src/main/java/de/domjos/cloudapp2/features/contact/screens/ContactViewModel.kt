@@ -32,6 +32,8 @@ class ContactViewModel @Inject constructor(
 ): LogViewModel() {
     val groups: StateFlow<Map<Long, Group>>
         field = MutableStateFlow(mapOf<Long, Group>())
+    val lists: StateFlow<List<String>>
+        field = MutableStateFlow(listOf<String>())
     val filter: StateFlow<Map<String, Int>>
         field = MutableStateFlow(mapOf<String, Int>())
     val contacts: StateFlow<List<CAListItem>>
@@ -68,6 +70,7 @@ class ContactViewModel @Inject constructor(
                         it.toListItem()
                     }
                 filter.value = filterMap
+                lists.value = contactRepository.listCategories()
             } catch (ex: Exception) {
                 printException(ex, this)
             } finally {
