@@ -7,8 +7,12 @@
 package de.domjos.cloudapp2.features.calendar.dialogs
 
 import android.annotation.SuppressLint
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
@@ -24,12 +28,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.PreviewFontScale
+import androidx.compose.ui.unit.dp
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.components.CADatePickerDocked
 import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
@@ -39,6 +45,8 @@ import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.ui.components.CADropDown
 import de.domjos.cloudapp2.core.ui.components.CASwitch
+import de.domjos.cloudapp2.core.ui.extensions.isColorValid
+import de.domjos.cloudapp2.core.ui.extensions.toColor
 import de.domjos.cloudapp2.features.calendar.components.CAAttachmentItem
 import de.domjos.cloudapp2.features.calendar.model.STATUS
 import de.domjos.cloudapp2.features.calendar.screens.fakeEvent
@@ -231,6 +239,52 @@ fun EditDialog(
                 colors = scheme
             )
         }
+        if(canSelectCalendar) {
+            Row {
+                OutlinedTextField(
+                    value = calendar,
+                    trailingIcon = {
+                        IconButton(onClick = { showDropDown = !showDropDown }) {
+                            Icon(Icons.Default.ArrowDropDown,
+                                contentDescription = stringResource(R.string.calendars)
+                            )
+                        }
+                    },
+                    onValueChange = {
+                        calendar = it
+                        isCalendarValid = it.text.isNotEmpty()
+                    },
+                    label = {Text(stringResource(id = R.string.calendars))},
+                    isError = !isCalendarValid,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = scheme
+                )
+                DropdownMenu(showDropDown, {showDropDown = false}) {
+                    groups
+                        .filter { it.label.isNotEmpty() && it.writeContent==1 }
+                        .associate { it.label to it.color }.forEach { (key, value) ->
+                            DropdownMenuItem(
+                                text = { Text(text = key) },
+                                leadingIcon = if(value.isColorValid()) {
+                                    {
+                                        Row(
+                                            modifier = Modifier.width(30.dp).height(30.dp)
+                                                .background(value.toColor()),
+                                            horizontalArrangement = Arrangement.Center,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {}
+                                    }
+                                } else null,
+                                onClick = {
+                                    calendar = TextFieldValue(key)
+                                    isCalendarValid = calendar.text.isNotEmpty()
+                                    showDropDown = false
+                                }
+                            )
+                        }
+                }
+            }
+        }
         Row {
             CADatePickerDocked(
                 date = from,
@@ -337,36 +391,6 @@ fun EditDialog(
                 modifier = Modifier.fillMaxWidth(),
                 colors = scheme
             )
-        }
-        if(canSelectCalendar) {
-            Row {
-                OutlinedTextField(
-                    value = calendar,
-                    trailingIcon = {
-                        IconButton(onClick = { showDropDown = !showDropDown }) {
-                            Icon(Icons.Default.ArrowDropDown,
-                                contentDescription = stringResource(R.string.calendars)
-                            )
-                        }
-                    },
-                    onValueChange = {
-                        calendar = it
-                    },
-                    label = {Text(stringResource(id = R.string.calendars))},
-                    isError = !isCalendarValid,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = scheme
-                )
-                DropdownMenu(showDropDown, {showDropDown = false}) {
-                    groups.filter { it.label.isNotEmpty() && it.writeContent==1 }.forEach {
-                        DropdownMenuItem({Text(it.label)}, onClick = {
-                            calendar = TextFieldValue(it.label)
-                            isCalendarValid = calendar.text.isNotEmpty()
-                            showDropDown = false
-                        })
-                    }
-                }
-            }
         }
     }
 }

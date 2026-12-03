@@ -61,7 +61,7 @@ class CalendarSyncRepository @Inject constructor(
                 this.groups.clear()
 
                 var groups = this.groupDAO.getGroups(id, Type.Calendar.toString())
-                val events = this.calendarEventDAO.getAll(id)
+                val events = this.calendarEventDAO.getReallyAll(id)
                 val groupsToDelete = mutableListOf<Group>()
                 groups.forEach { group ->
                     val count = events.count { it.groupId == group.id }
@@ -82,7 +82,7 @@ class CalendarSyncRepository @Inject constructor(
 
                 this.groups.addAll(groups)
                 this.events.clear()
-                this.events.addAll(events)
+                this.events.addAll(events.filter { it.deleted == 0 })
                 this.deletedEvents.clear()
                 this.deletedEvents.addAll(this.calendarEventDAO.getDeletedItems(id))
             }
@@ -287,14 +287,11 @@ class CalendarSyncRepository @Inject constructor(
 
             // insert item if not exists
             this.eventModels.forEach { model ->
-                val groupName: (CalendarEvent) -> String? = { event -> this.groups.find { i-> i.id == event.groupId  }?.name}
-
                 val event = this.events.find { event ->
                     model.uid == event.uid &&
-                    model.calendar == groupName(event) &&
                     (model.recurrenceId == null || (model.recurrenceId == event.recurrenceId && model.sequence == event.sequence))
                 }
-                if(event == null && this.deletedEvents.find { it.uid == model.uid && model.calendar == groupName(it) }==null) {
+                if(event == null && this.deletedEvents.find { it.uid == model.uid }==null) {
                     this.addOrAppend(items, SyncState.InsertOnPhone, SyncItem(server = model))
                 }
             }

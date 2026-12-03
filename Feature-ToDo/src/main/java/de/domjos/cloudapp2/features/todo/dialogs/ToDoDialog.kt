@@ -6,12 +6,14 @@
 
 package de.domjos.cloudapp2.features.todo.dialogs
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
@@ -45,6 +47,8 @@ import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.todo.Status
 import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
+import de.domjos.cloudapp2.core.ui.extensions.isColorValid
+import de.domjos.cloudapp2.core.ui.extensions.toColor
 import java.util.Date
 import kotlin.math.roundToInt
 
@@ -64,7 +68,7 @@ fun ToDoDialog(
     val label = groups.find { it.id == (toDoItem?.groupId ?: (group?.id ?: 0 )) }?.label ?: ""
     var list by remember { mutableStateOf(TextFieldValue(label))}
     var isListValid by remember { mutableStateOf(list.text.isNotEmpty()) }
-    var showListDropdown by remember { mutableStateOf(false) }
+    var showListDropDown by remember { mutableStateOf(false) }
     var start by remember { mutableStateOf(toDoItem?.start) }
     var end by remember { mutableStateOf(toDoItem?.end) }
     var status by remember { mutableStateOf(toDoItem?.status?.getLabel(context) ?: "") }
@@ -137,33 +141,45 @@ fun ToDoDialog(
             Row {
                 OutlinedTextField(
                     value = list,
-                    onValueChange = {
-                        list = it
-                    },
-                    label = { Text(stringResource(R.string.contacts_book))},
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    colors = scheme,
                     trailingIcon = {
-                        IconButton(onClick = {
-                            showListDropdown = true
-                        }) {
-                            Icon(Icons.Default.ArrowDropDown, "Open Address-books")
+                        IconButton(onClick = { showListDropDown = !showListDropDown }) {
+                            Icon(Icons.Default.ArrowDropDown,
+                                contentDescription = stringResource(R.string.todos_list)
+                            )
                         }
                     },
-                    isError = !isListValid
+                    onValueChange = {
+                        list = it
+                        isListValid = it.text.isNotEmpty()
+                    },
+                    label = {Text(stringResource(id = R.string.todos_list))},
+                    isError = !isListValid,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = scheme
                 )
-                DropdownMenu(showListDropdown, { showListDropdown = false }) {
-                    groups.filter { it.label.isNotEmpty() && it.writeContent==1 }.forEach { book ->
-                        DropdownMenuItem(
-                            text = {Text(book.label)},
-                            onClick = {
-                                list = TextFieldValue(book.label)
-                                isListValid = (book.label).isNotEmpty()
-                                showListDropdown = false
-                            }
-                        )
-                    }
+                DropdownMenu(showListDropDown, {showListDropDown = false}) {
+                    groups
+                        .filter { it.label.isNotEmpty() && it.writeContent==1 }
+                        .associate { it.label to it.color }.forEach { (key, value) ->
+                            DropdownMenuItem(
+                                text = { Text(text = key) },
+                                leadingIcon = if(value.isColorValid()) {
+                                    {
+                                        Row(
+                                            modifier = Modifier.width(30.dp).height(30.dp)
+                                                .background(value.toColor()),
+                                            horizontalArrangement = Arrangement.Center,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {}
+                                    }
+                                } else null,
+                                onClick = {
+                                    list = TextFieldValue(key)
+                                    isListValid = list.text.isNotEmpty()
+                                    showListDropDown = false
+                                }
+                            )
+                        }
                 }
             }
         }

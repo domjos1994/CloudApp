@@ -9,6 +9,7 @@ package de.domjos.cloudapp2.screens
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,8 +67,13 @@ import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
 import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
 import de.domjos.cloudapp2.core.ui.components.CAToolbar
 import de.domjos.cloudapp2.core.ui.effects.rememberCAShimmerBrush
+import de.domjos.cloudapp2.core.ui.extensions.isColorValid
+import de.domjos.cloudapp2.core.ui.extensions.toColor
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
+import com.github.skydoves.colorpicker.compose.HsvColorPicker
+import com.github.skydoves.colorpicker.compose.rememberColorPickerController
+import de.domjos.cloudapp2.core.ui.extensions.toColorString
 
 @Composable
 fun GroupScreen(
@@ -293,13 +299,15 @@ fun DavGroupDialog(
     var title by remember { mutableStateOf(TextFieldValue(group?.label ?: "")) }
     var titleValid by remember { mutableStateOf(title.text.isNotEmpty()) }
     var color by remember { mutableStateOf(TextFieldValue(group?.color ?: "")) }
-    var colorValid by remember { mutableStateOf(isColorValid(color.text)) }
+    var colorValid by remember { mutableStateOf(color.text.isColorValid() || color.text.isEmpty()) }
     var todo by remember { mutableStateOf(group?.isToDo ?: false) }
     var event by remember { mutableStateOf(group?.isEvent ?: false) }
     var contact by remember { mutableStateOf(group?.isContact ?: false) }
 
+
+
     CADialogWrapper(
-        title = stringResource(R.string.group_title_update_generic),
+        title = if(group != null) stringResource(R.string.group_title_update_generic) else stringResource(R.string.group_title_insert_generic),
         onShowDialog = onShowDialog,
         onSave = {
             val newGroup = Group(
@@ -312,6 +320,8 @@ fun DavGroupDialog(
                 isEvent = event
                 isContact = contact
                 isToDo = todo
+                write = group?.write ?: true
+                writeContent = group?.writeContent ?: true
             }
             onSave(newGroup)
             onShowDialog(false)
@@ -321,6 +331,7 @@ fun DavGroupDialog(
         },
         colorBackground = colorBackground,
         colorForeground = colorForeground,
+        enabled = titleValid && colorValid,
         buttons = { colors ->
             if(group != null) {
                 IconButton(
@@ -348,23 +359,62 @@ fun DavGroupDialog(
             )
         }
 
+        var showColorPicker by remember { mutableStateOf(false) }
+        val controller = rememberColorPickerController()
+        var colorPickerValue by remember { mutableStateOf(Color.Transparent) }
+        if(showColorPicker) {
+            CADialogWrapper(
+                title = stringResource(de.domjos.cloudapp2.core.ui.R.string.todos_list_color),
+                onShowDialog = { showColorPicker = it },
+                onSave = {
+                    color = TextFieldValue(colorPickerValue.toColorString())
+                    showColorPicker = false
+                },
+                colorBackground = colorBackground,
+                colorForeground = colorForeground
+            ) {
+                HsvColorPicker(
+                    modifier = Modifier.fillMaxWidth().height(300.dp),
+                    controller = controller,
+                    onColorChanged = { ce ->
+                        colorPickerValue = ce.color
+                    },
+                    initialColor = colorPickerValue
+                )
+            }
+        }
+
         Row(modifier = Modifier.fillMaxWidth()) {
             OutlinedTextField(
                 value = color,
                 onValueChange = { change ->
                     color = change
-                    colorValid = isColorValid(change.text)
+                    colorValid = change.text.isColorValid() || change.text.isEmpty()
                 },
                 label = { Text(stringResource(de.domjos.cloudapp2.core.ui.R.string.todos_list_color))},
                 trailingIcon = {
-                    if(isColorValid(color.text)) {
+                    if(color.text.isColorValid()) {
                         Row(
-                            modifier = Modifier.width(30.dp).height(30.dp).background(stringToColor(color.text)),
+                            modifier = Modifier.width(30.dp).height(30.dp)
+                                .background(color.text.toColor())
+                                .clickable {
+                                    colorPickerValue = color.text.toColor()
+                                    showColorPicker = true
+                                },
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
-                        ) {
-
-                        }
+                        ) {}
+                    } else {
+                        Row(
+                            modifier = Modifier.width(30.dp).height(30.dp)
+                                .background(Color.Black)
+                                .clickable {
+                                    colorPickerValue = color.text.toColor()
+                                    showColorPicker = true
+                                },
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {}
                     }
                 },
                 colors = scheme,
@@ -448,16 +498,6 @@ fun DavGroupDialog(
             }
         }
     }
-}
-
-private fun isColorValid(color: String): Boolean {
-    return color.isEmpty() || stringToColor(color) != Color.Transparent
-}
-
-private fun stringToColor(color: String): Color {
-    return try {
-        Color(color.toColorInt())
-    } catch (_: Exception) { Color.Transparent}
 }
 
 @Preview(showBackground = true)

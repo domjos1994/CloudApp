@@ -215,6 +215,7 @@ class ToDoCalDav(url: String, private val userName: String, private val password
                 try {vToDo.properties.add(Url(URI.create(todo.url)))} catch (_:Exception) {}
             }
             vToDo.properties.add(Categories(todo.categories))
+            vToDo.properties.add(Uid(todo.uid))
             val cal = Calendar()
             cal.components.add(vToDo)
             cal.components.add(getTimeZone().vTimeZone)

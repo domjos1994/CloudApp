@@ -31,7 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import de.domjos.cloudapp2.core.ui.helper.stringToColor
+import de.domjos.cloudapp2.core.ui.extensions.toColor
 import de.domjos.cloudapp2.core.ui.ui.theme.CloudAppTheme
 
 @Composable
@@ -55,9 +55,7 @@ fun CAColoredItem(
                         if (color.isNotEmpty()) {
                             Row(
                                 Modifier.height(12.dp).width(12.dp).padding(1.dp).background(
-                                    stringToColor(
-                                        color
-                                    )
+                                    color.toColor()
                                 )
                             ) {}
                         }

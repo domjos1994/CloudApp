@@ -64,6 +64,9 @@ interface CalendarEventDAO {
     @Query("SELECT * FROM calendarEvents WHERE authId=:authId AND deleted=0")
     fun getAll(authId: Long): List<CalendarEvent>
 
+    @Query("SELECT * FROM calendarEvents WHERE authId=:authId")
+    fun getReallyAll(authId: Long): List<CalendarEvent>
+
     /**
      * Get CalendarEvents auf authentication
      * @param authId id of authentication

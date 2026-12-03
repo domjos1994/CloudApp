@@ -129,6 +129,9 @@ dependencies {
     implementation(libs.hilt.work)
     implementation(libs.hilt.navigation.compose)
 
+    // color picker
+    implementation(libs.skydoves.colorpicker)
+
     // debug
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)

@@ -220,37 +220,36 @@ fun ContactDialog(
             Row {
                 OutlinedTextField(
                     value = addressBook,
+                    trailingIcon = {
+                        IconButton(onClick = { showAddressBookDropDown = !showAddressBookDropDown }) {
+                            Icon(Icons.Default.ArrowDropDown,
+                                contentDescription = stringResource(R.string.calendars)
+                            )
+                        }
+                    },
                     onValueChange = {
                         addressBook = it
                         isAddressBookValid = it.text.isNotEmpty()
                     },
-                    label = { Text(stringResource(R.string.contacts_book))},
-                    modifier = Modifier
-                        .padding(2.dp)
-                        .fillMaxWidth(),
-                    colors = scheme,
-                    trailingIcon = {
-                        IconButton(onClick = {
-                            showAddressBookDropDown = true
-                        }) {
-                            Icon(Icons.Default.ArrowDropDown, "Open Address-books")
-                        }
-                    },
-                    isError = !isAddressBookValid
+                    label = {Text(stringResource(R.string.contacts_book))},
+                    isError = !isAddressBookValid,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = scheme
                 )
-                DropdownMenu(showAddressBookDropDown, { showAddressBookDropDown= false }) {
-                    groups.filter { it.label != all && it.writeContent == 1 && it.label != "" }.forEach { book ->
-                        DropdownMenuItem(
-                            text = {Text(book.label)},
-                            onClick = {
-                                addressBook = TextFieldValue(book.label)
-                                isAddressBookValid = (book.label).isNotEmpty()
-                                showAddressBookDropDown = false
-                            }
-                        )
-                    }
+                DropdownMenu(showAddressBookDropDown, {showAddressBookDropDown = false}) {
+                    groups
+                        .filter { it.label.isNotEmpty() && it.writeContent==1 }
+                        .map { it.label }.toSet().forEach { value ->
+                            DropdownMenuItem(
+                                text = { Text(text = value) },
+                                onClick = {
+                                    addressBook = TextFieldValue(value)
+                                    isAddressBookValid = addressBook.text.isNotEmpty()
+                                    showAddressBookDropDown = false
+                                }
+                            )
+                        }
                 }
-
             }
         }
         Row {
