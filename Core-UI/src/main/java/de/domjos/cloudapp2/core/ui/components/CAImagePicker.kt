@@ -74,9 +74,17 @@ fun CAImagePicker(
                     if(img != null) {
                         val data = ImageHelper.convertImageByteArrayToBitmap(img!!)
                         if(data != null) {
-                            Image(data.asImageBitmap(), contentDescription = label)
+                            Image(
+                                bitmap = data.asImageBitmap(),
+                                contentDescription = label,
+                                colorFilter = ColorFilter.tint(colorForeground)
+                            )
                         } else {
-                            Image(painterResource(id = drawableId), contentDescription = label)
+                            Image(
+                                painter = painterResource(id = drawableId),
+                                contentDescription = label,
+                                colorFilter = ColorFilter.tint(colorForeground)
+                            )
                         }
                     } else {
                         Image(

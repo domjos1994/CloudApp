@@ -100,7 +100,6 @@ class DefaultContactRepository @Inject constructor(
         val addresses = contactDAO.getAddressBookWithAddresses(addressBook.toInt(), authentication!!.id)
         val emails = contactDAO.getAddressBookWithEmails(addressBook.toInt(), authentication!!.id)
 
-        this.groupLists.clear()
         return this.contacts.map { contact ->
             contact.phoneNumbers = phones
                 .find { it.contact.uid == contact.uid }
@@ -113,10 +112,6 @@ class DefaultContactRepository @Inject constructor(
                 ?.emails ?: listOf()
 
             contact.contactToChat = items.any { it.label == contact.familyName }
-
-            contact.categories.forEach { category ->
-                if(!this.groupLists.contains(category)) this.groupLists.add(category)
-            }
 
             contact
         }
@@ -133,6 +128,7 @@ class DefaultContactRepository @Inject constructor(
         val addresses = contactDAO.getAllWithAddresses(authentication!!.id)
         val emails = contactDAO.getAllWithEmails(authentication!!.id)
 
+        this.groupLists.clear()
         return this.contacts.map { contact ->
             contact.phoneNumbers = phones
                 .find { it.contact.uid == contact.uid }
@@ -144,6 +140,10 @@ class DefaultContactRepository @Inject constructor(
                 .find { it.contact.uid == contact.uid }
                 ?.emails ?: listOf()
 
+
+            contact.categories.forEach { category ->
+                if(!this.groupLists.contains(category)) this.groupLists.add(category)
+            }
             contact.contactToChat = items.any { it.label == contact.familyName }
             contact
         }

@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -252,32 +253,65 @@ fun ContactDialog(
 
             }
         }
-        HorizontalDivider(thickness = 1.dp, color = colorForeground, modifier = Modifier.padding(top = 2.dp, bottom = 2.dp))
         Row {
             OutlinedTextField(
                 value = categories,
                 onValueChange = {
                     categories = it
                 },
-                label = { Text(stringResource(R.string.contacts_book))},
+                label = {
+                    Text(
+                        text = stringResource(R.string.contacts_group)
+                    )
+                },
                 modifier = Modifier
                     .padding(2.dp)
                     .fillMaxWidth(),
                 colors = scheme,
                 trailingIcon = {
-                    IconButton(onClick = {
-                        showCategoriesDropDown = true
-                    }) {
-                        Icon(Icons.Default.ArrowDropDown, "Open Address-books")
+                    IconButton(
+                        onClick = {
+                            showCategoriesDropDown = true
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowDropDown,
+                            contentDescription = stringResource(R.string.contacts_group)
+                        )
                     }
                 }
             )
-            DropdownMenu(showCategoriesDropDown, { showCategoriesDropDown = false }) {
+            DropdownMenu(
+                expanded = showCategoriesDropDown,
+                onDismissRequest = { showCategoriesDropDown = false }
+            ) {
+                val hasItem: (String) -> Boolean = { item ->
+                    val text = categories.text
+                    text == item || text.endsWith(item) || text.contains("$item, ")
+                }
+
                 lists.forEach { list ->
                     DropdownMenuItem(
-                        text = {Text(list)},
+                        text = {
+                            Text(
+                                text = list,
+                                fontWeight = if(hasItem(list)) FontWeight.Bold else FontWeight.Normal
+                            )
+                        },
                         onClick = {
-                            addressBook = TextFieldValue(addressBook.text + ", " + list)
+                            categories = if(hasItem(list)) {
+                                if(categories.text.contains(", ")) {
+                                    TextFieldValue(categories.text.replace("$list, ", ""))
+                                } else {
+                                    TextFieldValue()
+                                }
+                            } else {
+                                if(categories.text.isEmpty()) {
+                                    TextFieldValue(list)
+                                } else {
+                                    TextFieldValue(categories.text + ", " + list)
+                                }
+                            }
                             showCategoriesDropDown = false
                         }
                     )

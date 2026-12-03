@@ -165,6 +165,7 @@
 
     <string name="contacts">Contacts</string>
     <string name="contacts_book">Contact-Book</string>
+    <string name="contacts_group">Contact-Groups</string>
     <string name="contacts_all">All Contacts</string>
     <string name="contact_family">Family-Name</string>
     <string name="contact_given">Given-Name</string>

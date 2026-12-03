@@ -162,6 +162,7 @@
 
     <string name="contacts">Kontakte</string>
     <string name="contacts_book">Addressbuch</string>
+    <string name="contacts_group">Kontaktgruppen</string>
     <string name="contacts_all">Alle Kontakte</string>
     <string name="contact_family">Familien-Name</string>
     <string name="contact_given">Vorname</string>
