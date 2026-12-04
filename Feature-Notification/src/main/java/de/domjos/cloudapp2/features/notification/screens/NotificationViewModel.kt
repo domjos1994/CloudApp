@@ -31,8 +31,8 @@ import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
-import de.domjos.cloudapp2.core.data.repository.stringToTimeSpan
 import de.domjos.cloudapp2.core.db.dao.ToDoItemDAO
+import de.domjos.cloudapp2.core.ui.extensions.stringToTimeSpan
 import de.domjos.cloudapp2.features.notification.model.NotificationFilter
 import java.io.File
 import java.text.SimpleDateFormat
@@ -173,7 +173,7 @@ class NotificationViewModel @Inject constructor(
 
 
                 events.forEach {
-                    val ts = stringToTimeSpan(it.from, it.to)
+                    val ts = it.from.stringToTimeSpan(it.to)
                     val description = "${it.title}: $ts".trim()
 
                     val localPath = it.attachmentPathLocal

@@ -95,3 +95,46 @@ fun Date.toCalendar(): Calendar {
     c.timeInMillis = this.time
     return c
 }
+
+fun Date.stringToTimeSpan(end: Date): String {
+    try {
+        val format = if(Locale.getDefault() == Locale.GERMANY) {
+            "dd.MM.yyyy"
+        } else {
+            "yyyy-MM-dd"
+        }
+        val time = " HH:mm:ss"
+
+        val calStart = this.toCalendar()
+        val calEnd = end.toCalendar()
+        val tsWholeDay = 24L * 60L * 60L * 1000L
+        val isWholeDay = (calStart.time.time == calEnd.time.time) || (calEnd.time.time - calStart.time.time == tsWholeDay)
+
+        val startFormat = if(
+            calStart.get(Calendar.HOUR_OF_DAY) == 0 &&
+            calStart.get(Calendar.MINUTE) == 0 &&
+            calStart.get(Calendar.SECOND) == 0) {
+            val sdf = SimpleDateFormat(format, Locale.getDefault())
+            sdf.format(calStart.time)
+        } else {
+            val sdf = SimpleDateFormat(format + time, Locale.getDefault())
+            sdf.format(calStart.time)
+        }
+        val endFormat = if(
+            calEnd.get(Calendar.HOUR_OF_DAY) == 0 &&
+            calEnd.get(Calendar.MINUTE) == 0 &&
+            calEnd.get(Calendar.SECOND) == 0) {
+            val sdf = SimpleDateFormat(format, Locale.getDefault())
+            sdf.format(calEnd.time)
+        } else {
+            val sdf = SimpleDateFormat(format + time, Locale.getDefault())
+            sdf.format(calEnd.time)
+        }
+
+        return if(isWholeDay) {
+            startFormat
+        } else {
+            "$startFormat - $endFormat"
+        }
+    } catch (_: Exception) {return ""}
+}

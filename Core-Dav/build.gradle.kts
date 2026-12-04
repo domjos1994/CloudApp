@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.serializationLibrary)
 }
 
 android {
@@ -64,6 +65,9 @@ dependencies {
     implementation(libs.ez.vcard)
 
     implementation(libs.material)
+
+    implementation(libs.kotlin.serialization)
+    implementation(libs.kotlin.serialization.json)
 
     // testing
     androidTestImplementation(libs.androidx.rules)

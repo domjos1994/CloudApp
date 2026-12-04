@@ -61,7 +61,7 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         Notification::class, Action::class, Item::class,
         Bookmark::class, Folder::class, FolderBookmark::class
    ],
-    version = 57,
+    version = 58,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -152,7 +152,8 @@ abstract class DB : RoomDatabase() {
                     DeleteEvents(),
                     DeleteEventsAndDate(),
                     DeleteAllSyncData(),
-                    DeleteAllSyncDataAgain()
+                    DeleteSyncData(53),
+                    DeleteSyncData(57)
                 )
                 .build()
         }
@@ -202,7 +203,7 @@ class DeleteAllSyncData : Migration(50, 51) {
     }
 }
 
-class DeleteAllSyncDataAgain : Migration(53, 54) {
+class DeleteSyncData(old: Int) : Migration(old, old + 1) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.truncateContacts()
         db.truncateEvents()

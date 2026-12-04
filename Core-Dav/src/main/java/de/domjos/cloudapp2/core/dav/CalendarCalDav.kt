@@ -5,16 +5,22 @@ import android.webkit.MimeTypeMap
 import com.thegrizzlylabs.sardineandroid.impl.OkHttpSardine
 import de.domjos.cloudapp2.core.dav.model.cal.CalendarEventModel
 import de.domjos.cloudapp2.core.dav.model.Group
+import de.domjos.cloudapp2.core.dav.model.cal.Recurrence
+import de.domjos.cloudapp2.core.dav.model.cal.RecurrenceType
 import de.domjos.cloudapp2.core.dav.utils.Helper
+import kotlinx.serialization.json.Json
 import net.fortuna.ical4j.data.CalendarBuilder
 import net.fortuna.ical4j.model.Calendar
 import net.fortuna.ical4j.model.Date
 import net.fortuna.ical4j.model.DateList
 import net.fortuna.ical4j.model.DateTime
+import net.fortuna.ical4j.model.Month
 import net.fortuna.ical4j.model.MonthList
+import net.fortuna.ical4j.model.NumberList
 import net.fortuna.ical4j.model.Parameter
 import net.fortuna.ical4j.model.ParameterBuilder
 import net.fortuna.ical4j.model.Recur
+import net.fortuna.ical4j.model.WeekDay
 import net.fortuna.ical4j.model.WeekDayList
 import net.fortuna.ical4j.model.component.CalendarComponent
 import net.fortuna.ical4j.model.component.VEvent
@@ -52,6 +58,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
     private val calDavModels = mutableMapOf<String, List<CalendarEventModel>>()
 
     private var attachPath = "/Calendar"
+    private var json = Json { ignoreUnknownKeys = true }
 
     init {
         this.sardine = OkHttpSardine(super.buildClient())
@@ -454,33 +461,21 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
 
     private fun buildRecurrence(component: CalendarComponent): String {
         try {
-            val itemList = mutableListOf<Int>()
             val frequency = component.getProperty<RRule>(RRule::class.simpleName?.uppercase())
             if(frequency != null) {
 
-                val type = frequency.recur.frequency.name.lowercase()
-                var freq: Frequency = Frequency.None
-                when(type) {
-                    "yearly" -> {
-                        freq = Frequency.Yearly
-                        frequency.recur.monthList.forEach {m -> itemList.add(m.monthOfYear)}
-                    }
-                    "monthly" -> {
-                        freq = Frequency.Monthly
-                        frequency.recur.monthDayList.forEach {d -> itemList.add(d)}
-                    }
-                    "weekly" -> {
-                        freq = Frequency.Weekly
-                        frequency.recur.weekNoList.forEach {w -> itemList.add(w)}
-                    }
-                    "daily" -> {freq = Frequency.Daily}
-                    else -> Frequency.None
-                }
+                val type = RecurrenceType.valueOf(frequency.recur.frequency.name)
                 val interval = frequency.recur.interval
-                val repeats = frequency.recur.count
-                val untilDate = frequency.recur.until?.time ?: 0L
+                val count = frequency.recur.count
+                val until = frequency.recur.until?.time
+                val byMonth = frequency.recur.monthList.map { it.monthOfYear }
+                val byDay = frequency.recur.dayList.map { it.day.name }
+                val bySetPos = frequency.recur.setPosList.map { it }
+                val byMonthDays = frequency.recur.monthDayList.map { it }
+                val recurrence = Recurrence(type, interval, count, until, byMonth, byDay, bySetPos, byMonthDays)
+                val data = json.encodeToString(recurrence)
 
-                return "${freq.name}(${itemList.joinToString(",")}), $interval, $repeats, $untilDate"
+                return data
             }
         } catch (ex: Exception) {
             Log.e("Error", ex.message, ex)
@@ -627,89 +622,59 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
     private fun buildRecurrence(rule: String): RRule? {
         try {
             if (rule.isBlank()) return null
+            val item = json.decodeFromString<Recurrence>(rule)
+            val builder = Recur.Builder()
 
-            val startParen = rule.indexOf("(")
-            val endParen = rule.indexOf(")")
-            if (startParen == -1 || endParen == -1 || endParen <= startParen) return null
-
-            val type = rule.substring(0, startParen).lowercase().trim()
-            val recurItems = rule.substring(startParen + 1, endParen)
-
-            val remainder = rule.substring(endParen + 1).split(",")
-            val interval = remainder.getOrNull(0)?.trim()?.toIntOrNull() ?: 1
-            val repeats = remainder.getOrNull(1)?.trim()?.toIntOrNull() ?: 0
-            val untilTimestamp = remainder.getOrNull(2)?.trim()?.toLongOrNull() ?: 0L
-
-            val lst = recurItems.split(",")
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-
-            val builder = Recur.Builder().interval(interval)
-
-            // 3. Typ-Spezifische Listen setzen (NUR wenn Daten vorhanden sind!)
-            when (type) {
-                "yearly" -> {
-                    builder.frequency(Recur.Frequency.YEARLY)
-                    if (lst.isNotEmpty()) {
-                        // Monate (1-12)
-                        builder.monthList(MonthList(lst.joinToString(",")))
-                    }
-                }
-                "monthly" -> {
-                    builder.frequency(Recur.Frequency.MONTHLY)
-                    if (lst.isNotEmpty()) {
-                        // Tage im Monat (1..31) -> dayList mit NumberList/Set
-                        val days = lst.mapNotNull { it.toIntOrNull() }
-                        if (days.isNotEmpty()) {
-                            builder.dayList(WeekDayList(days.joinToString(",")))
-                        }
-                    }
-                }
-                "weekly" -> {
-                    builder.frequency(Recur.Frequency.WEEKLY)
-                    if (lst.isNotEmpty()) {
-                        // ACHTUNG: Wochentage müssen Kürzel sein (MO, TU, WE, TH, FR, SA, SU)
-                        // Wenn lst Zahlen sind (1=Mo, 2=Di...), hier mappen:
-                        val weekDays = lst.mapNotNull { convertToWeekDay(it) }
-                        if (weekDays.isNotEmpty()) {
-                            builder.dayList(WeekDayList(weekDays.joinToString(",")))
-                        }
-                    }
-                }
-                "daily" -> {
-                    builder.frequency(Recur.Frequency.DAILY)
-                }
+            when (item.type) {
+                RecurrenceType.YEARLY -> builder.frequency(Recur.Frequency.YEARLY)
+                RecurrenceType.MONTHLY -> builder.frequency(Recur.Frequency.MONTHLY)
+                RecurrenceType.WEEKLY -> builder.frequency(Recur.Frequency.WEEKLY)
                 else -> builder.frequency(Recur.Frequency.DAILY)
             }
-
-            // 4. UNTIL vs. COUNT (NIEMALS BEIDE SETZEN!)
-            if (untilTimestamp > 0) {
-                // UNTIL erwartet UTC-Datum
-                builder.until(Date(untilTimestamp))
-            } else if (repeats > 0) {
-                builder.count(repeats)
+            if((item.interval ?: 0) > 0) {
+                builder.interval(item.interval)
             }
-
+            if((item.until ?: 0L) > 0L) {
+                builder.until(Date(item.until ?: 0L))
+            } else {
+                if ((item.count ?: 0) > 0) {
+                    builder.count(item.count)
+                }
+            }
+            if(item.byMonth?.isNotEmpty() == true) {
+                val monthList = MonthList()
+                item.byMonth.forEach { m ->
+                    monthList.add(Month(m))
+                }
+                builder.monthList(monthList)
+            }
+            if(item.byDay?.isNotEmpty() == true) {
+                val dayList = WeekDayList()
+                item.byDay.forEach { d ->
+                    dayList.add(WeekDay(d))
+                }
+                builder.dayList(dayList)
+            }
+            if(item.bySetPos?.isNotEmpty() == true) {
+                val setPosList = NumberList()
+                item.bySetPos.forEach { p ->
+                    setPosList.add(p)
+                }
+                builder.setPosList(setPosList)
+            }
+            if(item.byMonthDay?.isNotEmpty() == true) {
+                val monthDay = NumberList()
+                item.byMonthDay.forEach { p ->
+                    monthDay.add(p)
+                }
+                builder.monthDayList(monthDay)
+            }
             return RRule(builder.build())
 
         } catch (ex: Exception) {
             Log.e("Error", "Fehler beim Erstellen der RRULE aus String: $rule", ex)
         }
         return null
-    }
-
-    // Hilfsfunktion: Konvertiert Zahlen (1..7) in iCal-Wochentage (MO..SU)
-    private fun convertToWeekDay(dayStr: String): String? {
-        return when (dayStr.toIntOrNull()) {
-            1 -> "MO"
-            2 -> "TU"
-            3 -> "WE"
-            4 -> "TH"
-            5 -> "FR"
-            6 -> "SA"
-            7 -> "SU"
-            else -> dayStr.uppercase().takeIf { it in listOf("MO","TU","WE","TH","FR","SA","SU") }
-        }
     }
 
     /**
@@ -806,12 +771,4 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
         }
         return type
     }
-}
-
-private enum class Frequency {
-    Yearly,
-    Monthly,
-    Weekly,
-    Daily,
-    None
 }
