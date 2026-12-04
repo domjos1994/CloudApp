@@ -553,6 +553,7 @@ class CalendarSyncRepository @Inject constructor(
                 sequence = calendarEventModel.sequence,
                 from = calendarEventModel.from,
                 to = calendarEventModel.to,
+                wholeDay = calendarEventModel.wholeDay,
                 title = calendarEventModel.name,
                 description = calendarEventModel.description,
                 location = calendarEventModel.location,

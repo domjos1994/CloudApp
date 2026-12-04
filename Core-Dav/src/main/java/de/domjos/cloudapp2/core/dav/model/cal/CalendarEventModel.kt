@@ -29,6 +29,7 @@ data class CalendarEventModel(
     var attachmentPathLocal: String? = null
     var attachmentData: ByteArray? = null
     var exclusions: List<Date> = listOf()
+    var wholeDay: Boolean = false
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

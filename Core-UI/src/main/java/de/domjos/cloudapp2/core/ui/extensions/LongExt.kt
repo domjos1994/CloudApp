@@ -8,7 +8,11 @@ package de.domjos.cloudapp2.core.ui.extensions
 
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
+import java.util.Calendar
+import java.util.Date
+import java.util.GregorianCalendar
 import java.util.Locale
+import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
 fun Long.bytesToHumanReadableSize(): String {
@@ -30,4 +34,10 @@ fun Long.formatTimeByNano(): String {
     val formattedSeconds = formatter.format(seconds)
 
     return String.format(Locale.getDefault(), "%02d:%s", minutes, formattedSeconds)
+}
+
+fun Long.toCalendar(): Calendar {
+    val c = GregorianCalendar.getInstance(TimeZone.getDefault(), Locale.getDefault())
+    c.timeInMillis = this
+    return c
 }

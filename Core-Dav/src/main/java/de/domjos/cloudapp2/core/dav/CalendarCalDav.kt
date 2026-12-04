@@ -368,7 +368,10 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             val confirmation = Helper.readPropertyToString<Status>(component)
             val color = Helper.readPropertyToString<Color>(component)
             val lastModified = buildLastModified(component, modified)
-            val from = Helper.readPropertyToDate<DtStart>(component)
+            var wholeDay = false
+            val from = Helper.readPropertyToDate<DtStart>(component) {
+                wholeDay = it
+            }
             val to = Helper.readPropertyToDate<DtEnd>(component)
             val recurrence = buildRecurrence(component)
             val sequence = Helper.readPropertyToInt<Sequence>(component)
@@ -395,6 +398,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
                 sequence = sequence,
                 recurrenceId = recurrenceId
             )
+            event.wholeDay = wholeDay
 
             val df = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
             val dtf = SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.getDefault())

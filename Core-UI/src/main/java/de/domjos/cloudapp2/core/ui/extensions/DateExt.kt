@@ -13,7 +13,9 @@ import de.domjos.cloudapp2.core.ui.R
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
+import java.util.GregorianCalendar
 import java.util.Locale
+import java.util.TimeZone
 
 @Composable
 fun Date.frontend(date: Boolean = true): String {
@@ -86,4 +88,10 @@ fun Date.frontendTimespan(context: Context, dt: Date): String {
     }
 
     return "${sdf.format(this@frontendTimespan)} - ${sdf.format(dt)}"
+}
+
+fun Date.toCalendar(): Calendar {
+    val c = GregorianCalendar.getInstance(TimeZone.getDefault(), Locale.getDefault())
+    c.timeInMillis = this.time
+    return c
 }

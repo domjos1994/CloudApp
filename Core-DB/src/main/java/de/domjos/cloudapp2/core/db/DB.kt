@@ -61,7 +61,7 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         Notification::class, Action::class, Item::class,
         Bookmark::class, Folder::class, FolderBookmark::class
    ],
-    version = 56,
+    version = 57,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -111,6 +111,7 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         AutoMigration(52, 53, DeleteUnUsedAuthenticationColumns::class),
         AutoMigration(54, 55),
         AutoMigration(55, 56),
+        AutoMigration(56, 57),
     ]
 )
 @TypeConverters(

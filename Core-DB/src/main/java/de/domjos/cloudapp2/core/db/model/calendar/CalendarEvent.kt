@@ -36,6 +36,8 @@ data class CalendarEvent(
     var from: Date,
     @ColumnInfo("to")
     var to: Date,
+    @ColumnInfo("wholeDay", defaultValue = "false")
+    var wholeDay: Boolean = false,
     var title: String,
     @ColumnInfo("location", defaultValue = "")
     var location: String = "",

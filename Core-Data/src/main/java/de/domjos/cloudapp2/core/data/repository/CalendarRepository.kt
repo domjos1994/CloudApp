@@ -8,11 +8,13 @@ import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.ui.extensions.isWholeDay
 import de.domjos.cloudapp2.core.ui.extensions.readPath
+import de.domjos.cloudapp2.core.ui.extensions.toCalendar
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.LinkedList
 import java.util.Locale
+import java.util.TimeZone
 import javax.inject.Inject
 
 interface CalendarRepository {
@@ -326,6 +328,10 @@ class DefaultCalendarRepository @Inject constructor(
                 if(it.attachmentPathLocal?.isNotEmpty() == true) {
                     it.data = it.attachmentPathLocal?.readPath()
                 }
+                if(it.wholeDay) {
+                    it.from = it.from.toCalendar().time
+                    it.to = it.to.toCalendar().time
+                }
             } catch (_: Exception) {}
             it
         }
@@ -391,15 +397,13 @@ class DefaultCalendarRepository @Inject constructor(
     }
 
     private fun start(time: Long): Calendar {
-        val cal = Calendar.getInstance()
-        cal.time = Date(time)
+        val cal = time.toCalendar()
         cal.set(Calendar.DAY_OF_MONTH, 1)
         return cal
     }
 
     private fun end(time: Long): Calendar {
-        val cal = Calendar.getInstance()
-        cal.time = Date(time)
+        val cal = time.toCalendar()
         val m = cal.get(Calendar.MONTH)
         if(m == 12) {
             cal.set(Calendar.MONTH, 1)
@@ -414,8 +418,7 @@ class DefaultCalendarRepository @Inject constructor(
     }
 
     private fun replaceMillis(time: Long): Long {
-        val cal = Calendar.getInstance()
-        cal.time = Date(time)
+        val cal = time.toCalendar()
         cal.set(Calendar.MILLISECOND, 0)
         return cal.time.time
     }
@@ -424,10 +427,10 @@ class DefaultCalendarRepository @Inject constructor(
         val allEvents = this.getAllData(calendar, startTime, endTime)
 
         val tmp =  allEvents.filter {
-            val start = it.from
-            val end = it.to
-            val fStart = Date(this.start(startTime).time.time)
-            val fEnd = Date(this.end(endTime).time.time)
+            val start = it.from.toCalendar()
+            val end = it.to.toCalendar()
+            val fStart = this.start(startTime)
+            val fEnd = this.end(endTime)
 
             start.after(fStart) && end.before(fEnd)
         }
@@ -435,10 +438,8 @@ class DefaultCalendarRepository @Inject constructor(
         tmp.forEach { event ->
             val start = event.from
             val end = event.to
-            val cStart = Calendar.getInstance()
-            cStart.time = start
-            val cEnd = Calendar.getInstance()
-            cEnd.time = end
+            val cStart = start.toCalendar()
+            val cEnd = end.toCalendar()
 
             val endDay =
                 if(cEnd.get(Calendar.HOUR) == 0 && cEnd.get(Calendar.MINUTE) == 0 && cEnd.get(Calendar.DAY_OF_MONTH) != cStart.get(Calendar.DAY_OF_MONTH)) {
@@ -499,17 +500,15 @@ class DefaultCalendarRepository @Inject constructor(
 
 
 
-                val last = Calendar.getInstance()
+                val last = Calendar.getInstance(TimeZone.getDefault(), Locale.getDefault())
                 last.set(Calendar.YEAR, last.get(Calendar.YEAR) + 10)
 
                 interval = if(interval == -1) 1 else interval
                 until = if(until == 0L) last.timeInMillis else until
-                val calStart = Calendar.getInstance()
+                val calStart = Calendar.getInstance(TimeZone.getDefault(), Locale.getDefault())
 
-                val calFrom = Calendar.getInstance()
-                calFrom.time = event.from
-                val calTo = Calendar.getInstance()
-                calTo.time = event.to
+                val calFrom = event.from.toCalendar()
+                val calTo = event.to.toCalendar()
                 var currentFrom: Calendar = calFrom.clone() as Calendar
 
                 var count = 0
@@ -721,13 +720,10 @@ class DefaultCalendarRepository @Inject constructor(
 
                 interval = if(interval == -1) 1 else interval
                 until = if(until == 0L) endTime else until
-                val calStart = Calendar.getInstance()
-                calStart.timeInMillis = startTime
+                val calStart = startTime.toCalendar()
 
-                val calFrom = Calendar.getInstance()
-                calFrom.time = event.from
-                val calTo = Calendar.getInstance()
-                calTo.time = event.to
+                val calFrom = event.from.toCalendar()
+                val calTo = event.to.toCalendar()
                 var currentFrom: Calendar = calFrom.clone() as Calendar
 
                 var count = 0
@@ -923,10 +919,8 @@ fun stringToTimeSpan(start: Date, end: Date): String {
         }
         val time = " HH:mm:ss"
 
-        val calStart = Calendar.getInstance()
-        calStart.time = start
-        val calEnd = Calendar.getInstance()
-        calEnd.time = end
+        val calStart = start.toCalendar()
+        val calEnd = end.toCalendar()
         val tsWholeDay = 24L * 60L * 60L * 1000L
         val isWholeDay = (calStart.time.time == calEnd.time.time) || (calEnd.time.time - calStart.time.time == tsWholeDay)
 

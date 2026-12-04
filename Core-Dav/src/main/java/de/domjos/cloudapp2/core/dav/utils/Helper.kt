@@ -6,11 +6,19 @@ import android.util.Log
 import net.fortuna.ical4j.data.CalendarOutputter
 import net.fortuna.ical4j.model.Calendar
 import net.fortuna.ical4j.model.Component
+import net.fortuna.ical4j.model.DateTime
 import net.fortuna.ical4j.model.Property
 import net.fortuna.ical4j.model.property.DateProperty
+import net.fortuna.ical4j.model.property.DtEnd
+import net.fortuna.ical4j.model.property.DtStart
 import okhttp3.Headers
 import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import java.util.Base64
 import java.util.Date
 import java.util.Locale
@@ -59,12 +67,27 @@ class Helper {
             return -1
         }
 
-        inline fun <reified  T: Property> readPropertyToDate(component: Component): Date? {
+        inline fun <reified  T: Property> readPropertyToDate(
+            component: Component,
+            noinline onAllDayResolved: ((Boolean) -> Unit)? = null
+        ): Date? {
             try {
                 val name = T::class.simpleName?.uppercase()
                 val item = component.getProperty<DateProperty>(name)
-                if(item != null) {
-                    return item.date
+                if (item != null) {
+                    val rawDate = item.date ?: return null
+                    val hasNoTimeInValue = item.value?.contains("T", ignoreCase = true) == false
+                    val isAllDay = rawDate !is DateTime || hasNoTimeInValue
+
+                    onAllDayResolved?.invoke(isAllDay)
+
+                    return if (isAllDay) {
+                        val deviceZone = ZoneId.systemDefault()
+                        item.value?.let { parseAllDayToDeviceMidnight(it, deviceZone) }
+                            ?: utcInstantToDeviceMidnight(rawDate.time, deviceZone)
+                    } else {
+                        Date(rawDate.time)
+                    }
                 }
             } catch (ex: Exception) {
                 Log.e("Error", ex.message, ex)
@@ -72,12 +95,42 @@ class Helper {
             return null
         }
 
-        inline fun <reified  T: Property> readPropertyToDate(component: Component, key: String? = null): Date? {
+        fun parseAllDayToDeviceMidnight(icalValue: String, zoneId: ZoneId): Date? {
+            val datePart = icalValue.trim().take(8)
+            if (datePart.length != 8 || !datePart.all { it.isDigit() }) {
+                return null
+            }
+            val localDate = LocalDate.parse(datePart, DateTimeFormatter.BASIC_ISO_DATE)
+            return Date.from(localDate.atStartOfDay(zoneId).toInstant())
+        }
+
+        fun utcInstantToDeviceMidnight(utcMillis: Long, zoneId: ZoneId): Date {
+            val localDate = Instant.ofEpochMilli(utcMillis).atZone(ZoneOffset.UTC).toLocalDate()
+            return Date.from(localDate.atStartOfDay(zoneId).toInstant())
+        }
+
+        inline fun <reified T : Property> readPropertyToDate(
+            component: Component,
+            key: String? = null,
+            noinline onAllDayResolved: ((Boolean) -> Unit)? = null
+        ): Date? {
             try {
                 val name = key ?: T::class.simpleName?.uppercase()
                 val item = component.getProperty<DateProperty>(name)
-                if(item != null) {
-                    return item.date
+                if (item != null) {
+                    val rawDate = item.date ?: return null
+                    val hasNoTimeInValue = item.value?.contains("T", ignoreCase = true) == false
+                    val isAllDay = rawDate !is DateTime || hasNoTimeInValue
+
+                    onAllDayResolved?.invoke(isAllDay)
+
+                    return if (isAllDay) {
+                        val deviceZone = ZoneId.systemDefault()
+                        item.value?.let { parseAllDayToDeviceMidnight(it, deviceZone) }
+                            ?: utcInstantToDeviceMidnight(rawDate.time, deviceZone)
+                    } else {
+                        Date(rawDate.time)
+                    }
                 }
             } catch (ex: Exception) {
                 Log.e("Error", ex.message, ex)

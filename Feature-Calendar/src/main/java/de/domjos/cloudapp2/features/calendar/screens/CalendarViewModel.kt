@@ -8,6 +8,7 @@ import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.core.data.repository.FileSystemRepository
 import de.domjos.cloudapp2.core.db.model.Group
+import de.domjos.cloudapp2.core.ui.extensions.toCalendar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -80,12 +81,10 @@ class CalendarViewModel @Inject constructor(
                 this@CalendarViewModel.group = null
                 val item = calendarRepository.getEvent(id)
 
-                val start = java.util.Calendar.getInstance()
-                start.time = item?.from ?: Date()
+                val start = (item?.from ?: Date()).toCalendar()
                 start.set(java.util.Calendar.DAY_OF_MONTH, 0)
 
-                val end = java.util.Calendar.getInstance()
-                end.time = item?.to ?: Date()
+                val end = (item?.to ?: Date()).toCalendar()
                 end.set(java.util.Calendar.DAY_OF_MONTH, start.getActualMaximum(java.util.Calendar.DAY_OF_MONTH))
 
                 this@CalendarViewModel.start = start.time.time

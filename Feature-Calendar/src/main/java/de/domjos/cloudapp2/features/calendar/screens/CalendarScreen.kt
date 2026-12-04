@@ -90,6 +90,7 @@ import de.domjos.cloudapp2.core.ui.dialogs.CACalendarEventUpdateDialog
 import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.extensions.ReadFile
 import de.domjos.cloudapp2.core.ui.extensions.frontendTimespan
+import de.domjos.cloudapp2.core.ui.extensions.toCalendar
 import de.domjos.cloudapp2.features.calendar.components.CAAttachmentItem
 import kotlin.collections.set
 
@@ -1194,8 +1195,7 @@ fun Day(row: Int, col: Int, currentDate: Date, cal: Calendar, colorBackground: C
             bgColor = colorBackground
             color = colorForeground
         }
-        val currentCal = Calendar.getInstance()
-        currentCal.time = currentDate
+        val currentCal = currentDate.toCalendar()
         if(
             day==currentCal.get(Calendar.DAY_OF_MONTH)
         ) {
