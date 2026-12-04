@@ -144,6 +144,22 @@
     <string name="calendar_status_cancelled">Abgesat</string>
     <string name="calendar_export_ics">Als ICS exportieren</string>
 
+    <string name="calendar_recurrence">Termin wiederholen</string>
+    <string name="calendar_recurrence_type">Typ</string>
+    <string name="calendar_recurrence_type_yearly">Jährlich</string>
+    <string name="calendar_recurrence_type_monthly">Monatlich</string>
+    <string name="calendar_recurrence_type_weekly">Wöchentlich</string>
+    <string name="calendar_recurrence_type_daily">Täglich</string>
+    <string name="calendar_recurrence_type_never">Niemals</string>
+    <string name="calendar_recurrence_repeat">Wiederholen</string>
+    <string name="calendar_recurrence_at_month">Im Monat bzw. in den Monaten</string>
+    <string name="calendar_recurrence_at_day">An einem bestimmten Tag</string>
+    <string name="calendar_recurrence_at">Am</string>
+    <string name="calendar_recurrence_repeat_end">Wiederholung beenden</string>
+    <string name="calendar_recurrence_repeat_end_never">Niemals</string>
+    <string name="calendar_recurrence_repeat_end_date">Datum</string>
+    <string name="calendar_recurrence_repeat_after">Nach</string>
+
 
     <string name="sys_dt_format">Tag.Moant.Jahr Stunde:Minute</string>
     <string name="sys_d_format">Tag.Moant.Jahr</string>

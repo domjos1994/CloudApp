@@ -148,6 +148,22 @@
     <string name="calendar_status_cancelled">Cancelled</string>
     <string name="calendar_export_ics">Export to ICS</string>
 
+    <string name="calendar_recurrence">Repeat Event</string>
+    <string name="calendar_recurrence_type">Type</string>
+    <string name="calendar_recurrence_type_yearly">Yearly</string>
+    <string name="calendar_recurrence_type_monthly">Monthly</string>
+    <string name="calendar_recurrence_type_weekly">Weekly</string>
+    <string name="calendar_recurrence_type_daily">Daily</string>
+    <string name="calendar_recurrence_type_never">Never</string>
+    <string name="calendar_recurrence_repeat">Repeat</string>
+    <string name="calendar_recurrence_at_month">In Month</string>
+    <string name="calendar_recurrence_at_day">On a day</string>
+    <string name="calendar_recurrence_at">At</string>
+    <string name="calendar_recurrence_repeat_end">End Repeat</string>
+    <string name="calendar_recurrence_repeat_end_never">Never</string>
+    <string name="calendar_recurrence_repeat_end_date">Date</string>
+    <string name="calendar_recurrence_repeat_after">After</string>
+
     <string name="sys_dt_format">Year-Month-Day Hour:Minute</string>
     <string name="sys_d_format">Year-Month-Day</string>
     <string name="sys_help_link">https://dojodev.de/apps/cloudapp/documentation</string>

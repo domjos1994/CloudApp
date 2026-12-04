@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -73,7 +74,6 @@ fun EditDialog(
     val id = event?.id ?: 0L
     val uid = event?.uid ?: ""
     val path = event?.path ?: ""
-    val recurrence = event?.recurrence ?: ""
 
     val context = LocalContext.current
 
@@ -102,12 +102,25 @@ fun EditDialog(
             TextFieldValue(groups.find { it.id == (event?.groupId ?: group?.id ?: 0L) }?.label ?: "")
         )
     }
+    var recurrence by remember { mutableStateOf(event?.recurrence ?: "") }
     var isCalendarValid by remember { mutableStateOf(calendar.text.isNotEmpty()) }
     var showDropDown by remember { mutableStateOf(false) }
     var wholeDay by remember { mutableStateOf(dtTo == dtFrom) }
 
     var attachmentData by remember { mutableStateOf<ByteArray?>(null) }
     var attachmentPath by remember { mutableStateOf<String?>(null) }
+
+    var showRecurrenceDialog by remember { mutableStateOf(false) }
+
+    if(showRecurrenceDialog) {
+        RecurrenceDialog(
+            onDismiss = { showRecurrenceDialog = it },
+            recurrenceString = recurrence,
+            onChange = { recurrence = it },
+            colorForeground = colorForeground,
+            colorBackground = colorBackground
+        )
+    }
 
     CADialogWrapper(
         title = stringResource(R.string.calendars),
@@ -140,7 +153,7 @@ fun EditDialog(
                 description = description.text,
                 confirmation = confirmation,
                 categories = categories.text,
-                recurrence = "",
+                recurrence = recurrence,
                 attachmentPathServer = if(attachmentPath!=null) File(attachmentPath!!).name else "",
                 attachmentPathLocal = attachmentPath,
                 path = path,
@@ -283,6 +296,16 @@ fun EditDialog(
                             )
                         }
                 }
+            }
+        }
+        Row {
+            Button(
+                onClick = {
+                    showRecurrenceDialog = true
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.calendar_recurrence))
             }
         }
         Row {

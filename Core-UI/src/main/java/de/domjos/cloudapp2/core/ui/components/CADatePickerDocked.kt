@@ -138,8 +138,8 @@ fun CADatePickerDocked(
                 }
             },
             readOnly = true,
-            trailingIcon = {
-                if (showTime) {
+            trailingIcon = if (showTime) {
+                {
                     IconButton(onClick = { showTimePicker = !showTimePicker }) {
                         Icon(
                             painterResource(id = R.drawable.ic_time),
@@ -148,7 +148,7 @@ fun CADatePickerDocked(
                         )
                     }
                 }
-            },
+            } else null,
             leadingIcon = {
                 IconButton(onClick = { showDatePicker = !showDatePicker }) {
                     Icon(
