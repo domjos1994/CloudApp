@@ -34,14 +34,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import de.domjos.cloudapp2.core.ui.R
 import de.domjos.cloudapp2.core.ui.components.CAChipList
 import de.domjos.cloudapp2.core.ui.components.CADatePickerDocked
 import de.domjos.cloudapp2.core.ui.dialogs.CADialogWrapper
+import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.features.calendar.model.Recurrence
 import de.domjos.cloudapp2.features.calendar.model.RecurrenceEnd
 import de.domjos.cloudapp2.features.calendar.model.RecurrenceType
-import kotlinx.serialization.json.Json
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -52,15 +53,12 @@ fun RecurrenceDialog(
     recurrenceString: String,
     onChange: (String) -> Unit,
     colorForeground: Color,
-    colorBackground: Color
+    colorBackground: Color,
+    viewModel: RecurrenceDialogViewModel = hiltViewModel()
 ) {
-    val json = Json { ignoreUnknownKeys = true }
+    LogViewModel.Init(viewModel)
 
-    var recurrence = if(recurrenceString.isNotEmpty()) {
-        json.decodeFromString<Recurrence>(recurrenceString)
-    } else {
-        Recurrence(RecurrenceType.NEVER)
-    }
+    val recurrence = viewModel.getRecurrence(recurrenceString)
 
     var type by remember { mutableStateOf(recurrence.type) }
     var interval by remember { mutableIntStateOf((recurrence.interval ?: 1).coerceAtLeast(1)) }
@@ -84,10 +82,10 @@ fun RecurrenceDialog(
         title = stringResource(R.string.calendar_recurrence),
         onShowDialog = onDismiss,
         onSave = {
-            val data = if(type == RecurrenceType.NEVER) {
-                ""
+            val rec = if(type == RecurrenceType.NEVER) {
+                Recurrence(type)
             } else {
-                recurrence = recurrence.copy(
+                recurrence.copy(
                     type = type,
                     interval = interval,
                     count = count,
@@ -97,10 +95,9 @@ fun RecurrenceDialog(
                     byDay = byDay,
                     bySetPos = bySetPos
                 )
-
-                json.encodeToString(recurrence)
             }
 
+            val data = viewModel.save(rec)
             onChange(data)
             onDismiss(false)
         },
