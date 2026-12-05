@@ -43,9 +43,7 @@ import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.features.calendar.model.Recurrence
 import de.domjos.cloudapp2.features.calendar.model.RecurrenceEnd
 import de.domjos.cloudapp2.features.calendar.model.RecurrenceType
-import java.util.Calendar
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun RecurrenceDialog(
@@ -189,10 +187,10 @@ fun RecurrenceDialog(
             }
             Row(modifier = Modifier.padding(top = 2.dp).horizontalScroll(rememberScrollState())) {
                 CAChipList(
-                    items = getMonthNames(),
-                    selectedItems = byMonth.map { getMonthName(it - 1) },
+                    items = viewModel.getMonthNames(),
+                    selectedItems = byMonth.map { viewModel.getMonthName(it - 1) },
                     onSelectionChange = { list ->
-                        byMonth = list.mapNotNull { monthNameToCalendarMonth(it)?.plus(1) }
+                        byMonth = list.mapNotNull { viewModel.monthNameToCalendarMonth(it)?.plus(1) }
                     },
                     getLabel = { it },
                     colorForeground = colorForeground
@@ -210,7 +208,7 @@ fun RecurrenceDialog(
             }
             Row(modifier = Modifier.padding(top = 2.dp).horizontalScroll(rememberScrollState())) {
                 CAChipList(
-                    items = listOf("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"),
+                    items = viewModel.getDayList(),
                     selectedItems = byDay,
                     onSelectionChange = { list ->
                         byDay = list
@@ -269,7 +267,7 @@ fun RecurrenceDialog(
                         expanded = showDayDropdown,
                         onDismissRequest = { showDayDropdown = false }
                     ) {
-                        listOf("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su").forEach { entry ->
+                        viewModel.getDayList().forEach { entry ->
                             DropdownMenuItem(
                                 onClick = {
                                     byDay = listOf(entry)
@@ -365,40 +363,4 @@ fun RecurrenceDialog(
             }
         }
     }
-}
-
-fun getMonthNames(): List<String> {
-    val names = mutableListOf<String>()
-    for(index in 0..11) {
-        names.add(getMonthName(index))
-    }
-
-    return names.filter { it.isNotBlank() }
-}
-
-fun getMonthName(index: Int): String {
-    val locale = Locale.getDefault()
-    val style = Calendar.SHORT
-    val cal = Calendar.getInstance(locale).apply {
-        set(Calendar.DAY_OF_MONTH, 1)
-        set(Calendar.MONTH, index)
-    }
-    return cal.getDisplayName(Calendar.MONTH, style, locale).orEmpty()
-}
-
-fun monthNameToCalendarMonth(monthName: String): Int? {
-    val locale = Locale.getDefault()
-    val style = Calendar.SHORT
-    val normalized = monthName.trim().lowercase(locale)
-    if (normalized.isEmpty()) return null
-
-    val cal = Calendar.getInstance(locale)
-
-    val displayNames = cal.getDisplayNames(Calendar.MONTH, style, locale) ?: return null
-    for ((name, monthIndex) in displayNames) {
-        if (name.trim().lowercase(locale) == normalized) {
-            return monthIndex // 0..11 (Calendar.JANUARY..Calendar.DECEMBER)
-        }
-    }
-    return null
 }
