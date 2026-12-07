@@ -15,6 +15,8 @@ import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.rest.base.BasicRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 
 /**
  * Class to getting your own shares and getting files that are shared for you.
@@ -97,6 +99,7 @@ class ShareRequest(private val authentication: Authentication?) : BasicRequest(a
         share.path = if(share.path.contains(user)) {
             share.path.split(user)[1]
         } else { share.path }
+        share.path = URLDecoder.decode(share.path, StandardCharsets.UTF_8.name())
         val content = super.json.encodeToString<InsertShare>(share)
         val request = buildRequest("shares?format=json", "POST", content)
 
