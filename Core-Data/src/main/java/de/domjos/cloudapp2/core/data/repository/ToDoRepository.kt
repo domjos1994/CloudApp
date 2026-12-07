@@ -102,7 +102,7 @@ class DefaultToDoRepository @Inject constructor(
             val group = groups?.find { it.id == toDoItem.groupId }
             if(group != null) {
                 if(toDoItem.path != null) {
-                    if(!toDoItem.path!!.startsWith(group.path)) {
+                    if(!toDoItem.path!!.startsWith(group.path) && toDoItem.path!!.isNotEmpty()) {
                         val tmpToDoItem = toDoItem.copy(
                             id = 0L,
                             uid = "",

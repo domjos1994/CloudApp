@@ -108,16 +108,22 @@ class DefaultCalendarRepository @Inject constructor(
                 this.insertOrUpdate(calendarEvent)
             } else {
                 val items = this.calendarEventDAO.getAll(authentication?.id ?: 0L)
-                val pItem =
-                    items.find { item -> item.groupId == calendarEvent.groupId && item.uid == calendarEvent.uid && item.recurrence.isNotBlank() }
+                val pItems =
+                    items.filter { item -> item.groupId == calendarEvent.groupId && item.uid == calendarEvent.uid }
+                val pItem = if(pItems.count() == 1) {
+                    pItems.first()
+                } else {
+                    pItems.find { item ->  item.recurrence.isNotBlank() }
+                }
 
                 if (pItem != null) {
                     if (allEventsInCaseOfSeries) {
+                        val recurrence = calendarEvent.recurrence.ifEmpty { pItem.recurrence }
                         val event = calendarEvent.copy(
                             id = pItem.id,
                             groupId = pItem.groupId,
                             recurrenceId = pItem.recurrenceId,
-                            recurrence = pItem.recurrence,
+                            recurrence = recurrence,
                             sequence = pItem.sequence,
                             lastUpdatedEventApp = Date().time
                         )
@@ -130,11 +136,18 @@ class DefaultCalendarRepository @Inject constructor(
                                     item.sequence == calendarEvent.sequence + 1
                         }
                         if (item == null) {
+                            var recurrence = ""
+                            if(pItem.recurrence.isBlank() && calendarEvent.recurrence.isNotBlank()) {
+                                recurrence = calendarEvent.recurrence
+                            }
                             val event = calendarEvent.copy(
                                 sequence = calendarEvent.sequence + 1,
-                                recurrence = "",
+                                recurrence = recurrence,
                                 lastUpdatedEventApp = Date().time,
                             )
+                            if(pItem.recurrence.isNotBlank()) {
+                                event.id = 0L
+                            }
                             this.insertOrUpdate(event)
                         } else {
                             val event = item.copy(
@@ -154,7 +167,7 @@ class DefaultCalendarRepository @Inject constructor(
         if (event.id > 0L) {
             val group = groups?.find { it.id == event.groupId }
             if (group != null) {
-                if (!event.path.startsWith(group.path)) {
+                if (!event.path.startsWith(group.path) && event.path.isNotEmpty()) {
                     val calendarEvent = event.copy(
                         id = 0L,
                         uid = "",

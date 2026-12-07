@@ -249,66 +249,68 @@ fun CalendarScreen(
 ) {
     // init dialog parameters
     var searchId by remember { mutableIntStateOf(id) }
-    val showDialog = remember { mutableStateOf(id == 0) }
-    val showDeleteDialog = remember { mutableStateOf(false) }
-    val showUpdateDialog = remember { mutableStateOf(false) }
+    var showDialog by remember { mutableStateOf(id == 0) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
 
     // init variables
-    val group = remember { mutableStateOf<Group?>(null) }
+    var group by remember { mutableStateOf<Group?>(null) }
     var event by remember { mutableStateOf<CalendarEvent?>(null) }
 
     // check config
     val config = LocalConfiguration.current
     val isLandScape by remember { mutableStateOf(config.orientation == Configuration.ORIENTATION_LANDSCAPE) }
 
-    if(showDialog.value) {
+    if(showDialog) {
         EditDialog(
-            onShowDialog = {showDialog.value=it},
+            onShowDialog = {showDialog = it},
             event = event,
             groups = groups,
             onSave = {
-                if(it.id != 0L && (it.recurrence.isNotBlank() || it.recurrenceId != null)) {
+                val oldEventRec = event?.recurrence?.isNotBlank() == true
+
+                if(it.id != 0L && oldEventRec && (it.recurrence.isNotBlank() || it.recurrenceId != null)) {
                     event = it
-                    showUpdateDialog.value = true
+                    showUpdateDialog = true
                 } else {
                     onSave(it, false)
                 }
-                showDialog.value = false
+                showDialog = false
              },
             onDelete = {
                  event = it
-                 showDeleteDialog.value = true
-                 showDialog.value = false
+                 showDeleteDialog = true
+                 showDialog = false
             },
             onCreateFile = onCreateFile,
             date = currentDate,
-            group = group.value,
+            group = group,
             colorForeground = colorForeground,
             colorBackground = colorBackground,
-            canSelectCalendar = group.value?.label?.isEmpty() != false
+            canSelectCalendar = group?.label?.isEmpty() != false
         )
     }
 
-    if(showUpdateDialog.value) {
+    if(showUpdateDialog) {
         CACalendarEventUpdateDialog(
-            onShowDialog = { showUpdateDialog.value = it },
+            onShowDialog = { showUpdateDialog = it },
             updateAction = { onSave(event!!, it) },
             foregroundColor = colorForeground,
             backgroundColor = colorBackground
         )
     }
 
-    if(showDeleteDialog.value) {
+    if(showDeleteDialog) {
         if(event?.recurrence?.isNotBlank() == true || event?.recurrenceId != null) {
             CACalendarEventDeleteDialog(
-                onShowDialog = {showDeleteDialog.value = it},
+                onShowDialog = {showDeleteDialog = it},
                 deleteAction = {onDelete(event!!, it)},
                 foregroundColor = colorForeground,
                 backgroundColor = colorBackground
             )
         } else {
             CADeleteDialog(
-                onShowDialog = {showDeleteDialog.value = it},
+                onShowDialog = {showDeleteDialog = it},
                 deleteAction = {onDelete(event!!, false)},
                 foregroundColor = colorForeground,
                 backgroundColor = colorBackground
@@ -330,18 +332,18 @@ fun CalendarScreen(
             onEdit = {
                 searchId = 0
                 event = it
-                showDialog.value = true
+                showDialog = true
             },
             onDelete = {
                 searchId = 0
                 event = it
-                showDeleteDialog.value = true
+                showDeleteDialog = true
             },
             colorForeground = colorForeground,
             colorBackground = colorBackground,
             loading = loading,
             onGroupSelected = {
-                group.value = it
+                group = it
                 onGroupSelected(it)
             },
             toGroups = toGroups,
@@ -363,18 +365,18 @@ fun CalendarScreen(
             onEdit = {
                 searchId = 0
                 event = it
-                showDialog.value = true
+                showDialog = true
             },
             onDelete = {
                 searchId = 0
                 event = it
-                showDeleteDialog.value = true
+                showDeleteDialog = true
             },
             colorForeground = colorForeground,
             colorBackground = colorBackground,
             loading = loading,
             onGroupSelected = {
-                group.value = it
+                group = it
                 onGroupSelected(it)
             },
             toGroups = toGroups,

@@ -223,7 +223,7 @@ class DefaultContactRepository @Inject constructor(
             val group = groups?.find { it.id == contact.groupId }
             if(group != null) {
                 if(contact.path != null) {
-                    if(!contact.path!!.startsWith(group.path)) {
+                    if(!contact.path!!.startsWith(group.path) && contact.path!!.isNotEmpty()) {
                         val tmpContact = contact.copy(
                             id = 0L,
                             uid = "",
