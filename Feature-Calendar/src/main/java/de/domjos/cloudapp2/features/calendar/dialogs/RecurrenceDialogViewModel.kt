@@ -66,7 +66,7 @@ class RecurrenceDialogViewModel @Inject constructor(): LogViewModel() {
     }
 
     fun getDayList(): Map<String, String> {
-        return getDayList()
+        return de.domjos.cloudapp2.features.calendar.getDayList()
     }
 
     fun getMonthNames(): List<String> {
@@ -79,7 +79,7 @@ class RecurrenceDialogViewModel @Inject constructor(): LogViewModel() {
     }
 
     fun getMonthName(index: Int): String {
-        return getMonthName(index)
+        return de.domjos.cloudapp2.features.calendar.getMonthName(index)
     }
 
     fun monthNameToCalendarMonth(monthName: String): Int? {
