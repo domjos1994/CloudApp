@@ -8,6 +8,7 @@ package de.domjos.cloudapp2.core.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -31,7 +32,9 @@ fun CAChipList(
     selectedItems: List<String>,
     onSelectionChange: (List<String>) -> Unit,
     getLabel: (String) -> String,
-    colorForeground: Color
+    colorForeground: Color,
+    enabled: Boolean = true,
+    isError: Boolean = false
 ) {
     var selectedList by remember { mutableStateOf(selectedItems) }
 
@@ -41,6 +44,11 @@ fun CAChipList(
         Column {
             FilterChip(
                 selected = typeState,
+                enabled = enabled,
+                colors = FilterChipDefaults.filterChipColors(
+                    labelColor = if(!isError) colorForeground else Color.Red,
+                    iconColor = if(!isError) colorForeground else Color.Red
+                ),
                 onClick = {
                     typeState = !typeState
                     val tmp = selectedList.toMutableList()
@@ -60,22 +68,19 @@ fun CAChipList(
                     if(typeState) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = resLabel,
-                            tint = colorForeground
+                            contentDescription = resLabel
                         )
                     } else {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = resLabel,
-                            tint = colorForeground
+                            contentDescription = resLabel
                         )
                     }
                 },
                 label = {
                     Text(
                         text = resLabel,
-                        fontSize = 12.sp,
-                        color = colorForeground
+                        fontSize = 12.sp
                     )
                 },
                 modifier = Modifier

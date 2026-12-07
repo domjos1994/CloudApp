@@ -145,6 +145,7 @@
     <string name="calendar_export_ics">Als ICS exportieren</string>
 
     <string name="calendar_recurrence">Termin wiederholen</string>
+    <string name="calendar_recurrence_never">Keine Wiederholung!</string>
     <string name="calendar_recurrence_type">Typ</string>
     <string name="calendar_recurrence_type_yearly">Jährlich</string>
     <string name="calendar_recurrence_type_monthly">Monatlich</string>

@@ -2,6 +2,7 @@ package de.domjos.cloudapp2.features.calendar.screens
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -92,6 +93,7 @@ import de.domjos.cloudapp2.core.ui.extensions.ReadFile
 import de.domjos.cloudapp2.core.ui.extensions.frontendTimespan
 import de.domjos.cloudapp2.core.ui.extensions.toCalendar
 import de.domjos.cloudapp2.features.calendar.components.CAAttachmentItem
+import de.domjos.cloudapp2.features.calendar.toLabel
 import kotlin.collections.set
 
 @Composable
@@ -808,6 +810,21 @@ fun DetailsPane(
                         color = colorForeground
                     )
                 }
+            }
+        }
+        if(event.recurrence.isNotBlank()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight()
+                    .basicMarquee()
+                    .padding(5.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = toLabel(event.recurrence, LocalContext.current),
+                    color = colorForeground
+                )
             }
         }
         HorizontalDivider()

@@ -65,8 +65,8 @@ class RecurrenceDialogViewModel @Inject constructor(): LogViewModel() {
         }
     }
 
-    fun getDayList(): List<String> {
-        return listOf("MO", "TU", "WE", "TH", "FR", "SA", "SU")
+    fun getDayList(): Map<String, String> {
+        return getDayList()
     }
 
     fun getMonthNames(): List<String> {
@@ -79,13 +79,7 @@ class RecurrenceDialogViewModel @Inject constructor(): LogViewModel() {
     }
 
     fun getMonthName(index: Int): String {
-        val locale = Locale.getDefault()
-        val style = Calendar.SHORT
-        val cal = Calendar.getInstance(locale).apply {
-            set(Calendar.DAY_OF_MONTH, 1)
-            set(Calendar.MONTH, index)
-        }
-        return cal.getDisplayName(Calendar.MONTH, style, locale).orEmpty()
+        return getMonthName(index)
     }
 
     fun monthNameToCalendarMonth(monthName: String): Int? {

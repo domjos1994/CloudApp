@@ -149,6 +149,7 @@
     <string name="calendar_export_ics">Export to ICS</string>
 
     <string name="calendar_recurrence">Repeat Event</string>
+    <string name="calendar_recurrence_never">No Repeat!</string>
     <string name="calendar_recurrence_type">Type</string>
     <string name="calendar_recurrence_type_yearly">Yearly</string>
     <string name="calendar_recurrence_type_monthly">Monthly</string>

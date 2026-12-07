@@ -8,6 +8,7 @@ package de.domjos.cloudapp2.features.calendar.dialogs
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,6 +52,7 @@ import de.domjos.cloudapp2.core.ui.extensions.toColor
 import de.domjos.cloudapp2.features.calendar.components.CAAttachmentItem
 import de.domjos.cloudapp2.features.calendar.model.STATUS
 import de.domjos.cloudapp2.features.calendar.screens.fakeEvent
+import de.domjos.cloudapp2.features.calendar.toLabel
 import java.io.File
 import java.util.Calendar
 import java.util.Date
@@ -112,11 +114,18 @@ fun EditDialog(
 
     var showRecurrenceDialog by remember { mutableStateOf(false) }
 
+
+
+    var label by remember { mutableStateOf(toLabel(recurrence, context)) }
+
     if(showRecurrenceDialog) {
         RecurrenceDialog(
             onDismiss = { showRecurrenceDialog = it },
             recurrenceString = recurrence,
-            onChange = { recurrence = it },
+            onChange = {
+                recurrence = it
+                label = toLabel(recurrence, context)
+            },
             colorForeground = colorForeground,
             colorBackground = colorBackground
         )
@@ -307,6 +316,12 @@ fun EditDialog(
             ) {
                 Text(stringResource(R.string.calendar_recurrence))
             }
+        }
+        Row(
+            modifier = Modifier.basicMarquee().fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(text = label, color = colorForeground)
         }
         Row {
             CADatePickerDocked(
