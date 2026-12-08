@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.core.dav.model.cal
 
+import de.domjos.cloudapp2.core.dav.model.Alarm
 import java.util.Date
 
 data class CalendarEventModel(

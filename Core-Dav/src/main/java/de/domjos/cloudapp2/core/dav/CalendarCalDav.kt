@@ -5,8 +5,8 @@ import android.webkit.MimeTypeMap
 import com.thegrizzlylabs.sardineandroid.impl.OkHttpSardine
 import de.domjos.cloudapp2.core.dav.model.cal.CalendarEventModel
 import de.domjos.cloudapp2.core.dav.model.Group
-import de.domjos.cloudapp2.core.dav.model.cal.Alarm
-import de.domjos.cloudapp2.core.dav.model.cal.AlarmType
+import de.domjos.cloudapp2.core.dav.model.Alarm
+import de.domjos.cloudapp2.core.dav.model.AlarmType
 import de.domjos.cloudapp2.core.dav.model.cal.Recurrence
 import de.domjos.cloudapp2.core.dav.model.cal.RecurrenceType
 import de.domjos.cloudapp2.core.dav.utils.Helper

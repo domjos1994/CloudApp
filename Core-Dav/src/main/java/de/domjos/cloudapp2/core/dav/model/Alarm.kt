@@ -4,7 +4,7 @@
  * General Public License V3.
  */
 
-package de.domjos.cloudapp2.core.dav.model.cal
+package de.domjos.cloudapp2.core.dav.model
 
 import kotlinx.serialization.Serializable
 

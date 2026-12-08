@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.core.dav.model.todo
 
+import de.domjos.cloudapp2.core.dav.model.Alarm
 import de.domjos.cloudapp2.core.dav.model.Group
 import java.util.Date
 
@@ -26,6 +27,7 @@ data class Todo(
     var group: Group
 ) {
     var lastUpdated: Long = -1
+    val alarms: MutableList<Alarm> = mutableListOf()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
