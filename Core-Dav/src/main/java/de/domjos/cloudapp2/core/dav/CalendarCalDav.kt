@@ -5,6 +5,8 @@ import android.webkit.MimeTypeMap
 import com.thegrizzlylabs.sardineandroid.impl.OkHttpSardine
 import de.domjos.cloudapp2.core.dav.model.cal.CalendarEventModel
 import de.domjos.cloudapp2.core.dav.model.Group
+import de.domjos.cloudapp2.core.dav.model.cal.Alarm
+import de.domjos.cloudapp2.core.dav.model.cal.AlarmType
 import de.domjos.cloudapp2.core.dav.model.cal.Recurrence
 import de.domjos.cloudapp2.core.dav.model.cal.RecurrenceType
 import de.domjos.cloudapp2.core.dav.utils.Helper
@@ -23,9 +25,11 @@ import net.fortuna.ical4j.model.Recur
 import net.fortuna.ical4j.model.WeekDay
 import net.fortuna.ical4j.model.WeekDayList
 import net.fortuna.ical4j.model.component.CalendarComponent
+import net.fortuna.ical4j.model.component.VAlarm
 import net.fortuna.ical4j.model.component.VEvent
 import net.fortuna.ical4j.model.parameter.FmtType
 import net.fortuna.ical4j.model.parameter.Value
+import net.fortuna.ical4j.model.property.Action
 import net.fortuna.ical4j.model.property.Attach
 import net.fortuna.ical4j.model.property.Categories
 import net.fortuna.ical4j.model.property.Color
@@ -33,6 +37,7 @@ import net.fortuna.ical4j.model.property.Description
 import net.fortuna.ical4j.model.property.DtEnd
 import net.fortuna.ical4j.model.property.DtStamp
 import net.fortuna.ical4j.model.property.DtStart
+import java.time.Duration
 import net.fortuna.ical4j.model.property.ExDate
 import net.fortuna.ical4j.model.property.LastModified
 import net.fortuna.ical4j.model.property.Location
@@ -41,6 +46,7 @@ import net.fortuna.ical4j.model.property.RecurrenceId
 import net.fortuna.ical4j.model.property.Sequence
 import net.fortuna.ical4j.model.property.Status
 import net.fortuna.ical4j.model.property.Summary
+import net.fortuna.ical4j.model.property.Trigger
 import net.fortuna.ical4j.model.property.Uid
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -212,7 +218,16 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             val component = calendar.components.find { Helper.readPropertyToString<Uid>(it) == uid }
 
             if(component is VEvent) {
-                return iCalComponentToModel(component, name, path, modified)
+                val event = iCalComponentToModel(component, name, path, modified)
+
+                if(event != null) {
+                    event.alarms.clear()
+                    component.components.filterIsInstance<VAlarm>().forEach { alarm ->
+                        event.alarms.add(this.iCalComponentToModel(alarm))
+                    }
+                }
+
+                return event
             }
         }
         return null
@@ -329,7 +344,16 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             val calendar = builder.build(serverData)
             val component = calendar.components.find { Helper.readPropertyToString<Uid>(it) == uid }
             return if(component is VEvent) {
-                this.iCalComponentToModel(component, name, path, modified)
+                val event = this.iCalComponentToModel(component, name, path, modified)
+
+                if(event != null) {
+                    event.alarms.clear()
+                    component.components.filterIsInstance<VAlarm>().forEach { alarm ->
+                        event.alarms.add(this.iCalComponentToModel(alarm))
+                    }
+                }
+
+                event
             } else {
                 null
             }
@@ -347,9 +371,13 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             components.forEach { component ->
                 try {
                     if(component is VEvent) {
-
                         val event = iCalComponentToModel(component, name, path, modified)
                         if(event != null) {
+                            event.alarms.clear()
+                            component.components.filterIsInstance<VAlarm>().forEach { alarm ->
+                                event.alarms.add(this.iCalComponentToModel(alarm))
+                            }
+
                             items.add(event)
                         }
                     }
@@ -427,6 +455,26 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
         } catch (_: Exception) {
             return null
         }
+    }
+
+    private fun iCalComponentToModel(component: VAlarm): Alarm {
+        val actionProperty = component.action
+        val triggerProperty = component.trigger
+        val descriptionProperty = component.description
+
+        val type = AlarmType.valueOf(actionProperty.value)
+        val description = descriptionProperty.value
+        var ts = 0L
+
+        if(triggerProperty.dateTime != null) {
+            ts = triggerProperty.dateTime.time
+        } else if(triggerProperty.date != null) {
+            ts = triggerProperty.date.time
+        }
+
+        val duration = triggerProperty.duration.toString()
+
+        return Alarm(type, description, ts, duration)
     }
 
     private fun buildAttachmentData(component: CalendarComponent, event: CalendarEventModel) {
@@ -577,6 +625,8 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
                 vEvent.properties.add(exDate)
             }
 
+            this.buildAlarms(vEvent, event)
+
             this.addAttachmentData(vEvent, event)
 
             val cal = calendar ?: Calendar()
@@ -617,6 +667,24 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             Log.e("Error", ex.message, ex)
         }
         return null
+    }
+
+    private fun buildAlarms(vEvent: VEvent, event: CalendarEventModel) {
+        event.alarms.forEach { alarm ->
+            val vAlarm = VAlarm()
+            vAlarm.withProperty(Description(alarm.description))
+            vAlarm.withProperty(Action(alarm.type.name))
+
+            val trigger = Trigger()
+            if((alarm.timestamp ?: 0L) > 0L) {
+                trigger.dateTime = DateTime(alarm.timestamp ?: 0L)
+            }
+            if((alarm.duration ?: "").isNotEmpty()) {
+                trigger.duration = Duration.parse(alarm.duration)
+            }
+
+            vEvent.components.add(vAlarm)
+        }
     }
 
     private fun buildRecurrence(rule: String): RRule? {

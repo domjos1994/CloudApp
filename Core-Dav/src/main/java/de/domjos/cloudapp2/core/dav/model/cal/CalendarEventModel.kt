@@ -30,6 +30,7 @@ data class CalendarEventModel(
     var attachmentData: ByteArray? = null
     var exclusions: List<Date> = listOf()
     var wholeDay: Boolean = false
+    val alarms: MutableList<Alarm> = mutableListOf()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
