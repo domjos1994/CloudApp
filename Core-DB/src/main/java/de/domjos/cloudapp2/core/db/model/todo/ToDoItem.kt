@@ -51,6 +51,8 @@ data class ToDoItem(
     var categories: String? = "",
     @ColumnInfo("checked", defaultValue = "false")
     var checked: Boolean = false,
+    @ColumnInfo("alarms", defaultValue = "")
+    var alarms: String = "",
     @ColumnInfo("path", defaultValue = "")
     var path: String? = "",
     @ColumnInfo("deleted", defaultValue = "0")

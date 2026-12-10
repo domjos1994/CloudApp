@@ -29,7 +29,6 @@ import net.fortuna.ical4j.model.component.VAlarm
 import net.fortuna.ical4j.model.component.VEvent
 import net.fortuna.ical4j.model.parameter.FmtType
 import net.fortuna.ical4j.model.parameter.Value
-import net.fortuna.ical4j.model.property.Action
 import net.fortuna.ical4j.model.property.Attach
 import net.fortuna.ical4j.model.property.Categories
 import net.fortuna.ical4j.model.property.Color
@@ -46,7 +45,6 @@ import net.fortuna.ical4j.model.property.RecurrenceId
 import net.fortuna.ical4j.model.property.Sequence
 import net.fortuna.ical4j.model.property.Status
 import net.fortuna.ical4j.model.property.Summary
-import net.fortuna.ical4j.model.property.Trigger
 import net.fortuna.ical4j.model.property.Uid
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -55,7 +53,6 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.UUID
 import kotlin.jvm.Throws
-import kotlin.time.toJavaDuration
 
 
 class CalendarCalDav(private val url: String, private val userName: String, private val password: String): CalDav(url, userName, password, V_EVENT) {
@@ -629,7 +626,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
                 vEvent.properties.add(exDate)
             }
 
-            vEvent.components.addAll(super.buildAlarms(event.alarms, event.name))
+            vEvent.components.addAll(super.buildAlarms(event.alarms, event.name, null))
 
             this.addAttachmentData(vEvent, event)
 

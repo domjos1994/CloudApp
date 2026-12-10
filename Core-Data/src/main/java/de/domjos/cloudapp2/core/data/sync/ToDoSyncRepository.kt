@@ -20,7 +20,10 @@ import de.domjos.cloudapp2.core.dav.model.Group as DavGroup
 import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncState
 import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncItem
 import de.domjos.cloudapp2.core.data.sync.ASyncRepository.StateSyncItem
+import de.domjos.cloudapp2.core.dav.utils.toObjectOrDefault
+import de.domjos.cloudapp2.core.dav.utils.toStringOrDefault
 import de.domjos.cloudapp2.core.db.converters.ToDoStatusConverter
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 class  ToDoSyncRepository @Inject constructor(
@@ -339,6 +342,7 @@ class  ToDoSyncRepository @Inject constructor(
     }
 
     companion object {
+        private val json = Json { ignoreUnknownKeys = true }
 
 
         fun databaseToToDo(group: DavGroup, toDoItem: ToDoItem, url: String): Todo {
@@ -359,6 +363,8 @@ class  ToDoSyncRepository @Inject constructor(
                 path = toDoItem.path ?: "",
                 group = group
             )
+            todo.alarms.clear()
+            todo.alarms.addAll(json.toObjectOrDefault(toDoItem.alarms, listOf()))
             if(!todo.path.startsWith("http")) {
                 todo.path = "$url${todo.path}"
             }
@@ -379,6 +385,7 @@ class  ToDoSyncRepository @Inject constructor(
                 location = todo.location,
                 url = todo.url,
                 categories = todo.categories,
+                alarms = json.toStringOrDefault(todo.alarms, ""),
                 path = todo.path,
                 authId = 0L,
                 groupId = id,

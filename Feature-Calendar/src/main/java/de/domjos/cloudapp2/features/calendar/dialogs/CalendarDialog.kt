@@ -563,7 +563,7 @@ fun EditDialog(
                     modifier = Modifier.height(30.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val date = a.timestamp?.let { ts -> Date(ts).frontend() }
+                    val date = a.timestamp?.let { ts -> if(ts == 0L) null else Date(ts).frontend() }
                     val humanReadable = a.duration?.toHumanAlarmText()
                     val text = date ?: humanReadable
 

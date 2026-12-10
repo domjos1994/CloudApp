@@ -16,12 +16,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -61,11 +63,15 @@ import de.domjos.cloudapp2.core.ui.components.CAFilterElement
 import de.domjos.cloudapp2.core.ui.model.CAListItem
 import de.domjos.cloudapp2.core.ui.components.CAListView
 import de.domjos.cloudapp2.core.ui.extensions.frontend
+import de.domjos.cloudapp2.core.ui.extensions.toHumanAlarmText
 import de.domjos.cloudapp2.core.ui.model.CAActionItem
 import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.model.CAToolbarItem
+import de.domjos.cloudapp2.features.todo.model.Alarm
+import de.domjos.cloudapp2.features.todo.model.AlarmType
 import io.github.koalaplot.core.pie.PieChart
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import kotlinx.serialization.json.Json
 import java.util.Date
 
 @Composable
@@ -198,6 +204,40 @@ fun ToDoList(
         caItems = items.filter {
             selectedGroup == null || it.groupId == selectedGroup?.id
         }.map { item ->
+            val lst = mutableListOf(
+                @Composable {
+                    val value = item.completed.toFloat()
+                    PieChart(
+                        values = listOf(value, 100.0f - value),
+                        holeSize = 0.75F,
+                        holeContent = {
+                            Text(
+                                text = "${value.toInt()}%",
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.align(Alignment.Center),
+                                color = colorForeground,
+                                fontSize = 10.sp
+                            )
+                        },
+                        minPieDiameter = 1.dp
+                    )
+                }
+            )
+            if(item.alarms.isNotBlank()) {
+                try {
+                    val alarms = json.decodeFromString<List<Alarm>>(item.alarms)
+                    if(alarms.isNotEmpty()) {
+                        lst.add {
+                            Icon(
+                                imageVector = Icons.Default.Notifications,
+                                contentDescription = stringResource(R.string.calendar_alarm),
+                                tint = colorForeground
+                            )
+                        }
+                    }
+                } catch (_: Exception) {}
+            }
+
             val list = lists.find { it.id == item.groupId }
             CAListItem(
                 id = item.id.toString() + ":" + item.groupId.toString(),
@@ -218,25 +258,7 @@ fun ToDoList(
                         )
                     }
                 },
-                icons = listOf(
-                    {
-                        val value = item.completed.toFloat()
-                        PieChart(
-                            values = listOf(value, 100.0f - value),
-                            holeSize = 0.75F,
-                            holeContent = {
-                                Text(
-                                    text = "${value.toInt()}%",
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.align(Alignment.Center),
-                                    color = colorForeground,
-                                    fontSize = 10.sp
-                                )
-                            },
-                            minPieDiameter = 1.dp
-                        )
-                    }
-                )
+                icons = lst
             )
         }
     }
@@ -346,6 +368,8 @@ fun ToDoList(
     }
 }
 
+private val json = Json {ignoreUnknownKeys = true}
+
 @OptIn(ExperimentalKoalaPlotApi::class)
 @Composable
 fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color, colorBackground: Color) {
@@ -394,6 +418,32 @@ fun ToDoItemView(toDoItem: ToDoItem, groups: List<Group>, colorForeground: Color
                     )
                 }
                 HorizontalDivider(thickness = 1.dp, color = colorForeground)
+            }
+            if(toDoItem.alarms.isNotEmpty()) {
+                val list = json.decodeFromString<List<Alarm>>(toDoItem.alarms)
+                list.forEach { a ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .basicMarquee()
+                            .padding(5.dp),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        val date = a.timestamp?.let { ts -> Date(ts).frontend() }
+                        val humanReadable = a.duration?.toHumanAlarmText()
+                        val text = date ?: humanReadable
+
+                        val icon = when(a.type) {
+                            AlarmType.DISPLAY -> "\uD83D\uDD14 "
+                            AlarmType.EMAIL -> "\u2709 "
+                            AlarmType.AUDIO -> "\uD83D\uDD0A "
+                        }
+
+                        Text("$icon$text: ${a.description}", color = colorForeground)
+                    }
+                }
+                HorizontalDivider()
             }
 
             Row(

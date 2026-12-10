@@ -15,13 +15,10 @@ import de.domjos.cloudapp2.core.dav.model.todo.Todo
 import de.domjos.cloudapp2.core.dav.utils.Helper
 import net.fortuna.ical4j.data.CalendarBuilder
 import net.fortuna.ical4j.model.Calendar
-import net.fortuna.ical4j.model.DateTime
 import net.fortuna.ical4j.model.component.VAlarm
 import net.fortuna.ical4j.model.component.VToDo
-import net.fortuna.ical4j.model.property.Action
 import net.fortuna.ical4j.model.property.Categories
 import net.fortuna.ical4j.model.property.Created
-import net.fortuna.ical4j.model.property.Description
 import net.fortuna.ical4j.model.property.DtStamp
 import net.fortuna.ical4j.model.property.DtStart
 import net.fortuna.ical4j.model.property.Due
@@ -31,11 +28,10 @@ import net.fortuna.ical4j.model.property.PercentComplete
 import net.fortuna.ical4j.model.property.Priority
 import net.fortuna.ical4j.model.property.Status
 import net.fortuna.ical4j.model.property.Summary
-import net.fortuna.ical4j.model.property.Trigger
 import net.fortuna.ical4j.model.property.Uid
 import net.fortuna.ical4j.model.property.Url
 import java.net.URI
-import java.time.Duration
+import kotlin.time.Duration
 import java.util.UUID
 import kotlin.jvm.Throws
 
@@ -211,9 +207,11 @@ class ToDoCalDav(url: String, private val userName: String, private val password
             ts = triggerProperty.date.time
         }
 
-        val duration = triggerProperty.duration.toString()
+        val d = try {
+            Duration.parse(triggerProperty.duration.toString())
+        } catch (_: Exception) {null}
 
-        return Alarm(type, description, ts, duration)
+        return Alarm(type, description, ts, d)
     }
 
     private fun modelToICal(todo: Todo): Calendar? {
@@ -249,7 +247,7 @@ class ToDoCalDav(url: String, private val userName: String, private val password
             vToDo.properties.add(Categories(todo.categories))
             vToDo.properties.add(Uid(todo.uid))
 
-            this.buildAlarms(vToDo, todo)
+            vToDo.components.addAll(super.buildAlarms(todo.alarms, todo.summary, "START"))
 
             val cal = Calendar()
             cal.components.add(vToDo)
@@ -259,23 +257,5 @@ class ToDoCalDav(url: String, private val userName: String, private val password
             Log.e("Error", ex.message, ex)
         }
         return null
-    }
-
-    private fun buildAlarms(vToDo: VToDo, todo: Todo) {
-        todo.alarms.forEach { alarm ->
-            val vAlarm = VAlarm()
-            vAlarm.withProperty(Description(alarm.description))
-            vAlarm.withProperty(Action(alarm.type.name))
-
-            val trigger = Trigger()
-            if((alarm.timestamp ?: 0L) > 0L) {
-                trigger.dateTime = DateTime(alarm.timestamp ?: 0L)
-            }
-            if((alarm.duration ?: "").isNotEmpty()) {
-                trigger.duration = Duration.parse(alarm.duration)
-            }
-
-            vToDo.components.add(vAlarm)
-        }
     }
 }

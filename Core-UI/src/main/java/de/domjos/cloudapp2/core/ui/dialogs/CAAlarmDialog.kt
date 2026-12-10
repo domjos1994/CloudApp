@@ -49,7 +49,8 @@ fun CAAlarmDialog(
     onUpdate: (CAAlarm)-> Unit,
     onDelete: (CAAlarm) -> Unit,
     colorForeground: Color,
-    colorBackground: Color
+    colorBackground: Color,
+    showDuration: Boolean = true
 ) {
     val resDisplay = stringResource(R.string.calendar_alarm_type_notification)
     val resEmail = stringResource(R.string.calendar_alarm_type_email)
@@ -93,20 +94,22 @@ fun CAAlarmDialog(
         onShowDialog = onShowDialog,
         onSave = {
             try {
-                val dbl = duration.toIntOrNull()
-                val dur = if(dbl != null) {
-                    val prefix = if(durationBeforeAfter == resBefore) "-" else ""
-                    when (durationUnit) {
-                        "d" -> {
-                            "${prefix}P${dbl}D"
+                val dur = if(showDuration) {
+                    val dbl = duration.toIntOrNull()
+                    if(dbl != null) {
+                        val prefix = if(durationBeforeAfter == resBefore) "-" else ""
+                        when (durationUnit) {
+                            "d" -> {
+                                "${prefix}P${dbl}D"
+                            }
+                            "w" -> {
+                                "${prefix}P${dbl * 7}D"
+                            }
+                            else -> {
+                                "${prefix}PT${dbl}${durationUnit.uppercase()}"
+                            }
                         }
-                        "w" -> {
-                            "${prefix}P${dbl * 7}D"
-                        }
-                        else -> {
-                            "${prefix}PT${dbl}${durationUnit.uppercase()}"
-                        }
-                    }
+                    } else { null }
                 } else { null }
 
                 val alarm = CAAlarm(type, description, date?.time ?: 0L, dur)
@@ -207,84 +210,85 @@ fun CAAlarmDialog(
                 colors = scheme
             )
         }
-        Row(modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp)) {
-            OutlinedTextField(
-                value = duration,
-                onValueChange = {
-                    duration = it
-                    isDurationValid = isNumber(duration)
-                    isTimespanValid = isTSValid(date, duration, durationUnit, durationBeforeAfter, context)
-                },
-                label = { Text(text = stringResource(R.string.calendar_alarm_duration)) },
-                isError = !isTimespanValid || !isDurationValid,
-                leadingIcon = {
-                    Row(
-                        modifier = Modifier.height(50.dp).clickable {
-                            showDurationBeforeAfterDropDown = true
-                        },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = durationBeforeAfter
-                        )
-                        Text(durationBeforeAfter)
-                        VerticalDivider(Modifier.padding(start = 2.dp, end = 2.dp))
-                    }
-                    DropdownMenu(
-                        expanded = showDurationBeforeAfterDropDown,
-                        onDismissRequest = {
-                            showDurationBeforeAfterDropDown = false
+        if(showDuration) {
+            Row(modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp)) {
+                OutlinedTextField(
+                    value = duration,
+                    onValueChange = {
+                        duration = it
+                        isDurationValid = isNumber(duration)
+                        isTimespanValid = isTSValid(date, duration, durationUnit, durationBeforeAfter, context)
+                    },
+                    label = { Text(text = stringResource(R.string.calendar_alarm_duration)) },
+                    isError = !isTimespanValid || !isDurationValid,
+                    leadingIcon = {
+                        Row(
+                            modifier = Modifier.height(50.dp).clickable {
+                                showDurationBeforeAfterDropDown = true
+                            },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = durationBeforeAfter
+                            )
+                            Text(durationBeforeAfter)
+                            VerticalDivider(Modifier.padding(start = 2.dp, end = 2.dp))
                         }
-                    ) {
-                        listOf(stringResource(R.string.alarm_before), stringResource(R.string.alarm_after)).forEach { beforeAfter ->
-                            DropdownMenuItem(
-                                text = { Text(beforeAfter) },
-                                onClick = {
-                                    durationBeforeAfter = beforeAfter
-                                    isTimespanValid = isTSValid(date, duration, durationUnit, durationBeforeAfter, context)
-                                    showDurationBeforeAfterDropDown = false
-                                }
+                        DropdownMenu(
+                            expanded = showDurationBeforeAfterDropDown,
+                            onDismissRequest = {
+                                showDurationBeforeAfterDropDown = false
+                            }
+                        ) {
+                            listOf(stringResource(R.string.alarm_before), stringResource(R.string.alarm_after)).forEach { beforeAfter ->
+                                DropdownMenuItem(
+                                    text = { Text(beforeAfter) },
+                                    onClick = {
+                                        durationBeforeAfter = beforeAfter
+                                        isTimespanValid = isTSValid(date, duration, durationUnit, durationBeforeAfter, context)
+                                        showDurationBeforeAfterDropDown = false
+                                    }
+                                )
+                            }
+                        }
+                    },
+                    trailingIcon = {
+                        Row(
+                            modifier = Modifier.height(50.dp).clickable {
+                                showDurationUnitDropDown= true
+                            },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            VerticalDivider(Modifier.padding(start = 2.dp, end = 2.dp))
+                            Text(durationUnit)
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = durationUnit
                             )
                         }
-                    }
-                },
-                trailingIcon = {
-                    Row(
-                        modifier = Modifier.height(50.dp).clickable {
-                            showDurationUnitDropDown= true
-                        },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        VerticalDivider(Modifier.padding(start = 2.dp, end = 2.dp))
-                        Text(durationUnit)
-                        Icon(
-                            imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = durationUnit
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = showDurationUnitDropDown,
-                        onDismissRequest = {
-                            showDurationUnitDropDown = false
+                        DropdownMenu(
+                            expanded = showDurationUnitDropDown,
+                            onDismissRequest = {
+                                showDurationUnitDropDown = false
+                            }
+                        ) {
+                            listOf("s", "m", "h", "d", "w").forEach { unit ->
+                                DropdownMenuItem(
+                                    text = { Text(unit) },
+                                    onClick = {
+                                        durationUnit = unit
+                                        isTimespanValid = isTSValid(date, duration, durationUnit, durationBeforeAfter, context)
+                                        showDurationUnitDropDown = false
+                                    }
+                                )
+                            }
                         }
-                    ) {
-                        listOf("s", "m", "h", "d", "w").forEach { unit ->
-                            DropdownMenuItem(
-                                text = { Text(unit) },
-                                onClick = {
-                                    durationUnit = unit
-                                    isTimespanValid = isTSValid(date, duration, durationUnit, durationBeforeAfter, context)
-                                    showDurationUnitDropDown = false
-                                }
-                            )
-                        }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                colors = scheme
-            )
-
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = scheme
+                )
+            }
         }
     }
 

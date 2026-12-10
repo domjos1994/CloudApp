@@ -12,6 +12,7 @@ import net.fortuna.ical4j.model.Component
 import net.fortuna.ical4j.model.DateTime
 import net.fortuna.ical4j.model.TimeZoneRegistryFactory
 import net.fortuna.ical4j.model.component.VAlarm
+import net.fortuna.ical4j.model.parameter.Related
 import net.fortuna.ical4j.model.property.Action
 import net.fortuna.ical4j.model.property.Description
 import net.fortuna.ical4j.model.property.Trigger
@@ -664,12 +665,15 @@ open class CalDav(
         return fileNumber
     }
 
-    protected fun buildAlarms(alarms: List<Alarm>, name: String): List<Component> {
+    protected fun buildAlarms(alarms: List<Alarm>, name: String, relation: String? = null): List<Component> {
         val components = mutableListOf<Component>()
         alarms.forEach { alarm ->
             val vAlarm = VAlarm()
 
             val trigger = Trigger()
+            if(relation != null) {
+                trigger.parameters.add(Related(relation))
+            }
             if((alarm.timestamp ?: 0L) > 0L) {
                 trigger.dateTime = DateTime(Date(alarm.timestamp ?: 0L).toICal(), getTimeZone())
             } else if(alarm.duration != null) {
