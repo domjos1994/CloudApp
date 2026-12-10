@@ -24,14 +24,16 @@ class AlarmNotificationReceiver : BroadcastReceiver() {
     private val json = Json {ignoreUnknownKeys = true}
 
     override fun onReceive(p0: Context?, p1: Intent?) {
-        if (p1?.action != Intent.ACTION_BOOT_COMPLETED) {
-            return
-        }
+        if(p0 == null || p1 == null) return
 
         val id = p1.getLongExtra("EXTRA_UID", 0L)
         val type = p1.getStringExtra("EXTRA_TYPE") ?: ""
         val alarm = p1.getStringExtra("EXTRA_TEXT") ?: ""
         val uid = p1.getIntExtra("EXTRA_ID", 0)
+
+        if(alarm.isEmpty()) {
+            return
+        }
 
         val obj = this.json.decodeFromString<Alarm>(alarm)
 

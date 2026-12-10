@@ -34,11 +34,23 @@ class AlarmManagerRepository @Inject constructor(
         if(account != null) {
             try {
                 val items = this.calendarEventDAO.getAll(account.id)
-                this.alarms.addAll(items.map { AlarmItem(it.id, "events", it.from.time, this.json.decodeFromString<List<Alarm>>(it.alarms)) })
+                this.alarms.addAll(
+                    items.mapNotNull {
+                        if(it.alarms.isNotEmpty()) {
+                            AlarmItem(it.id, "events", it.from.time, this.json.decodeFromString<List<Alarm>>(it.alarms))
+                        } else { null }
+                    }
+                )
             } catch (_: Exception) {}
             try {
                 val items = this.toDoItemDAO.getAll(account.id)
-                this.alarms.addAll(items.map { AlarmItem(it.id, "tasks", it.start?.time ?: 0L, this.json.decodeFromString<List<Alarm>>(it.alarms)) })
+                this.alarms.addAll(
+                    items.mapNotNull {
+                        if(it.alarms.isNotEmpty()) {
+                            AlarmItem(it.id, "tasks", it.start?.time ?: 0L, this.json.decodeFromString<List<Alarm>>(it.alarms))
+                        } else { null }
+                    }
+                )
             } catch (_: Exception) {}
 
         }
