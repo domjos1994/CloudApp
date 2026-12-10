@@ -152,7 +152,7 @@ class Helper {
         fun getData(calendar: Calendar): ByteArray {
             val fOut = ByteArrayOutputStream()
             val output = CalendarOutputter()
-            output.isValidating = false
+            output.isValidating = true
             output.output(calendar, fOut)
             val result = fOut.toByteArray()
             fOut.close()

@@ -57,6 +57,8 @@ data class CalendarEvent(
     var attachmentPathServer: String? = "",
     @ColumnInfo("attachmentPathLocal", defaultValue = "")
     var attachmentPathLocal: String? = null,
+    @ColumnInfo("alarms", defaultValue = "")
+    var alarms: String = "",
     @ColumnInfo("path", defaultValue = "")
     var path: String = "",
     @ColumnInfo("deleted", defaultValue = "0")

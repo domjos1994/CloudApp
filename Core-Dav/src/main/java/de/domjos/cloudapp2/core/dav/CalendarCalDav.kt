@@ -37,7 +37,7 @@ import net.fortuna.ical4j.model.property.Description
 import net.fortuna.ical4j.model.property.DtEnd
 import net.fortuna.ical4j.model.property.DtStamp
 import net.fortuna.ical4j.model.property.DtStart
-import java.time.Duration
+import kotlin.time.Duration
 import net.fortuna.ical4j.model.property.ExDate
 import net.fortuna.ical4j.model.property.LastModified
 import net.fortuna.ical4j.model.property.Location
@@ -55,6 +55,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.UUID
 import kotlin.jvm.Throws
+import kotlin.time.toJavaDuration
 
 
 class CalendarCalDav(private val url: String, private val userName: String, private val password: String): CalDav(url, userName, password, V_EVENT) {
@@ -243,6 +244,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
                 val old = builder.build(stream)
 
                 val calendar = this.modelToICal(calendarEvent, old)
+
                 if(calendar != null) {
                     this.sardine?.put(calendarEvent.path, Helper.getData(calendar), "text/calendar; charset=utf-8")
                 }
@@ -472,9 +474,11 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             ts = triggerProperty.date.time
         }
 
-        val duration = triggerProperty.duration.toString()
+        val d = try {
+            Duration.parse(triggerProperty.duration.toString())
+        } catch (_: Exception) {null}
 
-        return Alarm(type, description, ts, duration)
+        return Alarm(type, description, ts, d)
     }
 
     private fun buildAttachmentData(component: CalendarComponent, event: CalendarEventModel) {
@@ -625,7 +629,7 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
                 vEvent.properties.add(exDate)
             }
 
-            this.buildAlarms(vEvent, event)
+            vEvent.components.addAll(super.buildAlarms(event.alarms, event.name))
 
             this.addAttachmentData(vEvent, event)
 
@@ -667,24 +671,6 @@ class CalendarCalDav(private val url: String, private val userName: String, priv
             Log.e("Error", ex.message, ex)
         }
         return null
-    }
-
-    private fun buildAlarms(vEvent: VEvent, event: CalendarEventModel) {
-        event.alarms.forEach { alarm ->
-            val vAlarm = VAlarm()
-            vAlarm.withProperty(Description(alarm.description))
-            vAlarm.withProperty(Action(alarm.type.name))
-
-            val trigger = Trigger()
-            if((alarm.timestamp ?: 0L) > 0L) {
-                trigger.dateTime = DateTime(alarm.timestamp ?: 0L)
-            }
-            if((alarm.duration ?: "").isNotEmpty()) {
-                trigger.duration = Duration.parse(alarm.duration)
-            }
-
-            vEvent.components.add(vAlarm)
-        }
     }
 
     private fun buildRecurrence(rule: String): RRule? {

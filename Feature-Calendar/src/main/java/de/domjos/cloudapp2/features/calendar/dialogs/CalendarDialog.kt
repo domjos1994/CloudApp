@@ -10,23 +10,34 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -47,16 +58,25 @@ import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.ui.components.CADropDown
 import de.domjos.cloudapp2.core.ui.components.CASwitch
+import de.domjos.cloudapp2.core.ui.dialogs.CAAlarm
+import de.domjos.cloudapp2.core.ui.dialogs.CAAlarmDialog
+import de.domjos.cloudapp2.core.ui.extensions.frontend
 import de.domjos.cloudapp2.core.ui.extensions.isColorValid
 import de.domjos.cloudapp2.core.ui.extensions.toColor
+import de.domjos.cloudapp2.core.ui.extensions.toHumanAlarmText
 import de.domjos.cloudapp2.features.calendar.components.CAAttachmentItem
+import de.domjos.cloudapp2.features.calendar.model.Alarm
+import de.domjos.cloudapp2.features.calendar.model.AlarmType
 import de.domjos.cloudapp2.features.calendar.model.STATUS
 import de.domjos.cloudapp2.features.calendar.screens.fakeEvent
 import de.domjos.cloudapp2.features.calendar.toLabel
+import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import kotlin.collections.listOf
+import kotlin.time.Duration
 
 @Composable
 fun EditDialog(
@@ -73,6 +93,7 @@ fun EditDialog(
     colorBackground: Color
 ) {
 
+    val json = Json { ignoreUnknownKeys = false }
     val id = event?.id ?: 0L
     val uid = event?.uid ?: ""
     val path = event?.path ?: ""
@@ -112,11 +133,21 @@ fun EditDialog(
     var attachmentData by remember { mutableStateOf<ByteArray?>(null) }
     var attachmentPath by remember { mutableStateOf<String?>(null) }
 
-    var showRecurrenceDialog by remember { mutableStateOf(false) }
+    var alarmList by remember { mutableStateOf(listOf<Alarm>()) }
 
+    var showRecurrenceDialog by remember { mutableStateOf(false) }
+    var showAlarmDialog by remember { mutableStateOf(false) }
+    var alarm by remember { mutableStateOf<Alarm?>(null) }
+    var index by remember { mutableStateOf<Int?>(null) }
 
 
     var label by remember { mutableStateOf(toLabel(recurrence, context)) }
+
+    LaunchedEffect(event?.alarms) {
+        if((event?.alarms ?: "").isNotEmpty()) {
+            alarmList = json.decodeFromString((event?.alarms ?: ""))
+        }
+    }
 
     if(showRecurrenceDialog) {
         RecurrenceDialog(
@@ -128,6 +159,37 @@ fun EditDialog(
             },
             colorForeground = colorForeground,
             colorBackground = colorBackground
+        )
+    }
+
+    if(showAlarmDialog) {
+        CAAlarmDialog(
+            onShowDialog = { showAlarmDialog = false },
+            alarm = if(alarm == null) null else CAAlarm(
+                type = alarm?.type?.name ?: "",
+                description = alarm?.description ?: "",
+                timestamp = alarm?.timestamp ?: 0L,
+                duration = alarm?.duration?.toString() ?: ""
+            ),
+            onUpdate = { a ->
+                val lst = alarmList.toMutableList()
+                if(alarm == null && index == null) {
+                    lst.add(Alarm(AlarmType.valueOf(a.type), a.description, a.timestamp, a.duration?.let { d -> Duration.parse(d) }))
+                } else {
+                    lst[index ?: 0] =
+                        Alarm(AlarmType.valueOf(a.type), a.description, a.timestamp, a.duration?.let { d -> Duration.parse(d) })
+                }
+                alarmList = lst
+            },
+            onDelete = {
+                val lst = alarmList.toMutableList()
+                if(index != null) {
+                    lst.removeAt(index ?: 0)
+                }
+                alarmList = lst
+            },
+            colorBackground = colorBackground,
+            colorForeground = colorForeground
         )
     }
 
@@ -151,6 +213,7 @@ fun EditDialog(
             val lastUpdatedPhone = event?.lastUpdatedEventPhone ?: -1L
             val lastUpdatedServer = event?.lastUpdatedEventServer ?: -1
             val groupId = groups.find { it.label == calendar.text }?.id ?: 0L
+            val alarms = json.encodeToString(alarmList)
 
             val calendarEvent = CalendarEvent(
                 id = id,
@@ -165,6 +228,7 @@ fun EditDialog(
                 recurrence = recurrence,
                 attachmentPathServer = if(attachmentPath!=null) File(attachmentPath!!).name else "",
                 attachmentPathLocal = attachmentPath,
+                alarms = alarms,
                 path = path,
                 deleted = 0,
                 eventId = eventId,
@@ -308,22 +372,6 @@ fun EditDialog(
             }
         }
         Row {
-            Button(
-                onClick = {
-                    showRecurrenceDialog = true
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.calendar_recurrence))
-            }
-        }
-        Row(
-            modifier = Modifier.basicMarquee().fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Text(text = label, color = colorForeground)
-        }
-        Row {
             CADatePickerDocked(
                 date = from,
                 onValueChange = {
@@ -365,70 +413,180 @@ fun EditDialog(
             colorForeground = colorForeground,
             colorBackground = colorBackground
         )
+
+        var state by remember { mutableIntStateOf(0) }
+        val titles = listOf(
+            stringResource(R.string.contact_additionals),
+            stringResource(R.string.calendar_recurrence),
+            stringResource(R.string.calendar_alarm)
+        )
+
+        val icons = listOf(
+            Icons.Default.DateRange,
+            Icons.Default.Refresh,
+            Icons.Default.Notifications
+        )
+
         Row {
-            OutlinedTextField(
-                value = description,
-                trailingIcon = {
-                    IconButton(onClick = { description = TextFieldValue("") }) {
-                        Icon(Icons.Default.Clear,
-                            contentDescription = stringResource(R.string.sys_clear_text)
-                        )
-                    }
-                },
-                onValueChange = {
-                    description = it
-                },
-                label = { Text(stringResource(id = R.string.calendar_description)) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = scheme
-            )
+            SecondaryTabRow(
+                selectedTabIndex = state,
+                containerColor = colorBackground,
+                contentColor = colorForeground,
+                divider = { HorizontalDivider(thickness = 1.dp, color = colorForeground) }) {
+                icons.forEachIndexed { index, icon ->
+                    Tab(
+                        selected = state == index,
+                        onClick = { state = index},
+                        icon = {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = titles[index]
+                            )
+                        }
+                    )
+                }
+            }
         }
-        Row {
-            OutlinedTextField(
-                value = location,
-                trailingIcon = {
-                    IconButton(onClick = { location = TextFieldValue("") }) {
-                        Icon(Icons.Default.Clear,
-                            contentDescription = stringResource(R.string.sys_clear_text)
-                        )
-                    }
-                },
-                onValueChange = {
-                    location = it
-                },
-                label = { Text(stringResource(id = R.string.calendar_location)) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = scheme
-            )
+
+        if(state == 0) {
+
+            Row {
+                OutlinedTextField(
+                    value = description,
+                    trailingIcon = {
+                        IconButton(onClick = { description = TextFieldValue("") }) {
+                            Icon(Icons.Default.Clear,
+                                contentDescription = stringResource(R.string.sys_clear_text)
+                            )
+                        }
+                    },
+                    onValueChange = {
+                        description = it
+                    },
+                    label = { Text(stringResource(id = R.string.calendar_description)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = scheme
+                )
+            }
+            Row {
+                OutlinedTextField(
+                    value = location,
+                    trailingIcon = {
+                        IconButton(onClick = { location = TextFieldValue("") }) {
+                            Icon(Icons.Default.Clear,
+                                contentDescription = stringResource(R.string.sys_clear_text)
+                            )
+                        }
+                    },
+                    onValueChange = {
+                        location = it
+                    },
+                    label = { Text(stringResource(id = R.string.calendar_location)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = scheme
+                )
+            }
+            Row {
+                CADropDown(
+                    initial = STATUS.getValue(confirmation),
+                    items = STATUS.entries.toList(),
+                    propertyLabel = {getString(it.resId) },
+                    onSelected = { confirmation = it.name },
+                    label = stringResource(R.string.calendar_confirmation),
+                    colorForeground = colorForeground,
+                    colorBackground = colorBackground
+                )
+            }
+            Row {
+                OutlinedTextField(
+                    value = categories,
+                    trailingIcon = {
+                        IconButton(onClick = { categories = TextFieldValue("") }) {
+                            Icon(Icons.Default.Clear,
+                                contentDescription = stringResource(R.string.sys_clear_text)
+                            )
+                        }
+                    },
+                    onValueChange = {
+                        categories = it
+                    },
+                    label = { Text(stringResource(id = R.string.calendar_categories)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = scheme
+                )
+            }
         }
-        Row {
-            CADropDown(
-                initial = STATUS.getValue(confirmation),
-                items = STATUS.entries.toList(),
-                propertyLabel = {getString(it.resId) },
-                onSelected = { confirmation = it.name },
-                label = stringResource(R.string.calendar_confirmation),
-                colorForeground = colorForeground,
-                colorBackground = colorBackground
-            )
+        if(state == 1) {
+            Row {
+                Button(
+                    onClick = {
+                        showRecurrenceDialog = true
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.calendar_recurrence))
+                }
+            }
+            Row(
+                modifier = Modifier.basicMarquee().fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(text = label, color = colorForeground)
+            }
         }
-        Row {
-            OutlinedTextField(
-                value = categories,
-                trailingIcon = {
-                    IconButton(onClick = { categories = TextFieldValue("") }) {
-                        Icon(Icons.Default.Clear,
-                            contentDescription = stringResource(R.string.sys_clear_text)
-                        )
+        if(state == 2) {
+            Row {
+                IconButton(
+                    onClick = {
+                        alarm = null
+                        index = null
+                        showAlarmDialog = true
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.calendar_alarm),
+                        tint = colorForeground
+                    )
+                }
+            }
+            alarmList.forEachIndexed { i, a ->
+                Row(
+                    modifier = Modifier.height(30.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val date = a.timestamp?.let { ts -> Date(ts).frontend() }
+                    val humanReadable = a.duration?.toHumanAlarmText()
+                    val text = date ?: humanReadable
+
+                    val icon = when(a.type) {
+                        AlarmType.DISPLAY -> "\uD83D\uDD14 "
+                        AlarmType.EMAIL -> "\u2709 "
+                        AlarmType.AUDIO -> "\uD83D\uDD0A "
                     }
-                },
-                onValueChange = {
-                    categories = it
-                },
-                label = { Text(stringResource(id = R.string.calendar_categories)) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = scheme
-            )
+
+                    Column(modifier = Modifier.weight(9f).basicMarquee()) {
+                        Text("$icon$text: ${a.description}", color = colorForeground)
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        IconButton(
+                            onClick = {
+                                alarm = a
+                                index = i
+                                showAlarmDialog = true
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = stringResource(R.string.calendar_alarm),
+                                tint = colorForeground
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

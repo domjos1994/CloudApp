@@ -56,6 +56,7 @@ data class CalendarEventModel(
         if(exclusions != other.exclusions) return false
         if(sequence != other.sequence) return false
         if(recurrenceId != other.recurrenceId) return false
+        if(alarms != other.alarms) return false
 
         return true
     }
@@ -78,6 +79,7 @@ data class CalendarEventModel(
         result = 31 * result + exclusions.hashCode()
         result = 31 * result + sequence.hashCode()
         result = 31 * result + recurrenceId.hashCode()
+        result = 31 * result + alarms.hashCode()
         return result
     }
 }

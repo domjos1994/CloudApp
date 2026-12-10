@@ -19,9 +19,12 @@ import de.domjos.cloudapp2.core.data.sync.ASyncRepository.SyncItem
 import de.domjos.cloudapp2.core.data.sync.ASyncRepository.StateSyncItem
 import de.domjos.cloudapp2.core.dav.CalendarCalDav
 import de.domjos.cloudapp2.core.dav.model.cal.CalendarEventModel
+import de.domjos.cloudapp2.core.dav.utils.toObjectOrDefault
+import de.domjos.cloudapp2.core.dav.utils.toStringOrDefault
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.ui.extensions.readPath
+import kotlinx.serialization.json.Json
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -77,7 +80,7 @@ class CalendarSyncRepository @Inject constructor(
                         groupDAO.update(it)
                     }
                 }
-                deletedGroups = this.groupDAO.getDeletedGroups(id, Type.Contact.toString())
+                deletedGroups = this.groupDAO.getDeletedGroups(id, Type.Calendar.toString())
                 groups = this.groupDAO.getGroups(id, Type.Calendar.toString())
 
                 this.groups.addAll(groups)
@@ -488,6 +491,7 @@ class CalendarSyncRepository @Inject constructor(
     }
 
     companion object {
+        private val json = Json { ignoreUnknownKeys = true }
 
         fun uploadCalendarByFile(data: ByteArray, addressBook: String, authentication: Authentication, groups: List<Group>): List<CalendarEvent> {
             // initialize car-dav-class
@@ -528,6 +532,8 @@ class CalendarSyncRepository @Inject constructor(
                 calendar = calendar,
                 color = ""
             )
+            model.alarms.clear()
+            model.alarms.addAll(json.toObjectOrDefault(calendarEvent.alarms, listOf()))
             if(!model.path.startsWith("http")) {
                 model.path = "$url${model.path}"
             }
@@ -563,6 +569,7 @@ class CalendarSyncRepository @Inject constructor(
                 recurrenceId = calendarEventModel.recurrenceId,
                 lastUpdatedEventServer = calendarEventModel.lastUpdated,
                 lastUpdatedEventApp = calendarEventModel.lastUpdated,
+                alarms = json.toStringOrDefault(calendarEventModel.alarms, ""),
                 path = calendarEventModel.path,
                 groupId = groups.find { it.name == calendarEventModel.calendar }?.id ?: 0L
             )
