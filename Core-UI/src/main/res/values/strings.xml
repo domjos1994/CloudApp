@@ -165,6 +165,29 @@
     <string name="calendar_recurrence_repeat_end_date">Date</string>
     <string name="calendar_recurrence_repeat_after">After</string>
 
+    <string name="calendar_alarm">Alarm</string>
+    <string name="calendar_alarm_delete">Delete Alarm</string>
+    <string name="calendar_alarm_type">Type</string>
+    <string name="calendar_alarm_type_notification">Notification</string>
+    <string name="calendar_alarm_type_email">E-Mail</string>
+    <string name="calendar_alarm_type_audio">Audio</string>
+    <string name="calendar_alarm_description">Description</string>
+    <string name="calendar_alarm_date">Date</string>
+    <string name="calendar_alarm_duration">Duration</string>
+
+    <string name="alarm_at_beginning">At the beginning</string>
+    <string name="alarm_day">Day</string>
+    <string name="alarm_days">Days</string>
+    <string name="alarm_hour">Hour</string>
+    <string name="alarm_hours">Hours</string>
+    <string name="alarm_minute">Minute</string>
+    <string name="alarm_minutes">Minutes</string>
+    <string name="alarm_second">Second</string>
+    <string name="alarm_seconds">Seconds</string>
+    <string name="alarm_and">and</string>
+    <string name="alarm_before">before</string>
+    <string name="alarm_after">after</string>
+
     <string name="sys_dt_format">Year-Month-Day Hour:Minute</string>
     <string name="sys_d_format">Year-Month-Day</string>
     <string name="sys_help_link">https://dojodev.de/apps/cloudapp/documentation</string>

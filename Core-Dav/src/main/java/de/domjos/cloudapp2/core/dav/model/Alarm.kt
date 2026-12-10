@@ -7,11 +7,12 @@
 package de.domjos.cloudapp2.core.dav.model
 
 import kotlinx.serialization.Serializable
+import kotlin.time.Duration
 
 @Serializable
 data class Alarm(
     val type: AlarmType,
     val description: String,
     val timestamp: Long? = 0L,
-    val duration: String? = ""
+    val duration: Duration? = null
 )

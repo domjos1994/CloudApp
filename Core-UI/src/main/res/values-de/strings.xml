@@ -161,6 +161,29 @@
     <string name="calendar_recurrence_repeat_end_date">Datum</string>
     <string name="calendar_recurrence_repeat_after">Nach</string>
 
+    <string name="calendar_alarm">Alarm</string>
+    <string name="calendar_alarm_delete">Alarm löschen</string>
+    <string name="calendar_alarm_type">Typ</string>
+    <string name="calendar_alarm_type_notification">Benachrichtigung</string>
+    <string name="calendar_alarm_type_email">E-Mail</string>
+    <string name="calendar_alarm_type_audio">Audio</string>
+    <string name="calendar_alarm_description">Beschreibung</string>
+    <string name="calendar_alarm_date">Datum</string>
+    <string name="calendar_alarm_duration">Zeitspanne</string>
+
+    <string name="alarm_at_beginning">Zum Beginn</string>
+    <string name="alarm_day">Tag</string>
+    <string name="alarm_days">Tag</string>
+    <string name="alarm_hour">Stunde</string>
+    <string name="alarm_hours">Stunden</string>
+    <string name="alarm_minute">Minute</string>
+    <string name="alarm_minutes">Minuten</string>
+    <string name="alarm_second">Sekunde</string>
+    <string name="alarm_seconds">Sekunden</string>
+    <string name="alarm_and">und</string>
+    <string name="alarm_before">vorher</string>
+    <string name="alarm_after">nachher</string>
+
 
     <string name="sys_dt_format">Tag.Moant.Jahr Stunde:Minute</string>
     <string name="sys_d_format">Tag.Moant.Jahr</string>

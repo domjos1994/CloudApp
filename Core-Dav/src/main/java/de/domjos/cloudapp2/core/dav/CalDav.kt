@@ -6,9 +6,15 @@
 
 package de.domjos.cloudapp2.core.dav
 
+import de.domjos.cloudapp2.core.dav.model.Alarm
 import de.domjos.cloudapp2.core.dav.model.Group
+import net.fortuna.ical4j.model.Component
 import net.fortuna.ical4j.model.DateTime
 import net.fortuna.ical4j.model.TimeZoneRegistryFactory
+import net.fortuna.ical4j.model.component.VAlarm
+import net.fortuna.ical4j.model.property.Action
+import net.fortuna.ical4j.model.property.Description
+import net.fortuna.ical4j.model.property.Trigger
 import okhttp3.Credentials
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -29,6 +35,7 @@ import javax.xml.transform.OutputKeys
 import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
+import kotlin.time.toJavaDuration
 
 @Suppress("HttpUrlsUsage")
 open class CalDav(
@@ -655,6 +662,28 @@ open class CalDav(
             }
         }
         return fileNumber
+    }
+
+    protected fun buildAlarms(alarms: List<Alarm>, name: String): List<Component> {
+        val components = mutableListOf<Component>()
+        alarms.forEach { alarm ->
+            val vAlarm = VAlarm()
+
+            val trigger = Trigger()
+            if((alarm.timestamp ?: 0L) > 0L) {
+                trigger.dateTime = DateTime(Date(alarm.timestamp ?: 0L).toICal(), getTimeZone())
+            } else if(alarm.duration != null) {
+                trigger.duration = kotlin.time.Duration.parse(alarm.duration.toString()).toJavaDuration()
+            }
+            val alarm = vAlarm
+                .withProperty(trigger)
+                .withProperty(Description(alarm.description.ifBlank { name }))
+                .withProperty(Action(alarm.type.name))
+                .getFluentTarget<VAlarm>()
+
+            components.add(alarm)
+        }
+        return components
     }
 
     protected fun Date.toICal(): net.fortuna.ical4j.model.Date {
