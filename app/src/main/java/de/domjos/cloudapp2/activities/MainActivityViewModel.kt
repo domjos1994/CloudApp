@@ -21,6 +21,7 @@ import de.domjos.cloudapp2.core.data.repository.ToDoRepository
 import de.domjos.cloudapp2.core.data.repository.UserRepository
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
+import de.domjos.cloudapp2.sync.repositories.AlarmManagerRepository
 import de.domjos.cloudapp2.sync.repositories.LocalAccountRepository
 import de.domjos.cloudapp2.sync.repositories.WorkManagerRepository
 import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
@@ -50,7 +51,8 @@ class MainActivityViewModel @Inject constructor(
     private val groupRepository: GroupRepository,
     private val settings: Settings,
     private val workManagerRepository: WorkManagerRepository,
-    private val localAccountRepository: LocalAccountRepository
+    private val localAccountRepository: LocalAccountRepository,
+    private val alarmManagerRepository: AlarmManagerRepository
 ) : ConnectivityViewModel() {
     val visibilities: StateFlow<Map<String, Boolean>>
         field = MutableStateFlow<Map<String, Boolean>>(mapOf())
@@ -115,6 +117,15 @@ class MainActivityViewModel @Inject constructor(
             } catch (ex: Exception) {
                 super.printException(ex, this.javaClass)
             }
+        }
+    }
+
+    fun initAlarmManager() {
+        try {
+            this.alarmManagerRepository.init()
+            this.alarmManagerRepository.reload()
+        } catch (ex: Exception) {
+            super.printException(ex, this.javaClass)
         }
     }
 

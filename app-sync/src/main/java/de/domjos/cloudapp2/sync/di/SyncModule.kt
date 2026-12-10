@@ -16,6 +16,8 @@ import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.dao.ContactDAO
 import de.domjos.cloudapp2.core.db.dao.GroupDAO
+import de.domjos.cloudapp2.core.db.dao.ToDoItemDAO
+import de.domjos.cloudapp2.sync.repositories.AlarmManagerRepository
 import de.domjos.cloudapp2.sync.repositories.LocalAccountRepository
 import de.domjos.cloudapp2.sync.repositories.LocalCalendarRepository
 import de.domjos.cloudapp2.sync.repositories.LocalContactsRepository
@@ -30,6 +32,16 @@ class SyncModule {
         @ApplicationContext context: Context
     ): WorkManagerRepository {
         return WorkManagerRepository(context)
+    }
+
+    @Provides
+    fun provideAlarmManagerRepository(
+        @ApplicationContext context: Context,
+        authenticationDAO: AuthenticationDAO,
+        calendarEventDAO: CalendarEventDAO,
+        toDoItemDAO: ToDoItemDAO
+    ): AlarmManagerRepository {
+        return AlarmManagerRepository(context, authenticationDAO, calendarEventDAO, toDoItemDAO)
     }
 
     @Provides

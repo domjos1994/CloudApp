@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.hiltLibrary)
     alias(libs.plugins.kaptLibrary)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.serializationLibrary)
 }
 
 android {
@@ -76,6 +77,10 @@ dependencies {
     androidTestImplementation(libs.androidx.rules)
     androidTestImplementation(libs.hilt.android.test)
     androidTestImplementation(libs.androidx.espresso.core)
+
+    // serialization
+    implementation(libs.kotlin.serialization)
+    implementation(libs.kotlin.serialization.json)
 }
 
 registerTasks()
