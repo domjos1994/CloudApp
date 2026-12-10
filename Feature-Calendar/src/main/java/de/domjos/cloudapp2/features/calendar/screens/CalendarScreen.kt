@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -92,8 +93,12 @@ import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.extensions.ReadFile
 import de.domjos.cloudapp2.core.ui.extensions.frontendTimespan
 import de.domjos.cloudapp2.core.ui.extensions.toCalendar
+import de.domjos.cloudapp2.core.ui.extensions.toHumanAlarmText
 import de.domjos.cloudapp2.features.calendar.components.CAAttachmentItem
+import de.domjos.cloudapp2.features.calendar.model.Alarm
+import de.domjos.cloudapp2.features.calendar.model.AlarmType
 import de.domjos.cloudapp2.features.calendar.toLabel
+import kotlinx.serialization.json.Json
 import kotlin.collections.set
 
 @Composable
@@ -828,6 +833,32 @@ fun DetailsPane(
             }
         }
         HorizontalDivider()
+        if(event.alarms.isNotEmpty()) {
+            val list = json.decodeFromString<List<Alarm>>(event.alarms)
+            list.forEach { a ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight()
+                        .basicMarquee()
+                        .padding(5.dp),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    val date = a.timestamp?.let { ts -> Date(ts).frontend() }
+                    val humanReadable = a.duration?.toHumanAlarmText()
+                    val text = date ?: humanReadable
+
+                    val icon = when(a.type) {
+                        AlarmType.DISPLAY -> "\uD83D\uDD14 "
+                        AlarmType.EMAIL -> "\u2709 "
+                        AlarmType.AUDIO -> "\uD83D\uDD0A "
+                    }
+
+                    Text("$icon$text: ${a.description}", color = colorForeground)
+                }
+            }
+            HorizontalDivider()
+        }
         if(event.location != "") {
             Row(
                 Modifier
@@ -1261,6 +1292,8 @@ fun Day(row: Int, col: Int, currentDate: Date, cal: Calendar, colorBackground: C
     }
 }
 
+private val json = Json { ignoreUnknownKeys = true }
+
 @Composable
 fun eventItem(
     event: CalendarEvent,
@@ -1268,7 +1301,8 @@ fun eventItem(
     onDelete: (CalendarEvent) -> Unit,
     onCopy: (CalendarEvent) -> CalendarEvent,
     colorBackground: Color,
-    colorForeground: Color): CAListItem {
+    colorForeground: Color
+): CAListItem {
 
     val showAttachments = remember { mutableStateOf(false) }
 
@@ -1288,6 +1322,24 @@ fun eventItem(
     val resEdit = stringResource(R.string.calendar_menu_edit)
     val resDelete = stringResource(R.string.calendar_menu_delete)
 
+    val icons = try {
+        val alarms = json.decodeFromString<List<Alarm>>(event.alarms)
+        if(alarms.isNotEmpty()) {
+            listOf(
+                @Composable {
+                    Icon(
+                        imageVector = Icons.Default.Notifications,
+                        contentDescription = stringResource(R.string.calendar_alarm),
+                        tint = colorForeground
+                    )
+                }
+            )
+        } else {
+            listOf()
+        }
+    } catch (_: Exception) {listOf()}
+
+
     val context = LocalContext.current
     return remember(event) {
         val content = event.from.frontendTimespan(context, event.to)
@@ -1296,6 +1348,7 @@ fun eventItem(
             id = event.id.toString(),
             title = event.title,
             description = content,
+            icons = icons,
             composeIcon = {
                 val path = event.attachmentPathLocal
                 if (path != null) {

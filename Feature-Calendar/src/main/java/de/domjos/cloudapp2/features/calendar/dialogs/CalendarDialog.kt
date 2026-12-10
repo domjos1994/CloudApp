@@ -30,6 +30,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
@@ -426,6 +427,11 @@ fun EditDialog(
             Icons.Default.Refresh,
             Icons.Default.Notifications
         )
+        val colors = listOf(
+            colorForeground,
+            if(recurrence.isNotBlank()) Color.Yellow else colorForeground,
+            if(alarmList.isNotEmpty()) Color.Yellow else colorForeground,
+        )
 
         Row {
             SecondaryTabRow(
@@ -440,7 +446,8 @@ fun EditDialog(
                         icon = {
                             Icon(
                                 imageVector = icon,
-                                contentDescription = titles[index]
+                                contentDescription = titles[index],
+                                tint = colors[index]
                             )
                         }
                     )
