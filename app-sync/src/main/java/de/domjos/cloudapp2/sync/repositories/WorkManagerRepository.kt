@@ -22,6 +22,7 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkQuery
+import de.domjos.cloudapp2.sync.work.AlarmWorker
 import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
 import de.domjos.cloudapp2.sync.work.CalDavToDoWorker
 import de.domjos.cloudapp2.sync.work.CarDavWorker
@@ -51,6 +52,7 @@ class WorkManagerRepository @Inject constructor(private val context: Context) {
         workerMap[NotificationWorker.NAME] = Worker(NotificationWorker::class.java, true)
 
         workerMap[ChatWorker.NAME] = Worker(ChatWorker::class.java, true)
+        workerMap[AlarmWorker.NAME] = Worker(AlarmWorker::class.java, true)
 
         workerMap[LocalContactWorker.NAME] = Worker(LocalContactWorker::class.java, false)
         workerMap[LocalCalendarWorker.NAME] = Worker(LocalCalendarWorker::class.java, false)

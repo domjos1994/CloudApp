@@ -21,9 +21,9 @@ import de.domjos.cloudapp2.core.data.repository.ToDoRepository
 import de.domjos.cloudapp2.core.data.repository.UserRepository
 import de.domjos.cloudapp2.core.db.model.Authentication
 import de.domjos.cloudapp2.core.ui.helper.ConnectivityViewModel
-import de.domjos.cloudapp2.sync.repositories.AlarmManagerRepository
 import de.domjos.cloudapp2.sync.repositories.LocalAccountRepository
 import de.domjos.cloudapp2.sync.repositories.WorkManagerRepository
+import de.domjos.cloudapp2.sync.work.AlarmWorker
 import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
 import de.domjos.cloudapp2.sync.work.CalDavToDoWorker
 import de.domjos.cloudapp2.sync.work.CarDavWorker
@@ -51,8 +51,7 @@ class MainActivityViewModel @Inject constructor(
     private val groupRepository: GroupRepository,
     private val settings: Settings,
     private val workManagerRepository: WorkManagerRepository,
-    private val localAccountRepository: LocalAccountRepository,
-    private val alarmManagerRepository: AlarmManagerRepository
+    private val localAccountRepository: LocalAccountRepository
 ) : ConnectivityViewModel() {
     val visibilities: StateFlow<Map<String, Boolean>>
         field = MutableStateFlow<Map<String, Boolean>>(mapOf())
@@ -103,6 +102,7 @@ class MainActivityViewModel @Inject constructor(
                         == PackageManager.PERMISSION_GRANTED) {
 
                     workManagerRepository.addPeriodicalRequest(interval = millis, name = ChatWorker.NAME)
+                    workManagerRepository.addPeriodicalRequest(interval = millis, name = AlarmWorker.NAME)
                 }
 
                 val sync = authentication.value?.localSync
@@ -117,15 +117,6 @@ class MainActivityViewModel @Inject constructor(
             } catch (ex: Exception) {
                 super.printException(ex, this.javaClass)
             }
-        }
-    }
-
-    fun initAlarmManager() {
-        try {
-            this.alarmManagerRepository.init()
-            this.alarmManagerRepository.reload()
-        } catch (ex: Exception) {
-            super.printException(ex, this.javaClass)
         }
     }
 

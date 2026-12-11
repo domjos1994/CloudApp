@@ -11,6 +11,7 @@ import kotlinx.coroutines.sync.Mutex
 object SyncLocks {
     val carDav = Mutex()
     val calDav = Mutex()
+    val alarm = Mutex()
     val local = Mutex()
     val notifications = Mutex()
     val notes = Mutex()

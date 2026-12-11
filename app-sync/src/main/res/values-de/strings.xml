@@ -37,8 +37,14 @@
 
     <string name="notifications_name">Nextcloud Benachrichtigungen synchronisieren</string>
 
+    <string name="alarm_name">Notifikationen für Alarme</string>
+
     <string name="chat_name">Chat-Nachrichten automatisch empfangen!</string>
     <string name="chat_to_chat">Zum Chat-Raum</string>
     <string name="chat_reply">Antworten</string>
     <string name="chat_channel">Chat-Kanal</string>
+
+    <string name="alarm_channel">Alarm-Kanal</string>
+    <string name="alarm_channel_descriptiption">Kanal für die Erinnerungen an Tasks und Events!</string>
+    <string name="alarm_to_item">Zum Element</string>
 </resources>

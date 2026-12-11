@@ -167,7 +167,6 @@ class MainActivity : ComponentActivity() {
                     viewModel.init()
                 }
                 viewModel.initWorkers(context)
-                viewModel.initAlarmManager()
                 hasAuthentications = viewModel.hasAuthentications()
             }
 

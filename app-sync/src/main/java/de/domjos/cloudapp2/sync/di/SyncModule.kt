@@ -12,6 +12,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import de.domjos.cloudapp2.core.data.Settings
+import de.domjos.cloudapp2.core.data.repository.CalendarRepository
+import de.domjos.cloudapp2.core.data.repository.NotificationRepository
 import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.dao.ContactDAO
@@ -37,11 +40,13 @@ class SyncModule {
     @Provides
     fun provideAlarmManagerRepository(
         @ApplicationContext context: Context,
+        settings: Settings,
         authenticationDAO: AuthenticationDAO,
-        calendarEventDAO: CalendarEventDAO,
-        toDoItemDAO: ToDoItemDAO
+        calendarRepository: CalendarRepository,
+        toDoItemDAO: ToDoItemDAO,
+        notificationRepository: NotificationRepository
     ): AlarmManagerRepository {
-        return AlarmManagerRepository(context, authenticationDAO, calendarEventDAO, toDoItemDAO)
+        return AlarmManagerRepository(context, authenticationDAO, calendarRepository, toDoItemDAO, settings, notificationRepository)
     }
 
     @Provides

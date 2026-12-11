@@ -23,6 +23,7 @@ import javax.inject.Inject
 interface CalendarRepository {
     suspend fun changeAccount(authentication: Authentication)
     fun loadData(calendar: Int, startTime: Long, endTime:Long): List<CalendarEvent>
+    fun getRepeatedItems(calendar: Int, startTime: Long, endTime:Long): List<CalendarEvent>
     fun getEvent(id: Long): CalendarEvent?
     fun getGroups(): List<Group>
     fun countData(): LinkedList<Int>
@@ -107,6 +108,7 @@ class DefaultCalendarRepository @Inject constructor(
                 calendarEvent.lastUpdatedEventApp = Date().time
                 this.insertOrUpdate(calendarEvent)
             } else {
+                calendarEvent.lastUpdatedEventApp = Date().time
                 val items = this.calendarEventDAO.getAll(authentication?.id ?: 0L)
                 val pItems =
                     items.filter { item -> item.groupId == calendarEvent.groupId && item.uid == calendarEvent.uid }
@@ -253,7 +255,7 @@ class DefaultCalendarRepository @Inject constructor(
         }
     }
 
-    private fun getRepeatedItems(
+    override fun getRepeatedItems(
         calendar: Int,
         startTime: Long,
         endTime: Long

@@ -69,6 +69,7 @@ fun WorkerScreen(
     val noteWorker by workerScreenViewModel.noteWorker.collectAsStateWithLifecycle()
     val notificationWorker by workerScreenViewModel.notificationsWorker.collectAsStateWithLifecycle()
     val chatWorker by workerScreenViewModel.chatWorker.collectAsStateWithLifecycle()
+    val alarmWorker by workerScreenViewModel.alarmWorker.collectAsStateWithLifecycle()
     val localSync by workerScreenViewModel.localSync.collectAsStateWithLifecycle()
     val owner = LocalLifecycleOwner.current
     val context = LocalContext.current
@@ -86,6 +87,7 @@ fun WorkerScreen(
         noteWorker = noteWorker,
         notificationWorker = notificationWorker,
         chatWorker = chatWorker,
+        alarmWorker = alarmWorker,
         localSync = localSync,
         onCancel = {workerScreenViewModel.cancel(it)},
         onRestart = {
@@ -109,6 +111,7 @@ fun WorkerScreen(
     noteWorker: WorkerService?,
     notificationWorker: WorkerService?,
     chatWorker: WorkerService?,
+    alarmWorker: WorkerService?,
     localSync: Int,
     onCancel: (WorkerService) -> Unit,
     onRestart: (WorkerService) -> Unit,
@@ -224,6 +227,22 @@ fun WorkerScreen(
                     onRestart = { onRestart(chatWorker) },
                     colorForeground = colorForeground,
                     icon = Icons.Default.Email
+                )
+            }
+            HorizontalDivider(color = colorForeground)
+        }
+        if(alarmWorker != null) {
+            Row(
+                modifier = Modifier
+                    .padding(2.dp)
+                    .height(70.dp)
+            ) {
+                WorkerItem(
+                    workerService = alarmWorker,
+                    onCancel = { onCancel(alarmWorker) },
+                    onRestart = { onRestart(alarmWorker) },
+                    colorForeground = colorForeground,
+                    icon = Icons.Default.Notifications
                 )
             }
             HorizontalDivider(color = colorForeground)

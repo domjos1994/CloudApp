@@ -21,6 +21,7 @@ import de.domjos.cloudapp2.core.data.repository.AuthenticationRepository
 import de.domjos.cloudapp2.sync.R
 import de.domjos.cloudapp2.sync.model.WorkerService
 import de.domjos.cloudapp2.sync.repositories.WorkManagerRepository
+import de.domjos.cloudapp2.sync.work.AlarmWorker
 import de.domjos.cloudapp2.sync.work.CalDavCalendarWorker
 import de.domjos.cloudapp2.sync.work.CalDavToDoWorker
 import de.domjos.cloudapp2.sync.work.CarDavWorker
@@ -57,6 +58,8 @@ class WorkerScreenViewModel @Inject constructor(
     val notificationsWorker: StateFlow<WorkerService?>
         field = MutableStateFlow<WorkerService?>(null)
     val chatWorker: StateFlow<WorkerService?>
+        field = MutableStateFlow<WorkerService?>(null)
+    val alarmWorker: StateFlow<WorkerService?>
         field = MutableStateFlow<WorkerService?>(null)
     val localSync: StateFlow<Int>
         field = MutableStateFlow(1)
@@ -108,6 +111,15 @@ class WorkerScreenViewModel @Inject constructor(
                 worker = chatWorker,
                 name = ChatWorker.NAME,
                 title = context.getString(de.domjos.cloudapp2.core.ui.R.string.chats),
+                millis = millis,
+                owner = owner,
+                hasPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            )
+            initWorker(
+                worker = alarmWorker,
+                name = AlarmWorker.NAME,
+                title = context.getString(R.string.alarm_name),
                 millis = millis,
                 owner = owner,
                 hasPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -212,6 +224,7 @@ class WorkerScreenViewModel @Inject constructor(
                 NoteWorker.NAME -> noteWorker
                 NotificationWorker.NAME -> notificationsWorker
                 ChatWorker.NAME -> chatWorker
+                AlarmWorker.NAME -> alarmWorker
                 LocalCalendarWorker.NAME -> calendarWorker
                 LocalContactWorker.NAME -> contactWorker
                 else -> MutableStateFlow<WorkerService?>(null)

@@ -40,8 +40,14 @@
 
     <string name="notifications_name">Sync Nextcloud Notifications</string>
 
+    <string name="alarm_name">Add Notifications for Alarms!</string>
+
     <string name="chat_name">Receive Chat-Messages automatically!</string>
     <string name="chat_to_chat">To Chat-Room</string>
     <string name="chat_reply">Reply</string>
     <string name="chat_channel">Chat-Channel</string>
+
+    <string name="alarm_channel">Alarm-Channel</string>
+    <string name="alarm_channel_descriptiption">Channel for the Alarms of Tasks and Events!</string>
+    <string name="alarm_to_item">Go to Item</string>
 </resources>
