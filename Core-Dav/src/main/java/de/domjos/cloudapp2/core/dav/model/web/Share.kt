@@ -14,8 +14,6 @@ data class Share(
     var uid_owner: String,
     var displayname_owner: String,
     var permissions: Int,
-    var can_edit: Boolean,
-    var can_delete: Boolean,
     var path: String,
     var item_type: String,
     var file_target: String,
@@ -24,6 +22,29 @@ data class Share(
     var expiration: String? = null,
     var url: String = ""
 ) {
+
+    fun canShare(): Boolean {
+        return (this.permissions - 16) >= 0
+    }
+
+    fun canDelete(): Boolean {
+        return (this.permissions - (if(this.canShare()) 16 else 0) - 8) >= 0
+    }
+
+    fun canCreate(): Boolean {
+        return (this.permissions - (if(this.canShare()) 16 else 0) - (if(this.canDelete()) 8 else 0) - 4) >= 0
+    }
+
+    fun canUpdate(): Boolean {
+        return (this.permissions - (if(this.canShare()) 16 else 0) - (if(this.canDelete()) 8 else 0) - (if(this.canCreate()) 4 else 0) - 2) >= 0
+    }
+
+    fun canRead(): Boolean {
+        return (this.permissions - (if(this.canShare()) 16 else 0) - (if(this.canDelete()) 8 else 0) - (if(this.canCreate()) 4 else 0) - (if(this.canUpdate()) 2 else 0) - 1) >= 0
+    }
+
+
+
     override fun toString(): String {
         return file_target
     }

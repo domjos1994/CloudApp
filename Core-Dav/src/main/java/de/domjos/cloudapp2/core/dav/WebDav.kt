@@ -2,6 +2,7 @@ package de.domjos.cloudapp2.core.dav
 
 import com.thegrizzlylabs.sardineandroid.impl.OkHttpSardine
 import de.domjos.cloudapp2.core.dav.model.web.Item
+import de.domjos.cloudapp2.core.dav.utils.Helper
 import de.domjos.cloudapp2.core.dav.utils.toBaseUrl
 import okhttp3.Credentials
 import okhttp3.Headers
@@ -36,11 +37,11 @@ class WebDav(private val url: String, private val userName: String, private val 
     }
 
     fun getPath(): String {
-        return currentUrl
+        return Helper.decode(currentUrl)
     }
 
     fun getSimplePath(): String {
-        return currentUrl.replace("${url}${basePath}", "")
+        return Helper.decode(currentUrl.replace("${url}${basePath}", ""))
     }
 
     fun getList(): List<Item> {
@@ -81,7 +82,7 @@ class WebDav(private val url: String, private val userName: String, private val 
         client.connectTimeout(Duration.ofMinutes(3))
         val okHttp = client.build()
         val request = Request.Builder()
-            .url(this.currentUrl)
+            .url(Helper.decode(this.currentUrl))
             .addHeader("Authorization", Credentials.basic(userName, password))
             .method("PROPFIND", output.toRequestBody())
             .build()
@@ -220,7 +221,7 @@ class WebDav(private val url: String, private val userName: String, private val 
         try {
             if(!item.directory) {
                 if(isConnected) {
-                    this.sardine.get(item.path, getHeader()).use { input ->
+                    this.sardine.get(Helper.decode(item.path), getHeader()).use { input ->
                         var file = File("$path/${item.name.replace(" ", "_")}")
                         file.parentFile?.mkdirs()
                         var i = 0
@@ -264,36 +265,36 @@ class WebDav(private val url: String, private val userName: String, private val 
 
 
     fun delete(item: Item) {
-        this.sardine.delete(item.path)
+        this.sardine.delete(Helper.decode(item.path))
     }
 
     fun createOrUpdateFolder(item: Item?, name: String) {
         if(item == null) {
-            this.sardine.createDirectory("${this.currentUrl}/$name")
+            this.sardine.createDirectory("${this.currentUrl}/${Helper.encode(name)}")
         } else {
-            val baseUrl = item.path.replace("/${item.name}", "")
-            this.sardine.move(item.path, "$baseUrl/$name")
+            val baseUrl = Helper.decode(item.path).replace("/${item.name}", "")
+            this.sardine.move(item.path, "$baseUrl/${Helper.encode(name)}")
         }
     }
 
     fun moveOrCopy(source: Item, copy: Boolean) {
         if(copy) {
-            this.sardine.copy(source.path, "${this.currentUrl}/${source.name}")
+            this.sardine.copy(source.path, "${this.currentUrl}/${Helper.encode(source.name)}")
         } else {
-            this.sardine.move(source.path, "${this.currentUrl}/${source.name}")
+            this.sardine.move(source.path, "${this.currentUrl}/${Helper.encode(source.name)}")
         }
     }
 
     fun uploadFile(name: String, stream: InputStream) {
-        this.sardine.put("${this.currentUrl}/$name", stream.readBytes())
+        this.sardine.put("${this.currentUrl}/${Helper.encode(name)}", stream.readBytes())
         stream.close()
     }
 
     fun updateFile(name: String, oldName: String, stream: InputStream) {
-        this.sardine.put("${this.currentUrl}/$oldName", stream.readBytes())
+        this.sardine.put("${this.currentUrl}/${Helper.encode(oldName)}", stream.readBytes())
         stream.close()
 
-        this.sardine.move("${this.currentUrl}/$oldName", "${this.currentUrl}/$name")
+        this.sardine.move("${this.currentUrl}/${Helper.encode(oldName)}", "${this.currentUrl}/${Helper.encode(name)}")
     }
 
     private fun connect() {

@@ -21,10 +21,6 @@ data class Share(
     @SerialName("displayname_owner")
     var displaynameOwner: String,
     var permissions: Int,
-    @SerialName("can_edit")
-    var canEdit: Boolean,
-    @SerialName("can_delete")
-    var canDelete: Boolean,
     var stime: Long,
     var expiration: String?,
     var token: String?,

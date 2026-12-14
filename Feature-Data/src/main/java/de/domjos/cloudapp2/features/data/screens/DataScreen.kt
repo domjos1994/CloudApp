@@ -301,7 +301,7 @@ fun DataScreen(
     val connection by connectivityState()
     val isConnected = connection === ConnectionState.Available
 
-    val can_edit = parentItem?.sharedWithMe?.can_edit != false
+    val can_edit = parentItem?.sharedWithMe?.canUpdate() != false
 
     var folder by remember { mutableStateOf<Item?>(null) }
     var showFolderDialog by remember { mutableStateOf(false) }
@@ -611,7 +611,7 @@ fun dataItem(
     val showShareDialog = remember { mutableStateOf(false) }
     val showPublicShareDialog = remember { mutableStateOf(false) }
 
-    val canDelete = parentItem?.sharedWithMe?.can_delete != false
+    val canDelete = parentItem?.sharedWithMe?.canDelete() != false
     var share by remember(item) { mutableStateOf(item.sharedFromMe) }
     val context = LocalContext.current
     val msg = stringResource(R.string.data_shared_copied)
@@ -848,7 +848,7 @@ fun dataItem(
                     name = stringResource(R.string.data_folder_rename),
                     icon = Icons.Default.Edit,
                     visible = {
-                        item.directory && item.canUpdate
+                        item.directory && item.canUpdate && (item.sharedWithMe == null || item.sharedWithMe?.canUpdate() == true)
                     },
                     action = {
                         onShowFolderDialog(item)
@@ -873,7 +873,7 @@ fun dataItem(
                 CAActionItem(
                     name = stringResource(R.string.data_delete),
                     icon = Icons.Rounded.Delete,
-                    visible = { canDelete && (item.sharedWithMe == null || (item.sharedWithMe!!.can_delete)) && item.canDelete },
+                    visible = { canDelete && (item.sharedWithMe == null || (item.sharedWithMe!!.canDelete())) && item.canDelete },
                     action = {
                         showDeleteDialog.value = true
                         true

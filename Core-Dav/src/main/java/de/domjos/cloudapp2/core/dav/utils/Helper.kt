@@ -9,10 +9,11 @@ import net.fortuna.ical4j.model.Component
 import net.fortuna.ical4j.model.DateTime
 import net.fortuna.ical4j.model.Property
 import net.fortuna.ical4j.model.property.DateProperty
-import net.fortuna.ical4j.model.property.DtEnd
-import net.fortuna.ical4j.model.property.DtStart
 import okhttp3.Headers
 import java.io.ByteArrayOutputStream
+import java.net.URLDecoder
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -27,6 +28,14 @@ class Helper {
 
     companion object {
         private val formats = listOf("yyyyMMdd'T'HHmmss'Z'", "yyyyMMdd'T'HHmmss", "yyyyMMdd'T'", "yyyyMMdd")
+
+        fun decode(url: String): String {
+            return URLDecoder.decode(url.replace("+", " "), StandardCharsets.UTF_8.name())
+        }
+
+        fun encode(url: String): String {
+            return URLEncoder.encode(url, StandardCharsets.UTF_8.name()).replace("+", " ")
+        }
 
         fun getString(date: Date?): String {
             try {

@@ -236,8 +236,6 @@ class DefaultDataRepository @Inject constructor(
             uid_owner = share.uidOwner,
             displayname_owner = share.displaynameOwner,
             permissions = share.permissions,
-            can_edit = share.canEdit,
-            can_delete = share.canDelete,
             path = share.path,
             item_type = share.itemType,
             file_target = share.fileTarget,
