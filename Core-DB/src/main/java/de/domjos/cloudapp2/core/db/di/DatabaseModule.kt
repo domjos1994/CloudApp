@@ -18,7 +18,6 @@ import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.BookmarkDAO
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.dao.ContactDAO
-import de.domjos.cloudapp2.core.db.dao.DataDao
 import de.domjos.cloudapp2.core.db.dao.GroupDAO
 import de.domjos.cloudapp2.core.db.dao.LogDAO
 import de.domjos.cloudapp2.core.db.dao.NoteDAO
@@ -74,11 +73,6 @@ class DatabaseModule {
     @Provides
     fun provideNotificationDao(db: DB): NotificationDao {
         return db.notificationDao()
-    }
-
-    @Provides
-    fun provideDataDao(db: DB): DataDao {
-        return db.dataDao()
     }
 
     @Provides

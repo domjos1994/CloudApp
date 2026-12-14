@@ -27,7 +27,6 @@ import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.BookmarkDAO
 import de.domjos.cloudapp2.core.db.dao.CalendarEventDAO
 import de.domjos.cloudapp2.core.db.dao.ContactDAO
-import de.domjos.cloudapp2.core.db.dao.DataDao
 import de.domjos.cloudapp2.core.db.dao.GroupDAO
 import de.domjos.cloudapp2.core.db.dao.LogDAO
 import de.domjos.cloudapp2.core.db.dao.NoteDAO
@@ -47,7 +46,6 @@ import de.domjos.cloudapp2.core.db.model.contacts.Address
 import de.domjos.cloudapp2.core.db.model.contacts.Contact
 import de.domjos.cloudapp2.core.db.model.contacts.Email
 import de.domjos.cloudapp2.core.db.model.contacts.Phone
-import de.domjos.cloudapp2.core.db.model.data.Item
 import de.domjos.cloudapp2.core.db.model.notes.Note
 import de.domjos.cloudapp2.core.db.model.notifications.Action
 import de.domjos.cloudapp2.core.db.model.notifications.Notification
@@ -58,10 +56,10 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         Authentication::class, CalendarEvent::class,
         Contact::class, Address::class, Phone::class, Email::class,
         ToDoItem::class, Log::class, Group::class, Note::class,
-        Notification::class, Action::class, Item::class,
+        Notification::class, Action::class,
         Bookmark::class, Folder::class, FolderBookmark::class
    ],
-    version = 59,
+    version = 60,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -113,6 +111,7 @@ import de.domjos.cloudapp2.core.db.model.todo.ToDoItem
         AutoMigration(55, 56),
         AutoMigration(56, 57),
         AutoMigration(58, 59),
+        AutoMigration(59, 60, DeleteFileTable::class),
     ]
 )
 @TypeConverters(
@@ -131,7 +130,6 @@ abstract class DB : RoomDatabase() {
     abstract fun logDao(): LogDAO
     abstract fun noteDao(): NoteDAO
     abstract fun notificationDao(): NotificationDao
-    abstract fun dataDao(): DataDao
     abstract fun bookmarkDao(): BookmarkDAO
 
 
@@ -160,6 +158,9 @@ abstract class DB : RoomDatabase() {
         }
     }
 }
+
+@DeleteTable("files")
+class DeleteFileTable : AutoMigrationSpec
 
 @DeleteTable("dataItems")
 class DeleteDataItem : AutoMigrationSpec

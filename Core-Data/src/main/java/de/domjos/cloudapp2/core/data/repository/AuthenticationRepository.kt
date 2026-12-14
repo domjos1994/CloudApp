@@ -224,13 +224,22 @@ class DefaultAuthenticationRepository @Inject constructor(
 
         // delete bookmarks
         this.bookmarkDAO.getBookmarks(id).forEach { this.bookmarkDAO.deleteBookmark(it) }
-        this.bookmarkDAO.getFolders(id).forEach { this.bookmarkDAO.deleteFolder(it) }
+        this.bookmarkDAO.getFolders(id).forEach {
+            this.bookmarkDAO.deleteBookmarkAndFolderByFolder(it.id)
+            this.bookmarkDAO.deleteFolder(it)
+        }
 
         // delete calendar
         this.calendarEventDAO.getAll(id).forEach { this.calendarEventDAO.deleteCalendarEvent(it) }
 
         // delete contacts
-        this.contactDAO.getAll(id).forEach { this.contactDAO.deleteContact(it) }
+        this.contactDAO.getAll(id).forEach { c ->
+            this.contactDAO.deleteAddresses(c.id.toInt())
+            this.contactDAO.deleteEmails(c.id.toInt())
+            this.contactDAO.deletePhones(c.id.toInt())
+
+            this.contactDAO.deleteContact(c)
+        }
 
         // delete logs
         this.logDAO.getReallyAll().forEach { log ->  logDAO.delete(log) }
@@ -239,6 +248,12 @@ class DefaultAuthenticationRepository @Inject constructor(
         this.noteDAO.getAll(id).forEach { this.noteDAO.deleteNote(it) }
 
         // delete notifications
+        this.notificationDao.getAll(id).forEach { n ->
+            val actions = this.notificationDao.getActions(n.id)
+            actions.forEach { a ->
+                this.notificationDao.deleteActions(a)
+            }
+        }
         this.notificationDao.deleteNotifications(id)
 
         // delete todoItems

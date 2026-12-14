@@ -7,6 +7,7 @@
 package de.domjos.cloudapp2.core.db.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import de.domjos.cloudapp2.core.db.model.notifications.Action
@@ -61,6 +62,9 @@ interface NotificationDao {
      */
     @Query("DELETE FROM notifications WHERE authId=:authId")
     fun deleteNotifications(authId: Long)
+
+    @Delete
+    fun deleteActions(action: Action)
 
     /**
      * Delete all activities
