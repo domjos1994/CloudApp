@@ -88,6 +88,7 @@ fun ToDoScreen(
     val lists by viewModel.groups.collectAsStateWithLifecycle()
     val items by viewModel.items.collectAsStateWithLifecycle()
     val selected by viewModel.group.collectAsStateWithLifecycle()
+    val hasNotificationPermission by viewModel.hasNotificationPermission.collectAsStateWithLifecycle()
 
     var syncFinished by remember { mutableStateOf(false) }
 
@@ -114,6 +115,7 @@ fun ToDoScreen(
         colorBackground = colorBackground,
         colorForeground = colorForeground,
         hasNoAuthentications = {viewModel.hasNoAuthentications()},
+        hasNotificationPermission = hasNotificationPermission,
         toAuths = toAuths,
         toGroups = toGroups,
         syncFinished = syncFinished,
@@ -132,6 +134,7 @@ fun ToDoScreen(
     colorBackground: Color,
     colorForeground: Color,
     hasNoAuthentications: () -> Boolean,
+    hasNotificationPermission: Boolean,
     toAuths: () -> Unit,
     toGroups: () -> Unit,
     syncFinished: Boolean,
@@ -175,7 +178,8 @@ fun ToDoScreen(
                     }
                 },
                 toGroups = toGroups,
-                syncFinished = syncFinished
+                syncFinished = syncFinished,
+                hasNotificationPermission = hasNotificationPermission
             )
         }
     }
@@ -193,7 +197,8 @@ fun ToDoList(
     onClick: (ToDoItem?) -> Unit,
     onCopy: (ToDoItem) -> Unit,
     toGroups: () -> Unit,
-    syncFinished: Boolean
+    syncFinished: Boolean,
+    hasNotificationPermission: Boolean
 ) {
 
     var searchId by remember { mutableLongStateOf(id.toLong()) }
@@ -231,7 +236,7 @@ fun ToDoList(
                             Icon(
                                 imageVector = Icons.Default.Notifications,
                                 contentDescription = stringResource(R.string.calendar_alarm),
-                                tint = colorForeground
+                                tint = if(hasNotificationPermission) colorForeground else Color.Gray
                             )
                         }
                     }
@@ -644,6 +649,7 @@ fun ToDoListPreview() {
             lists = listOf(),
             colorBackground = Color.Blue,
             colorForeground = Color.White,
+            hasNotificationPermission = false,
             onClick = {},
             onDelete = {},
             onCopy = {},
@@ -676,6 +682,7 @@ fun ToDoScreenPreview() {
             colorBackground = Color.Blue,
             colorForeground = Color.White,
             hasNoAuthentications = {false},
+            hasNotificationPermission = false,
             toAuths = {},
             toGroups = {},
             syncFinished = false,

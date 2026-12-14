@@ -7,6 +7,7 @@ import de.domjos.cloudapp2.core.data.repository.CalendarRepository
 import de.domjos.cloudapp2.core.db.model.calendar.CalendarEvent
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.core.data.repository.FileSystemRepository
+import de.domjos.cloudapp2.core.data.repository.NotificationRepository
 import de.domjos.cloudapp2.core.db.model.Group
 import de.domjos.cloudapp2.core.ui.extensions.toCalendar
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +20,8 @@ import javax.inject.Inject
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
     private val calendarRepository: CalendarRepository,
-    private val fileSystemRepository: FileSystemRepository
+    private val fileSystemRepository: FileSystemRepository,
+    private val notificationRepository: NotificationRepository
 ) : LogViewModel() {
     val events: StateFlow<List<CalendarEvent>>
         field = MutableStateFlow(listOf<CalendarEvent>())
@@ -29,6 +31,8 @@ class CalendarViewModel @Inject constructor(
         field = MutableStateFlow(listOf<Group>())
     val groupMap: StateFlow<Map<String, Int>>
         field = MutableStateFlow(mutableMapOf<String, Int>())
+    val hasNotificationPermission: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
     val date: StateFlow<Date>
         field = MutableStateFlow(Date())
@@ -42,6 +46,7 @@ class CalendarViewModel @Inject constructor(
     fun load(group: Group?, startTime: Long, endTime: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                hasNotificationPermission.value = notificationRepository.hasPerm()
                 loading.value = true
 
                 this@CalendarViewModel.group = group

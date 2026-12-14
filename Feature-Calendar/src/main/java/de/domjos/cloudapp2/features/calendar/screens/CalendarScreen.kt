@@ -120,6 +120,7 @@ fun CalendarScreen(
     val days by viewModel.days.collectAsStateWithLifecycle()
     val date by viewModel.date.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
+    val hasNotificationPermission by viewModel.hasNotificationPermission.collectAsStateWithLifecycle()
 
     // create init date
 
@@ -225,6 +226,7 @@ fun CalendarScreen(
         onCreateFile = onCreateFile,
         id = id,
         loading = loading,
+        hasNotificationPermission = hasNotificationPermission,
         toGroups = toGroups,
         exportToIcs = exportToIcs,
         format = format
@@ -250,6 +252,7 @@ fun CalendarScreen(
     onCreateFile: (CalendarEvent) -> String,
     id: Int,
     loading: Boolean,
+    hasNotificationPermission: Boolean,
     toGroups: () -> Unit,
     exportToIcs: () -> Unit,
     format: String
@@ -349,6 +352,7 @@ fun CalendarScreen(
             colorForeground = colorForeground,
             colorBackground = colorBackground,
             loading = loading,
+            hasNotificationPermission = hasNotificationPermission,
             onGroupSelected = {
                 group = it
                 onGroupSelected(it)
@@ -382,6 +386,7 @@ fun CalendarScreen(
             colorForeground = colorForeground,
             colorBackground = colorBackground,
             loading = loading,
+            hasNotificationPermission = hasNotificationPermission,
             onGroupSelected = {
                 group = it
                 onGroupSelected(it)
@@ -412,6 +417,7 @@ fun PortraitScreen(
     colorForeground: Color,
     colorBackground: Color,
     loading: Boolean,
+    hasNotificationPermission: Boolean,
     toGroups: () -> Unit,
     toExport: () -> Unit,
     format: String,
@@ -508,6 +514,7 @@ fun PortraitScreen(
                                         onEdit = onEdit,
                                         onCopy = onCopy,
                                         onDelete = onDelete,
+                                        hasNotificationPermission = hasNotificationPermission,
                                         colorForeground = colorForeground,
                                         colorBackground = colorBackground
                                     )
@@ -557,6 +564,7 @@ fun LandScapeScreen(
     colorForeground: Color,
     colorBackground: Color,
     loading: Boolean,
+    hasNotificationPermission: Boolean,
     toGroups: () -> Unit,
     toExport: () -> Unit,
     format: String,
@@ -666,6 +674,7 @@ fun LandScapeScreen(
                                         onEdit = onEdit,
                                         onCopy = onCopy,
                                         onDelete = onDelete,
+                                        hasNotificationPermission = hasNotificationPermission,
                                         colorForeground = colorForeground,
                                         colorBackground = colorBackground
                                     )
@@ -1300,6 +1309,7 @@ fun eventItem(
     onEdit: (CalendarEvent?) -> Unit,
     onDelete: (CalendarEvent) -> Unit,
     onCopy: (CalendarEvent) -> CalendarEvent,
+    hasNotificationPermission: Boolean,
     colorBackground: Color,
     colorForeground: Color
 ): CAListItem {
@@ -1330,7 +1340,7 @@ fun eventItem(
                     Icon(
                         imageVector = Icons.Default.Notifications,
                         contentDescription = stringResource(R.string.calendar_alarm),
-                        tint = colorForeground
+                        tint = if(hasNotificationPermission) colorForeground else Color.Gray
                     )
                 }
             )
@@ -1447,6 +1457,7 @@ private fun ScreenPreview() {
         onCreateFile = { _: CalendarEvent -> "" },
         id = 0,
         loading = false,
+        hasNotificationPermission = false,
         toGroups = {},
         format = "yyyy-MM",
         exportToIcs = {}
@@ -1474,6 +1485,7 @@ private fun LandscapeScreenPreview() {
             colorForeground = Color.White,
             colorBackground = Color.Blue,
             loading = false,
+            hasNotificationPermission = false,
             onGroupSelected = {},
             toGroups = {},
             format = "yyyy-MM",
@@ -1503,6 +1515,7 @@ private fun PortraitScreenPreview() {
             colorForeground = Color.White,
             colorBackground = Color.Blue,
             loading = false,
+            hasNotificationPermission = false,
             onGroupSelected = {},
             toGroups = {},
             format = "yyyy-MM",

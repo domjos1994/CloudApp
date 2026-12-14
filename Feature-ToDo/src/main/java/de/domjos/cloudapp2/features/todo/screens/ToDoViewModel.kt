@@ -8,6 +8,7 @@ package de.domjos.cloudapp2.features.todo.screens
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.domjos.cloudapp2.core.data.repository.NotificationRepository
 import de.domjos.cloudapp2.core.ui.helper.LogViewModel
 import de.domjos.cloudapp2.core.data.repository.ToDoRepository
 import de.domjos.cloudapp2.core.db.model.Group
@@ -22,7 +23,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ToDoViewModel @Inject constructor(
-    private val toDoRepository: ToDoRepository
+    private val toDoRepository: ToDoRepository,
+    private val notificationRepository: NotificationRepository
 ) : LogViewModel() {
     val groups: StateFlow<List<Group>>
         field = MutableStateFlow(listOf<Group>())
@@ -30,10 +32,13 @@ class ToDoViewModel @Inject constructor(
         field = MutableStateFlow(listOf<ToDoItem>())
     val group: StateFlow<Group?>
         field = MutableStateFlow<Group?>(null)
+    val hasNotificationPermission: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
     fun loadGroups() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                hasNotificationPermission.value = notificationRepository.hasPerm()
                 groups.value = toDoRepository.getGroups()
             } catch (ex: Exception) {
                 printException(ex, this)
