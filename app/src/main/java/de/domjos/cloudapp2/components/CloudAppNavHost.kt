@@ -232,6 +232,12 @@ fun CloudAppNavHost(
                     type = NavType.IntType
                     defaultValue = -1
                 }
+            ),
+            deepLinks = listOf(
+                navDeepLink {
+                    uriPattern =
+                        "${dlBase}${Screen.ToDoScreen.id}/{id}"
+                }
             )
         ) { stack ->
             val id = stack.arguments?.getInt("id", -1) ?: -1
