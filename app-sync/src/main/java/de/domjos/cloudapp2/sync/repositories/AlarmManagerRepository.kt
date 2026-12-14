@@ -8,6 +8,10 @@ package de.domjos.cloudapp2.sync.repositories
 
 import android.app.AlarmManager
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.net.Uri
 import java.util.Calendar
 import androidx.datastore.preferences.core.stringPreferencesKey
 import de.domjos.cloudapp2.core.data.Settings
@@ -17,9 +21,15 @@ import de.domjos.cloudapp2.core.db.dao.AuthenticationDAO
 import de.domjos.cloudapp2.core.db.dao.ToDoItemDAO
 import de.domjos.cloudapp2.sync.R
 import de.domjos.cloudapp2.sync.model.Alarm
+import de.domjos.cloudapp2.sync.model.AlarmType
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 class AlarmManagerRepository @Inject constructor(
     private val context: Context,
@@ -103,10 +113,14 @@ class AlarmManagerRepository @Inject constructor(
         var index = 1
         mp.toSortedMap().forEach { (millis, alarms) ->
             alarms.forEach { (alarm, item) ->
-                if(index <= 500) {
-                    this.addAlarm(millis, item, alarm)
+                val now = System.currentTimeMillis()
+                if(now < millis)  {
+
+                    if (index <= 500) {
+                        this.addAlarm(millis, item, alarm)
+                    }
+                    index++
                 }
-                index++
             }
         }
 
@@ -147,38 +161,75 @@ class AlarmManagerRepository @Inject constructor(
     ) : AlarmManager.OnAlarmListener {
         private val alarmId = "alarm-channel"
 
+        @OptIn(DelicateCoroutinesApi::class)
         override fun onAlarm() {
             try {
-                val triggerAtMillis = calculateTs(alarmItem, alarm)
+                if(this.alarm.type == AlarmType.DISPLAY) {
 
-                val path = if(alarmItem.type == "events")
-                    "cloudapp://dojodev.de/calendar/${alarmItem.id}"
-                else
-                    "cloudapp://dojodev.de/todos/${alarmItem.id}"
+                    val triggerAtMillis = calculateTs(alarmItem, alarm)
 
-                this.notificationRepository.updateOrCreateChannel(
-                    id = this.alarmId,
-                    name = this.context.getString(R.string.alarm_channel),
-                    description = this.context.getString(R.string.alarm_channel_descriptiption)
-                )
+                    val path = if (alarmItem.type == "events")
+                        "cloudapp://dojodev.de/calendar/${alarmItem.id}"
+                    else
+                        "cloudapp://dojodev.de/tasks/${alarmItem.id}"
 
-                val notificationId = (alarmItem.id + triggerAtMillis).toInt()
+                    this.notificationRepository.updateOrCreateChannel(
+                        id = this.alarmId,
+                        name = this.context.getString(R.string.alarm_channel),
+                        description = this.context.getString(R.string.alarm_channel_descriptiption)
+                    )
 
-                this.notificationRepository.createNotification(
-                    id = notificationId,
-                    channelId = this.alarmId,
-                    title = this.alarmItem.name,
-                    header = null,
-                    content = this.alarm.description,
-                )
+                    val notificationId = (alarmItem.id + triggerAtMillis).toInt()
 
-                this.notificationRepository.addDeepLinkAction(
-                    id = notificationId,
-                    callbackId = notificationId,
-                    title = this.context.getString(R.string.alarm_to_item),
-                    url = path
-                )
-                this.notificationRepository.showNotification(notificationId)
+                    this.notificationRepository.createNotification(
+                        id = notificationId,
+                        channelId = this.alarmId,
+                        title = this.alarmItem.name,
+                        header = null,
+                        content = this.alarm.description,
+                    )
+
+                    this.notificationRepository.addDeepLinkAction(
+                        id = notificationId,
+                        callbackId = notificationId,
+                        title = this.context.getString(R.string.alarm_to_item),
+                        url = path
+                    )
+                    this.notificationRepository.showNotification(notificationId)
+                } else if(alarm.type == AlarmType.AUDIO) {
+                    val alarmUri: Uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+                        ?: return
+
+                    val player = MediaPlayer().apply {
+                        setAudioAttributes(
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ALARM)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build()
+                        )
+                        try {
+                            setDataSource(context, alarmUri)
+                            isLooping = true
+                            prepare()
+                            start()
+                        } catch (_: Exception) {
+                            release()
+                            return
+                        }
+                    }
+
+                    GlobalScope.launch {
+                        delay(5_000L.milliseconds)
+                        try {
+                            if (player.isPlaying) player.stop()
+                        } catch (_: IllegalStateException) {
+                        } finally {
+                            player.release()
+                        }
+                    }
+                }
             } catch (_: Exception) {}
         }
     }
