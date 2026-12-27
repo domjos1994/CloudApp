@@ -1,3 +1,147 @@
+GET https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-BY&languageIsoCode=DE&validFrom=2027-01-01&validTo=2027-12-31
+accept: text/json
+
+<> 2026-12-27T123313.200.json
+
+###
+GET https://openholidaysapi.org/Subdivisions?countryIsoCode=DE
+accept: text/json
+
+<> 2026-12-27T123254.200.json
+
+###
+GET https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-BY&languageIsoCode=DE&validFrom=2027-01-01&validTo=2027-12-31
+accept: text/json
+
+<> 2026-12-27T123223.200.json
+
+###
+GET https://openholidaysapi.org/PublicHolidays?countryIsoCode=DE&languageIsoCode=DE&validFrom=2027-01-01&validTo=2028-01-01
+accept: text/json
+
+<> 2026-12-27T122857.200.json
+
+###
+GET https://openholidaysapi.org/Subdivisions?countryIsoCode=DE
+accept: text/json
+
+<> 2026-12-27T122130.200.json
+
+###
+GET https://openholidaysapi.org/PublicHolidays?countryIsoCode=DE&languageIsoCode=DE&validFrom=2027-01-01&validTo=2028-01-01
+accept: text/json
+
+<> 2026-12-27T122119.200.json
+
+###
+GET https://openholidaysapi.org/Languages
+accept: text/json
+
+<> 2026-12-27T122003.200.json
+
+###
+GET https://openholidaysapi.org/Languages
+accept: text/json
+
+<> 2026-12-27T120704.200.json
+
+###
+GET https://openholidaysapi.org/Languages
+accept: text/json
+
+<> 2026-12-27T120341.200.json
+
+###
+GET https://openholidaysapi.org/Countries
+accept: text/json
+
+<> 2026-12-27T115910.200.json
+
+###
+GET https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-BY&languageIsoCode=DE&validFrom=2027-01-01&validTo=2027-12-31
+accept: text/json
+
+<> 2026-12-27T093819.200.json
+
+###
+GET https://openholidaysapi.org/groups?countryIsoCode=DE
+accept: text/json
+
+<> 2026-12-27T093752.200.json
+
+###
+GET https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-BY&languageIsoCode=DE&validFrom=2027-01-01&validTo=2027-12-31
+accept: text/json
+
+<> 2026-12-27T093739.200.json
+
+###
+GET https://openholidaysapi.org/groups?countryIsoCode=DE
+accept: text/json
+
+<> 2026-12-27T093723.200.json
+
+###
+GET https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-BY&languageIsoCode=EN&validFrom=2027-01-01&validTo=2027-12-31
+accept: text/json
+
+<> 2026-12-27T093646.200.json
+
+###
+GET https://openholidaysapi.org/Subdivisions?countryIsoCode=DE
+accept: text/json
+
+<> 2026-12-27T093609.200.json
+
+###
+GET https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE&languageIsoCode=EN&validFrom=2027-01-01&validTo=2027-12-31
+accept: text/json
+
+<> 2026-12-27T093525.200.json
+
+###
+GET https://openholidaysapi.org/PublicHolidays?countryIsoCode=DE&languageIsoCode=DE&validFrom=2027-01-01&validTo=2028-01-01
+accept: text/json
+
+<> 2026-12-27T093348.200.json
+
+###
+GET https://openholidaysapi.org/PublicHolidays?countryIsoCode=DE&languageIsoCode=DE&validFrom=2022-01-01&validTo=2022-06-30
+accept: text/json
+
+<> 2026-12-27T093315.200.json
+
+###
+GET https://openholidaysapi.org/PublicHolidays?countryIsoCode=CH&languageIsoCode=DE&validFrom=2022-01-01&validTo=2022-06-30
+accept: text/json
+
+<> 2026-12-27T093229.200.json
+
+###
+GET https://openholidaysapi.org/groups?countryIsoCode=DE
+accept: text/json
+
+<> 2026-12-27T093130.200.json
+
+###
+GET https://openholidaysapi.org/Subdivisions?countryIsoCode=DE
+accept: text/json
+
+<> 2026-12-27T093049.200.json
+
+###
+GET https://openholidaysapi.org/Languages
+accept: text/json
+
+<> 2026-12-27T092958.200.json
+
+###
+GET https://openholidaysapi.org/Countries
+accept: text/json
+
+<> 2026-12-27T092919.200.json
+
+###
 GET https://n28.domjos-test.de/ocs/v1.php/cloud/users?format=json&search=t
 Authorization: Basic admin 6KBd5WzFlFm9lN
 OCS-APIRequest: true

@@ -1,0 +1,19 @@
+### GET Countries
+GET https://openholidaysapi.org/Countries
+accept: text/json
+
+### GET Languages
+GET https://openholidaysapi.org/Languages
+accept: text/json
+
+### GET Subdivisions
+GET https://openholidaysapi.org/Subdivisions?countryIsoCode=DE
+accept: text/json
+
+### GET Public Holidays
+GET https://openholidaysapi.org/PublicHolidays?countryIsoCode=DE&languageIsoCode=DE&validFrom=2027-01-01&validTo=2028-01-01
+accept: text/json
+
+### GET school holidays
+GET https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-BY&languageIsoCode=DE&validFrom=2027-01-01&validTo=2027-12-31
+accept: text/json
