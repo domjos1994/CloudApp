@@ -6,6 +6,7 @@
 
 package de.domjos.cloudapp2.core.rest.requests.administration
 
+import android.util.Log
 import de.domjos.cloudapp2.core.rest.model.capabilities.Data
 import de.domjos.cloudapp2.core.rest.model.user.OCSObject
 import de.domjos.cloudapp2.core.rest.model.user.User
@@ -29,19 +30,25 @@ class UserRequest(private val authentication: Authentication?) : BasicRequest(au
         // build request
         val request = buildRequest("users/${user}?format=json", "get", null)
         val tmpClient = createClient(authentication!!, timeOut, 300L)
-        tmpClient.newCall(request!!).execute().use { response ->
-            var user: User? = null
+        try {
+            tmpClient.newCall(request!!).execute().use { response ->
+                var user: User? = null
 
-            // string to object
-            val content = response.body.string()
-            val ocs =  super.json.decodeFromString<OCSObject>(content)
+                // string to object
+                val content = response.body.string()
+                val ocs =  super.json.decodeFromString<OCSObject>(content)
 
-            // check status
-            if(ocs.ocs.meta.statuscode==100) {
-                user = ocs.ocs.data
+                // check status
+                if(ocs.ocs.meta.statuscode==100) {
+                    user = ocs.ocs.data
+                }
+
+                return user
             }
-
-            return user
+        } catch (ex: Exception) {
+            Log.i("URL", request?.url?.toString() ?: "")
+            Log.e("Error", ex.message, ex)
+            return null
         }
     }
 

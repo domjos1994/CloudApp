@@ -29,6 +29,11 @@ android {
                 "proguard-rules.pro"
             )
         }
+        create("releaseDebuggable") {
+            initWith(getByName("release"))
+            isJniDebuggable = true
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
     compileOptions {
         sourceCompatibility = rootProject.extra["java_jvm"] as JavaVersion

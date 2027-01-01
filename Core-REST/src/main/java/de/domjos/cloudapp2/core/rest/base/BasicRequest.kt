@@ -14,17 +14,21 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.Cache
 import okhttp3.CacheControl
+import okhttp3.Call
 import okhttp3.Credentials
 import okhttp3.Interceptor
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.File
 import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Proxy
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.minutes
 
@@ -55,12 +59,46 @@ open class BasicRequest(authentication: Authentication?, urlPart: String, privat
 
     @Suppress("SameParameterValue")
     protected fun createClient(authentication: Authentication, cTimeoutSeconds: Long, wTimeoutSeconds: Long, cachFolder: File? = null): OkHttpClient {
+        val listener = object : okhttp3.EventListener() {
+            override fun dnsEnd(
+                call: Call,
+                domainName: String,
+                inetAddressList: List<java.net.InetAddress>
+            ) {
+                Log.i("NET", "DNS $domainName -> $inetAddressList")
+            }
+
+            override fun connectStart(
+                call: Call,
+                inetSocketAddress: InetSocketAddress,
+                proxy: Proxy
+            ) {
+                Log.i("NET", "connectStart ${inetSocketAddress.hostString} proxy=$proxy")
+            }
+
+            override fun connectFailed(
+                call: Call,
+                inetSocketAddress: InetSocketAddress,
+                proxy: Proxy,
+                protocol: Protocol?,
+                ioe: IOException
+            ) {
+                Log.e("NET", "connectFailed ${inetSocketAddress.hostString}: ${ioe.message}", ioe)
+            }
+
+            override fun callFailed(call: Call, ioe: IOException) {
+                Log.e("NET", "callFailed ${call.request().url}: ${ioe.message}", ioe)
+            }
+        }
+
+
         var builder = OkHttpClient.Builder()
             .addInterceptor(BasicAuthInterceptor(authentication.userName, authentication.password))
             .callTimeout(cTimeoutSeconds, TimeUnit.SECONDS)
             .readTimeout(cTimeoutSeconds, TimeUnit.SECONDS)
             .writeTimeout(wTimeoutSeconds, TimeUnit.SECONDS)
             .connectTimeout(cTimeoutSeconds, TimeUnit.SECONDS)
+            .eventListener(listener)
 
         if(cachFolder != null) {
             builder = builder.cache(Cache(cachFolder, 10 * 1024 * 1024))
