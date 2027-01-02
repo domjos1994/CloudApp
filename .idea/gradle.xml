@@ -20,24 +20,26 @@
         <option name="modules">
           <set>
             <option value="$PROJECT_DIR$" />
-            <option value="$PROJECT_DIR$/Core-DB" />
-            <option value="$PROJECT_DIR$/Core-Data" />
-            <option value="$PROJECT_DIR$/Core-Dav" />
-            <option value="$PROJECT_DIR$/Core-REST" />
-            <option value="$PROJECT_DIR$/Core-UI" />
-            <option value="$PROJECT_DIR$/Feature-Administration" />
-            <option value="$PROJECT_DIR$/Feature-Bookmark" />
-            <option value="$PROJECT_DIR$/Feature-Calendar" />
-            <option value="$PROJECT_DIR$/Feature-Chat" />
-            <option value="$PROJECT_DIR$/Feature-Contact" />
-            <option value="$PROJECT_DIR$/Feature-Data" />
-            <option value="$PROJECT_DIR$/Feature-Export" />
-            <option value="$PROJECT_DIR$/Feature-Notes" />
-            <option value="$PROJECT_DIR$/Feature-Notification" />
-            <option value="$PROJECT_DIR$/Feature-Polls" />
-            <option value="$PROJECT_DIR$/Feature-ToDo" />
+            <option value="$PROJECT_DIR$/Core" />
+            <option value="$PROJECT_DIR$/Core/DB" />
+            <option value="$PROJECT_DIR$/Core/Data" />
+            <option value="$PROJECT_DIR$/Core/Dav" />
+            <option value="$PROJECT_DIR$/Core/REST" />
+            <option value="$PROJECT_DIR$/Core/UI" />
+            <option value="$PROJECT_DIR$/Feature" />
+            <option value="$PROJECT_DIR$/Feature/Administration" />
+            <option value="$PROJECT_DIR$/Feature/Bookmark" />
+            <option value="$PROJECT_DIR$/Feature/Calendar" />
+            <option value="$PROJECT_DIR$/Feature/Chat" />
+            <option value="$PROJECT_DIR$/Feature/Contact" />
+            <option value="$PROJECT_DIR$/Feature/Data" />
+            <option value="$PROJECT_DIR$/Feature/Export" />
+            <option value="$PROJECT_DIR$/Feature/Notes" />
+            <option value="$PROJECT_DIR$/Feature/Notification" />
+            <option value="$PROJECT_DIR$/Feature/Polls" />
+            <option value="$PROJECT_DIR$/Feature/ToDo" />
             <option value="$PROJECT_DIR$/app" />
-            <option value="$PROJECT_DIR$/app-sync" />
+            <option value="$PROJECT_DIR$/app/sync" />
             <option value="$PROJECT_DIR$/buildSrc" />
           </set>
         </option>

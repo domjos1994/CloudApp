@@ -54,8 +54,8 @@ android {
 }
 
 dependencies {
-    implementation(project(":Core-DB"))
-    implementation(project(":Core-UI"))
+    implementation(project(":Core:DB"))
+    implementation(project(":Core:UI"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

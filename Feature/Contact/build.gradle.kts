@@ -3,11 +3,10 @@ plugins {
     alias(libs.plugins.hiltLibrary)
     alias(libs.plugins.kaptLibrary)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.serializationLibrary)
 }
 
 android {
-    namespace = "de.dojodev.cloudapp2.features.exportfeature"
+    namespace = "de.domjos.cloudapp2.features.contact"
     compileSdk {
         version = release(rootProject.extra["sdk_compile"] as Int) {
             minorApiLevel = (rootProject.extra["sdk_compile_minor"] as Int).takeIf { it != 0 }
@@ -52,25 +51,12 @@ android {
 }
 
 dependencies {
-    implementation(project(":Core-UI"))
-    implementation(project(":Core-DB"))
-    implementation(project(":Core-REST"))
-    implementation(project(":Core-Dav"))
+    implementation(project(":Core:UI"))
+    implementation(project(":Core:DB"))
+    implementation(project(":Core:Data"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.constraint)
-
-    // serialization
-    implementation(libs.kotlin.serialization)
-    implementation(libs.kotlin.serialization.json)
-
-    // icf, vcf
-    implementation(libs.ical4j)
-    implementation(libs.ez.vcard)
-
-    // coil
-    implementation(libs.coil)
-    implementation(libs.coil.svg)
 
     // compose
     implementation(libs.androidx.activity.compose)
@@ -78,14 +64,16 @@ dependencies {
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons)
+    implementation(libs.androidx.material3)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
     // hilt
     ksp(libs.hilt.android.compiler)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
+
+    implementation(libs.coil)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.material)

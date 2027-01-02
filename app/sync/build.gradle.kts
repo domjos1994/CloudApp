@@ -3,10 +3,11 @@ plugins {
     alias(libs.plugins.hiltLibrary)
     alias(libs.plugins.kaptLibrary)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.serializationLibrary)
 }
 
 android {
-    namespace = "de.domjos.cloudapp2.features.chat"
+    namespace = "de.domjos.cloudapp2.sync"
     compileSdk {
         version = release(rootProject.extra["sdk_compile"] as Int) {
             minorApiLevel = (rootProject.extra["sdk_compile_minor"] as Int).takeIf { it != 0 }
@@ -16,34 +17,27 @@ android {
     defaultConfig {
         minSdk = rootProject.extra["sdk_min"] as Int
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "de.domjos.cloudapp2.sync.CustomTestRunner"
         consumerProguardFiles("consumer-rules.pro")
-
-        val properties = project.readProperties()
-        val version = project.findProperty("profile")?.toString() ?: rootProject.extra["default_nc"].toString()
-        buildConfigField("String", "url", "\"${properties.getProperty(version)}\"")
-        buildConfigField("String", "username", "\"${properties.getProperty("username")}\"")
-        buildConfigField("String", "password", "\"${properties.getProperty("password")}\"")
-        buildConfigField("String", "username2", "\"${properties.getProperty("username2")}\"")
-        buildConfigField("String", "password2", "\"${properties.getProperty("password2")}\"")
-        buildConfigField("String", "name2", "\"${properties.getProperty("name2")}\"")
     }
 
     buildTypes {
         release {
+            isMinifyEnabled = rootProject.extra["minify"] as Boolean
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
+        create("releaseDebuggable") {
+            initWith(getByName("release"))
+            isJniDebuggable = true
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
     compileOptions {
         sourceCompatibility = rootProject.extra["java_jvm"] as JavaVersion
         targetCompatibility = rootProject.extra["java_jvm"] as JavaVersion
-    }
-    buildFeatures {
-        compose = true
-        buildConfig = true
     }
     kotlin {
         jvmToolchain((rootProject.extra["java_jvm"] as JavaVersion).majorVersion.toInt())
@@ -51,14 +45,19 @@ android {
 }
 
 dependencies {
-    implementation(project(":Core-UI"))
-    implementation(project(":Core-Data"))
-    implementation(project(":Feature-Data"))
-    implementation(project(":Core-REST"))
+    implementation(project(":Core:Data"))
+    implementation(project(":Core:DB"))
+    implementation(project(":Core:UI"))
+    implementation(project(":Core:REST"))
+    implementation(project(":Feature:Chat"))
 
+    // general
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.constraint)
-    implementation(libs.coil)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.material)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.compose.preference)
+    implementation(libs.androidx.preference)
 
     // compose
     implementation(libs.androidx.activity.compose)
@@ -68,25 +67,25 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons)
-    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.ui.navigation)
 
     // hilt
     ksp(libs.hilt.android.compiler)
+    ksp(libs.hilt.compiler)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
+    implementation(libs.hilt.common)
+    implementation(libs.hilt.work)
 
-    implementation(libs.androidx.appcompat)
-    implementation(libs.material)
-
-    // testing
-    androidTestImplementation(libs.androidx.rules)
+    testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.ui.test.junit4)
+    androidTestImplementation(libs.androidx.rules)
+    androidTestImplementation(libs.hilt.android.test)
     androidTestImplementation(libs.androidx.espresso.core)
 
-    // debug
-    debugImplementation(libs.androidx.ui.tooling)
-    debugImplementation(libs.androidx.ui.test.manifest)
+    // serialization
+    implementation(libs.kotlin.serialization)
+    implementation(libs.kotlin.serialization.json)
 }
 
 registerTasks()

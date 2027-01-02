@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "de.dojodev.cloudapp2.features.bookmark"
+    namespace = "de.domjos.cloudapp2.features.data"
     compileSdk {
         version = release(rootProject.extra["sdk_compile"] as Int) {
             minorApiLevel = (rootProject.extra["sdk_compile_minor"] as Int).takeIf { it != 0 }
@@ -51,11 +51,15 @@ android {
 }
 
 dependencies {
-    implementation(project(":Core-UI"))
-    implementation(project(":Core-Data"))
+    implementation(project(":Core:UI"))
+    implementation(project(":Core:Data"))
+    implementation(project(":Core:Dav"))
+    implementation(project(":Core:REST"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.constraint)
+    implementation(libs.androidx.preference)
+    implementation(libs.compose.preference.datastore)
 
     // compose
     implementation(libs.androidx.activity.compose)
@@ -66,11 +70,16 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.media3.ui)
 
     // hilt
     ksp(libs.hilt.android.compiler)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
+
+    // media
+    implementation(libs.androidx.media.exo)
+    implementation(libs.androidx.media.ui)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.material)

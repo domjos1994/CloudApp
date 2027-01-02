@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "de.domjos.cloudapp2.features.notification"
+    namespace = "de.dojodev.cloudapp2.features.bookmark"
     compileSdk {
         version = release(rootProject.extra["sdk_compile"] as Int) {
             minorApiLevel = (rootProject.extra["sdk_compile_minor"] as Int).takeIf { it != 0 }
@@ -51,14 +51,13 @@ android {
 }
 
 dependencies {
-    implementation(project(":Core-UI"))
-    implementation(project(":Core-Data"))
-    implementation(project(":Core-DB"))
+    implementation(project(":Core:UI"))
+    implementation(project(":Core:Data"))
 
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.constraint)
 
     // compose
-    implementation(libs.androidx.preference)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
@@ -66,8 +65,6 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material3.icons)
-    implementation(libs.coil)
-    implementation(libs.coil.svg)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
     // hilt

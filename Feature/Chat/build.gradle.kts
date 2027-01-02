@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "de.domjos.cloudapp2.features.contact"
+    namespace = "de.domjos.cloudapp2.features.chat"
     compileSdk {
         version = release(rootProject.extra["sdk_compile"] as Int) {
             minorApiLevel = (rootProject.extra["sdk_compile_minor"] as Int).takeIf { it != 0 }
@@ -51,12 +51,14 @@ android {
 }
 
 dependencies {
-    implementation(project(":Core-UI"))
-    implementation(project(":Core-DB"))
-    implementation(project(":Core-Data"))
+    implementation(project(":Core:UI"))
+    implementation(project(":Core:Data"))
+    implementation(project(":Core:REST"))
+    implementation(project(":Feature:Data"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.constraint)
+    implementation(libs.coil)
 
     // compose
     implementation(libs.androidx.activity.compose)
@@ -64,16 +66,14 @@ dependencies {
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3.icons)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.material3.icons)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
     // hilt
     ksp(libs.hilt.android.compiler)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
-
-    implementation(libs.coil)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.material)

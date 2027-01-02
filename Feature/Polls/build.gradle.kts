@@ -3,11 +3,10 @@ plugins {
     alias(libs.plugins.hiltLibrary)
     alias(libs.plugins.kaptLibrary)
     alias(libs.plugins.compose.compiler)
-    alias(libs.plugins.serializationLibrary)
 }
 
 android {
-    namespace = "de.domjos.cloudapp2.features.todo"
+    namespace = "de.dojodev.cloudapp2.feature.polls"
     compileSdk {
         version = release(rootProject.extra["sdk_compile"] as Int) {
             minorApiLevel = (rootProject.extra["sdk_compile_minor"] as Int).takeIf { it != 0 }
@@ -18,18 +17,7 @@ android {
         minSdk = rootProject.extra["sdk_min"] as Int
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
-
-        val properties = project.readProperties()
-        val version = project.findProperty("profile")?.toString() ?: rootProject.extra["default_nc"].toString()
-        buildConfigField("String", "url", "\"${properties.getProperty(version)}\"")
-        buildConfigField("String", "username", "\"${properties.getProperty("username")}\"")
-        buildConfigField("String", "password", "\"${properties.getProperty("password")}\"")
-        buildConfigField("String", "username2", "\"${properties.getProperty("username2")}\"")
-        buildConfigField("String", "password2", "\"${properties.getProperty("password2")}\"")
-        buildConfigField("String", "name2", "\"${properties.getProperty("name2")}\"")
     }
-
     buildTypes {
         release {
             proguardFiles(
@@ -49,12 +37,13 @@ android {
     kotlin {
         jvmToolchain((rootProject.extra["java_jvm"] as JavaVersion).majorVersion.toInt())
     }
+
 }
 
 dependencies {
-    implementation(project(":Core-UI"))
-    implementation(project(":Core-DB"))
-    implementation(project(":Core-Data"))
+    implementation(project(":Core:UI"))
+    implementation(project(":Core:DB"))
+    implementation(project(":Core:Data"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.constraint)
@@ -86,13 +75,7 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
 
-    // serialization
-    implementation(libs.kotlin.serialization)
-    implementation(libs.kotlin.serialization.json)
-
     // debug
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
-
-registerTasks()

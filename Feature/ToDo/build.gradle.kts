@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "de.domjos.cloudapp2.features.calendarfeature"
+    namespace = "de.domjos.cloudapp2.features.todo"
     compileSdk {
         version = release(rootProject.extra["sdk_compile"] as Int) {
             minorApiLevel = (rootProject.extra["sdk_compile_minor"] as Int).takeIf { it != 0 }
@@ -52,9 +52,9 @@ android {
 }
 
 dependencies {
-    implementation(project(":Core-UI"))
-    implementation(project(":Core-DB"))
-    implementation(project(":Core-Data"))
+    implementation(project(":Core:UI"))
+    implementation(project(":Core:DB"))
+    implementation(project(":Core:Data"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.constraint)
@@ -73,6 +73,9 @@ dependencies {
     ksp(libs.hilt.android.compiler)
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
+
+    // third-party
+    implementation(libs.koala.plot)
 
     implementation(libs.androidx.appcompat)
     implementation(libs.material)

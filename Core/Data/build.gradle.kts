@@ -53,10 +53,10 @@ android {
 }
 
 dependencies {
-    implementation(project(":Core-UI"))
-    implementation(project(":Core-DB"))
-    implementation(project(":Core-REST"))
-    implementation(project(":Core-Dav"))
+    implementation(project(":Core:UI"))
+    implementation(project(":Core:DB"))
+    implementation(project(":Core:REST"))
+    implementation(project(":Core:Dav"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
