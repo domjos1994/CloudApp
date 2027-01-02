@@ -25,8 +25,8 @@ class CalendarViewModel @Inject constructor(
 ) : LogViewModel() {
     val events: StateFlow<List<CalendarEvent>>
         field = MutableStateFlow(listOf<CalendarEvent>())
-    val days: StateFlow<List<Int>>
-        field = MutableStateFlow(listOf<Int>())
+    val days: StateFlow<Map<String, Set<Int>>>
+        field = MutableStateFlow(mapOf<String, Set<Int>>())
     val groups: StateFlow<List<Group>>
         field = MutableStateFlow(listOf<Group>())
     val groupMap: StateFlow<Map<String, Int>>
@@ -65,7 +65,7 @@ class CalendarViewModel @Inject constructor(
                 groupMap.value = newGroupMap
                 events.value = calendarRepository.loadData(group?.id?.toInt() ?: 0, startTime, endTime)
 
-                days.value = calendarRepository.countData().toList()
+                days.value = calendarRepository.countData()
 
                 val moreThanADay = (endTime - startTime) > (1000 * 60 * 60 * 24)
                 date.value = if(moreThanADay) Date() else Date(startTime)
@@ -107,7 +107,7 @@ class CalendarViewModel @Inject constructor(
                 groupMap.value = newGroupMap
                 events.value = calendarRepository.loadData(group?.id?.toInt() ?: 0, start.time.time, end.time.time)
 
-                days.value = calendarRepository.countData().toList()
+                days.value = calendarRepository.countData()
 
                 val moreThanADay = (end.time.time - start.time.time) > (1000 * 60 * 60 * 24)
                 date.value = if(moreThanADay) Date() else Date(start.time.time)

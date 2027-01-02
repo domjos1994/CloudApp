@@ -15,7 +15,6 @@ import kotlinx.serialization.json.Json
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
-import java.util.LinkedList
 import java.util.Locale
 import java.util.TimeZone
 import javax.inject.Inject
@@ -26,7 +25,7 @@ interface CalendarRepository {
     fun getRepeatedItems(calendar: Int, startTime: Long, endTime:Long): List<CalendarEvent>
     fun getEvent(id: Long): CalendarEvent?
     fun getGroups(): List<Group>
-    fun countData(): LinkedList<Int>
+    fun countData(): Map<String, Set<Int>>
     fun insert(calendarEvent: CalendarEvent): Long
     fun update(calendarEvent: CalendarEvent, allEventsInCaseOfSeries: Boolean)
     fun copy(calendarEvent: CalendarEvent): CalendarEvent
@@ -39,7 +38,7 @@ class DefaultCalendarRepository @Inject constructor(
     private val groupDAO: GroupDAO,
     private val calendarEventDAO: CalendarEventDAO
 ) : CalendarRepository {
-    private val days = LinkedList<Int>()
+    private val days = LinkedHashMap<String, MutableSet<Int>>()
     private var authentication: Authentication? = authenticationDAO.getSelectedItem()
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -83,7 +82,7 @@ class DefaultCalendarRepository @Inject constructor(
         return getGroups(this.authentication, groupDAO)
     }
 
-    override fun countData(): LinkedList<Int> {
+    override fun countData(): Map<String, Set<Int>> {
         return days
     }
 
@@ -486,9 +485,12 @@ class DefaultCalendarRepository @Inject constructor(
                     cEnd.get(Calendar.DAY_OF_MONTH)
                 }
 
+            val color = getGroups().find { it.id == event.groupId }?.color ?: ""
             for (day in cStart.get(Calendar.DAY_OF_MONTH)..endDay) {
-                if (!days.contains(day)) {
-                    days.add(day)
+                if (!days.contains(color)) {
+                    days[color] = mutableSetOf(day)
+                } else {
+                    days[color]?.add(day)
                 }
             }
         }

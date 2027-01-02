@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -93,6 +94,7 @@ import de.domjos.cloudapp2.core.ui.model.CAListViewConfig
 import de.domjos.cloudapp2.core.ui.extensions.ReadFile
 import de.domjos.cloudapp2.core.ui.extensions.frontendTimespan
 import de.domjos.cloudapp2.core.ui.extensions.toCalendar
+import de.domjos.cloudapp2.core.ui.extensions.toColor
 import de.domjos.cloudapp2.core.ui.extensions.toHumanAlarmText
 import de.domjos.cloudapp2.features.calendar.components.CAAttachmentItem
 import de.domjos.cloudapp2.features.calendar.model.Alarm
@@ -242,7 +244,7 @@ fun CalendarScreen(
     currentDate: Date,
     groups: List<Group>,
     onGroupSelected: (Group?) -> Unit,
-    countDays: List<Int>,
+    countDays: Map<String, Set<Int>>,
     hasAuths: Boolean,
     toAuths: () -> Unit,
     onChange: (Int, Calendar, Int) -> String,
@@ -405,7 +407,7 @@ fun PortraitScreen(
     calendarEvents: List<CalendarEvent>,
     filter: Map<String, Int>,
     groups: List<Group>,
-    countDays: List<Int>,
+    countDays: Map<String, Set<Int>>,
     currentDate: Date,
     toAuths: () -> Unit,
     hasAuths: Boolean,
@@ -552,7 +554,7 @@ fun LandScapeScreen(
     calendarEvents: List<CalendarEvent>,
     filter: Map<String, Int>,
     groups: List<Group>,
-    countDays: List<Int>,
+    countDays: Map<String, Set<Int>>,
     currentDate: Date,
     toAuths: () -> Unit,
     hasAuths: Boolean,
@@ -711,7 +713,8 @@ fun LandScapeScreen(
 fun DetailsPane(
     event: CalendarEvent,
     groups: List<Group>,
-    colorForeground: Color) {
+    colorForeground: Color
+) {
 
 
     val groupColor = try {
@@ -1018,7 +1021,7 @@ fun Calendar(
     onFormatChange: (String, Date) -> Unit,
     calendar: Calendar = Calendar.getInstance(Locale.getDefault()),
     onChange: (Int, Calendar, Int) -> String,
-    countDays: List<Int>,
+    countDays: Map<String, Set<Int>>,
     onClick: (Date) -> Unit) {
 
     var dt by remember { mutableStateOf(calendar) }
@@ -1091,10 +1094,21 @@ fun Calendar(
                     Column(
                         Modifier
                             .weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Day(row, col, currentDate, dt, colorBackground, colorForeground, {selected ->
-                            onChange(Calendar.DAY_OF_MONTH, selected, 0)
-                            onFormatChange(if(Locale.getDefault() == Locale.GERMANY) "dd.MM.yyyy" else "yyyy-MM-dd", selected.time)
-                        }, countDays, onClick)
+
+                        Day(
+                            row = row,
+                            col = col,
+                            currentDate = currentDate,
+                            cal = dt,
+                            colorBackground = colorBackground,
+                            colorForeground = colorForeground,
+                            onSelected = {selected ->
+                                onChange(Calendar.DAY_OF_MONTH, selected, 0)
+                                onFormatChange(if(Locale.getDefault() == Locale.GERMANY) "dd.MM.yyyy" else "yyyy-MM-dd", selected.time)
+                            },
+                            countDays = countDays,
+                            onClick = onClick
+                        )
                     }
                 }
             }
@@ -1208,7 +1222,7 @@ fun DateHeader(
 }
 
 @Composable
-fun Day(row: Int, col: Int, currentDate: Date, cal: Calendar, colorBackground: Color, colorForeground: Color, onSelected: (Calendar) -> Unit, countDays: List<Int>, onClick: (Date) -> Unit) {
+fun Day(row: Int, col: Int, currentDate: Date, cal: Calendar, colorBackground: Color, colorForeground: Color, onSelected: (Calendar) -> Unit, countDays: Map<String, Set<Int>>, onClick: (Date) -> Unit) {
     // get first day
     val locale = LocalLocale.current.platformLocale
     val firstDayCal = LocalDate.of(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, 1)
@@ -1229,6 +1243,7 @@ fun Day(row: Int, col: Int, currentDate: Date, cal: Calendar, colorBackground: C
     var decoration = TextDecoration.None
     var borderWidth = 0.dp
     var borderColor = Color.Transparent
+    var colors = listOf<String>()
 
     if(day <= 0) {
         day += lastDayOfLastMonth
@@ -1241,7 +1256,8 @@ fun Day(row: Int, col: Int, currentDate: Date, cal: Calendar, colorBackground: C
     } else {
         val temp = cal.clone() as Calendar
         temp.set(Calendar.DAY_OF_MONTH, day)
-        if(countDays.contains(day)) {
+        if(countDays.any { it.value.contains(day) }) {
+            colors = countDays.filter { it.value.contains(day) }.keys.toList()
             weight = FontWeight.Bold
             decoration = TextDecoration.Underline
         }
@@ -1288,16 +1304,32 @@ fun Day(row: Int, col: Int, currentDate: Date, cal: Calendar, colorBackground: C
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
-        Text(
-            "$day",
-            fontStyle = style,
-            fontWeight = weight,
-            color = color,
-            textDecoration = decoration,
-            modifier = Modifier
-                .padding(5.dp)
-                .semantics { contentDescription = cal.time.toString() }
-        )
+        Row {
+            Text(
+                "$day",
+                fontStyle = style,
+                fontWeight = weight,
+                color = color,
+                textDecoration = decoration,
+                modifier = Modifier
+                    .padding(5.dp)
+                    .semantics { contentDescription = cal.time.toString() }
+            )
+        }
+        Row(modifier = Modifier.padding(5.dp).basicMarquee()) {
+            colors.forEach { color ->
+                Column(
+                    modifier = Modifier
+                        .height(5.dp)
+                        .width(5.dp)
+                        .padding(start = 1.dp)
+                        .background(
+                            color = color.toColor(),
+                            shape = RoundedCornerShape(3.dp)
+                        )
+                ) { }
+            }
+        }
     }
 }
 
@@ -1431,7 +1463,15 @@ private fun updateTime(hour: Int, minute: Int, seconds: Int, cal: Calendar) : Ca
 @Composable
 private fun CalendarPreview() {
     CloudAppTheme {
-        Calendar(onChange = {_,_,_->""}, onFormatChange = {_,_->}, colorBackground = Color.Blue, colorForeground = Color.White, countDays = listOf(), onClick = {}, currentDate = Date())
+        Calendar(
+            onChange = {_,_,_->""},
+            onFormatChange = {_,_->},
+            colorBackground = Color.Blue,
+            colorForeground = Color.White,
+            countDays = mapOf("#708090" to setOf(1, 8, 12), "#000000" to setOf(5, 8, 12)),
+            onClick = {},
+            currentDate = Date()
+        )
     }
 }
 
@@ -1445,7 +1485,7 @@ private fun ScreenPreview() {
         colorBackground = Color.Blue,
         colorForeground = Color.White,
         currentDate = Date(),
-        countDays = listOf(),
+        countDays = mapOf(),
         groups = listOf(),
         hasAuths = true,
         toAuths = {},
@@ -1474,7 +1514,7 @@ private fun LandscapeScreenPreview() {
             calendarEvents = lst,
             filter = mapOf(),
             groups = listOf(),
-            countDays = listOf(),
+            countDays = mapOf(),
             currentDate = Date(),
             toAuths = {},
             hasAuths = true,
@@ -1504,7 +1544,7 @@ private fun PortraitScreenPreview() {
             calendarEvents = lst,
             filter = mapOf(),
             groups = listOf(),
-            countDays = listOf(),
+            countDays = mapOf(),
             currentDate = Date(),
             toAuths = {},
             hasAuths = true,
