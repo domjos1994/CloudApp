@@ -74,7 +74,9 @@ class LocalCalendarRepositoryTest {
 
         runBlocking {
             try {
-                localCalendarRepository.sync()
+                localCalendarRepository.sync {
+
+                }
                 assertTrue(true)
             } catch (_: Exception) {
                 assertTrue(false)
